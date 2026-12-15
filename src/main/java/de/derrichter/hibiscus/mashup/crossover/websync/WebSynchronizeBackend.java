@@ -139,6 +139,8 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                String osname = System.getProperty("os.name");
                String osversion = System.getProperty("os.version");
                String osarch = System.getProperty("os.arch");
+               // Fork 1.0.8: ohne Build-Nummern von Jameica und Hibiscus; Application.getBuildnumber() ist seit
+               // Jameica 2.14 veraltet und liefert immer 1, die Hibiscus-Build-Nummer ist dort null
                Logger.info(
                   "System-Info: OS["
                      + osname
@@ -150,22 +152,18 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                      + Application.getManifest().getName()
                      + " "
                      + Application.getManifest().getVersion()
-                     + " | Build: "
-                     + Application.getBuildnumber()
                      + " vom "
                      + Application.getBuildDate()
                      + "]  Plugin["
                      + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getName()
                      + " "
                      + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getVersion()
-                     + " | Build: "
-                     + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getBuildnumber()
                      + " vom "
                      + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getBuildDate()
                      + "]"
                );
                monitor.log(" ");
-               monitor.log(
+               monitor.log( // Fork 1.0.8: ohne Build-Nummern (siehe oben)
                   WebSynchronizeBackend.i18n
                      .tr(
                         "System-Info: OS["
@@ -178,16 +176,12 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                            + Application.getManifest().getName()
                            + " "
                            + Application.getManifest().getVersion()
-                           + " | Build: "
-                           + Application.getBuildnumber()
                            + " vom "
                            + Application.getBuildDate()
                            + "]  Plugin["
                            + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getName()
                            + " "
                            + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getVersion()
-                           + " | Build: "
-                           + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getBuildnumber()
                            + " vom "
                            + Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getBuildDate()
                            + "]"
