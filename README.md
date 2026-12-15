@@ -150,7 +150,7 @@ Zusätzliche Plugins sind **nicht** mehr nötig.
 | Komponente | nötig? | wofür |
 |---|---|---|
 | Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 und POI 6 brauchen Java 17, Jameica selbst seit 2.12) |
-| Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava 31.1 und PDFBox 3.0 mit. Getestet mit 2.12.4 (Nutzer) und 2.14.0 (CI) |
+| Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava 31.1 und PDFBox 3.0 mit. Getestet mit 2.12.4 und 2.14.0 (Nutzer) sowie 2.14.0 (CI) |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
@@ -290,7 +290,10 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
   implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).
   Aufgefallen beim ersten Build gegen die aktuellen Pakete von willuhn.de.
-* IBAN-Zerlegung mit **iban-commons** statt OBanToo (Issue #14): Hibiscus hat OBanToo in 2.15-nightly
+* Jameica 2.14: `Application.getBuildnumber()` ist veraltet und liefert immer 1, die Build-Nummer
+  von Hibiscus ist dort `null`. Die Zeile „System-Info“ im Synchronisierungsprotokoll
+  (`WebSynchronizeBackend`) nennt bei Jameica und Hibiscus deshalb nur noch Version und Build-Datum.
+* IBAN-Zerlegung mit **iban-commons** statt OBanToo (Issue #14): Hibiscus hat OBanToo ab 2.14.0
   durch iban-commons ersetzt und liefert das OBanToo-Jar nur noch übergangsweise mit. Betroffen waren
   Konto-Assistent und Kontoanlage (BLZ und Kontonummer aus der eingegebenen IBAN) sowie der Umsatzabruf
   von DAB BNP Paribas und Santander (Gegenkonto). Die Hilfsklasse `utils/IbanTeile` liefert die Teile
@@ -298,9 +301,10 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   Deutschland, Österreich, die Schweiz u. a. gleiche Ergebnisse, für Länder mit Filialnummer (z. B.
   FR, IT, ES, GB) trennt iban-commons Bank, Filiale und Konto richtig, wo OBanToo sich verzählte.
   Das Plugin liefert iban-commons (Apache 2.0, ca. 0,2 MB) selbst mit, Regel `mitgeliefert` in
-  `bibliotheken-pruefung.txt`: Sobald eine Hibiscus-Version es ebenfalls enthält, meldet die
-  Prüfung das als Hinweis (in GitHub Actions als Warnung). Dann kann es entfallen, sobald diese
-  Version die Mindestversion ist (`pom.xml` auf `provided`, Regel auf `basis`).
+  `bibliotheken-pruefung.txt`. Hibiscus 2.14.0 enthält iban-commons 1.8.14 (dieselbe Version) selbst;
+  die Prüfung meldet das als Hinweis (in GitHub Actions als Warnung), unter 2.14 wird die Kopie aus
+  Hibiscus verwendet. Weil Hibiscus 2.12.x es noch nicht mitbringt, bleibt es im Plugin, bis die
+  Mindestversion Hibiscus 2.14 ist (dann `pom.xml` auf `provided`, Regel auf `basis`).
 
 **Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
 * Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas
@@ -357,6 +361,9 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 * **Getestet (15.12.2026):** Umsatzabruf PayPal (NVP-API über HtmlUnit, ohne Browser) – fehlerfrei,
   auch nachdem alle Add-ons `hibiscus.scripting.*` deinstalliert waren (HtmlUnit kommt aus `lib/`).
   Ein weiteres Update derselben Version 1.0.0 über „Manuell aktualisieren…“ hat funktioniert.
+* **Getestet (16.12.2026, Jameica 2.14.0 / Hibiscus 2.14.0 / Java 21):** 1.0.8 startet nach dem
+  Update von Jameica und Hibiscus ohne Fehler; Umsatzabruf PayPal fehlerfrei. Build, Unit-Tests und
+  Bibliotheksprüfung laufen auch lokal gegen 2.14.0. Browser-Institute unter 2.14 noch ungetestet.
 * **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
   „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
   **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
