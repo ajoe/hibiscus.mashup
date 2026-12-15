@@ -224,7 +224,7 @@ public final class ZipFileUtils {
          }
 
          archiveStream.close();
-      } catch (IOException | ArchiveException e) {
+      } catch (IOException e) { // Fork 1.0.7: ArchiveException ist ab commons-compress 1.28 eine IOException
          throw new IOException(e);
       }
    }

@@ -21,7 +21,7 @@
 
 	<!-- Finance.Websync, Selenium, HtmlUnit und POI sind in diesem Plugin enthalten (lib/).
 	     Die früheren Add-ons hibiscus.scripting.* werden nicht mehr benötigt. -->
-	<requires jameica="2.8.6+">
+	<requires jameica="2.12.0+">
 		<import plugin="hibiscus" version="2.10.7+" required="true" />
 	</requires>
 

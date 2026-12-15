@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.6) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.7) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.6.zip` unter
+**Download:** `hibiscus.mashup-1.0.7.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -58,7 +58,7 @@ Unterschiede von Hand in den umgebauten Fork-Code übertragen (Markierung `// Fo
 
 ## Bauen
 
-Voraussetzungen: JDK 11 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
+Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
 
 Jameica, Hibiscus und Obantoo liegen nicht in Maven Central und werden zum Kompilieren aus der
 lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
@@ -68,15 +68,15 @@ lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
 ```
 
-Ergebnis: `target/hibiscus.mashup-1.0.6.zip`
+Ergebnis: `target/hibiscus.mashup-1.0.7.zip`
 
 ```
 hibiscus.mashup/
 ├── plugin.xml
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
-├── lib/                       ← alle Bibliotheken: Selenium 4.31 (inkl. Selenium Manager),
-│                                 HtmlUnit 4.4, Apache POI 5.3, commons-lang3/-text/-io/
-│                                 -compress, json, jsoup, opencsv u. a. (ca. 60 JARs)
+├── lib/                       ← alle Bibliotheken: Selenium 4.55 (inkl. Selenium Manager),
+│                                 HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
+│                                 -compress, json, jsoup, opencsv u. a. (ca. 55 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
 ├── img/                       ← Icons und Institutslogos beider Plugins
@@ -111,7 +111,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.6.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.7.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -146,16 +146,17 @@ Zusätzliche Plugins sind **nicht** mehr nötig.
 
 | Komponente | nötig? | wofür |
 |---|---|---|
-| Jameica ≥ 2.8.6 mit Java ≥ 11 | **ja** | Plattform |
+| Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 und POI 6 brauchen Java 17, Jameica selbst seit 2.12) |
 | Hibiscus ≥ 2.10.7 | **ja** | Konten, Umsätze; liefert auch PDFBox und Guava 31.1 mit (Guava erst ab 2.10.7) |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
 | Suresse Direkt Bank | – | braucht keinen Browser (JSON-API) |
 
-Die alten Add-ons `hibiscus.scripting.*` dürfen installiert bleiben: Sie enthalten dieselben
-Bibliotheksversionen wie dieses Plugin. Wer keine eigenen Hibiscus-Scripting-Skripte mehr nutzt,
-kann sie unter *Datei → Einstellungen → Plugins* deinstallieren.
+Die alten Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten ab 1.0.7
+deinstalliert werden (*Datei → Einstellungen → Plugins*): Sie enthalten ältere Versionen derselben
+Bibliotheken, die im gemeinsamen Jameica-Classloader sonst vor denen dieses Plugins gefunden werden
+können. Bis 1.0.6 waren die Versionen identisch.
 
 ### Browser und Treiber
 
@@ -213,18 +214,25 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   `ImageUtils`, alte Postbank-Seite `*_oldSite`, ungenutzte `InstitutOptions_*`).
 
 **Stufe 2 – Bibliotheken und Browser**
-* Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (gleiche
-  Versionen wie in den bisherigen Add-ons, damit es im gemeinsamen Jameica-Classloader keine
-  Konflikte gibt).
+* Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (bis 1.0.6
+  gleiche Versionen wie in den bisherigen Add-ons; ab 1.0.7 neuere, siehe unten).
+* Ab 1.0.7 auf aktuelle Versionen angehoben (Stand 15.12.2026): Selenium 4.31 → 4.55,
+  HtmlUnit 4.4 → 5.9, POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress/-validator,
+  json, jsoup, opencsv, word-wrap, guava-mini. Dafür ist jetzt Java 17 nötig (HtmlUnit 5, POI 6).
+  Einzige Codeänderung: In `ZipFileUtils` ist `ArchiveException` ab commons-compress 1.28 eine
+  `IOException`. `commons-exec`, `commons-net` und Brotli werden nicht mehr gebraucht; neu sind
+  JetBrains-`annotations` (von Selenium).
 * Ab 1.0.3 nicht mehr enthalten, weil nicht benötigt: Byte Buddy (nur für Seleniums `Augmenter`
   und `WebDriverDecorator`; der Netzwerk-Mitschnitt nutzt `HasCdp` direkt) und `commons-math3`
   (nur für die Formelberechnung in POI; das Plugin liest nur Zellwerte). Ausschlüsse in `pom.xml`.
 * Ab 1.0.6 aus der Basis genommen statt mitgeliefert: Guava (Hibiscus, `guava-31.1-jre`, samt
   `failureaccess`) und `commons-logging` (Jameica, 1.2). Alle Jars landen in **einem** gemeinsamen
   Classloader in der Reihenfolge Jameica → Hibiscus → Plugin, die erste gefundene Klasse gewinnt.
-  Die eigenen Kopien wurden deshalb schon vorher größtenteils verdeckt. Selenium braucht aus Guava
-  nur `Function` (Basis von `ExpectedCondition`) und `Joiner`, beide gibt es in 31.1. Entfallen sind
-  auch Guavas Begleit-Jars und `jspecify` (nur Annotationen). In `pom.xml` als `provided`.
+  Die eigenen Kopien wurden deshalb schon vorher größtenteils verdeckt. Selenium 4.31 brauchte aus
+  Guava nur `Function` und `Joiner`, Selenium 4.55 (ab 1.0.7) nur noch `MediaType.OCTET_STREAM`;
+  alles gibt es in 31.1. Entfallen sind auch Guavas Begleit-Jars. In `pom.xml` als `provided`.
+  `jspecify` war in 1.0.6 ebenfalls ausgeschlossen, ist ab 1.0.7 aber wieder enthalten, weil
+  `selenium-json` 4.55 die Annotation `@Nullable` zur Laufzeit abfragt.
 * Nicht aus der Basis nutzbar: Hibiscus' `httpclient5` (HtmlUnit braucht – auch in der neuesten
   Version 5.9 – `httpclient` 4.5 im Paket `org.apache.http`, fest verbaut in `WebClient`, `Cookie`,
   `XMLHttpRequest`), Jameicas Rhino (HtmlUnit nutzt den eigenen Fork `htmlunit-core-js`),
@@ -281,6 +289,11 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   Lokal getestet mit genau diesen Jars statt der eigenen: HtmlUnit-Abruf, Selenium mit headless
   Chrome, `WebDriverWait`/`ExpectedConditions` samt `and`/`or` (nutzen Guavas `Function` und `Joiner`).
   Falls Hibiscus Guava einmal nicht mehr mitliefert, muss es wieder ins Plugin.
+* **Neue Bibliotheksversionen (1.0.7):** Kompiliert ohne Codeänderung außer `ZipFileUtils`. Lokal
+  getestet mit Guava/commons-logging aus der Basis: HtmlUnit-Abruf, Selenium 4.55 mit headless Chrome,
+  `WebDriverWait`/`ExpectedConditions`. **In Jameica getestet (15.12.2026, Jameica 2.12.0 / Java 21):**
+  Update 1.0.6 → 1.0.7, Java-Prüfung (min. 17), PayPal-Abruf über HtmlUnit 5.9 – fehlerfrei. **Ungetestet:** Bankseiten der Browser-Institute mit
+  Selenium 4.55 und HtmlUnit 5.9, Excel-Import über POI 6 (Bank of Scotland, Barclays-Kreditkarte).
 * **N26 (1.0.4):** Englische Buchungstypen werden übersetzt (`Presentment` → Kartenzahlung,
   `Direct Debit` → Lastschrift, `Credit/Debit Transfer` → Gutschrift bzw. Überweisung). Vorher stand
   bei Kartenzahlungen „Presentment“ in Art und Verwendungszweck. Weil Hibiscus doppelte Umsätze über

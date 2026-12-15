@@ -46,7 +46,7 @@ public class MashupSettings {
    }
 
    public static String getJavaMinVer() {
-      return "11.0.1";
+      return "17.0.0"; // Fork 1.0.7: HtmlUnit 5 und POI 6 brauchen Java 17
    }
 
    public static String getWorkPath() {

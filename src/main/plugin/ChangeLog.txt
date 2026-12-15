@@ -1,6 +1,12 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.7 (Fork hibiscus.mashup-finance.websync)
+  - Bibliotheken auf aktuelle Versionen angehoben: Selenium 4.55.0, HtmlUnit 5.9.0, Apache POI 6.0.1, commons-lang3 3.22.0, commons-text 1.15.0, commons-codec 1.23.0, commons-io 2.22.0, commons-compress 1.28.0, commons-validator 1.11.0, json 20261213, jsoup 1.24.1, opencsv 5.12.0
+  - Benötigt jetzt Java 17 und Jameica 2.12.0 oder neuer (HtmlUnit 5 und POI 6 setzen Java 17 voraus, Jameica selbst seit 2.12)
+  - Die Add-ons hibiscus.scripting.selenium, .htmlunit und .poi sollten deinstalliert werden, da sie ältere Versionen derselben Bibliotheken enthalten
+  - Plugin-ZIP 48 MB (vorher 42 MB), vor allem wegen des größeren Selenium Managers
+
 1.0.6 (Fork hibiscus.mashup-finance.websync)
   - Plugin-ZIP von 45 auf 42 MB verkleinert: Guava kommt jetzt aus Hibiscus (31.1), commons-logging aus Jameica (1.2), statt doppelt mitgeliefert zu werden; Guavas Begleitbibliotheken und jspecify (nur Annotationen) entfallen
   - Bisher lagen Guava 31.1 (Hibiscus) und 33.4 (Plugin) gemischt im gemeinsamen Classloader; jetzt gibt es nur noch eine Version
