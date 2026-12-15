@@ -46,4 +46,9 @@
 		<service name="mashup_db" depends="" autostart="true" class="de.derrichter.hibiscus.mashup.rmi.MashupDBService" />
 	</services>
 
+	<!-- Reiter "Mashup" in Datei -> Einstellungen (Browser sichtbar starten, Issue #6) -->
+	<extensions>
+		<extension extends="de.willuhn.jameica.gui.internal.views.Settings" class="de.derrichter.hibiscus.mashup.gui.ext.EinstellungenExtension" />
+	</extensions>
+
 </plugin>

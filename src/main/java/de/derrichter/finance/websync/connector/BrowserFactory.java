@@ -100,6 +100,19 @@ public final class BrowserFactory {
    }
 
    /**
+    * Ob der Browser zur Fehlersuche sichtbar (ohne {@code --headless}) gestartet wird. Gilt für alle Konten;
+    * einstellbar unter Datei → Einstellungen → Mashup (Issue #6).
+    */
+   public static boolean isVisible() {
+      return SETTINGS.getBoolean("visible", false);
+   }
+
+   /** Speichert, ob der Browser sichtbar gestartet wird (siehe {@link #isVisible()}). */
+   public static void setVisible(boolean visible) {
+      SETTINGS.setAttribute("visible", visible);
+   }
+
+   /**
     * Beendet einen eventuell noch laufenden Browser und startet einen neuen.
     *
     * @return der gestartete Browser
@@ -108,6 +121,12 @@ public final class BrowserFactory {
    public static synchronized WebDriver start(BrowserOptions options) throws Exception {
       quitCurrent();
       prepareDownloadDir();
+      if (options.isHeadless() && isVisible()) {
+         options.headless(false);
+         Logger.info(LOG_PREFIX + "Einstellung \"Browser sichtbar starten\" ist aktiv: Abruf läuft mit sichtbarem Browserfenster");
+         WebProgressMonitor.log("Browser wird sichtbar gestartet (Einstellung zur Fehlersuche, Datei -> Einstellungen -> Mashup)");
+      }
+
       Logger.info(LOG_PREFIX + "Browser wird vorbereitet: " + options);
 
       Browser wanted = configuredBrowser();

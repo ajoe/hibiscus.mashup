@@ -1,0 +1,93 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork: Reiter "Mashup" in Jameicas Einstellungen (Datei -> Einstellungen) mit dem Schalter,
+ * den Browser beim Abruf sichtbar zu starten (Issue #6). Nutzung, Veränderung und Weitergabe nur
+ * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.hibiscus.mashup.gui.ext;
+
+import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.willuhn.jameica.gui.extension.Extendable;
+import de.willuhn.jameica.gui.extension.Extension;
+import de.willuhn.jameica.gui.input.CheckboxInput;
+import de.willuhn.jameica.gui.internal.views.Settings;
+import de.willuhn.jameica.gui.util.TabGroup;
+import de.willuhn.jameica.messaging.Message;
+import de.willuhn.jameica.messaging.MessageConsumer;
+import de.willuhn.jameica.messaging.SettingsChangedMessage;
+import de.willuhn.jameica.messaging.SettingsRestoredMessage;
+import de.willuhn.jameica.system.Application;
+import de.willuhn.logging.Logger;
+
+/**
+ * Ergänzt Jameicas Einstellungen um den Reiter "Mashup".
+ *
+ * <p>Gespeichert wird mit dem Knopf "Speichern" der Einstellungen: Jameica verschickt dann synchron eine
+ * {@link SettingsChangedMessage}, "Zurücksetzen" eine {@link SettingsRestoredMessage}. Registriert in
+ * {@code plugin.xml} unter {@code <extensions>}.
+ */
+public class EinstellungenExtension implements Extension {
+   private static final String LOG_PREFIX = "[Mashup:Einstellungen] ";
+
+   @Override
+   public void extend(Extendable extendable) {
+      if (!(extendable instanceof Settings)) {
+         return;
+      }
+
+      try {
+         TabGroup tab = new TabGroup(((Settings)extendable).getTabFolder(), "Mashup");
+         tab.addHeadline("Browser beim Abruf");
+
+         CheckboxInput visible = new CheckboxInput(BrowserFactory.isVisible());
+         tab.addCheckbox(visible, "Browser sichtbar starten (zur Fehlersuche)");
+         tab.addText(
+            "Gilt für alle Konten. Statt unsichtbar im Hintergrund öffnet sich beim Abruf ein Browserfenster. "
+               + "So lässt sich sehen, woran ein Abruf scheitert, und bei Bedarf eingreifen, etwa bei einer "
+               + "Anti-Roboter-Prüfung oder einer unbekannten Zwischenseite der Bank. Das Fenster schließt sich "
+               + "nach dem Abruf wieder.",
+            true
+         );
+
+         MessageConsumer consumer = new SpeichernConsumer(visible);
+         Application.getMessagingFactory().registerMessageConsumer(consumer);
+         tab.getComposite().addDisposeListener(e -> Application.getMessagingFactory().unRegisterMessageConsumer(consumer));
+      } catch (Exception e) {
+         Logger.error(LOG_PREFIX + "Reiter Mashup konnte nicht angezeigt werden", e);
+      }
+   }
+
+   /** Übernimmt die Werte des Reiters, wenn die Einstellungen gespeichert oder zurückgesetzt werden. */
+   private static final class SpeichernConsumer implements MessageConsumer {
+      private final CheckboxInput visible;
+
+      private SpeichernConsumer(CheckboxInput visible) {
+         this.visible = visible;
+      }
+
+      @Override
+      public Class[] getExpectedMessageTypes() {
+         return new Class[]{SettingsChangedMessage.class, SettingsRestoredMessage.class};
+      }
+
+      @Override
+      public void handleMessage(Message message) throws Exception {
+         if (message instanceof SettingsRestoredMessage) {
+            this.visible.setValue(Boolean.FALSE);
+         }
+
+         boolean value = Boolean.TRUE.equals(this.visible.getValue());
+         BrowserFactory.setVisible(value);
+         Logger.info(LOG_PREFIX + "Browser sichtbar starten: " + value);
+      }
+
+      @Override
+      public boolean autoRegister() {
+         return false;
+      }
+   }
+}
