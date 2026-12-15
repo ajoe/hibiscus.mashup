@@ -284,7 +284,8 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   und Felder, die das Plugin in Jameica/Hibiscus aufruft, die es dort nicht gibt. Dabei fiel auf,
   dass PDFBox erst ab Hibiscus 2.10.21 mitgeliefert wird. Die Mindestversion ist jetzt Hibiscus 2.12.0:
   Das ist die zu Jameica 2.12 gehörende Hibiscus-Linie; ältere 2.10.x auf Jameica 2.12 sind ungetestet.
-* GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete;
+* GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete und gegen
+  die Mindestversion (Jameica 2.12.0, Hibiscus 2.12.1);
   Dependabot meldet neue Bibliotheksversionen; Issue-Vorlagen für Fehler und Erfolgsmeldungen.
 * Sechs veraltete Bibliotheksaufrufe ersetzt (`FileSysUtils`, `ZipFileUtils`, `// Fork 1.0.8`).
 * Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
@@ -302,7 +303,7 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   FR, IT, ES, GB) trennt iban-commons Bank, Filiale und Konto richtig, wo OBanToo sich verzählte.
   Das Plugin liefert iban-commons (Apache 2.0, ca. 0,2 MB) selbst mit, Regel `mitgeliefert` in
   `bibliotheken-pruefung.txt`. Hibiscus 2.14.0 enthält iban-commons 1.8.14 (dieselbe Version) selbst;
-  die Prüfung meldet das als Hinweis (in GitHub Actions als Warnung), unter 2.14 wird die Kopie aus
+  die Prüfung meldet das als Hinweis (in GitHub Actions als Warnung), mit Hibiscus 2.14 wird die Kopie aus
   Hibiscus verwendet. Weil Hibiscus 2.12.x es noch nicht mitbringt, bleibt es im Plugin, bis die
   Mindestversion Hibiscus 2.14 ist (dann `pom.xml` auf `provided`, Regel auf `basis`).
 

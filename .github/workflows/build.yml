@@ -1,9 +1,14 @@
 # Fork 1.0.8: Build bei jedem Push und Pull Request.
 #
-# Jameica und Hibiscus gibt es nicht in Maven Central. Der Build lädt deshalb die aktuellen
-# offiziellen Pakete von willuhn.de, prüft deren SHA-256 und baut dagegen:
+# Jameica und Hibiscus gibt es nicht in Maven Central. Der Build lädt deshalb die offiziellen
+# Pakete von willuhn.de, prüft deren SHA-256 und baut dagegen:
 #   mvn verify = Kompilieren, Unit-Tests, Plugin-ZIP, Bibliotheksprüfung
-# Das fertige ZIP steht danach als Artefakt am Workflow-Lauf (kein Release).
+# Zwei Läufe:
+#   aktuell        – die aktuelle Version von der Download-Seite (fällt bei neuen Versionen früh auf)
+#   mindestversion – die älteste unterstützte Basis laut plugin.xml (Jameica 2.12.0, Hibiscus 2.12.x).
+#                    Hibiscus 2.12.0 bietet willuhn.de nicht mehr an, ältestes Paket ist 2.12.1.
+#                    Bei einer neuen Mindestversion in plugin.xml hier mit anpassen.
+# Das fertige ZIP (aus dem Lauf „aktuell“) steht danach als Artefakt am Workflow-Lauf (kein Release).
 name: Build
 
 on:
@@ -17,7 +22,18 @@ permissions:
 
 jobs:
   build:
+    name: Build (${{ matrix.basis }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - basis: aktuell
+            jameica: ''
+            hibiscus: ''
+          - basis: mindestversion
+            jameica: jameica/releases/2.12/jameica/jameica-win64-2.12.0.zip
+            hibiscus: hibiscus/releases/2.12/hibiscus-2.12.1.zip
     steps:
       - uses: actions/checkout@v7
 
@@ -27,24 +43,33 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Jameica und Hibiscus laden (aktuelle Version von willuhn.de, mit SHA-256-Prüfung)
+      - name: Jameica und Hibiscus laden (${{ matrix.basis }}, von willuhn.de, mit SHA-256-Prüfung)
         shell: bash
+        env:
+          JAMEICA_PFAD: ${{ matrix.jameica }}
+          HIBISCUS_PFAD: ${{ matrix.hibiscus }}
         run: |
           set -euo pipefail
           BASE=https://www.willuhn.de/products
           mkdir -p "$RUNNER_TEMP/basis"
           cd "$RUNNER_TEMP/basis"
 
-          # Dateinamen der aktuellen Version aus den Download-Seiten lesen
-          JAMEICA=$(curl -fsSL "$BASE/jameica/download.php" | grep -oE 'jameica-win64-[0-9.]+\.zip' | head -1)
-          HIBISCUS=$(curl -fsSL "$BASE/hibiscus/download.php" | grep -oE 'hibiscus-[0-9.]+\.zip' | head -1)
+          if [ -z "$JAMEICA_PFAD" ]; then
+            # aktuelle Version: Dateinamen aus den Download-Seiten lesen
+            J=$(curl -fsSL "$BASE/jameica/download.php" | grep -oE 'jameica-win64-[0-9.]+\.zip' | head -1)
+            H=$(curl -fsSL "$BASE/hibiscus/download.php" | grep -oE 'hibiscus-[0-9.]+\.zip' | head -1)
+            JAMEICA_PFAD="jameica/releases/current/jameica/$J"
+            HIBISCUS_PFAD="hibiscus/releases/current/$H"
+          fi
+          JAMEICA=$(basename "$JAMEICA_PFAD")
+          HIBISCUS=$(basename "$HIBISCUS_PFAD")
           echo "Jameica:  $JAMEICA"
           echo "Hibiscus: $HIBISCUS"
 
-          curl -fsSL -o "$JAMEICA"         "$BASE/jameica/releases/current/jameica/$JAMEICA"
-          curl -fsSL -o "$JAMEICA.SHA-256" "$BASE/jameica/releases/current/jameica/$JAMEICA.SHA-256"
-          curl -fsSL -o "$HIBISCUS"         "$BASE/hibiscus/releases/current/$HIBISCUS"
-          curl -fsSL -o "$HIBISCUS.SHA-256" "$BASE/hibiscus/releases/current/$HIBISCUS.SHA-256"
+          curl -fsSL -o "$JAMEICA"          "$BASE/$JAMEICA_PFAD"
+          curl -fsSL -o "$JAMEICA.SHA-256"  "$BASE/$JAMEICA_PFAD.SHA-256"
+          curl -fsSL -o "$HIBISCUS"         "$BASE/$HIBISCUS_PFAD"
+          curl -fsSL -o "$HIBISCUS.SHA-256" "$BASE/$HIBISCUS_PFAD.SHA-256"
           # Prüfsummendateien haben das Format "<hash> *<datei>"
           sed -i 's/ \*/  /' "$JAMEICA.SHA-256" "$HIBISCUS.SHA-256"
           sha256sum -c "$JAMEICA.SHA-256" "$HIBISCUS.SHA-256"
@@ -54,7 +79,7 @@ jobs:
           echo "JAMEICA_HOME=$RUNNER_TEMP/basis/jameica" >> "$GITHUB_ENV"
           echo "HIBISCUS_HOME=$RUNNER_TEMP/basis/hibiscus" >> "$GITHUB_ENV"
           {
-            echo "### Gebaut gegen"
+            echo "### Gebaut gegen (${{ matrix.basis }})"
             echo "- $JAMEICA"
             echo "- $HIBISCUS"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -63,6 +88,7 @@ jobs:
         run: mvn -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
 
       - name: Plugin-ZIP als Artefakt
+        if: matrix.basis == 'aktuell'
         uses: actions/upload-artifact@v7
         with:
           name: hibiscus.mashup-zip
@@ -73,6 +99,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: surefire-reports
+          name: surefire-reports-${{ matrix.basis }}
           path: target/surefire-reports/
           if-no-files-found: ignore

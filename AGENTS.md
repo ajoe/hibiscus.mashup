@@ -76,7 +76,9 @@ Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation 
 * Der Compiler zeigt veraltete Aufrufe (`-Xlint:deprecation`). Neue Warnungen beim Anheben einer
   Bibliothek beheben (mit `// Fork x.y.z` markieren) statt sie zu unterdrücken.
 * GitHub Actions (`.github/workflows/build.yml`) baut jeden Push und Pull Request gegen die
-  **aktuellen** offiziellen Pakete von willuhn.de (Jameica win64 und Hibiscus, mit SHA-256-Prüfung)
+  offiziellen Pakete von willuhn.de (Jameica win64 und Hibiscus, mit SHA-256-Prüfung), und zwar in
+  zwei Läufen: gegen die **aktuelle** Version und gegen die **Mindestversion** (Jameica 2.12.0,
+  Hibiscus 2.12.1 – 2.12.0 gibt es nicht mehr). Bei neuer Mindestversion die Matrix in `build.yml` anpassen
   und hängt das ZIP als Artefakt an den Lauf.
   So fallen neue Basisversionen früh auf (Beispiel: Hibiscus 2.14 ergänzte `getIdentifier()` in
   `Configuration`). Methoden, die erst eine neuere Basis verlangt, **ohne `@Override`** ergänzen,

@@ -277,7 +277,7 @@
     </dependency>
     <!-- Fork 1.0.8: IBAN zerlegen (Land, BLZ, Kontonummer) statt OBanToo, das Hibiscus seit 2.14.0 durch
          iban-commons ersetzt hat (Issue #14). Hibiscus 2.14.0 liefert iban-commons 1.8.14 selbst mit, 2.12.x
-         noch nicht. Deshalb bleibt es im Plugin, solange die Mindestversion Hibiscus 2.12 ist (unter 2.14 gewinnt
+         noch nicht. Deshalb bleibt es im Plugin, solange die Mindestversion Hibiscus 2.12 ist (mit Hibiscus 2.14 gewinnt
          die Kopie aus Hibiscus); erst mit Mindestversion 2.14 auf <scope>provided</scope> umstellen. -->
     <dependency>
       <groupId>de.speedbanking</groupId>
