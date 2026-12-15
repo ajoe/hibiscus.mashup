@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.5) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.6) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.5.zip` unter
+**Download:** `hibiscus.mashup-1.0.6.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -68,7 +68,7 @@ lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
 ```
 
-Ergebnis: `target/hibiscus.mashup-1.0.5.zip`
+Ergebnis: `target/hibiscus.mashup-1.0.6.zip`
 
 ```
 hibiscus.mashup/
@@ -111,7 +111,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.5.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.6.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -141,12 +141,13 @@ zweiten Neustart. Das geht erst **nach** dem Installieren des neuen Mashup, weil
 
 ## Voraussetzungen für den Bank-Abruf
 
-Alle Java-Bibliotheken sind im Plugin enthalten. Zusätzliche Plugins sind **nicht** mehr nötig.
+Alle Java-Bibliotheken sind im Plugin enthalten oder kommen aus Jameica bzw. Hibiscus.
+Zusätzliche Plugins sind **nicht** mehr nötig.
 
 | Komponente | nötig? | wofür |
 |---|---|---|
 | Jameica ≥ 2.8.6 mit Java ≥ 11 | **ja** | Plattform |
-| Hibiscus ≥ 2.8.24 | **ja** | Konten, Umsätze; liefert auch PDFBox mit |
+| Hibiscus ≥ 2.10.7 | **ja** | Konten, Umsätze; liefert auch PDFBox und Guava 31.1 mit (Guava erst ab 2.10.7) |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
@@ -218,6 +219,16 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Ab 1.0.3 nicht mehr enthalten, weil nicht benötigt: Byte Buddy (nur für Seleniums `Augmenter`
   und `WebDriverDecorator`; der Netzwerk-Mitschnitt nutzt `HasCdp` direkt) und `commons-math3`
   (nur für die Formelberechnung in POI; das Plugin liest nur Zellwerte). Ausschlüsse in `pom.xml`.
+* Ab 1.0.6 aus der Basis genommen statt mitgeliefert: Guava (Hibiscus, `guava-31.1-jre`, samt
+  `failureaccess`) und `commons-logging` (Jameica, 1.2). Alle Jars landen in **einem** gemeinsamen
+  Classloader in der Reihenfolge Jameica → Hibiscus → Plugin, die erste gefundene Klasse gewinnt.
+  Die eigenen Kopien wurden deshalb schon vorher größtenteils verdeckt. Selenium braucht aus Guava
+  nur `Function` (Basis von `ExpectedCondition`) und `Joiner`, beide gibt es in 31.1. Entfallen sind
+  auch Guavas Begleit-Jars und `jspecify` (nur Annotationen). In `pom.xml` als `provided`.
+* Nicht aus der Basis nutzbar: Hibiscus' `httpclient5` (HtmlUnit braucht – auch in der neuesten
+  Version 5.9 – `httpclient` 4.5 im Paket `org.apache.http`, fest verbaut in `WebClient`, `Cookie`,
+  `XMLHttpRequest`), Jameicas Rhino (HtmlUnit nutzt den eigenen Fork `htmlunit-core-js`),
+  `commons-lang` 2 und `commons-collections` 3 (andere Pakete als lang3/collections4).
 * Neu: `connector/BrowserFactory` + `BrowserOptions` – ein einziger Startpunkt für alle
   26 Sammler/Überweisungen (vorher je ein eigener Block mit Gecko-/Chrome-/Proxy-Varianten).
   Chrome oder Edge, Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
@@ -266,6 +277,10 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   Barclays Tagesgeld sowie die allgemeinen Selenium-Verbesserungen sind aus den Nightlies übernommen,
   aber **ungetestet** (kein Zugang). Nicht übernommen: Firefox für DKB-VISA (Firefox ist im Fork
   entfernt), BrowserUp 3 bei Santander (dort CDP), archivierte Institute.
+* **Bibliotheken aus der Basis (1.0.6):** Guava aus Hibiscus und commons-logging aus Jameica.
+  Lokal getestet mit genau diesen Jars statt der eigenen: HtmlUnit-Abruf, Selenium mit headless
+  Chrome, `WebDriverWait`/`ExpectedConditions` samt `and`/`or` (nutzen Guavas `Function` und `Joiner`).
+  Falls Hibiscus Guava einmal nicht mehr mitliefert, muss es wieder ins Plugin.
 * **N26 (1.0.4):** Englische Buchungstypen werden übersetzt (`Presentment` → Kartenzahlung,
   `Direct Debit` → Lastschrift, `Credit/Debit Transfer` → Gutschrift bzw. Überweisung). Vorher stand
   bei Kartenzahlungen „Presentment“ in Art und Verwendungszweck. Weil Hibiscus doppelte Umsätze über

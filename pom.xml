@@ -22,7 +22,7 @@
 
   <groupId>de.derrichter.hibiscus</groupId>
   <artifactId>hibiscus.mashup</artifactId>
-  <version>1.0.5</version>
+  <version>1.0.6</version>
   <packaging>jar</packaging>
 
   <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
@@ -130,6 +130,28 @@
       <version>1.3.2</version>
       <scope>provided</scope>
     </dependency>
+    <!-- Fork 1.0.6: Guava liefert Hibiscus ab 2.10.7 mit (lib/guava-31.1-jre.jar, failureaccess-1.0.1.jar).
+         Selenium braucht daraus nur Joiner und Function. Die Begleitbibliotheken sind reine Annotationen. -->
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>31.1-jre</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- Fork 1.0.6: commons-logging liefert Jameica mit (lib/jakarta_commons/commons-logging-1.2.jar).
+         HtmlUnit und der Apache-HttpClient brauchen daraus nur Log und LogFactory. -->
+    <dependency>
+      <groupId>commons-logging</groupId>
+      <artifactId>commons-logging</artifactId>
+      <version>1.2</version>
+      <scope>provided</scope>
+    </dependency>
 
     <!-- ============ Im Plugin mitgelieferte Bibliotheken (landen samt Abhängigkeiten in lib/) ============
          Selenium, HtmlUnit und POI kamen bisher aus den Add-ons hibiscus.scripting.selenium,
@@ -139,6 +161,13 @@
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-api</artifactId>
       <version>${selenium.version}</version>
+      <exclusions>
+        <!-- Fork 1.0.6: reine Annotationen (@Nullable), zur Laufzeit nicht nötig -->
+        <exclusion>
+          <groupId>org.jspecify</groupId>
+          <artifactId>jspecify</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
@@ -149,6 +178,11 @@
         <exclusion>
           <groupId>net.bytebuddy</groupId>
           <artifactId>byte-buddy</artifactId>
+        </exclusion>
+        <!-- Fork 1.0.6: Guava kommt aus Hibiscus (lib/guava-31.1-jre.jar, siehe unten) -->
+        <exclusion>
+          <groupId>com.google.guava</groupId>
+          <artifactId>guava</artifactId>
         </exclusion>
       </exclusions>
     </dependency>
@@ -217,12 +251,6 @@
       <groupId>org.apache.httpcomponents</groupId>
       <artifactId>httpclient</artifactId>
       <version>4.5.14</version>
-    </dependency>
-    <!-- wie im Add-on hibiscus.scripting.htmlunit -->
-    <dependency>
-      <groupId>commons-logging</groupId>
-      <artifactId>commons-logging</artifactId>
-      <version>1.3.3</version>
     </dependency>
     <!-- commons-io und commons-compress auf die Versionen angehoben, die POI 5.3 voraussetzt -->
     <dependency>

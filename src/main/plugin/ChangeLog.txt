@@ -1,6 +1,11 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.6 (Fork hibiscus.mashup-finance.websync)
+  - Plugin-ZIP von 45 auf 42 MB verkleinert: Guava kommt jetzt aus Hibiscus (31.1), commons-logging aus Jameica (1.2), statt doppelt mitgeliefert zu werden; Guavas Begleitbibliotheken und jspecify (nur Annotationen) entfallen
+  - Bisher lagen Guava 31.1 (Hibiscus) und 33.4 (Plugin) gemischt im gemeinsamen Classloader; jetzt gibt es nur noch eine Version
+  - Benötigt Hibiscus 2.10.7 oder neuer (erste Version mit Guava 31.1)
+
 1.0.5 (Fork hibiscus.mashup-finance.websync)
   Änderungen aus den letzten Nightly-Versionen des Originals (Mashup 0.9.48-nightly, Websync 0.9.83-nigthly) übernommen:
   - DKB-VISA: neuer CSV-Eintrag im Export-Menü, angepasster Pfad der Ladeanimation, längere Wartezeiten
