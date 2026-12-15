@@ -3,10 +3,11 @@ Hibiscus Mashup (inkl. Finance.Websync)
 
 1.0.8 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
   - Neuer Menüpunkt Mashup -> "Projektseite auf GitHub" (https://github.com/ajoe/hibiscus.mashup/): Releases, Issues und Quelltext des Forks
-  - Benötigt Hibiscus 2.10.21 oder neuer (vorher 2.10.7): erst ab dieser Version liefert Hibiscus PDFBox mit, das die PDF-Auswertung einiger Institute braucht
+  - Benötigt Hibiscus 2.12.0 oder neuer (vorher 2.10.7): die zu Jameica 2.12 gehörende Hibiscus-Linie; PDFBox (für die PDF-Auswertung einiger Institute) liefert Hibiscus erst ab 2.10.21 mit
   - Kompatibel mit Hibiscus 2.14: der Web-Bankzugang (PinTanWebConfigImpl) implementiert die dort neue Methode getIdentifier() (sonst AbstractMethodError, wenn Hibiscus im Bankzugangs-Baum einen Fehler meldet; ließ sich gegen 2.14 nicht kompilieren)
   - Veraltete Bibliotheksaufrufe ersetzt (keine Verhaltensänderung): WildcardFileFilter-Builder in FileSysUtils, ZipFile-Builder und InputStream.transferTo in ZipFileUtils
   - Für Entwickler: Unit-Tests (Betrags- und Textfunktionen, Sortierung, Zip, N26-Buchungstypen, PayPal-Meldungen), Bibliotheksprüfung im Build (fehlende Klassen, Doppelungen und Methoden gegenüber Jameica/Hibiscus), Build auf GitHub Actions, Dependabot, Issue-Vorlagen, AGENTS.md mit Arbeitsregeln
+  - Advanzia, gebührenfrei, free und Advanzia-Tagesgeld: Anmeldung an die neue Login-Seite (id.advanzia.com) angepasst; kein Warten mehr auf den entfallenen Cookie-Banner, Auswahl "SMS-Versand" und neues Code-Feld (Issue #2, ungetestet mangels Konto)
   - DKB-Visa: vor dem Anmelden auf die automatische Anti-Roboter-Prüfung (Friendly Captcha) der DKB warten; vorher kam "Bitte verifiziere, dass du ein Mensch bist" (Issue #1, ungetestet mangels Konto)
 
 1.0.7 (Fork hibiscus.mashup-finance.websync)

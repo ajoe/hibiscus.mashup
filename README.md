@@ -150,7 +150,7 @@ Zusätzliche Plugins sind **nicht** mehr nötig.
 | Komponente | nötig? | wofür |
 |---|---|---|
 | Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 und POI 6 brauchen Java 17, Jameica selbst seit 2.12) |
-| Hibiscus ≥ 2.10.21 | **ja** | Konten, Umsätze; liefert auch Guava 31.1 (ab 2.10.7) und PDFBox 3.0 (ab 2.10.21) mit |
+| Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava 31.1 und PDFBox 3.0 mit. Getestet mit 2.12.4 (Nutzer) und 2.14.0 (CI) |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
@@ -279,8 +279,8 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Bibliotheksprüfung in `mvn verify` (`de.derrichter.build.BibliothekenPruefung`): meldet Klassen,
   die zur Laufzeit fehlen würden, Klassen, die doppelt in Plugin und Basis liegen, sowie Methoden
   und Felder, die das Plugin in Jameica/Hibiscus aufruft, die es dort nicht gibt. Dabei fiel auf,
-  dass PDFBox erst ab Hibiscus 2.10.21 mitgeliefert wird – die Mindestversion ist entsprechend
-  angehoben.
+  dass PDFBox erst ab Hibiscus 2.10.21 mitgeliefert wird. Die Mindestversion ist jetzt Hibiscus 2.12.0:
+  Das ist die zu Jameica 2.12 gehörende Hibiscus-Linie; ältere 2.10.x auf Jameica 2.12 sind ungetestet.
 * GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete;
   Dependabot meldet neue Bibliotheksversionen; Issue-Vorlagen für Fehler und Erfolgsmeldungen.
 * Sechs veraltete Bibliotheksaufrufe ersetzt (`FileSysUtils`, `ZipFileUtils`, `// Fork 1.0.8`).

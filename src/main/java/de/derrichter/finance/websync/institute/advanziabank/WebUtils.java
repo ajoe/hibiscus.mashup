@@ -17,6 +17,7 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
+import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
@@ -38,6 +39,80 @@ public class WebUtils {
    static final String LOADER_TEXT = "Anfrage wird bearbeitet";
    protected static final String[] xpathSearchString = new String[1];
    protected static final String[] xpathSearchStringExclusion = new String[1];
+
+   // Fork 1.0.8: neue Anmeldeseite id.advanzia.com / id.gebuhrenfrei.com / id.free.at / id.advanziakonto.com (Issue #2)
+   static final String NEU_FEHLER_PATH = "//*[@data-testid='loginerrormsg']";
+   static final String NEU_METHODEN_PATH = "//*[contains(@class,'LoginRoute--menu_item')]";
+   static final String NEU_METHODE_SMS_PATH = "(//*[contains(@class,'LoginRoute--menu_item')][contains(.,'SMS')])[1]";
+   static final String NEU_OTP_PATH = "//input[@id='otp-1' or @data-input-otp]";
+   static final String NEU_OTP_FALSCH_PATH = "//*[contains(text(),'Ungültiger Einmal-Passcode')]";
+   static final String NEU_OTP_GESPERRT_PATH = "//*[contains(text(),'maximale Anzahl von Versuchen')]";
+   static final String NEU_APP_PATH = "//*[contains(text(),'Gerät überprüfen, um sich sicher anzumelden')]";
+
+   // Fork 1.0.8: wartet nach dem Klick auf „Anmelden“, bis die neue Anmeldeseite den nächsten Schritt anzeigt
+   static void warteNachNeuerAnmeldung(WebDriver seleniumWebDriver, String bankArt) throws Exception {
+      String getLogMethod = "[warteNachNeuerAnmeldung] ";
+
+      try {
+         new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L))
+            .until(
+               ExpectedConditions.or(
+                  ExpectedConditions.not(ExpectedConditions.urlContains("://id.")),
+                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_FEHLER_PATH)),
+                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_METHODEN_PATH)),
+                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_OTP_PATH)),
+                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_APP_PATH)),
+                  ExpectedConditions.presenceOfElementLocated(By.xpath("//form[contains(@id,'device-list-form') or contains(@id,'otp-login')]"))
+               )
+            );
+      } catch (TimeoutException keinNaechsterSchritt) {
+         Logger.debug(getLogIdent(bankArt) + getLogMethod + "kein bekannter nächster Schritt nach 30 Sekunden, mache weiter ...");
+      }
+
+      List<WebElement> fehler = seleniumWebDriver.findElements(By.xpath(NEU_FEHLER_PATH));
+      if (!fehler.isEmpty() && !StringCharUtils.isNullOrEmptyOrNothing(fehler.get(0).getText())) {
+         throw new Exception("Fehlermeldung der " + getLongName(bankArt) + ": " + fehler.get(0).getText().trim());
+      }
+   }
+
+   // Fork 1.0.8: Auswahl der Login-Methode auf der neuen Anmeldeseite (SMS bevorzugt) bzw. Freigabe per App abwarten
+   static void waehleNeueLoginMethode(WebDriver seleniumWebDriver, String bankArt) throws Exception {
+      String getLogMethod = "[waehleNeueLoginMethode] ";
+      WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
+      if (!seleniumWebDriver.findElements(By.xpath(NEU_METHODEN_PATH)).isEmpty()) {
+         List<WebElement> sms = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_SMS_PATH));
+         if (sms.isEmpty()) {
+            throw new Exception(
+               "Die Bank bietet als Login-Methode keinen SMS-Versand an. Bitte melden Sie im Issue auf GitHub, welche Methoden angezeigt werden."
+            );
+         }
+
+         Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'SMS-Versand' ...");
+         sms.get(0).click();
+
+         try {
+            wait30.until(
+               ExpectedConditions.or(
+                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_OTP_PATH)),
+                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_FEHLER_PATH))
+               )
+            );
+         } catch (TimeoutException keinOtpFeld) {
+            throw new Exception("Nach der Auswahl 'SMS-Versand' wurde kein Eingabefeld für den Code angezeigt.");
+         }
+      }
+
+      if (!seleniumWebDriver.findElements(By.xpath(NEU_APP_PATH)).isEmpty()) {
+         Logger.info(getLogIdent(bankArt) + getLogMethod + "Warte auf Freigabe der Anmeldung in der App ...");
+         WebProgressMonitor.log("Bitte bestätigen Sie die Anmeldung in der App der Bank (max. 3 Minuten) ...");
+
+         try {
+            new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(180L)).until(ExpectedConditions.not(ExpectedConditions.urlContains("://id.")));
+         } catch (TimeoutException keineFreigabe) {
+            throw new Exception("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.");
+         }
+      }
+   }
 
    protected static void setSerchStrings() {
       xpathSearchString[0] = ".//div[contains(@class,'alert-content') and not(ancestor::div[contains(@style,'display:none')]) and not(ancestor::div[@hidden]) and not(ancestor::div[contains(@style,'display: none')])]";
@@ -155,9 +230,10 @@ public class WebUtils {
       WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1L));
       String getLogMethod = "[checkForMTAN] ";
       String tanArt = "mobileTAN";
-      String detectTANformPath = "//form[contains(@id,'otp-login')]";
+      // Fork 1.0.8: zusätzlich das Code-Feld der neuen Anmeldeseite (Issue #2)
+      String detectTANformPath = "//form[contains(@id,'otp-login')] | //input[@id='otp-1' or @data-input-otp]";
       String secTextPath = "//label[contains(@class,'otp-info')]";
-      String tanInputPath = "//input[contains(@id,'otp-input-1')]";
+      String tanInputPath = "//input[contains(@id,'otp-input-1')] | //input[@id='otp-1' or @data-input-otp]";
       String submitTanPath = "//button[contains(@id,'login')]";
       boolean isSelfException = false;
 
@@ -170,7 +246,12 @@ public class WebUtils {
             Logger.debug("[WebSync:Advanzia] " + getLogMethod + "tanForm: " + tanForm);
             Logger.info("[WebSync:Advanzia] " + getLogMethod + tanArt + " ist als Verfahren gesetzt ... Beginne Abfrage ...");
             WebProgressMonitor.log(tanArt + " ist als Verfahren gesetzt ... Beginne Abfrage ...");
-            String secText = seleniumWebDriver.findElement(By.xpath(secTextPath)).getText().trim();
+            // Fork 1.0.8: Die neue Anmeldeseite hat kein otp-info-Label
+            List<WebElement> secLabel = seleniumWebDriver.findElements(By.xpath(secTextPath));
+            boolean neueSeite = secLabel.isEmpty();
+            String secText = neueSeite
+               ? "Bitte geben Sie das Einmalpasswort ein, das per SMS an Ihre registrierte Mobilfunknummer gesendet wurde."
+               : secLabel.get(0).getText().trim();
             Logger.debug("[WebSync:Advanzia] " + getLogMethod + "secText: " + secText);
             boolean retryInput = false;
 
@@ -198,7 +279,27 @@ public class WebUtils {
                   seleniumWebDriver, "//div[@id='loader' and not(contains(@style,'display: none;'))]", "Anfrage wird bearbeitet", true
                );
 
-               try {
+               // Fork 1.0.8: Die neue Anmeldeseite sendet den Code nach der 6. Ziffer selbst ab, es gibt keinen Knopf
+               if (neueSeite) {
+                  try {
+                     new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L))
+                        .until(
+                           ExpectedConditions.or(
+                              ExpectedConditions.not(ExpectedConditions.urlContains("://id.")),
+                              ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_OTP_FALSCH_PATH)),
+                              ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_OTP_GESPERRT_PATH)),
+                              ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_FEHLER_PATH))
+                           )
+                        );
+                  } catch (TimeoutException keinWechsel) {
+                     Logger.debug("[WebSync:Advanzia] " + getLogMethod + "nach Eingabe des Codes keine Weiterleitung innerhalb von 30 Sekunden");
+                  }
+
+                  if (!seleniumWebDriver.findElements(By.xpath(NEU_OTP_GESPERRT_PATH)).isEmpty()) {
+                     isSelfException = true;
+                     throw new Exception("Die maximale Anzahl an Versuchen für den " + tanArt + "-Code wurde überschritten.");
+                  }
+               } else try {
                   SeleniumUtils.clickElementHandleErrors(
                      seleniumWebDriver,
                      "submitTan",
@@ -217,7 +318,10 @@ public class WebUtils {
                String pageAfterTanResponse = seleniumWebDriver.getPageSource();
 
                try {
-                  WebElement checkWrongTAN = seleniumWebDriver.findElement(By.xpath("//*[contains(.,'Bitte versuchen Sie es erneut')]"));
+                  // Fork 1.0.8: auch die Meldung der neuen Anmeldeseite
+                  WebElement checkWrongTAN = seleniumWebDriver.findElement(
+                     By.xpath("//*[contains(.,'Bitte versuchen Sie es erneut')] | " + NEU_OTP_FALSCH_PATH)
+                  );
                   Logger.debug("[WebSync:Advanzia] " + getLogMethod + "checkWrongTAN: " + checkWrongTAN);
                   WebDialogs.warn(
                      "Fehlermeldung der Advanzia Bank S.A.:\n\n\nDie eingegebene " + tanArt + " ist falsch.\nBitte versuchen Sie es erneut.",
