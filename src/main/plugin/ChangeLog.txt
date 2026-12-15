@@ -1,7 +1,7 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
-1.0.8 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
+1.0.8 (Fork hibiscus.mashup-finance.websync, 16.12.2026)
   - Neuer Reiter "Mashup" unter Datei -> Einstellungen mit dem Schalter "Browser sichtbar starten (zur Fehlersuche)": Chrome bzw. Edge startet dann für alle Konten mit Fenster statt unsichtbar (ohne --headless), z. B. um bei einer Anti-Roboter-Prüfung oder einer unbekannten Zwischenseite der Bank einzugreifen; Hinweis im Fortschrittsfenster und im Log (Issue #6)
   - Neuer Menüpunkt Mashup -> "Projektseite auf GitHub" (https://github.com/ajoe/hibiscus.mashup/): Releases, Issues und Quelltext des Forks
   - Benötigt Hibiscus 2.12.0 oder neuer (vorher 2.10.7): die zu Jameica 2.12 gehörende Hibiscus-Linie; PDFBox (für die PDF-Auswertung einiger Institute) liefert Hibiscus erst ab 2.10.21 mit
