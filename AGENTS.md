@@ -133,7 +133,10 @@ Wird eine Basis-Mindestversion geändert, die Prüfung auch gegen diese Version 
 ## 5. Versionen, Releases, Veröffentlichung
 
 * Version in `pom.xml`; Mindestversionen in `src/main/plugin-meta/plugin.xml`
-  (derzeit Jameica 2.12.0+, Hibiscus 2.10.21+ wegen PDFBox, Java 17 in `MashupSettings.getJavaMinVer`).
+  (derzeit Jameica 2.12.0+ wegen Java 17, Hibiscus 2.12.0+ als zu Jameica 2.12 passende Linie, die auch
+  PDFBox und Guava mitliefert; Java 17 in `MashupSettings.getJavaMinVer`). Nicht einfach auf die neueste
+  Version anheben: Jameica vergleicht nur die Zahlen, Nutzer von Nightlies und älteren stabilen Versionen
+  würden sonst ausgesperrt.
 * ChangeLog-Eintrag „x.y.z (… noch nicht veröffentlicht)“ bis zum Release.
 * **Commit, Push, Release und Beiträge in Issues/Foren nur nach ausdrücklicher Zustimmung des
   Maintainers.** Ein Release besteht aus Tag, GitHub-Release mit ZIP und SHA-256 sowie der
