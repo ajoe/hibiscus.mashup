@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.2) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.3) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.2.zip` unter
+**Download:** `hibiscus.mashup-1.0.3.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -62,7 +62,7 @@ lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
 ```
 
-Ergebnis: `target/hibiscus.mashup-1.0.2.zip`
+Ergebnis: `target/hibiscus.mashup-1.0.3.zip`
 
 ```
 hibiscus.mashup/
@@ -105,7 +105,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.2.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.3.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -209,6 +209,9 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (gleiche
   Versionen wie in den bisherigen Add-ons, damit es im gemeinsamen Jameica-Classloader keine
   Konflikte gibt).
+* Ab 1.0.3 nicht mehr enthalten, weil nicht benötigt: Byte Buddy (nur für Seleniums `Augmenter`
+  und `WebDriverDecorator`; der Netzwerk-Mitschnitt nutzt `HasCdp` direkt) und `commons-math3`
+  (nur für die Formelberechnung in POI; das Plugin liest nur Zellwerte). Ausschlüsse in `pom.xml`.
 * Neu: `connector/BrowserFactory` + `BrowserOptions` – ein einziger Startpunkt für alle
   26 Sammler/Überweisungen (vorher je ein eigener Block mit Gecko-/Chrome-/Proxy-Varianten).
   Chrome oder Edge, Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
@@ -266,5 +269,6 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   `json 20190722`). Ein Update ist möglich, sobald die alten Add-ons nicht mehr parallel
   installiert sein müssen.
 * Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
-* Das ZIP ist durch die mitgelieferten Bibliotheken rund 55 MB groß (Selenium Manager allein
-  enthält Programme für Windows, macOS und Linux).
+* Das ZIP ist durch die mitgelieferten Bibliotheken rund 45 MB groß (Selenium Manager allein
+  enthält Programme für Windows, macOS und Linux, ≈ 8 MB; POI mit OOXML-Teil ≈ 13 MB für die
+  Excel-Auszüge von Akbank, Barclays und Bank of Scotland).

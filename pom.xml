@@ -22,7 +22,7 @@
 
   <groupId>de.derrichter.hibiscus</groupId>
   <artifactId>hibiscus.mashup</artifactId>
-  <version>1.0.2</version>
+  <version>1.0.3</version>
   <packaging>jar</packaging>
 
   <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
@@ -144,11 +144,25 @@
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-support</artifactId>
       <version>${selenium.version}</version>
+      <exclusions>
+        <!-- Nur für Augmenter/WebDriverDecorator nötig; beides nutzt das Plugin nicht (CDP läuft über HasCdp). -->
+        <exclusion>
+          <groupId>net.bytebuddy</groupId>
+          <artifactId>byte-buddy</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-remote-driver</artifactId>
       <version>${selenium.version}</version>
+      <exclusions>
+        <!-- siehe selenium-support -->
+        <exclusion>
+          <groupId>net.bytebuddy</groupId>
+          <artifactId>byte-buddy</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
@@ -176,6 +190,13 @@
       <groupId>org.apache.poi</groupId>
       <artifactId>poi-ooxml</artifactId>
       <version>${poi.version}</version>
+      <exclusions>
+        <!-- Nur für die Berechnung von Excel-Formeln nötig; das Plugin liest nur Zellwerte. -->
+        <exclusion>
+          <groupId>org.apache.commons</groupId>
+          <artifactId>commons-math3</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.apache.commons</groupId>
