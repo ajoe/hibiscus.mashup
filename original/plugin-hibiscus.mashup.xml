@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<plugin xmlns="https://www.willuhn.de/schema/jameica-plugin"
+	xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://www.willuhn.de/schema/jameica-plugin https://www.willuhn.de/schema/jameica-plugin-1.4.xsd"
+	name="hibiscus.mashup" version="0.9.48" class="de.derrichter.hibiscus.mashup.HibiscusMashup">
+
+	<description>non-HBCI Onlinebanking-Addon fuer Hibiscus</description>
+	<url>https://scripting-updates.derrichter.de/updates/hibiscus.mashup/hibiscus.mashup.zip</url>
+	<homepage>https://hibiscus-mashup.derrichter.de</homepage>
+	<license>CC BY-NC-ND 4.0 - https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de</license>
+
+	<icon>mashup-icon-64x64.png</icon>
+
+	<!-- Define dependencies to jameica or other plugins -->
+	<requires jameica="2.8.6+">
+		<import plugin="hibiscus" version="2.8.24+" required="true" />
+		<import plugin="hibiscus.scripting.htmlunit" version="3.0.0+" required="true" />
+		<import plugin="hibiscus.scripting.selenium" version="4.5.0+" />
+		<import plugin="finance.websync" version="0.9.78+" required="true" />
+	</requires>
+
+	<!-- Define regex wildcards for the classes and jars the classfinder should load -->
+	<classfinder>
+		<include>hibiscus\.mashup\.jar</include>
+		<include>.*\.class</include>
+	</classfinder>
+
+	<!-- The content of the following tag is displayed in the menu bar. //-->
+	<menu>
+
+	<!-- 
+	Every item must have a "name" and an "action" attribute.
+	the class defined in the attribute "action" has to be a java class name
+	which implements from de.willuhn.jameica.gui.Action.
+
+	Additionally you can specify a shortcut using "CTRL" or "ALT"
+	as modifier key followed by "+" and a single key.
+
+	Hint: You can create submenus by cascading "item" tags
+
+		<item name="entry name" action="com.foo.bar.gui.actions.ExampleAction" shortcut="CTRL+E"/>
+	//-->
+		<item name="Mashup">
+			<item id="mashup.menu.newaccount" name="Neues non-HBCI Konto anlegen" icon="nonhbci-new.png" action="de.derrichter.hibiscus.mashup.gui.action.AccountAssistant" />
+			<!-- use "-" as name to create a separator //-->
+			<item name="-" />
+			<item id="mashup.menu.homepage" name="&amp;FAQ - Projekt-Homepage" icon="mashup-icon-16x16.png" action="de.derrichter.hibiscus.mashup.gui.action.FaqHompageUrlOpen"/>
+			<item id="mashup.menu.support" name="&amp;Online-Supportforum" icon="internet-web-browser.png" action="de.derrichter.hibiscus.mashup.gui.action.SupportUrlOpen"/>
+			<item name="-" />
+			<item id="mashup.menu.updates" name="&amp;Jetzt nach Updates suchen..." icon="view-refresh.png" action="de.derrichter.hibiscus.mashup.gui.action.UpdatesSearch" />
+			<item id="mashup.menu.plugins" name="&amp;non-HBCI Plugins online suchen..." icon="emblem-package.png" action="de.derrichter.hibiscus.mashup.gui.action.RepositoryUrlOpen" />
+			<item name="-" />
+			<!--  <item id="mashup.menu.migrate" name="&amp;Migration zu Mashup" icon="program-test.png" action="de.derrichter.hibiscus.mashup.gui.action.Migration" /> //-->
+			<item id="mashup.menu.intern" name="interne Entwicklung">
+				<item id="mashup.menu.testplugins" name="&amp;non-HBCI Test-Plugins online suchen..." icon="emblem-package.png" action="de.derrichter.hibiscus.mashup.gui.action.RepositoryTestUrlOpen" />
+				<item id="mashup.menu.support" name="&amp;Infos zu Nightly-Builds und System-Log" icon="internet-web-browser.png" action="de.derrichter.hibiscus.mashup.gui.action.NightlyBuild_ForumUrlOpen"/>
+				<!--  <item name="-" /> //-->
+				<!--  <item id="mashup.menu.bostest" name="BankOfScotland-Test" icon="program-test.png" action="de.derrichter.hibiscus.mashup.gui.action.InternalTestRun_BankOfScotland" /> //-->
+				<!--  <item id="mashup.menu.paypaltest" name="PayPal-Test" icon="program-test.png" action="de.derrichter.hibiscus.mashup.gui.action.InternalTestRun_PayPal" /> //-->
+				<!--  <item id="mashup.menu.screenshottest" name="ScreenCapture-Test" icon="program-test.png" action="de.derrichter.hibiscus.mashup.gui.action.InternalTestRun_ScreenCapture" /> //-->
+				<!--  <item id="mashup.menu.regextest" name="Regex-Test" icon="program-test.png" action="de.derrichter.hibiscus.mashup.gui.action.InternalTestRun_Regex" /> //-->
+			</item>
+			<item name="-" />
+			<item id="mashup.menu.license" name="&amp;Lizenzinformationen" icon="emblem-documents.png" action="de.derrichter.hibiscus.mashup.gui.action.License" />
+			<item id="mashup.menu.about" name="&amp;Über" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.Info" />
+		</item>
+	</menu>
+
+	<!-- the content of this tag will appear within the navigation tree on the left hand //-->
+	<!--
+	<navigation>
+		<item name="Punktekonten" icon-close="folder.png" icon-open="folder-open.png" action="de.derrichter.hibiscus.mashup.gui.action.Welcome">
+		<item name="PAYBACK" icon-close="text-x-generic.png" action="de.derrichter.hibiscus.mashup.gui.action.AccountAssistant" />
+		</item>
+	</navigation>
+	//-->
+
+	<!--
+	Here you can define your service classes. This is typically a
+	database connection. You can list more than one service in this
+	section. By using the depends attribute you can define a startup order
+	for your services. Example:
+
+	<services>
+		<service name="base-service" depends="" autostart="true" class="BaseService" />
+		<service name="extended-service" depends="base-service" autostart="true" class="ExtendedService" />
+	</services>
+
+	//-->
+
+	<services>
+		<service name="mashup_db" depends="" autostart="true" class="de.derrichter.hibiscus.mashup.rmi.MashupDBService" />
+	</services>
+
+
+
+
+</plugin>
+

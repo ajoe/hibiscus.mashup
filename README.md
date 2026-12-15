@@ -1,0 +1,262 @@
+# Hibiscus Mashup (inkl. Finance.Websync) – ein Jameica-Plugin
+
+> **Originalprojekt:** The Hibiscus-Mashup Project
+> **Gründer und ursprünglicher Hauptentwickler:** Sebastian Richter
+> **Ursprüngliche Projektseite:** https://hibiscus-mashup.derrichter.de/
+> **Weiterentwicklung/Fork:** hibiscus.mashup-finance.websync
+>
+> Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
+
+Dieses Projekt führt die beiden bisher getrennt installierten Plugins
+
+| bisher | Version | Inhalt |
+|---|---|---|
+| `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
+| `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
+
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.0) zusammen. Es wird mit Maven gebaut
+und als normales Plugin-ZIP ausgeliefert.
+
+**Download:** `hibiscus.mashup-1.0.0.zip` unter
+[Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
+installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
+[Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
+
+## Lizenz und Bedingungen
+
+Ursprünglich CC BY-NC-ND 4.0. Am 04.12.2026 hat Sebastian Richter das Projekt eingestellt und
+ergänzend freigegeben
+([Forenbeitrag](https://scripting-forum.derrichter.de/viewtopic.php?f=34&t=1680&start=20#p11729)):
+
+* Nutzen, Untersuchen, **Verändern** und Weiterentwickeln ist erlaubt.
+* Weitergabe und Veröffentlichung (auch auf GitHub/GitLab) **nur unentgeltlich und nicht kommerziell**.
+* Der Urhebervermerk muss in **jeder** Quelldatei erhalten bleiben (ist in allen Dateien unter
+  `src/` eingetragen) und darf in Forks nicht entfernt werden.
+* Für mitgelieferte Bibliotheken gelten deren eigene Lizenzen (`src/main/plugin/lib/`).
+
+Details:
+* [`LICENSE.md`](LICENSE.md) – aus Original-Lizenz und Freigabe abgeleitete Lizenz dieses Projekts
+* [`URHEBER.md`](URHEBER.md) – Urheber, Fremdbestandteile, Marken/Logos
+* [`docs/Freigabe-Sebastian-Richter-2026-12-04.md`](docs/Freigabe-Sebastian-Richter-2026-12-04.md) – Inhalt des Forenbeitrags
+* [`src/main/plugin/LICENSE.txt`](src/main/plugin/LICENSE.txt) – Original-Lizenzhinweis CC BY-NC-ND 4.0
+
+Alle vier Dateien liegen auch im Plugin-ZIP.
+
+## Herkunft des Quelltexts
+
+Der Quelltext ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0) – Kommentare und lokale
+Variablennamen des Originals fehlen. Die Original-Metadaten (beide `plugin.xml`, ChangeLogs,
+Lizenztexte) liegen unverändert in [`original/`](original/).
+
+Änderungen gegenüber dem Dekompilat sind im Code mit `// Fork:` markiert bzw. unten aufgeführt.
+
+## Bauen
+
+Voraussetzungen: JDK 11 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
+
+Jameica, Hibiscus und Obantoo liegen nicht in Maven Central und werden zum Kompilieren aus der
+lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
+`.mvn/maven.config.example`) oder werden per `-D` übergeben:
+
+```powershell
+mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
+```
+
+Ergebnis: `target/hibiscus.mashup-1.0.0.zip`
+
+```
+hibiscus.mashup/
+├── plugin.xml
+├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
+├── lib/                       ← alle Bibliotheken: Selenium 4.31 (inkl. Selenium Manager),
+│                                 HtmlUnit 4.4, Apache POI 5.3, commons-lang3/-text/-io/
+│                                 -compress, json, jsoup, opencsv u. a. (ca. 60 JARs)
+├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
+├── sql/                       ← h2-create.sql, mysql-create.sql
+├── img/                       ← Icons und Institutslogos beider Plugins
+├── resources/                 ← Schriften, Chrome-Erweiterungen
+├── LICENSE.txt
+└── ChangeLog.txt
+```
+
+Weitere Maven-Properties: `plugin.url` (Download-URL des ZIPs für das Repository),
+`plugin.homepage`, `plugin.buildnumber`.
+
+## Umstieg für bestehende Nutzer (Migration)
+
+### Was muss migriert werden? – Nichts.
+
+| Daten | Ort | Beim Umstieg |
+|---|---|---|
+| Non-HBCI-Konten, Umsätze, Salden | Hibiscus-Datenbank (`<Benutzerordner>/hibiscus/h2db`) | bleiben; die Konten verweisen per Klassenname auf `de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend` – der Name ist unverändert |
+| Kontooptionen (Benutzername, Kreditkarten-Nr., Camouflage-Modus …) | Meta-Werte am Konto in der Hibiscus-Datenbank | bleiben |
+| Mashup-Einstellungen | `<Benutzerordner>/cfg/de.derrichter.hibiscus.mashup.*.properties` | bleiben (Dateiname = Klassenname, unverändert) |
+| Mashup-Datenbank | `<Benutzerordner>/hibiscus.mashup/h2db/mashup` | bleibt; enthält ohnehin nur die Versionstabelle |
+| Mashup-Arbeitsordner (`passports/`) | `<Benutzerordner>/hibiscus.mashup/` | bleibt (Arbeitsordner = Plugin-Name, unverändert) |
+| Plugin-Ordner `plugins/hibiscus.mashup`, `plugins/finance.websync` | nur Programmdateien | werden ersetzt bzw. entfernt |
+
+Deshalb heißt das neue Plugin weiterhin **`hibiscus.mashup`** und behält alle Paket- und Klassennamen.
+Jameica behandelt es wie ein Update von 0.9.48 auf 1.0.0. **Ein Umbenennen von Plugin oder Paketen
+würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
+
+### Ablauf für den Anwender
+
+1. *Empfohlen:* unter *Datei → Backups verwalten* ein Backup anlegen.
+2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
+   ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
+   * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.0.zip` wählen, **oder**
+   * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
+     **oder**
+   * das Update aus einem Repository beziehen (*Plugins online suchen*).
+
+   Jameica spielt das ZIP beim nächsten Start ein und ersetzt dabei den alten Plugin-Ordner.
+3. **Jameica neu starten.** Jameica ersetzt `hibiscus.mashup`. Mashup findet das alte Plugin
+   `finance.websync`, setzt in dessen Ordner den Jameica-Löschmarker `.deletemarker` und meldet:
+   *„… wurde automatisch zum Entfernen vorgemerkt … Bitte starten Sie Jameica neu.“* In dieser Sitzung bleibt Mashup absichtlich
+   inaktiv, damit nicht zwei Klassenstände gleichzeitig laufen.
+4. **Jameica ein zweites Mal neu starten.** Jameica löscht den Ordner `plugins/finance.websync`
+   beim Start, danach läuft Mashup normal mit allen bisherigen Konten.
+
+Die bisherigen Versionen stehen im Jameica-Log (`tools/UpdateNotice`): die von `finance.websync`
+beim Start, an dem das alte Plugin gefunden wird, die von `hibiscus.mashup` beim ersten
+erfolgreichen Start nach dem Update. Ist es jeweils die letzte Original-Version
+(`hibiscus.mashup` 0.9.48, `finance.websync` 0.9.83), erscheint sie nur als DEBUG; jede andere
+Version erscheint als WARN mit dem Hinweis, dass dieser Umstieg nicht getestet ist.
+
+Das alte Plugin muss also **nicht von Hand gelöscht werden**. Ausnahme: Liegt `finance.websync` im
+schreibgeschützten Programmordner von Jameica (System-Plugin-Ordner), kann der Marker nicht gesetzt
+werden; dann nennt die Meldung den Ordner, und er muss mit Administrator-Rechten gelöscht werden.
+Ein „Deaktivieren“ ohne Löschen kennt Jameica nicht – nur Deinstallieren bzw. den Löschmarker.
+
+Wer `finance.websync` vorher selbst deinstalliert (*Datei → Einstellungen → Plugins*), spart den
+zweiten Neustart. Das geht erst **nach** dem Installieren des neuen Mashup, weil die alte Version
+0.9.48 `finance.websync` zwingend voraussetzt.
+
+## Voraussetzungen für den Bank-Abruf
+
+Alle Java-Bibliotheken sind im Plugin enthalten. Zusätzliche Plugins sind **nicht** mehr nötig.
+
+| Komponente | nötig? | wofür |
+|---|---|---|
+| Jameica ≥ 2.8.6 mit Java ≥ 11 | **ja** | Plattform |
+| Hibiscus ≥ 2.8.24 | **ja** | Konten, Umsätze; liefert auch PDFBox mit |
+| Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
+| `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
+| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
+| Suresse Direkt Bank | – | braucht keinen Browser (JSON-API) |
+
+Die alten Add-ons `hibiscus.scripting.*` dürfen installiert bleiben: Sie enthalten dieselben
+Bibliotheksversionen wie dieses Plugin. Wer keine eigenen Hibiscus-Scripting-Skripte mehr nutzt,
+kann sie unter *Datei → Einstellungen → Plugins* deinstallieren.
+
+### Browser und Treiber
+
+* Der Treiber (`chromedriver` bzw. `msedgedriver`) wird von **Selenium Manager** passend zur
+  installierten Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Eine eigene
+  Download- und Prüfsummenlogik (früher über `scripting-updates.derrichter.de`) gibt es nicht mehr.
+* Reihenfolge: zuerst Chrome, bei Fehlschlag Edge. Festlegen lässt sich das in
+  `<Benutzerordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties`
+  mit `browser=auto` (Standard), `browser=chrome` oder `browser=edge`.
+* Der Netzwerk-Mitschnitt (früher BrowserUp-Proxy, nur Santander) läuft jetzt über das
+  Chrome-DevTools-Protokoll des Browsers selbst.
+* Downloads der Banken landen in `<temp>/chromedriver-downloads`, das Treiber-Log in
+  `<Benutzerordner>/chromedriver.log` (Jameica-Arbeitsordner).
+
+## Eigenes Plugin-Repository
+
+Laut [Jameica-Doku](https://www.willuhn.de/wiki/doku.php?id=develop:repository) reicht ein Webserver:
+
+```
+<basis>/repository.xml
+<basis>/hibiscus.mashup/plugin.xml          ← Kopie aus dem ZIP
+<basis>/hibiscus.mashup/hibiscus.mashup.zip ← URL muss in <url> der plugin.xml stehen
+```
+
+`repository.xml`:
+
+```xml
+<repository name="Hibiscus Mashup (Fork)">
+  <plugins name="non-HBCI">
+    <plugin url="https://<server>/<basis>/hibiscus.mashup/" />
+  </plugins>
+</repository>
+```
+
+Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscus.mashup.zip` setzen.
+
+## Änderungen gegenüber den Original-Plugins
+
+**Zusammenführung**
+* `plugin.xml`: nur noch `<import plugin="hibiscus">`; Version 1.0.0; Lizenzzeile ergänzt.
+* `HibiscusMashup` (Konstruktor): statt „finance.websync muss installiert sein" jetzt
+  `LegacyWebsyncRemover` (neu): merkt ein noch vorhandenes `finance.websync` per `.deletemarker`
+  zum Löschen beim nächsten Start vor.
+* `WebSynchronizeBackend`, `InfoDialog`: Versionsinfo von Finance.Websync aus `hibiscus.mashup.jar`.
+
+**Stufe 1 – entfernt**
+* Archiv-Code (`_archiv`), Firefox/GeckoDriver, PhantomJS, BrowserUp-Proxy.
+* Eigener Chromium-/ChromeDriver-Download samt Prüfsumme von derrichter.de, Entpacker für
+  dmg/tar/tar.gz/tar.bz2, alle Versionsprüfungen der Add-ons (`utils/check/*` außer Java).
+* Selbst-Installer, eigene Update-Suche, Repository-Browser und Forums-Links im Menü.
+* Datei-Migration aus Hibiscus-Scripting-Zeiten, die fremde Skripte löschte und Jameica-
+  Konfigurationsdateien umschrieb. Die Normalisierung der Kontodaten (`Migration.runOnDBobjects`)
+  bleibt.
+* Ungenutzte Klassen (`OnlineUtils`, `SecurityUtils`, `ObjectFactory`, `RequestMethod`,
+  `ImageUtils`, alte Postbank-Seite `*_oldSite`, ungenutzte `InstitutOptions_*`).
+
+**Stufe 2 – Bibliotheken und Browser**
+* Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (gleiche
+  Versionen wie in den bisherigen Add-ons, damit es im gemeinsamen Jameica-Classloader keine
+  Konflikte gibt).
+* Neu: `connector/BrowserFactory` + `BrowserOptions` – ein einziger Startpunkt für alle
+  26 Sammler/Überweisungen (vorher je ein eigener Block mit Gecko-/Chrome-/Proxy-Varianten).
+  Chrome oder Edge, Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
+  Camouflage-Modus (gepatchter Treiber, Buster-Erweiterung) unverändert.
+* Neu: `connector/NetworkCapture` – liest Netzwerk-Antworten über das DevTools-Protokoll
+  (ersetzt den HAR-Mitschnitt von BrowserUp).
+* commons-lang 2 → commons-lang3.
+
+**Stufe 3 – Logger und Dialoge**
+* Rund 1 400 Aufrufe der Form `Method LogInfo = externalLogger.getMethod("info", …);
+  LogInfo.invoke(LogInfo, …)` sind jetzt direkte Aufrufe von `Logger`, `WebProgressMonitor` und
+  `WebDialogs`. Die Parameter `Class<?> externalLogger/-ProgressMonitor/-DialogInterface` sind aus
+  allen Methoden entfernt, `WebLogger` ist entfallen.
+* Die Fehlerbehandlung der Dialoge fängt jetzt die eigentliche Ausnahme statt
+  `InvocationTargetException` (sonst wäre ein Abbruch durch den Benutzer nicht mehr erkannt worden).
+* Nur der Login-Aufruf in `crossover/interact/Auth` bleibt reflektiv (wählt die Institutsklasse
+  zur Laufzeit) – mit angepassten Parameterlisten.
+
+**Code-Qualität**
+* OpenRewrite-Rezept `rewrite.yml` (ausführen mit `mvn rewrite:run`): u. a. String-Vergleiche
+  mit `==` korrigiert (z. B. Proxy-Erkennung `sysProxyInfoHTTP == "DIRECT"`), unnötige Casts,
+  Klammern und Variablen, ungenutzte Importe, Diamond-Operator, `@Override`.
+* Decompiler-Namen (`var123`, `catch (Exception var45)`) durch sprechende Namen ersetzt.
+* `int varNNN = false;` → `boolean`, fehlende Generics-Casts, Unboxing in `DataWorker`,
+  Superkonstruktor in `WebSyncJobGroup`.
+
+**Fehlerbehebung PayPal** (`institute/paypal/ApiPull`, `ApiUtils`)
+* Absturz `StringIndexOutOfBoundsException` beim letzten Feld der NVP-Antwort behoben.
+* `STARTDATE`/`ENDDATE` als echtes UTC im ISO-8601-Format (vorher Lokalzeit, 12-h-Uhr, ohne Füllnullen).
+* `L_SEVERITYCODE0` wird korrekt abgeschnitten.
+
+## Offene Punkte
+
+* **Getestet (15.12.2026, Jameica 2.12 / Hibiscus 2.12.4 / Java 21):** Umstieg von
+  `hibiscus.mashup` 0.9.48 + `finance.websync` 0.9.83 über den Ordner `updates/`: zwei Starts,
+  altes Plugin entfernt, Konten unverändert, Sync-Backend von Hibiscus geladen. Im ersten
+  (Übergangs-)Start meldet Hibiscus zusätzlich, dass `WebSynchronizeBackend` nicht geladen werden
+  kann – das ist dort erwartet, weil Mashup in diesem Start absichtlich nicht startet.
+* **Getestet (15.12.2026):** Umsatzabruf PayPal (NVP-API über HtmlUnit, ohne Browser) – fehlerfrei,
+  auch nachdem alle Add-ons `hibiscus.scripting.*` deinstalliert waren (HtmlUnit kommt aus `lib/`).
+  Ein weiteres Update derselben Version 1.0.0 über „Manuell aktualisieren…“ hat funktioniert.
+* **Nicht getestet** mit Instituten, die einen Browser brauchen. Besonders zu prüfen: Start über `BrowserFactory`
+  (Chrome und Edge), Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die
+  TAN-/Captcha-Dialoge.
+* Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de.
+* Die mitgelieferten Bibliotheken haben die Versionen der bisherigen Add-ons (u. a.
+  `json 20190722`). Ein Update ist möglich, sobald die alten Add-ons nicht mehr parallel
+  installiert sein müssen.
+* Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
+* Das ZIP ist durch die mitgelieferten Bibliotheken rund 55 MB groß (Selenium Manager allein
+  enthält Programme für Windows, macOS und Linux).

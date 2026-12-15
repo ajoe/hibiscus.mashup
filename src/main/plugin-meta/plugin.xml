@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (beide Plugins in einem Plugin zusammengeführt)
+
+  Diese Datei wird beim Maven-Build gefiltert (${project.version}, ${plugin.url}, ...).
+-->
+<plugin xmlns="https://www.willuhn.de/schema/jameica-plugin"
+	xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://www.willuhn.de/schema/jameica-plugin https://www.willuhn.de/schema/jameica-plugin-1.4.xsd"
+	name="${plugin.name}" version="${project.version}" class="de.derrichter.hibiscus.mashup.HibiscusMashup">
+
+	<description>non-HBCI Onlinebanking-Addon für Hibiscus (inkl. Finance.Websync)</description>
+	<url>${plugin.url}</url>
+	<homepage>${plugin.homepage}</homepage>
+	<license>CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026 (Veränderung und unentgeltliche, nicht kommerzielle Weitergabe mit Urhebernennung erlaubt)</license>
+
+	<icon>mashup-icon-64x64.png</icon>
+
+	<!-- Finance.Websync, Selenium, HtmlUnit und POI sind in diesem Plugin enthalten (lib/).
+	     Die früheren Add-ons hibiscus.scripting.* werden nicht mehr benötigt. -->
+	<requires jameica="2.8.6+">
+		<import plugin="hibiscus" version="2.8.24+" required="true" />
+	</requires>
+
+	<classfinder>
+		<include>hibiscus\.mashup\.jar</include>
+		<include>.*\.class</include>
+	</classfinder>
+
+	<menu>
+		<item name="Mashup">
+			<item id="mashup.menu.newaccount" name="Neues non-HBCI Konto anlegen" icon="nonhbci-new.png" action="de.derrichter.hibiscus.mashup.gui.action.AccountAssistant" />
+			<item name="-" />
+			<item id="mashup.menu.homepage" name="&amp;Ursprüngliche Projektseite (FAQ)" icon="mashup-icon-16x16.png" action="de.derrichter.hibiscus.mashup.gui.action.FaqHompageUrlOpen"/>
+			<item name="-" />
+			<item id="mashup.menu.license" name="&amp;Lizenzinformationen" icon="emblem-documents.png" action="de.derrichter.hibiscus.mashup.gui.action.License" />
+			<item id="mashup.menu.about" name="&amp;Über" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.Info" />
+		</item>
+	</menu>
+
+	<services>
+		<service name="mashup_db" depends="" autostart="true" class="de.derrichter.hibiscus.mashup.rmi.MashupDBService" />
+	</services>
+
+</plugin>

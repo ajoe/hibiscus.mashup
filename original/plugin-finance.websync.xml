@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<plugin xmlns="https://www.willuhn.de/schema/jameica-plugin"
+	xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://www.willuhn.de/schema/jameica-plugin https://www.willuhn.de/schema/jameica-plugin-1.4.xsd"
+	name="finance.websync" version="0.9.83">
+
+	<description>the Java-based Web Scraping Library for Online-Banking</description>
+	<url>https://scripting-updates.derrichter.de/updates/finance.websync/finance.websync.zip</url>
+	<homepage>https://finance.websync.derrichter.de</homepage>
+	<license>CC BY-NC-ND 4.0 - https://creativecommons.org/licenses/by-nc-nd/4.0/deed.de</license>
+	<icon>financewebsync-icon-64x64.png</icon>
+
+	<!-- Define dependencies to jameica or other plugins -->
+	<requires jameica="2.8.6+">
+		<import plugin="hibiscus.scripting.htmlunit" version="3.0.0+" required="true" />
+		<import plugin="hibiscus.scripting.selenium" version="4.5.0+" />
+	</requires>
+
+
+	<!-- Define regex wildcards for the classes and jars the classfinder should load -->
+	<classfinder>
+		<include>finance\.websync\.jar</include>
+		<include>.*\.class</include>
+	</classfinder>
+
+</plugin>

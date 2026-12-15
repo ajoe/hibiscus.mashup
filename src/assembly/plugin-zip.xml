@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Jameica-Plugin-ZIP: alle Dateien in einem Unterordner, der wie das Plugin heißt
+  (https://www.willuhn.de/wiki/doku.php?id=develop:repository).
+-->
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+  <id>plugin</id>
+  <formats>
+    <format>zip</format>
+  </formats>
+  <includeBaseDirectory>true</includeBaseDirectory>
+  <baseDirectory>${plugin.name}</baseDirectory>
+
+  <files>
+    <file>
+      <source>${project.build.directory}/${plugin.name}.jar</source>
+      <outputDirectory>/</outputDirectory>
+    </file>
+    <file>
+      <source>${project.build.directory}/plugin-meta/plugin.xml</source>
+      <outputDirectory>/</outputDirectory>
+    </file>
+    <!-- Urhebervermerk und Lizenz für alle Dateien ohne Kommentarmöglichkeit -->
+    <file>
+      <source>URHEBER.md</source>
+      <outputDirectory>/</outputDirectory>
+    </file>
+    <file>
+      <source>LICENSE.md</source>
+      <outputDirectory>/</outputDirectory>
+    </file>
+    <file>
+      <source>docs/Freigabe-Sebastian-Richter-2026-12-04.md</source>
+      <outputDirectory>/</outputDirectory>
+    </file>
+  </files>
+
+  <fileSets>
+    <!-- statische Plugin-Dateien: img/, sql/, resources/, lib/*_info.xml, Lizenz, ChangeLog -->
+    <fileSet>
+      <directory>src/main/plugin</directory>
+      <outputDirectory>/</outputDirectory>
+    </fileSet>
+    <!-- Datenbank-Updates -->
+    <fileSet>
+      <directory>${project.build.directory}/updates</directory>
+      <outputDirectory>updates</outputDirectory>
+      <includes>
+        <include>*.class</include>
+      </includes>
+    </fileSet>
+    <!-- mitgelieferte Bibliotheken -->
+    <fileSet>
+      <directory>${project.build.directory}/lib</directory>
+      <outputDirectory>lib</outputDirectory>
+      <includes>
+        <include>*.jar</include>
+      </includes>
+    </fileSet>
+  </fileSets>
+</assembly>

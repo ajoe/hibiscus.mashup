@@ -1,0 +1,696 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ *
+ * Bestandteil Finance.Websync. Quelltext aus dem Bytecode des Original-Plugins rekonstruiert (Vineflower 1.12.0) und für den
+ * gemeinsamen Build angepasst. Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht
+ * kommerziell, Urheberschaft siehe oben (Freigabe des Autors vom 04.12.2026, ergänzend zu CC BY-NC-ND 4.0).
+ * Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
+ */
+package de.derrichter.finance.websync.institute.dkbvisa;
+
+import de.derrichter.finance.websync.utils.StringCharUtils;
+import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
+import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
+import de.willuhn.logging.Logger;
+import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
+import java.io.InputStream;
+import java.time.Duration;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+public class WebAuth {
+   public static WebDriver loginWithSelenium(
+      String responseLogin,
+      String responsePassword,
+      WebDriver seleniumWebDriver,
+      String optionalOptions
+   ) throws Exception {
+      optionalOptions = "DEAKTIVIERT";
+      String getLogMethod = "[WebLogin] ";
+      boolean isSelfException = false;
+      WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
+      WebDriverWait wait10 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(10L));
+      WebDriverWait wait1 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1L));
+
+      try {
+         Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "DKB-Visa" + "-Login aufrufen ... (GET " + "https://banking.dkb.de/login" + ")");
+
+         try {
+            seleniumWebDriver.get("https://banking.dkb.de/login");
+            SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+            Thread.sleep(1000L);
+            Logger.debug(
+               "[WebSync:DKB-Visa] " + getLogMethod + "loginpage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
+            );
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+         }
+
+         String pageLoginResponse = seleniumWebDriver.getPageSource();
+
+         try {
+            WebUtils.checkSeleniumResponseHasError(pageLoginResponse, seleniumWebDriver);
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception("Fehler auf der Login-Seite: " + error.getMessage());
+         }
+
+         String cookieDetectPath = "iframe:privacy-iframe";
+         String cookieAcceptPath = "//button[@class='btn refuse-all']";
+         SeleniumUtils.closeCookieLaw(
+            seleniumWebDriver,
+            "[WebSync:DKB-Visa] ",
+            "Deutsche Kreditbank AG (VISA)",
+            "institutlogo-dkbvisa.png",
+            cookieDetectPath,
+            cookieAcceptPath,
+            WebUtils.LOADER_CATCHSTRING,
+            WebUtils.LOADER_EXCLUSIONS,
+            WebUtils.LOADER_PATH,
+            WebUtils.LOADER_TEXT
+         );
+
+         try {
+            SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+            Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "loginpage: Suche Login-Elemente...");
+            wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//*[@id='username' or @name='username']")));
+            WebElement inputUsername = seleniumWebDriver.findElement(By.xpath("//input[@id='username' or @name='username']"));
+            Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "inputUsername: " + inputUsername);
+            WebElement inputPasswd = seleniumWebDriver.findElement(By.xpath("//input[@id='password' or @name='password']"));
+            Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "inputPassword: " + inputPasswd);
+            seleniumWebDriver.findElement(By.xpath("//label[@for='username']")).click();
+            inputUsername.sendKeys(new CharSequence[]{responseLogin});
+            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+            seleniumWebDriver.findElement(By.xpath("//label[@for='password']")).click();
+            inputPasswd.sendKeys(new CharSequence[]{responsePassword});
+            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception(
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  + ExceptionUtils.getStackTrace(error)
+            );
+         }
+
+         try {
+            SeleniumUtils.clickElementHandleErrors(
+               seleniumWebDriver,
+               "submitContinue",
+               "//button[contains(@class,'button--primary') and contains(@class,'large')]",
+               WebUtils.LOADER_CATCHSTRING,
+               WebUtils.LOADER_EXCLUSIONS,
+               WebUtils.LOADER_PATH,
+               WebUtils.LOADER_TEXT,
+               true
+            );
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+         }
+
+         String pageAfterLoginResponse = seleniumWebDriver.getPageSource();
+
+         try {
+            WebUtils.checkSeleniumResponseHasError(pageAfterLoginResponse, seleniumWebDriver);
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception(error.getMessage());
+         }
+
+         boolean isChipTan = false;
+         boolean isChipTanQR = false;
+         boolean isAppTan = false;
+         boolean isAppConfirm = false;
+         boolean appAuthHasCancel = false;
+
+         do {
+            Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Prüfen auf Verfahren der Zwei-Faktor-Authentifizierung ...");
+            WebProgressMonitor.log("Erste Login-Phase abgeschlossen, prüfe auf Verfahren der Zwei-Faktor-Authentifizierung ...");
+            isChipTan = false;
+            isChipTanQR = false;
+            isAppTan = false;
+            isAppConfirm = false;
+            appAuthHasCancel = false;
+            String appDetectPath = "//*[contains(@class,'mfaApp') and contains(.,'Anmeldung mit deiner DKB-App')]";
+            boolean haveFound = false;
+
+            try {
+               seleniumWebDriver.findElement(By.xpath(appDetectPath));
+               Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Banking-App ist als Verfahren gesetzt ...");
+               boolean callAltTan = false;
+               if (optionalOptions.equals("true")) {
+                  callAltTan = true;
+               }
+
+               if (callAltTan) {
+                  Logger.debug(
+                     "[WebSync:DKB-Visa] "
+                        + getLogMethod
+                        + ">>> Durch optionalen Paramenter 'Erzwingen' <<< von alternativer TAN-Eingabe mit Tan-Generator oder TAN2Go-App, je nach genutzem Login-Benutzer..."
+                  );
+                  WebProgressMonitor.log("Erzwingen von alternativer TAN-Eingabe mit Tan-Generator oder TAN2Go-App, je nach genutzem Login-Benutzer...");
+                  Logger.info(
+                     "[WebSync:DKB-Visa] "
+                        + getLogMethod
+                        + "Erzwingen von alternativer TAN-Eingabe mit Tan-Generator oder TAN2Go-App, je nach genutzem Login-Benutzer..."
+                  );
+
+                  try {
+                     SeleniumUtils.clickElementHandleErrors(
+                        seleniumWebDriver,
+                        "loginWithTan",
+                        "(//a[contains(@href,'javascript:loginWithTan')])[1]",
+                        WebUtils.LOADER_CATCHSTRING,
+                        WebUtils.LOADER_EXCLUSIONS,
+                        WebUtils.LOADER_PATH,
+                        WebUtils.LOADER_TEXT,
+                        true
+                     );
+                  } catch (Exception error) {
+                     isSelfException = true;
+                     throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                  }
+
+                  try {
+                     wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//*[contains(.,'um den aktuellen Prozesszustand wiederherzustellen')]")));
+                     Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Prozesszustand verloren?, daher nochmal ...");
+
+                     try {
+                        SeleniumUtils.clickElementHandleErrors(
+                           seleniumWebDriver,
+                           "resetProzess",
+                           "(//a[contains(@href,'LoginWithTan') or contains(@href,'chooseTanAlias')])[1]",
+                           WebUtils.LOADER_CATCHSTRING,
+                           WebUtils.LOADER_EXCLUSIONS,
+                           WebUtils.LOADER_PATH,
+                           WebUtils.LOADER_TEXT,
+                           true
+                        );
+                     } catch (Exception error) {
+                        isSelfException = true;
+                        throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                     }
+                  } catch (TimeoutException | NoSuchElementException ignored) {
+                  }
+               } else {
+                  haveFound = true;
+                  isAppConfirm = true;
+               }
+            } catch (TimeoutException | NoSuchElementException noBankingApp) {
+               Logger.debug(
+                  "[WebSync:DKB-Visa] "
+                     + getLogMethod
+                     + "Sicherheitsverfahren 'Banking-App' ohne TAN-Eingabe wird NICHT (direkt) angeboten, prüfe auf Selektor und manuelle TAN-Eingabe ..."
+               );
+            }
+
+            if (!haveFound) {
+               try {
+                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//form[contains(@class,'selectMfaMethod')]")));
+                  Logger.debug(
+                     "[WebSync:DKB-Visa] " + getLogMethod + "Auswahl gefunden: Selektieren der Methode zur Zwei-Faktor-Authentifizierung..."
+                  );
+                  if (optionalOptions.equals("true")) {
+                     try {
+                        SeleniumUtils.clickElementHandleErrors(
+                           seleniumWebDriver,
+                           "submitContinue",
+                           "//input[@id='chip_tan_manual']",
+                           WebUtils.LOADER_CATCHSTRING,
+                           WebUtils.LOADER_EXCLUSIONS,
+                           WebUtils.LOADER_PATH,
+                           WebUtils.LOADER_TEXT,
+                           true
+                        );
+                     } catch (Exception error) {
+                        isSelfException = true;
+                        throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                     }
+
+                     haveFound = true;
+                     isChipTan = true;
+                  } else {
+                     try {
+                        SeleniumUtils.clickElementHandleErrors(
+                           seleniumWebDriver,
+                           "submitContinue",
+                           "//input[@id='seal_one']",
+                           WebUtils.LOADER_CATCHSTRING,
+                           WebUtils.LOADER_EXCLUSIONS,
+                           WebUtils.LOADER_PATH,
+                           WebUtils.LOADER_TEXT,
+                           true
+                        );
+                     } catch (Exception error) {
+                        isSelfException = true;
+                        throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                     }
+
+                     haveFound = true;
+                     isAppConfirm = true;
+                  }
+
+                  try {
+                     SeleniumUtils.clickElementHandleErrors(
+                        seleniumWebDriver,
+                        "submitContinue",
+                        "//button[contains(@class,'button--primary')]",
+                        WebUtils.LOADER_CATCHSTRING,
+                        WebUtils.LOADER_EXCLUSIONS,
+                        WebUtils.LOADER_PATH,
+                        WebUtils.LOADER_TEXT,
+                        true
+                     );
+                  } catch (Exception error) {
+                     isSelfException = true;
+                     throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                  }
+
+                  pageAfterLoginResponse = seleniumWebDriver.getPageSource();
+
+                  try {
+                     WebUtils.checkSeleniumResponseHasError(
+                        pageAfterLoginResponse, seleniumWebDriver
+                     );
+                  } catch (Exception error) {
+                     isSelfException = true;
+                     throw new Exception(error.getMessage());
+                  }
+               } catch (TimeoutException | NoSuchElementException noChipTanManual) {
+                  Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Zwei-Faktor-Authentifizierung mit TAN wird nicht (mehr?) angezeigt");
+               }
+            }
+
+            if (!haveFound) {
+               try {
+                  seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Sie nutzen')]//b[contains(.,'chipTAN manuell')]"));
+                  Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "chipTan manuell ist als Verfahren gesetzt ...");
+                  haveFound = true;
+                  isChipTan = true;
+               } catch (TimeoutException | NoSuchElementException ignored2) {
+               }
+
+               try {
+                  seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Sie nutzen')]//b[contains(.,'chipTAN QR')]"));
+                  Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "chipTan QR ist als Verfahren gesetzt ...");
+                  WebProgressMonitor.log("chipTAN QR als Verfahren erkannt, starte Abfrage ...");
+                  haveFound = true;
+                  isChipTanQR = true;
+               } catch (TimeoutException | NoSuchElementException ignored3) {
+               }
+
+               try {
+                  seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Sie nutzen')]//b[contains(.,'chipTAN optisch')]"));
+                  Logger.warn(
+                     "[WebSync:DKB-Visa] " + getLogMethod + "chipTan optisch (Flickercode) ist als Verfahren gesetzt, wird aber NICHT unterstützt ..."
+                  );
+                  Logger.info(
+                     "[WebSync:DKB-Visa] " + getLogMethod + "Das 2FA-Sicherheitsverfahren wird daher nun automatisch auf 'chipTAN manuell' gewechselt ... "
+                  );
+                  WebProgressMonitor.log("Info-Warnung: chipTan optisch (Flickercode) ist als Verfahren gesetzt, wird aber NICHT unterstützt.");
+                  WebProgressMonitor.log("Das 2FA-Sicherheitsverfahren wird daher nun automatisch auf 'chipTAN manuell' gewechselt ...");
+
+                  try {
+                     WebElement chipTanManualButton = seleniumWebDriver.findElement(By.xpath("//a[text()='chipTAN manuell']"));
+                     Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "chipTanManualButton: " + chipTanManualButton);
+
+                     try {
+                        SeleniumUtils.clickElementHandleErrors(
+                           seleniumWebDriver,
+                           "chipTanManualButton",
+                           "//a[text()='chipTAN manuell']",
+                           WebUtils.LOADER_CATCHSTRING,
+                           WebUtils.LOADER_EXCLUSIONS,
+                           WebUtils.LOADER_PATH,
+                           WebUtils.LOADER_TEXT,
+                           true
+                        );
+                     } catch (Exception error) {
+                        isSelfException = true;
+                        throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                     }
+
+                     pageAfterLoginResponse = seleniumWebDriver.getPageSource();
+
+                     try {
+                        WebUtils.checkSeleniumResponseHasError(
+                           pageAfterLoginResponse, seleniumWebDriver
+                        );
+                     } catch (Exception error) {
+                        isSelfException = true;
+                        throw new Exception(error.getMessage());
+                     }
+
+                     haveFound = true;
+                     isChipTan = true;
+                  } catch (TimeoutException | NoSuchElementException noChipTan) {
+                     Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Sicherheitsverfahren 'chipTAN manuell' wird NICHT zur Auswahl angeboten!");
+                  }
+               } catch (TimeoutException | NoSuchElementException ignored4) {
+               }
+            }
+
+            if (isAppConfirm) {
+               try {
+                  WebElement waiterCheck = null;
+                  WebProgressMonitor.log("Warte auf Banking-App Freigabe ...");
+                  int rounds = 0;
+                  Thread.sleep(3000L);
+                  boolean waitBestSign = true;
+
+                  do {
+                     try {
+                        waiterCheck = seleniumWebDriver.findElement(By.xpath(appDetectPath));
+                     } catch (TimeoutException | NoSuchElementException noBestSign) {
+                        waitBestSign = false;
+                     }
+
+                     if (waitBestSign) {
+                        Logger.info("[WebSync:DKB-Visa] Warte weiter auf Banking-App Freigabe (weitere 3 Sekunden) ...");
+                        Thread.sleep(3000L);
+                        rounds++;
+                     } else {
+                        try {
+                           wait1.until(
+                              ExpectedConditions.presenceOfElementLocated(By.xpath("//*[contains(.,'um den aktuellen Prozesszustand wiederherzustellen')]"))
+                           );
+                           Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Prozesszustand verloren?, daher nochmal ...");
+
+                           try {
+                              SeleniumUtils.clickElementHandleErrors(
+                                 seleniumWebDriver,
+                                 "resetProzess",
+                                 "(//a[contains(@href,'LoginWithTan')])[1]",
+                                 WebUtils.LOADER_CATCHSTRING,
+                                 WebUtils.LOADER_EXCLUSIONS,
+                                 WebUtils.LOADER_PATH,
+                                 WebUtils.LOADER_TEXT,
+                                 true
+                              );
+                           } catch (Exception error) {
+                              isSelfException = true;
+                              throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                           }
+
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored5) {
+                        }
+
+                        try {
+                           wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//form[contains(@action,'InfoOpenLoginRequest')]")));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "TAN-Sicherheitsverfahren wird angefordert?, es wurde wohl Baning-App abgelehnt, daher nochmal ..."
+                           );
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored6) {
+                        }
+
+                        try {
+                           seleniumWebDriver.findElement(By.xpath("//form[contains(@action,'Vorschaltseite/single.xhtml')]"));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "altes Sicherheitsverfahren iTAN angezeigt?, es wurde wohl Baning-App abgelehnt, daher nochmal ..."
+                           );
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored7) {
+                        }
+
+                        try {
+                           seleniumWebDriver.findElement(By.xpath("//form[contains(@action,'chooseTanAlias')]"));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "TAN2go verlangt die Wahl des Endgeräts?, es wurde wohl Baning-App abgelehnt, daher nochmal ..."
+                           );
+
+                           try {
+                              SeleniumUtils.clickElementHandleErrors(
+                                 seleniumWebDriver,
+                                 "jsBackButton",
+                                 "//button[@tid='$pageflow-back']",
+                                 WebUtils.LOADER_CATCHSTRING,
+                                 WebUtils.LOADER_EXCLUSIONS,
+                                 WebUtils.LOADER_PATH,
+                                 WebUtils.LOADER_TEXT,
+                                 true
+                              );
+                           } catch (Exception error) {
+                              isSelfException = true;
+                              throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+                           }
+
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored8) {
+                        }
+
+                        try {
+                           seleniumWebDriver.findElement(By.xpath("//label[contains(.,'TAN aus Ihrer DKB-TAN2go-App')]"));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "Sicherheitsverfahren TAN2go angezeigt?, es wurde wohl Baning-App abgelehnt, daher nochmal ..."
+                           );
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored9) {
+                        }
+
+                        try {
+                           seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Sie nutzen')]//b[contains(.,'chipTAN manuell')]"));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "Sicherheitsverfahren 'chipTAN manuell'? angezeigt?, es wurde wohl Banking-App abgelehnt, daher nochmal ..."
+                           );
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored10) {
+                        }
+
+                        try {
+                           seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Sie nutzen')]//b[contains(.,'chipTAN optisch')]"));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "Sicherheitsverfahren 'chipTAN optisch (Flickercode)'? angezeigt?, es wurde wohl Banking-App abgelehnt, daher nochmal ..."
+                           );
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored11) {
+                        }
+
+                        try {
+                           seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Sie nutzen')]//b[contains(.,'chipTAN QR')]"));
+                           Logger.debug(
+                              "[WebSync:DKB-Visa] "
+                                 + getLogMethod
+                                 + "Sicherheitsverfahren 'chipTAN QR (QR-Code)'? angezeigt?, es wurde wohl Banking-App abgelehnt, daher nochmal ..."
+                           );
+                           appAuthHasCancel = true;
+                        } catch (TimeoutException | NoSuchElementException ignored12) {
+                        }
+                     }
+
+                     if (rounds >= 19) {
+                        isSelfException = true;
+                        throw new Exception(
+                           "Banking-App Authentifizierung auch nach 60 Sekunden nicht abgeschlossen. Warten auf Banking-App Freigabe abgebrochen"
+                        );
+                     }
+                  } while (waitBestSign);
+               } catch (Exception error) {
+                  if (isSelfException) {
+                     throw new Exception(error.getMessage());
+                  }
+
+                  isSelfException = true;
+                  throw new Exception("Warten auf Banking-App Freigabe fehlerhaft: " + ExceptionUtils.getStackTrace(error));
+               }
+            }
+         } while (appAuthHasCancel);
+
+         String tanArt = "unkown-tan";
+         String secText = "Bitte geben Sie Ihre Tan ein";
+         InputStream streamImage = null;
+         if (!isAppConfirm) {
+            if (isAppTan) {
+               secText = seleniumWebDriver.findElement(By.xpath("//label[contains(@id,'tan-label')]")).getText().trim();
+               Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "secText: \n" + secText);
+               tanArt = "TAN2go";
+            } else if (isChipTan) {
+               secText = seleniumWebDriver.findElement(By.xpath("//ol[contains(@class,'instructions')]")).getText();
+               tanArt = "chipTan";
+               Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "secText: \n" + secText);
+            } else if (isChipTanQR) {
+               String imageToScanPath = "//img[@alt='QR-Code']";
+               wait10.until(ExpectedConditions.presenceOfElementLocated(By.xpath(imageToScanPath)));
+               String base64ImageData = seleniumWebDriver.findElement(By.xpath(imageToScanPath)).getAttribute("src").trim();
+               Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "base64ImageData: " + base64ImageData);
+               streamImage = StringCharUtils.base64ImagetoInputStream(base64ImageData);
+               Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "streamImage (InputStream): " + streamImage);
+               secText = seleniumWebDriver.findElement(By.xpath("(//form[@id='next']//fieldset//div[@class='hide-for-small-down'])[last()]")).getText().trim();
+               Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "secText: \n" + secText);
+               tanArt = "chipTanQR";
+            } else {
+               try {
+                  seleniumWebDriver.findElement(By.xpath("//td[contains(.,'Summe in Euro')]"));
+                  Logger.debug(
+                     "[WebSync:DKB-Visa] " + getLogMethod + "Summe in Euro wird angezeigt, dieser Login-Vorgang wohl ohne Zwei-Faktor-Authentifizierung ..."
+                  );
+                  isAppConfirm = true;
+               } catch (TimeoutException | NoSuchElementException noBankingApp) {
+                  Logger.trace(
+                     "[WebSync:DKB-Visa] "
+                        + getLogMethod
+                        + "... bei der Seite mit dem vermeintlich angebotenen Sicherheitsverfahren handelt es sich um diese im XML-Format: \n"
+                        + seleniumWebDriver.getPageSource()
+                  );
+                  isSelfException = true;
+                  throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. Bitte informieren Sie im Forum den Entwickler");
+               }
+            }
+         }
+
+         if (!isAppConfirm) {
+            String userTanInput = null;
+
+            try {
+               if (isChipTanQR) {
+                  userTanInput = WebDialogs.askImageTAN(tanArt, streamImage, secText, "institutlogo-dkbvisa.png");
+               } else {
+                  userTanInput = WebDialogs.askTAN(tanArt, secText, "institutlogo-dkbvisa.png");
+               }
+            } catch (Exception error) {
+               isSelfException = true;
+               if (!StringCharUtils.isNullOrEmptyOrNothing(error.toString()) && error.toString().contains("OperationCanceledException")) {
+                  throw new Exception("Abbruch der " + tanArt + "-Eingabe durch Benutzer (OperationCanceledException)");
+               }
+
+               Logger.error("[WebSync:DKB-Visa] " + getLogMethod + "TANAuthDialog fehlerhaft:\n" + ExceptionUtils.getStackTrace(error));
+               throw new Exception("TANAuthDialog fehlerhaft: " + error.getMessage());
+            }
+
+            WebElement tanInput = seleniumWebDriver.findElement(By.xpath("//div[@data-testid='sui-numeric-input__boxes-container']"));
+            Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "tanInput: " + tanInput);
+            tanInput.click();
+            tanInput.sendKeys(new CharSequence[]{userTanInput});
+            Thread.sleep(500000L);
+
+            try {
+               SeleniumUtils.clickElementHandleErrors(
+                  seleniumWebDriver,
+                  "submitContinue",
+                  "//button[contains(@class,'button--primary')]",
+                  WebUtils.LOADER_CATCHSTRING,
+                  WebUtils.LOADER_EXCLUSIONS,
+                  WebUtils.LOADER_PATH,
+                  WebUtils.LOADER_TEXT,
+                  true
+               );
+            } catch (Exception error) {
+               isSelfException = true;
+               throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+            }
+         }
+
+         pageAfterLoginResponse = seleniumWebDriver.getPageSource();
+
+         try {
+            WebUtils.checkSeleniumResponseHasError(pageAfterLoginResponse, seleniumWebDriver);
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception(error.getMessage());
+         }
+
+         try {
+            WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//*[@id='username' or @name='username']"));
+            isSelfException = true;
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+         } catch (TimeoutException | NoSuchElementException ignored13) {
+            return seleniumWebDriver;
+         }
+      } catch (Exception error) {
+         if (isSelfException) {
+            throw new Exception(error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
+         }
+
+         Logger.error(
+            "[WebSync:DKB-Visa] "
+               + getLogMethod
+               + "Fehlermeldung/Exception des Systems:\n"
+               + ExceptionUtils.getStackTrace(error).replace(responseLogin, "*******").replace(responsePassword, "*******")
+         );
+         throw new Exception("Fehlermeldung des Systems: " + error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
+      }
+   }
+
+   public static void logoutWithSelenium(
+      WebDriver seleniumWebDriver, String optionalOptions
+   ) throws Exception {
+      String getLogMethod = "[WebLogout] ";
+      boolean isSelfException = false;
+      WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(3L));
+
+      try {
+         Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "Abmelden aufrufen (" + "https://banking.dkb.de/logout" + ")");
+
+         try {
+            seleniumWebDriver.get("https://banking.dkb.de/logout");
+            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+            Thread.sleep(1000L);
+            Logger.debug(
+               "[WebSync:DKB-Visa] " + getLogMethod + "loginpage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
+            );
+         } catch (Exception error) {
+            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+         }
+
+         Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "postLogoutPage: " + seleniumWebDriver);
+         String postLogoutPage = seleniumWebDriver.getPageSource();
+
+         try {
+            WebUtils.checkSeleniumResponseHasError(postLogoutPage, seleniumWebDriver);
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception(error.getMessage());
+         }
+
+         String successLogoutXpath = "//*[contains(.,'erfolgreich abgemeldet')]";
+
+         try {
+            Logger.debug(
+               "[WebSync:DKB-Visa] "
+                  + getLogMethod
+                  + "Gefundene Logout-Bestätigung: "
+                  + wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(successLogoutXpath)))
+            );
+            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+         } catch (TimeoutException | NoSuchElementException notFounderr) {
+            Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPage);
+            isSelfException = true;
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+         } catch (Exception error) {
+            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+         }
+
+         Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "Logout bei der '" + "Deutsche Kreditbank AG (VISA)" + "' war erfolgreich");
+      } catch (Exception error) {
+         if (isSelfException) {
+            throw new Exception(error.getMessage());
+         }
+
+         Logger.error("[WebSync:DKB-Visa] " + getLogMethod + "WebLogout fehlerhaft! Stacktrace:\n" + ExceptionUtils.getStackTrace(error));
+         throw new Exception("WebLogout fehlerhaft! Fehlermeldung:" + error.getMessage());
+      }
+   }
+}

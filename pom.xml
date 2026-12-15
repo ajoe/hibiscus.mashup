@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hibiscus Mashup + Finance.Websync als ein gemeinsames Jameica-Plugin.
+
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (Zusammenführung beider Plugins)
+
+  Build:   mvn package
+  Ergebnis: target/hibiscus.mashup-<version>.zip  (Jameica-Plugin-ZIP, Ordner "hibiscus.mashup/")
+
+  Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central. Sie werden zum Kompilieren
+  direkt aus einer lokalen Installation gelesen. Pfade über -D... oder .mvn/maven.config setzen:
+    jameica.home  = Programmordner von Jameica (enthält jameica.jar und lib/)
+    hibiscus.home = Plugin-Ordner von Hibiscus (enthält hibiscus.jar und lib/)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>de.derrichter.hibiscus</groupId>
+  <artifactId>hibiscus.mashup</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
+  <description>non-HBCI Onlinebanking-Addon für Hibiscus, inklusive der Web-Scraping-Bibliothek Finance.Websync</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <!-- java.net.http wird verwendet: Java 11 ist die Untergrenze -->
+    <maven.compiler.release>11</maven.compiler.release>
+
+    <!-- Plugin-Metadaten (landen in plugin.xml und MANIFEST.MF) -->
+    <plugin.name>hibiscus.mashup</plugin.name>
+    <plugin.buildnumber>1</plugin.buildnumber>
+    <plugin.url>https://github.com/ajoe/hibiscus.mashup/releases/download/v${project.version}/hibiscus.mashup-${project.version}.zip</plugin.url>
+    <plugin.homepage>https://github.com/ajoe/hibiscus.mashup</plugin.homepage>
+    <maven.build.timestamp.format>yyyyMMdd</maven.build.timestamp.format>
+
+    <!-- Lokale Jameica/Hibiscus-Installation (nur zum Kompilieren) -->
+    <jameica.home>C:/Program Files/jameica</jameica.home>
+    <hibiscus.home>${user.home}/.jameica/plugins/hibiscus</hibiscus.home>
+
+    <!-- Bibliotheksversionen (wie in den bisherigen Add-ons hibiscus.scripting.*; PDFBox kommt von Hibiscus) -->
+    <selenium.version>4.31.0</selenium.version>
+    <htmlunit.version>4.4.0</htmlunit.version>
+    <poi.version>5.3.0</poi.version>
+    <pdfbox.version>3.0.2</pdfbox.version>
+  </properties>
+
+  <dependencies>
+    <!-- ============ Jameica / Hibiscus (lokale Installation, provided) ============ -->
+    <dependency>
+      <groupId>de.willuhn.jameica</groupId>
+      <artifactId>jameica</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${jameica.home}/jameica.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>de.willuhn</groupId>
+      <artifactId>de_willuhn_util</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${jameica.home}/lib/de_willuhn_util/de_willuhn_util.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>de.willuhn</groupId>
+      <artifactId>de_willuhn_ds</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${jameica.home}/lib/de_willuhn_ds/de_willuhn_ds.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse</groupId>
+      <artifactId>swt</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${jameica.home}/lib/swt/win64/swt.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse</groupId>
+      <artifactId>jface</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${jameica.home}/lib/swt/org.eclipse.jface-3.28.0.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse</groupId>
+      <artifactId>ui.forms</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${jameica.home}/lib/swt/org.eclipse.ui.forms_3.6.100.v20140422-1825.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>de.willuhn.jameica</groupId>
+      <artifactId>hibiscus</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${hibiscus.home}/hibiscus.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>de.jost-net</groupId>
+      <artifactId>obantoo</artifactId>
+      <version>local</version>
+      <scope>system</scope>
+      <systemPath>${hibiscus.home}/lib/obantoo-bin-2.1.12.jar</systemPath>
+    </dependency>
+
+    <!-- ============ Laufzeit von Jameica/Hibiscus bereitgestellt (provided) ============ -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${pdfbox.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>javax.xml.bind</groupId>
+      <artifactId>jaxb-api</artifactId>
+      <version>2.3.1</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>javax.annotation</groupId>
+      <artifactId>javax.annotation-api</artifactId>
+      <version>1.3.2</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- ============ Im Plugin mitgelieferte Bibliotheken (landen samt Abhängigkeiten in lib/) ============
+         Selenium, HtmlUnit und POI kamen bisher aus den Add-ons hibiscus.scripting.selenium,
+         hibiscus.scripting.htmlunit und hibiscus.scripting.poi. Die Versionen entsprechen genau diesen
+         Add-ons: Sind sie noch installiert, liegen im gemeinsamen Jameica-Classloader identische Klassen. -->
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-api</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-support</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-remote-driver</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-chrome-driver</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-edge-driver</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <!-- Selenium Manager: ermittelt den installierten Browser und lädt den passenden Treiber
+         (chromedriver/msedgedriver) direkt vom Hersteller nach ~/.cache/selenium -->
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-manager</artifactId>
+      <version>${selenium.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.htmlunit</groupId>
+      <artifactId>htmlunit</artifactId>
+      <version>${htmlunit.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <version>3.15.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-text</artifactId>
+      <version>1.12.0</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-codec</groupId>
+      <artifactId>commons-codec</artifactId>
+      <version>1.17.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.httpcomponents</groupId>
+      <artifactId>httpclient</artifactId>
+      <version>4.5.14</version>
+    </dependency>
+    <!-- wie im Add-on hibiscus.scripting.htmlunit -->
+    <dependency>
+      <groupId>commons-logging</groupId>
+      <artifactId>commons-logging</artifactId>
+      <version>1.3.3</version>
+    </dependency>
+    <!-- commons-io und commons-compress auf die Versionen angehoben, die POI 5.3 voraussetzt -->
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>2.16.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+      <version>1.26.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.json</groupId>
+      <artifactId>json</artifactId>
+      <version>20190722</version>
+    </dependency>
+    <dependency>
+      <groupId>org.jsoup</groupId>
+      <artifactId>jsoup</artifactId>
+      <version>1.15.4</version>
+    </dependency>
+    <dependency>
+      <groupId>com.opencsv</groupId>
+      <artifactId>opencsv</artifactId>
+      <version>5.7.1</version>
+      <exclusions>
+        <!-- nur für das Bean-Mapping von opencsv nötig, das hier nicht verwendet wird -->
+        <exclusion>
+          <groupId>commons-beanutils</groupId>
+          <artifactId>commons-beanutils</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.github.davidmoten</groupId>
+      <artifactId>word-wrap</artifactId>
+      <version>0.1.9</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.davidmoten</groupId>
+      <artifactId>guava-mini</artifactId>
+      <version>0.1.3</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-validator</groupId>
+      <artifactId>commons-validator</artifactId>
+      <version>1.7</version>
+      <exclusions>
+        <!-- die verwendeten routines (IBAN, Kreditkarte, Zahlen) brauchen diese Bibliotheken nicht -->
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>${plugin.name}</finalName>
+
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:-options</arg>
+          </compilerArgs>
+          <showWarnings>false</showWarnings>
+        </configuration>
+        <executions>
+          <!-- Datenbank-Updates (updates/updateNNNN.class) separat übersetzen:
+               Jameica lädt sie als einzelne Klassen aus dem Ordner updates/ -->
+          <execution>
+            <id>compile-db-updates</id>
+            <phase>compile</phase>
+            <goals>
+              <goal>compile</goal>
+            </goals>
+            <configuration>
+              <compileSourceRoots>
+                <compileSourceRoot>${project.basedir}/src/main/updates</compileSourceRoot>
+              </compileSourceRoots>
+              <outputDirectory>${project.build.directory}/updates</outputDirectory>
+              <additionalClasspathElements>
+                <additionalClasspathElement>${project.build.outputDirectory}</additionalClasspathElement>
+              </additionalClasspathElements>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <addMavenDescriptor>false</addMavenDescriptor>
+            <manifestEntries>
+              <Built-By>hibiscus.mashup-finance.websync</Built-By>
+              <Built-Date>${maven.build.timestamp}</Built-Date>
+              <Implementation-Title>${plugin.name}</Implementation-Title>
+              <Implementation-Version>${project.version}</Implementation-Version>
+              <Implementation-Buildnumber>${plugin.buildnumber}</Implementation-Buildnumber>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+
+      <!-- Mitgelieferte Bibliotheken samt Abhängigkeiten nach target/lib kopieren
+           (provided/system - also Jameica und Hibiscus - bleiben außen vor) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>copy-plugin-libs</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- plugin.xml mit Version/URL befüllen -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>filter-plugin-xml</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/plugin-meta</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>src/main/plugin-meta</directory>
+                  <filtering>true</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.7.1</version>
+        <executions>
+          <execution>
+            <id>plugin-zip</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+            <configuration>
+              <descriptors>
+                <descriptor>src/assembly/plugin-zip.xml</descriptor>
+              </descriptors>
+              <finalName>${plugin.name}-${project.version}</finalName>
+              <appendAssemblyId>false</appendAssemblyId>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Code-Bereinigung (nicht Teil des Builds): mvn rewrite:run, Rezept in rewrite.yml -->
+      <plugin>
+        <groupId>org.openrewrite.maven</groupId>
+        <artifactId>rewrite-maven-plugin</artifactId>
+        <version>6.46.1</version>
+        <configuration>
+          <activeRecipes>
+            <recipe>de.derrichter.hibiscus.mashup.Bereinigung</recipe>
+          </activeRecipes>
+        </configuration>
+        <dependencies>
+          <dependency>
+            <groupId>org.openrewrite.recipe</groupId>
+            <artifactId>rewrite-static-analysis</artifactId>
+            <version>2.41.1</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+    </plugins>
+  </build>
+</project>

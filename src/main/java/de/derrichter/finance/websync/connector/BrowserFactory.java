@@ -1,0 +1,367 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ *
+ * Bestandteil Finance.Websync. Neu im Fork, ersetzt ChromeDriverWebClientInit, GeckoDriverWebClientInit,
+ * PhantomJSWebClientInit sowie den eigenen Chromium-Download samt Prüfsummen-Server. Übernommen aus dem
+ * Original: Browser-Argumente, Einstellungen und Camouflage-Modus. Nutzung, Veränderung und Weitergabe nur
+ * unentgeltlich und nicht kommerziell, Urheberschaft siehe oben (Freigabe des Autors vom 04.12.2026,
+ * ergänzend zu CC BY-NC-ND 4.0). Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung
+ * durch den Originalautor.
+ */
+package de.derrichter.finance.websync.connector;
+
+import de.derrichter.finance.websync.Version;
+import de.derrichter.finance.websync.utils.FileSysUtils;
+import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
+import de.willuhn.jameica.system.Application;
+import de.willuhn.jameica.system.Config;
+import de.willuhn.jameica.system.Settings;
+import de.willuhn.logging.Logger;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.PageLoadStrategy;
+import org.openqa.selenium.Proxy;
+import org.openqa.selenium.Proxy.ProxyType;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeDriverService;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.chromium.ChromiumOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeDriverService;
+import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.logging.LogType;
+import org.openqa.selenium.logging.LoggingPreferences;
+import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.remote.service.DriverFinder;
+import org.openqa.selenium.remote.service.DriverService;
+
+/**
+ * Startet den Browser für die Selenium-Institute.
+ *
+ * <p>Verwendet wird der auf dem System installierte Google Chrome oder Microsoft Edge. Den passenden
+ * Treiber (chromedriver bzw. msedgedriver) besorgt der in Selenium enthaltene Selenium Manager direkt
+ * vom Hersteller und legt ihn unter {@code ~/.cache/selenium} ab. Ist kein Chrome installiert, lädt
+ * Selenium Manager "Chrome for Testing" von Google; schlägt Chrome fehl, wird Edge versucht.
+ *
+ * <p>Die Reihenfolge lässt sich in {@code cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties}
+ * mit {@code browser=auto|chrome|edge} festlegen.
+ */
+public final class BrowserFactory {
+   /** Bevorzugter Browser. */
+   public enum Browser {
+      AUTO,
+      CHROME,
+      EDGE
+   }
+
+   private static final String LOG_PREFIX = "[WebSync:BrowserFactory] ";
+   private static final String CAMOUFLAGE_EXTENSION = "buster-rapi2.crx";
+   private static final Settings SETTINGS = new Settings(BrowserFactory.class);
+   private static final File DOWNLOAD_DIR = new File(System.getProperty("java.io.tmpdir"), "chromedriver-downloads");
+
+   private static WebDriver current;
+
+   private BrowserFactory() {
+   }
+
+   /** Ordner, in den der Browser Dateien (Kontoauszüge, CSV-Exporte) herunterlädt. */
+   public static String downloadDir() {
+      return DOWNLOAD_DIR.getAbsolutePath();
+   }
+
+   /** Der in den Einstellungen gewählte Browser (Standard: automatisch). */
+   public static Browser configuredBrowser() {
+      String value = SETTINGS.getString("browser", Browser.AUTO.name());
+
+      try {
+         return Browser.valueOf(value.trim().toUpperCase(Locale.ROOT));
+      } catch (IllegalArgumentException e) {
+         Logger.warn(LOG_PREFIX + "unbekannter Wert browser=" + value + ", verwende AUTO");
+         return Browser.AUTO;
+      }
+   }
+
+   /**
+    * Beendet einen eventuell noch laufenden Browser und startet einen neuen.
+    *
+    * @return der gestartete Browser
+    * @throws Exception wenn weder Chrome noch Edge gestartet werden konnte
+    */
+   public static synchronized WebDriver start(BrowserOptions options) throws Exception {
+      quitCurrent();
+      prepareDownloadDir();
+      Logger.info(LOG_PREFIX + "Browser wird vorbereitet: " + options);
+
+      Browser wanted = configuredBrowser();
+      List<String> failures = new ArrayList<>();
+      for (Browser browser : order(wanted)) {
+         try {
+            WebDriver driver = launch(browser, options);
+            current = driver;
+            Logger.info(LOG_PREFIX + "Browser gestartet: " + describe(driver));
+            return driver;
+         } catch (Exception e) {
+            Logger.error(LOG_PREFIX + browser + " konnte nicht gestartet werden", e);
+            failures.add(browser + ": " + firstLine(e.getMessage()));
+         }
+      }
+
+      throw new Exception(
+         "Es konnte kein Browser gestartet werden. Benötigt wird Google Chrome oder Microsoft Edge "
+            + "(der passende Treiber wird automatisch geladen, dafür ist beim ersten Start eine Internetverbindung nötig).\n"
+            + String.join("\n", failures)
+      );
+   }
+
+   /** Beendet den zuletzt gestarteten Browser, falls er noch läuft. */
+   public static synchronized void quitCurrent() {
+      if (current == null) {
+         return;
+      }
+
+      try {
+         current.quit();
+      } catch (Exception e) {
+         Logger.debug(LOG_PREFIX + "Browser war bereits beendet: " + e.getMessage());
+      } finally {
+         current = null;
+      }
+   }
+
+   private static List<Browser> order(Browser wanted) {
+      switch (wanted) {
+         case CHROME:
+            return Arrays.asList(Browser.CHROME);
+         case EDGE:
+            return Arrays.asList(Browser.EDGE);
+         default:
+            return Arrays.asList(Browser.CHROME, Browser.EDGE);
+      }
+   }
+
+   private static WebDriver launch(Browser browser, BrowserOptions options) throws Exception {
+      WebProgressMonitor.log("Browser (" + (browser == Browser.EDGE ? "Microsoft Edge" : "Google Chrome") + ") wird gestartet ...");
+      ChromiumOptions<?> browserOptions = browser == Browser.EDGE ? new EdgeOptions() : new ChromeOptions();
+      configure(browser, browserOptions, options, null);
+
+      File patchedDriver = null;
+      if (options.isCamouflage()) {
+         DriverFinder finder = new DriverFinder(defaultService(browser), browserOptions);
+         patchedDriver = camouflageDriver(new File(finder.getDriverPath()));
+         if (finder.hasBrowserPath()) {
+            browserOptions.setBinary(finder.getBrowserPath());
+         }
+      }
+
+      WebDriver driver = newDriver(browser, browserOptions, patchedDriver);
+      if (options.isCamouflage()) {
+         // Zweiter Start mit dem User-Agent ohne "Headless", wie im Original
+         String userAgent = String.valueOf(((JavascriptExecutor)driver).executeScript("return navigator.userAgent"));
+         driver.quit();
+         configure(browser, browserOptions, options, userAgent.replace("Headless", ""));
+         driver = newDriver(browser, browserOptions, patchedDriver);
+      }
+
+      TimeUnit.SECONDS.sleep(2L);
+      driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(60L));
+      driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(120L));
+      return driver;
+   }
+
+   private static DriverService defaultService(Browser browser) {
+      return browser == Browser.EDGE ? EdgeDriverService.createDefaultService() : ChromeDriverService.createDefaultService();
+   }
+
+   private static WebDriver newDriver(Browser browser, ChromiumOptions<?> options, File driverExecutable) {
+      File logFile = new File(Application.getConfig().getWorkDir(), "chromedriver.log");
+      if (browser == Browser.EDGE) {
+         EdgeDriverService.Builder builder = new EdgeDriverService.Builder().withLogFile(logFile);
+         if (driverExecutable != null) {
+            builder.usingDriverExecutable(driverExecutable);
+         }
+
+         return new EdgeDriver(builder.build(), (EdgeOptions)options);
+      }
+
+      ChromeDriverService.Builder builder = new ChromeDriverService.Builder().withLogFile(logFile);
+      if (driverExecutable != null) {
+         builder.usingDriverExecutable(driverExecutable);
+      }
+
+      return new ChromeDriver(builder.build(), (ChromeOptions)options);
+   }
+
+   /**
+    * Überträgt die Einstellungen auf die Browser-Optionen. Bei einem zweiten Aufruf (Camouflage)
+    * werden die Argumente neu gesetzt; ChromiumOptions hängt Argumente nur an, daher werden die
+    * Optionen in diesem Fall nur um den User-Agent ergänzt.
+    */
+   private static void configure(Browser browser, ChromiumOptions<?> target, BrowserOptions options, String userAgent) throws Exception {
+      if (userAgent != null) {
+         target.addArguments("--user-agent=" + userAgent);
+         return;
+      }
+
+      target.setAcceptInsecureCerts(options.isAcceptInsecureCerts());
+      target.setPageLoadStrategy(PageLoadStrategy.NONE);
+      target.setProxy(jameicaProxy());
+
+      Map<String, Object> prefs = new HashMap<>();
+      prefs.put("profile.default_content_settings.popups", 0);
+      prefs.put("credentials_enable_service", false);
+      prefs.put("profile.password_manager_enabled", false);
+      prefs.put("download.prompt_for_download", false);
+      prefs.put("download.directory_upgrade", true);
+      prefs.put("download.default_directory", DOWNLOAD_DIR.getAbsolutePath());
+      prefs.put("intl.accept_languages", "de-DE,de,en-US,en");
+
+      List<String> args = new ArrayList<>(Arrays.asList(
+         "--lang=de-DE",
+         "--disable-geolocation",
+         "--disable-password-generation",
+         "--no-default-browser-check",
+         "--no-first-run",
+         "--disable-search-engine-choice-screen",
+         "--deny-permission-prompts",
+         "--disable-browser-side-navigation",
+         "--disable-sync",
+         "--enable-features=NetworkServiceInProcess",
+         "--disable-features=NetworkService",
+         "--check-for-update-interval=0",
+         "--disable-component-update",
+         "--extensions-update-frequency=0",
+         "--window-size=1900,1000",
+         "--start-maximized",
+         "--dns-prefetch-disable",
+         "--no-sandbox",
+         "--disable-setuid-sandbox",
+         "--disable-dev-shm-usage"
+      ));
+
+      if (options.isCamouflage()) {
+         target.setExperimentalOption("useAutomationExtension", false);
+         target.setExperimentalOption("excludeSwitches", Arrays.asList("enable-automation"));
+         target.addExtensions(new File(pluginDir(), "resources" + File.separator + "extensions" + File.separator + CAMOUFLAGE_EXTENSION));
+         args.add("--disable-blink-features=AutomationControlled");
+      } else {
+         prefs.put("plugins.always_open_pdf_externally", true);
+         args.add("--disable-notifications");
+         args.add("--disable-extensions");
+      }
+
+      if (options.isHeadless()) {
+         args.add("--headless=new");
+      }
+
+      if (!options.isWebSecurity()) {
+         args.add("--disable-web-security");
+      }
+
+      target.setExperimentalOption("prefs", prefs);
+      target.addArguments(args);
+
+      // Netzwerk-Ereignisse mitschreiben (für NetworkCapture)
+      LoggingPreferences logPrefs = new LoggingPreferences();
+      logPrefs.enable(LogType.PERFORMANCE, Level.ALL);
+      target.setCapability(browser == Browser.EDGE ? "ms:loggingPrefs" : "goog:loggingPrefs", logPrefs);
+   }
+
+   /** Proxy aus den Jameica-Einstellungen; "Systemproxy verwenden" überlässt die Wahl dem Browser. */
+   private static Proxy jameicaProxy() {
+      Config config = Application.getConfig();
+      Proxy proxy = new Proxy();
+      if (config.getUseSystemProxy()) {
+         proxy.setProxyType(ProxyType.SYSTEM);
+         return proxy;
+      }
+
+      String httpHost = config.getProxyHost();
+      int httpPort = config.getProxyPort();
+      String httpsHost = config.getHttpsProxyHost();
+      int httpsPort = config.getHttpsProxyPort();
+      boolean http = StringUtils.isNotBlank(httpHost) && httpPort > 0;
+      boolean https = StringUtils.isNotBlank(httpsHost) && httpsPort > 0;
+      if (!http && !https) {
+         proxy.setProxyType(ProxyType.DIRECT);
+         return proxy;
+      }
+
+      proxy.setProxyType(ProxyType.MANUAL);
+      if (http) {
+         proxy.setHttpProxy(httpHost + ":" + httpPort);
+      }
+
+      if (https) {
+         proxy.setSslProxy(httpsHost + ":" + httpsPort);
+      } else {
+         proxy.setSslProxy(httpHost + ":" + httpPort);
+      }
+
+      return proxy;
+   }
+
+   /**
+    * Kopiert den Treiber und ersetzt die verräterische Kennung "cdc_..." (Camouflage-Modus des Originals).
+    * Die Kopie liegt im Temp-Ordner, der Treiber im Cache von Selenium Manager bleibt unverändert.
+    */
+   private static File camouflageDriver(File driver) throws Exception {
+      File dir = new File(System.getProperty("java.io.tmpdir"), "mashup-driver-camouflage");
+      Files.createDirectories(dir.toPath());
+      File copy = new File(dir, driver.getName());
+      Files.copy(driver.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING);
+      if (!copy.canExecute() && !copy.setExecutable(true)) {
+         throw new IOException("Treiber-Kopie kann nicht ausführbar gemacht werden: " + copy);
+      }
+
+      FileSysUtils.replaceKeyWithRadndomInBinary(copy.getAbsolutePath(), "cdc_", 22);
+      return copy;
+   }
+
+   private static File pluginDir() throws Exception {
+      return new File(Version.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
+   }
+
+   private static void prepareDownloadDir() throws IOException {
+      if (DOWNLOAD_DIR.exists()) {
+         FileUtils.forceDelete(DOWNLOAD_DIR);
+      }
+
+      FileUtils.forceMkdir(DOWNLOAD_DIR);
+   }
+
+   private static String describe(WebDriver driver) {
+      if (driver instanceof RemoteWebDriver) {
+         RemoteWebDriver remote = (RemoteWebDriver)driver;
+         return remote.getCapabilities().getBrowserName() + " " + remote.getCapabilities().getBrowserVersion() + " (Session " + remote.getSessionId() + ")";
+      }
+
+      return driver.toString();
+   }
+
+   private static String firstLine(String text) {
+      if (text == null) {
+         return "";
+      }
+
+      int newline = text.indexOf('\n');
+      return newline < 0 ? text : text.substring(0, newline).trim();
+   }
+}

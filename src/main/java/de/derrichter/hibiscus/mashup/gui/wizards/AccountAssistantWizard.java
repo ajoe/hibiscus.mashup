@@ -1,0 +1,647 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ *
+ * Bestandteil Hibiscus Mashup. Quelltext aus dem Bytecode des Original-Plugins rekonstruiert (Vineflower 1.12.0) und für den
+ * gemeinsamen Build angepasst. Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht
+ * kommerziell, Urheberschaft siehe oben (Freigabe des Autors vom 04.12.2026, ergänzend zu CC BY-NC-ND 4.0).
+ * Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
+ */
+package de.derrichter.hibiscus.mashup.gui.wizards;
+
+import de.derrichter.finance.websync.utils.StringCharUtils;
+import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
+import de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls;
+import de.jost_net.OBanToo.SEPA.IBAN;
+import de.jost_net.OBanToo.SEPA.Land.SEPALand;
+import de.willuhn.jameica.gui.GUI;
+import de.willuhn.jameica.gui.util.SWTUtil;
+import de.willuhn.jameica.system.OperationCanceledException;
+import de.willuhn.logging.Logger;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import org.eclipse.swt.custom.ScrolledComposite;
+import org.eclipse.swt.events.ModifyEvent;
+import org.eclipse.swt.events.ModifyListener;
+import org.eclipse.swt.events.MouseAdapter;
+import org.eclipse.swt.events.MouseEvent;
+import org.eclipse.swt.events.MouseTrackAdapter;
+import org.eclipse.swt.events.TraverseEvent;
+import org.eclipse.swt.events.TraverseListener;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Dialog;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swt.widgets.Monitor;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
+import org.eclipse.wb.swt.SWTResourceManager;
+
+public class AccountAssistantWizard extends Dialog {
+   protected Object result;
+   protected Shell shell;
+   private static final List<Class<?>> INSTITUTS_PARAMETERS = MashupChecker.getWebSyncInstituteParameter();
+   private static final int INSTITUT_COUNT = INSTITUTS_PARAMETERS.size();
+   private Label ibanLabel;
+   private Text ibanInput;
+   private int BUTTONSCOUNT = 0;
+
+   public AccountAssistantWizard(Shell parent, int style) {
+      super(parent, style);
+      this.setText("Neues non-HBCI Konto anlegen");
+   }
+
+   public Object open() {
+      this.createContents();
+      this.shell.open();
+      this.shell.layout();
+      Display display = Display.getCurrent();
+
+      while (!this.shell.isDisposed()) {
+         if (!display.readAndDispatch()) {
+            display.sleep();
+         }
+      }
+
+      return this.result;
+   }
+
+   private void createContents() {
+      Display display = Display.getCurrent();
+      Monitor primary = display.getPrimaryMonitor();
+      Rectangle bounds = primary.getBounds();
+      Logger.info(
+         "Create AccountWizard on System with: "
+            + bounds.width
+            + " x "
+            + bounds.height
+            + " Default Font: ("
+            + display.getSystemFont().getFontData()[0].getName()
+            + ")"
+      );
+      String searchFont = null;
+      int searchTextSize = 0;
+      String labelFont = null;
+      int labelTextSize = 0;
+      if (System.getProperty("os.name").contains("Mac")) {
+         searchFont = display.getSystemFont().getFontData()[0].getName();
+         searchTextSize = 24;
+         labelFont = "Open Sans";
+         labelTextSize = 14;
+         String buttonFont = display.getSystemFont().getFontData()[0].getName();
+      } else if (System.getProperty("os.name").contains("Win") && bounds.width <= 1920) {
+         searchFont = "Lucida Sans";
+         searchTextSize = 20;
+         labelFont = "Open Sans";
+         labelTextSize = 12;
+         String buttonFont = display.getSystemFont().getFontData()[0].getName();
+      } else if (System.getProperty("os.name").contains("Win") && bounds.width > 1920) {
+         searchFont = "Lucida Sans";
+         searchTextSize = 14;
+         labelFont = "Open Sans";
+         labelTextSize = 10;
+         String buttonFont = display.getSystemFont().getFontData()[0].getName();
+      } else if (System.getProperty("os.name").contains("Linux") && bounds.width <= 1920) {
+         searchFont = display.getSystemFont().getFontData()[0].getName();
+         searchTextSize = 24;
+         labelFont = "Open Sans";
+         labelTextSize = 14;
+         String buttonFont = display.getSystemFont().getFontData()[0].getName();
+      } else if (System.getProperty("os.name").contains("Linux") && bounds.width > 1920) {
+         searchFont = display.getSystemFont().getFontData()[0].getName();
+         searchTextSize = 24;
+         labelFont = "Open Sans";
+         labelTextSize = 14;
+         String buttonFont = display.getSystemFont().getFontData()[0].getName();
+      }
+
+      this.shell = new Shell(this.getParent(), 32864);
+      this.shell.addListener(21, new Listener() {
+         @Override
+         public void handleEvent(Event event) {
+            SWTUtil.disposeChildren(AccountAssistantWizard.this.shell);
+            AccountAssistantWizard.this.shell.dispose();
+            Display.getCurrent().getShells()[0].forceActive();
+         }
+      });
+      this.shell.setImage(SWTResourceManager.getImage(AccountAssistantWizard.class, "/img/mashup.ico"));
+      this.shell.setBackgroundMode(1);
+      this.shell.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      this.shell.setSize(bounds.width / 2, 680);
+      Rectangle clientArea = this.shell.getClientArea();
+      this.shell.setText(this.getText());
+      this.shell.setLayout(null);
+      Rectangle shellBounds = this.shell.getBounds();
+      int x = bounds.x + (bounds.width - shellBounds.width) / 2;
+      int y = bounds.y + (bounds.height - shellBounds.height) / 2;
+      this.shell.setLocation(x, y);
+      this.ibanLabel = new Label(this.shell, 16777216);
+      this.ibanLabel.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 255, 255));
+      this.ibanLabel.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
+      this.ibanLabel.setBounds(10, 15, shellBounds.width - 20, 35);
+      this.ibanLabel.setText("Mit IBAN prüfen und automatisch ausfüllen");
+      this.ibanInput = new Text(this.shell, 16777216);
+      this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
+      this.ibanInput.setFont(SWTResourceManager.getFont(searchFont, searchTextSize, 0));
+      this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
+      this.ibanInput.addModifyListener(new ModifyListener() {
+         @Override
+         public void modifyText(ModifyEvent e) {
+            AccountAssistantWizard.this.ibanLabel.setText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
+            AccountAssistantWizard.this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 255, 255));
+         }
+      });
+      this.ibanInput.addTraverseListener(new TraverseListener() {
+         @Override
+         public void keyTraversed(TraverseEvent event) {
+            if (event.detail == 4) {
+               event.doit = false;
+               AccountAssistantWizard.this.checkIBAN();
+            }
+         }
+      });
+      final Button btnPruefen = new Button(this.shell, 8388608);
+      btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
+      btnPruefen.setForeground(SWTResourceManager.getColor(255, 255, 255));
+      btnPruefen.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      btnPruefen.addMouseListener(new MouseAdapter() {
+         @Override
+         public void mouseDown(MouseEvent e) {
+            AccountAssistantWizard.this.checkIBAN();
+         }
+      });
+      btnPruefen.setCursor(SWTResourceManager.getCursor(21));
+      btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
+      btnPruefen.setText("Prüfen");
+      btnPruefen.addMouseTrackListener(new MouseTrackAdapter() {
+         @Override
+         public void mouseEnter(MouseEvent e) {
+            btnPruefen.setBackground(SWTResourceManager.getColor(51, 51, 51));
+         }
+
+         @Override
+         public void mouseExit(MouseEvent e) {
+            btnPruefen.setBackground(SWTResourceManager.getColor(102, 102, 102));
+         }
+      });
+      btnPruefen.addListener(26, e ->
+         btnPruefen.setBackground(SWTResourceManager.getColor(39, 176, 39)));
+      btnPruefen.addListener(27, e ->
+         btnPruefen.setBackground(SWTResourceManager.getColor(102, 102, 102)));
+      btnPruefen.addTraverseListener(new TraverseListener() {
+         @Override
+         public void keyTraversed(TraverseEvent event) {
+            if (event.detail == 4) {
+               event.doit = false;
+               AccountAssistantWizard.this.checkIBAN();
+            }
+         }
+      });
+      Label searchSeparator = new Label(this.shell, 258);
+      searchSeparator.setBounds(10, 104, shellBounds.width - 20, 2);
+      searchSeparator.setForeground(SWTResourceManager.getColor(255, 255, 255));
+      searchSeparator.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, 512);
+      GridData scrollGridData = new GridData(4, 4, true, true);
+      scrolledBanksComposite.setLayoutData(scrollGridData);
+      scrolledBanksComposite.setMinHeight(72 * INSTITUT_COUNT);
+      scrolledBanksComposite.setExpandVertical(true);
+      scrolledBanksComposite.setExpandHorizontal(true);
+      scrolledBanksComposite.setBounds(10, 112, shellBounds.width - 20, shellBounds.height - 112 - 35);
+      scrolledBanksComposite.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      Composite banksComposite = new Composite(scrolledBanksComposite, 0);
+      banksComposite.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      GridLayout gl_banksComposite = new GridLayout(4, false);
+      gl_banksComposite.marginLeft = 20;
+      gl_banksComposite.horizontalSpacing = 25;
+      gl_banksComposite.verticalSpacing = 30;
+      gl_banksComposite.marginWidth = 0;
+      gl_banksComposite.marginHeight = 20;
+      banksComposite.setLayout(gl_banksComposite);
+      Label[] acountLogo = new Label[INSTITUT_COUNT];
+      Label[] accountDescription = new Label[INSTITUT_COUNT];
+      final Composite[] acountCreateButton = new Composite[INSTITUT_COUNT];
+      Composite[] acountCreateButton2 = new Composite[INSTITUT_COUNT];
+      final ArrayList<Composite> tabListCreateButtonsList = new ArrayList<>();
+      int banksCompositeWithAfterButton = 0;
+
+      for (int i = 0; i < INSTITUT_COUNT; i++) {
+         Object optionsClass = null;
+
+         try {
+            optionsClass = INSTITUTS_PARAMETERS.get(i).getDeclaredConstructor().newInstance();
+         } catch (Exception error1) {
+            Logger.error("Parameter dieses Instituts konnten nicht initalisiert werden; Institut wird ausgelassen; Fehlermeldung: ", error1);
+            continue;
+         }
+
+         String bankDescription = null;
+
+         try {
+            Field fieldDeclaration = optionsClass.getClass().getDeclaredField("LONG_NAME");
+            fieldDeclaration.setAccessible(true);
+            bankDescription = (String)fieldDeclaration.get(new String());
+         } catch (Exception error) {
+            Logger.error("Institut-Bezeichnung 'LONG_NAME' konnte nicht gelesen werden; Institut wird ausgelassen; Fehlermeldung: ", error);
+            continue;
+         }
+
+         Logger.debug(">>> Institut das nun zuder Liste hinzugefügt wird: " + bankDescription + " <<<");
+         acountLogo[i] = AccountAssistantControls.getAccountLogoLabel(banksComposite, INSTITUTS_PARAMETERS.get(i));
+         accountDescription[i] = AccountAssistantControls.getAccountDescriptionLabel(banksComposite, INSTITUTS_PARAMETERS.get(i), bounds.width);
+         String accountType1 = null;
+
+         try {
+            Field fieldDeclaration = optionsClass.getClass().getDeclaredField("ACCOUNTTYPE1");
+            fieldDeclaration.setAccessible(true);
+            accountType1 = (String)fieldDeclaration.get(new String());
+         } catch (Exception error) {
+            Logger.error("Erste Account-Art 'ACCOUNTTYPE1' konnte nicht gelesen werden; Institut wird ausgelassen; Fehlermeldung: ", error);
+            continue;
+         }
+
+         Logger.debug("Die Hauptkontoart die abgerufen werden kann: " + accountType1);
+         boolean haveCreditCardSync = false;
+
+         try {
+            Field fieldDeclaration = optionsClass.getClass().getDeclaredField("NEED_CREDITCARDNR");
+            fieldDeclaration.setAccessible(true);
+            haveCreditCardSync = (Boolean)fieldDeclaration.get(boolean.class);
+         } catch (Exception error) {
+            Logger.error("'NEED_CREDITCARDNR' konnte nicht gelesen werden; Institut wird ausgelassen; Fehlermeldung: ", error);
+            continue;
+         }
+
+         Logger.debug("Bei dieser Bank kann eine Kreditkarte abgerufen werden: " + haveCreditCardSync);
+         if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1)) {
+            acountCreateButton[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 1, display);
+            this.BUTTONSCOUNT++;
+            tabListCreateButtonsList.add(acountCreateButton[i]);
+         } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && haveCreditCardSync) {
+            acountCreateButton[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 2, display);
+            this.BUTTONSCOUNT++;
+            tabListCreateButtonsList.add(acountCreateButton[i]);
+         } else {
+            Label lblPlatzhalter = new Label(banksComposite, 0);
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+            lblPlatzhalter.setText("#Error ACCOUNTTYPE1");
+         }
+
+         String accountType2 = null;
+
+         try {
+            Field fieldDeclaration = optionsClass.getClass().getDeclaredField("ACCOUNTTYPE2");
+            fieldDeclaration.setAccessible(true);
+            accountType2 = (String)fieldDeclaration.get(new String());
+         } catch (Exception error) {
+            Logger.error("Zweite Account-Art 'ACCOUNTTYPE2' konnte nicht gelesen werden; Institut wird ausgelassen; Fehlermeldung: ", error);
+            continue;
+         }
+
+         Logger.debug("Die Zusatz-Kontoart die abgerufen werden kann: " + accountType2);
+         ArrayList<String> fixSubAccount = null;
+
+         try {
+            Field fieldDeclaration = optionsClass.getClass().getDeclaredField("FIXSUBACCOUNT_LIST");
+            fieldDeclaration.setAccessible(true);
+            fixSubAccount = (ArrayList<String>)fieldDeclaration.get(new ArrayList());
+         } catch (Exception error) {
+            Logger.error("Anzahl fester Unterkonten 'FIXSUBACCOUNT_LIST' konnte nicht gelesen werden; Institut wird ausgelassen; Fehlermeldung: ", error);
+            continue;
+         }
+
+         Logger.debug("Anzahl der festen Unterkonto-Angaben: " + fixSubAccount.size());
+         if (!StringCharUtils.isNullOrEmptyOrNothing(accountType2) && fixSubAccount.size() == 0) {
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 1, display);
+            this.BUTTONSCOUNT++;
+            tabListCreateButtonsList.add(acountCreateButton2[i]);
+         } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 2, display);
+            this.BUTTONSCOUNT++;
+            tabListCreateButtonsList.add(acountCreateButton2[i]);
+         } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType2) && fixSubAccount.size() > 0) {
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 3, display);
+            this.BUTTONSCOUNT++;
+            tabListCreateButtonsList.add(acountCreateButton2[i]);
+         } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && !haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
+            Label lblPlatzhalter = new Label(banksComposite, 0);
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+         } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && StringCharUtils.isNullOrEmptyOrNothing(accountType2) && haveCreditCardSync) {
+            Label lblPlatzhalter = new Label(banksComposite, 0);
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+         } else {
+            Label lblPlatzhalter = new Label(banksComposite, 0);
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+            lblPlatzhalter.setText("#Error KontoType2");
+         }
+
+         if (acountCreateButton2[i] != null) {
+            banksComposite.pack();
+            banksCompositeWithAfterButton = banksComposite.getBounds().width;
+            Logger.debug("banksComposite With after pack: " + banksCompositeWithAfterButton);
+         }
+      }
+
+      int widthShell = banksCompositeWithAfterButton + 70;
+      if (widthShell < 700) {
+         widthShell = 700;
+      }
+
+      Logger.debug("widthShell: " + widthShell);
+      this.shell.setSize(widthShell, 680);
+      clientArea = this.shell.getClientArea();
+      shellBounds = this.shell.getBounds();
+      x = bounds.x + (bounds.width - shellBounds.width) / 2;
+      y = bounds.y + (bounds.height - shellBounds.height) / 2;
+      this.shell.setLocation(x, y);
+      this.ibanLabel.setBounds(10, 15, clientArea.width - 20, 35);
+      this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
+      btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
+      searchSeparator.setBounds(10, 104, clientArea.width - 20, 2);
+      scrolledBanksComposite.setBounds(10, 112, clientArea.width - 20, clientArea.height - 112 - 10);
+      scrolledBanksComposite.setContent(banksComposite);
+      this.ibanInput.addTraverseListener(event -> {
+         if (event.detail == 16) {
+            event.doit = false;
+            String osname = System.getProperty("os.name").toLowerCase();
+            if (osname.contains("mac")) {
+               acountCreateButton[0].forceFocus();
+            } else {
+               btnPruefen.forceFocus();
+            }
+         } else if (event.detail == 8) {
+            event.doit = false;
+            acountCreateButton[acountCreateButton.length - 1].forceFocus();
+         }
+      });
+      btnPruefen.addTraverseListener(event -> {
+         if (event.detail == 16) {
+            event.doit = false;
+            acountCreateButton[0].forceFocus();
+         }
+      });
+      Listener scrollAutomator = new Listener() {
+         @Override
+         public void handleEvent(Event e) {
+            Control child = (Control)e.widget;
+            Rectangle bounds = child.getBounds();
+            Rectangle area = scrolledBanksComposite.getClientArea();
+            Point origin = scrolledBanksComposite.getOrigin();
+            if (origin.x > bounds.x) {
+               origin.x = Math.max(0, bounds.x);
+            }
+
+            if (origin.y > bounds.y) {
+               origin.y = Math.max(0, bounds.y);
+            }
+
+            if (origin.x + area.width < bounds.x + bounds.width) {
+               origin.x = Math.max(0, bounds.x + bounds.width - area.width);
+            }
+
+            if (origin.y + area.height < bounds.y + bounds.height) {
+               origin.y = Math.max(0, bounds.y + bounds.height - area.height);
+            }
+
+            scrolledBanksComposite.setOrigin(origin);
+         }
+      };
+      Logger.debug("Institut Count: " + INSTITUT_COUNT);
+      Logger.debug("Create-Buttons Count: " + this.BUTTONSCOUNT);
+      Control[] tabListHeader = new Control[]{this.ibanInput, btnPruefen, scrolledBanksComposite};
+      TraverseListener tabbedAction = new TraverseListener() {
+         @Override
+         public void keyTraversed(TraverseEvent event) {
+            if (event.detail == 16) {
+               event.doit = false;
+               int buttonround = 0;
+
+               for (Composite currentButton : tabListCreateButtonsList) {
+                  if (currentButton.isFocusControl()) {
+                     Logger.debug("current aktiv button, come from: " + currentButton.toString() + " | " + currentButton.getToolTipText());
+                     if (buttonround < AccountAssistantWizard.this.BUTTONSCOUNT - 1) {
+                        tabListCreateButtonsList.get(buttonround + 1).forceFocus();
+                     } else {
+                        AccountAssistantWizard.this.ibanInput.forceFocus();
+                     }
+                     break;
+                  }
+
+                  buttonround++;
+               }
+            } else if (event.detail == 8) {
+               event.doit = false;
+               int buttonround = 0;
+
+               for (Composite currentButton : tabListCreateButtonsList) {
+                  if (currentButton.isFocusControl()) {
+                     Logger.debug("current aktiv button, come from: " + currentButton.toString() + " | " + currentButton.getToolTipText());
+                     if (buttonround == 0) {
+                        String osname = System.getProperty("os.name").toLowerCase();
+                        if (osname.contains("mac")) {
+                           AccountAssistantWizard.this.ibanInput.forceFocus();
+                        } else {
+                           btnPruefen.forceFocus();
+                        }
+                     } else {
+                        tabListCreateButtonsList.get(buttonround - 1).forceFocus();
+                     }
+                     break;
+                  }
+
+                  buttonround++;
+               }
+            }
+         }
+      };
+
+      for (Composite currentButton : tabListCreateButtonsList) {
+         currentButton.addTraverseListener(tabbedAction);
+         currentButton.addListener(26, scrollAutomator);
+         Logger.trace("success added tabbed- and scroll-action to button: " + currentButton.getToolTipText());
+      }
+
+      Logger.trace("tabList:" + StringCharUtils.formatedArrayListForLog(tabListCreateButtonsList));
+      this.shell.setTabList(tabListHeader);
+      scrolledBanksComposite.setTabList(new Control[]{banksComposite});
+   }
+
+   private void checkIBAN() {
+      boolean thisBankIsOK = false;
+
+      try {
+         final String iban = this.ibanInput.getText().replaceAll("\\s+", "");
+         if (!StringCharUtils.isNullOrEmptyOrNothing(iban)) {
+            IBAN i = new IBAN(iban);
+            SEPALand land = i.getLand();
+            Logger.debug("search for iban: bank identifier is: " + land.getBezeichnung() + " with length: " + land.getBankIdentifierLength());
+            if (iban.startsWith("DE") && land.getBankIdentifierLength() != null) {
+               final String kontonr = i.getKonto();
+               Logger.debug("Kontonummer aus IBAN: " + kontonr);
+               final String blz = i.getBLZ();
+               Logger.debug("BLZ aus IBAN: " + blz);
+
+               for (int x = 0; x < INSTITUT_COUNT; x++) {
+                  final Object optionsClass = INSTITUTS_PARAMETERS.get(x).getDeclaredConstructor().newInstance();
+
+                  try {
+                     Field blzFieldDeclaration = null;
+
+                     try {
+                        blzFieldDeclaration = optionsClass.getClass().getDeclaredField("BLZ");
+                     } catch (Exception error) {
+                        Logger.error(
+                           "Keine BLZ in Parameterdatei bei Institut vorhanden: " + ((Class)optionsClass).getCanonicalName() + " (Error: " + error + ")"
+                        );
+                        continue;
+                     }
+
+                     blzFieldDeclaration.setAccessible(true);
+                     Class<?> blzFieldDeclarationType = blzFieldDeclaration.getType();
+                     if (blzFieldDeclarationType.equals(ArrayList.class)) {
+                        ArrayList<String> blzArray = (ArrayList<String>)blzFieldDeclaration.get(new ArrayList());
+
+                        for (int blzCheck = 0; blzCheck < blzArray.size(); blzCheck++) {
+                           if (blzArray.get(blzCheck).equals(blz)) {
+                              thisBankIsOK = true;
+                           }
+                        }
+                     } else {
+                        if (!blzFieldDeclarationType.equals(String.class)) {
+                           Logger.error("Field 'BLZ' hat keine erwartete Klassenart; Institut wird ausgelassen");
+                           continue;
+                        }
+
+                        String blzToCheck = (String)blzFieldDeclaration.get(new String());
+                        if (blzToCheck.equals(blz)) {
+                           thisBankIsOK = true;
+                        }
+                     }
+
+                     if (!thisBankIsOK) {
+                        Field blz2FieldDeclaration = null;
+
+                        try {
+                           blz2FieldDeclaration = optionsClass.getClass().getDeclaredField("BLZ2");
+                        } catch (Exception error) {
+                           continue;
+                        }
+
+                        Class<?> blz2FieldDeclarationType = blz2FieldDeclaration.getType();
+                        if (blz2FieldDeclarationType.equals(ArrayList.class)) {
+                           ArrayList<String> blz2Array = (ArrayList<String>)blz2FieldDeclaration.get(new ArrayList());
+
+                           for (int blz2Check = 0; blz2Check < blz2Array.size(); blz2Check++) {
+                              if (blz2Array.get(blz2Check).equals(blz)) {
+                                 thisBankIsOK = true;
+                              }
+                           }
+                        } else {
+                           if (!blz2FieldDeclarationType.equals(String.class)) {
+                              Logger.error("Field 'BLZ2' hat keine erwartete Klassenart; Institut wird ausgelassen");
+                              continue;
+                           }
+
+                           String blz2ToCheck = (String)blz2FieldDeclaration.get(new String());
+                           if (blz2ToCheck.equals(blz)) {
+                              thisBankIsOK = true;
+                           }
+                        }
+                     }
+                  } catch (Exception error) {
+                     Logger.error("Check auf BLZ fehlerhaft: ", error);
+                     return;
+                  }
+
+                  if (thisBankIsOK) {
+                     try {
+                        SWTUtil.disposeChildren(this.shell);
+                        this.shell.close();
+                        this.shell.dispose();
+                     } catch (Exception error) {
+                        Logger.error("Closing the newAccountWizard-Shell failed:\n", error);
+                     }
+
+                     Field longNameFieldDeclaration = optionsClass.getClass().getDeclaredField("LONG_NAME");
+                     longNameFieldDeclaration.setAccessible(true);
+                     final String bankDescription = (String)longNameFieldDeclaration.get(new String());
+                     Field accountType1FieldDeclaration = optionsClass.getClass().getDeclaredField("ACCOUNTTYPE1");
+                     accountType1FieldDeclaration.setAccessible(true);
+                     final String accountType1 = (String)accountType1FieldDeclaration.get(new String());
+                     Field accountType2FieldDeclaration = optionsClass.getClass().getDeclaredField("ACCOUNTTYPE2");
+                     accountType2FieldDeclaration.setAccessible(true);
+                     final String accountType2 = (String)accountType2FieldDeclaration.get(new String());
+                     Display.getDefault().asyncExec((Runnable)() -> {
+                        int accountArt = 1;
+                        String AccountType = null;
+                        if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1)) {
+                           if (accountType1.contains("Kreditkarte")) {
+                              accountArt = 2;
+                           }
+
+                           AccountType = accountType1;
+                        } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
+                           AccountType = accountType2;
+                        }
+
+                        if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
+                           accountArt = 2;
+                           AccountType = "Kreditkartenkonto";
+                        }
+
+                        Logger.debug(">>> Unterstützung die durch die IBAN gefunden wurde: " + bankDescription + " <<<");
+                        AccountCreator createAccountDialog = new AccountCreator(GUI.getShell(), 32768);
+
+                        try {
+                           AccountCreator.setIBAN(iban);
+                           AccountCreator.setKontonummer(kontonr);
+                           AccountCreator.setBLZ(blz);
+                           AccountCreator.setInstitutOptionsClass(optionsClass.getClass());
+                           AccountCreator.setAccountArtIdent(accountArt);
+                           String vorWort = "Neues ";
+                           if (AccountType.contains("karte") && !AccountType.contains("kartenkonto")) {
+                              vorWort = "Neue ";
+                           }
+
+                           AccountCreator.setAccountArtHeader(vorWort + AccountType);
+                           createAccountDialog.open();
+                        } catch (OperationCanceledException oce) {
+                           Logger.info(oce.getMessage());
+                        } catch (Exception er) {
+                           Logger.error("error while opening createAccount-Dialog after IBAN-Check", er);
+                        }
+                     });
+                     break;
+                  }
+               }
+
+               if (!thisBankIsOK) {
+                  Logger.warn("Keine Unterstützung für diese BLZ aus der IBAN gefunden");
+                  this.ibanLabel.setText("Keine Unterstützung für diese BLZ aus der IBAN gefunden");
+                  this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 153, 153));
+               }
+            } else {
+               Logger.error("Es werden nur deutsche IBAN bei der Suche unterstützt. Bitte wählen Sie ein Institut aus der Liste");
+               this.ibanLabel.setText("Es werden nur deutsche IBAN bei der Suche unterstützt. Bitte wählen Sie ein Institut aus der Liste");
+               this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 153, 153));
+            }
+         }
+      } catch (Exception ibanError) {
+         Logger.error("IBAN-Daten ungültig oder allgemeiner Fehler: ", ibanError);
+         this.ibanLabel.setText("IBAN-Daten ungültig oder allgemeiner Fehler: " + ibanError.getMessage());
+         this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 153, 153));
+      }
+   }
+}
