@@ -14,9 +14,10 @@ package de.derrichter.hibiscus.mashup.gui.wizards;
 import de.willuhn.datasource.rmi.DBObject;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.gui.action.BrowseURL;
-import de.jost_net.OBanToo.SEPA.IBAN;
-import de.jost_net.OBanToo.SEPA.SEPAException;
-import de.jost_net.OBanToo.SEPA.Land.SEPALand;
+// Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+import de.derrichter.finance.websync.utils.IbanTeile;
+import de.speedbanking.iban.Iban;
+import de.speedbanking.iban.InvalidIbanException;
 import de.willuhn.jameica.gui.GUI;
 import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.hbci.rmi.Konto;
@@ -541,24 +542,24 @@ public class AccountCreator extends Dialog {
       }
 
       if (!StringCharUtils.isNullOrEmpty(iban) && ACCOUNT_ART_IDENT == 2) {
-         IBAN i = null;
+         // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+         Iban i = null;
 
          try {
-            i = new IBAN(iban);
-         } catch (SEPAException error) {
+            i = Iban.of(iban);
+         } catch (InvalidIbanException error) {
             Logger.error("new IBAN fehlerhaft:\n", error);
          }
 
          if (i != null) {
-            SEPALand land = i.getLand();
-            if (land.getBankIdentifierLength() == null) {
+            if (!IbanTeile.hatBankUndKonto(i)) {
                Logger.error("length of bank identifier unknown for this country");
                return;
             }
 
-            String kontonr = i.getKonto();
+            String kontonr = IbanTeile.konto(i);
             Logger.debug("Kontonummer aus IBAN: " + kontonr);
-            String blz = i.getBLZ();
+            String blz = IbanTeile.blz(i);
             Logger.debug("BLZ aus IBAN: " + blz);
             if (blzList.size() == 0) {
                this.txtBLZ.setText(blz);
@@ -1214,17 +1215,17 @@ public class AccountCreator extends Dialog {
                }
 
                toSetIBANvalue = txtIBANvalue;
-               IBAN extra = null;
+               // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+               Iban extra = null;
 
                try {
-                  extra = new IBAN(txtIBANvalue);
-               } catch (SEPAException error) {
+                  extra = Iban.of(txtIBANvalue);
+               } catch (InvalidIbanException error) {
                   Logger.info("keine verwertbare IBAN: " + error.getMessage());
                }
 
                if (extra != null) {
-                  SEPALand land = extra.getLand();
-                  if (land.getBankIdentifierLength() != null) {
+                  if (IbanTeile.hatBankUndKonto(extra)) {
                      isGerIBAN = true;
                   }
                }

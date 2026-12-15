@@ -65,7 +65,7 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
 ## 3. Bauen und Testen
 
 Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus
-(Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central).
+(Jameica und Hibiscus gibt es nicht in Maven Central).
 
 * Pfade in `.mvn/maven.config` (nicht im Git; Vorlage `.mvn/maven.config.example`):
   `-Djameica.home=…` und `-Dhibiscus.home=…` (der Plugin-Ordner von Hibiscus, also
@@ -121,6 +121,10 @@ Sie meldet einen Fehler, wenn
 Regeln stehen in `src/test/resources/bibliotheken-pruefung.txt`:
 
 * `basis <paket>/` – Pakete, die Jameica oder Hibiscus mitliefern.
+* `mitgeliefert <paket>/  <Begründung>` – Pakete, die das Plugin selbst mitliefert, bis Jameica/Hibiscus
+  sie enthalten (derzeit iban-commons, Issue #14). Enthält die Basis sie, gibt es einen Hinweis
+  (in GitHub Actions eine Warnung). Erst weglassen, wenn die Mindestversion sie mitbringt:
+  dann `pom.xml` auf `provided`, Regel auf `basis`, Jar und Info-Datei aus `src/main/plugin/lib/` entfernen.
 * `optional <paket>/  <Begründung>` – Teile von Bibliotheken, die zur Laufzeit fehlen dürfen,
   weil der betreffende Code nie aufgerufen wird. **Immer mit Begründung.** Gilt nie für den
   eigenen Plugin-Code. Nicht (mehr) benötigte Ausnahmen werden als Hinweis ausgegeben; entfernen,

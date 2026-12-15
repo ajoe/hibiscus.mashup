@@ -50,6 +50,7 @@ Für sie gelten ausschließlich ihre eigenen Lizenzen; die Freigabe vom 04.12.20
 | `lib/json` (org.json) | JSON.org | JSON License |
 | `lib/jsoup` | Jonathan Hedley | MIT |
 | `lib/opencsv` | opencsv-Projekt | Apache 2.0 |
+| `lib/iban-commons` (ab 1.0.8) | SpeedBanking (SpeedBankingDe) | Apache 2.0 |
 | `lib/word-wrap`, `lib/guava-mini` | Dave Moten | Apache 2.0 |
 | `resources/fonts` – Open Sans | Steve Matteson / Google | Apache 2.0 |
 | `resources/fonts` – Linux Biolinum | Philipp H. Poll | SIL OFL 1.1 / GPL |

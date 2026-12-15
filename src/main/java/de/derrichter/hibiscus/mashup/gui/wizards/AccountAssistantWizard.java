@@ -14,8 +14,9 @@ package de.derrichter.hibiscus.mashup.gui.wizards;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
 import de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls;
-import de.jost_net.OBanToo.SEPA.IBAN;
-import de.jost_net.OBanToo.SEPA.Land.SEPALand;
+// Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+import de.derrichter.finance.websync.utils.IbanTeile;
+import de.speedbanking.iban.Iban;
 import de.willuhn.jameica.gui.GUI;
 import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.system.OperationCanceledException;
@@ -484,13 +485,13 @@ public class AccountAssistantWizard extends Dialog {
       try {
          final String iban = this.ibanInput.getText().replaceAll("\\s+", "");
          if (!StringCharUtils.isNullOrEmptyOrNothing(iban)) {
-            IBAN i = new IBAN(iban);
-            SEPALand land = i.getLand();
-            Logger.debug("search for iban: bank identifier is: " + land.getBezeichnung() + " with length: " + land.getBankIdentifierLength());
-            if (iban.startsWith("DE") && land.getBankIdentifierLength() != null) {
-               final String kontonr = i.getKonto();
+            // Fork 1.0.8: iban-commons statt OBanToo (Issue #14); ungültige IBAN wirft InvalidIbanException wie bisher SEPAException
+            Iban i = Iban.of(iban);
+            Logger.debug("search for iban: country: " + i.getCountryName() + ", bank code: " + i.getBankCode());
+            if (iban.startsWith("DE") && IbanTeile.hatBankUndKonto(i)) {
+               final String kontonr = IbanTeile.konto(i);
                Logger.debug("Kontonummer aus IBAN: " + kontonr);
-               final String blz = i.getBLZ();
+               final String blz = IbanTeile.blz(i);
                Logger.debug("BLZ aus IBAN: " + blz);
 
                for (int x = 0; x < INSTITUT_COUNT; x++) {

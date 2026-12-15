@@ -19,9 +19,10 @@ import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
-import de.jost_net.OBanToo.SEPA.IBAN;
-import de.jost_net.OBanToo.SEPA.SEPAException;
-import de.jost_net.OBanToo.SEPA.Land.SEPALand;
+// Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+import de.derrichter.finance.websync.utils.IbanTeile;
+import de.speedbanking.iban.Iban;
+import de.speedbanking.iban.InvalidIbanException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -1821,24 +1822,24 @@ public class WebPull {
                               )
                               .replace(" ", "")
                         );
-                        IBAN ibanObject = null;
+                        // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+                        Iban ibanObject = null;
 
                         try {
-                           ibanObject = new IBAN(gegenkontoIBAN);
-                        } catch (SEPAException error) {
+                           ibanObject = Iban.of(gegenkontoIBAN);
+                        } catch (InvalidIbanException error) {
                            gegenkontoNummer = gegenkontoIBAN;
                            Logger.info("[WebSync:Santander] " + getLogMethod + "new IBAN error (set iban as useraccount-nr): " + error.getMessage());
                         }
 
                         if (ibanObject != null) {
-                           SEPALand land = ibanObject.getLand();
-                           if (land.getBankIdentifierLength() == null) {
+                           if (!IbanTeile.hatBankUndKonto(ibanObject)) {
                               Logger.info("[WebSync:Santander] length of bank identifier unknown for this country, set iban as useraccount-nr");
                               gegenkontoNummer = gegenkontoIBAN;
                            } else {
-                              gegenkontoNummer = ibanObject.getKonto();
+                              gegenkontoNummer = IbanTeile.konto(ibanObject);
                               Logger.trace("[WebSync:Santander] " + getLogMethod + "Kontonummer aus IBAN: " + gegenkontoNummer);
-                              gegenkontoBLZ = ibanObject.getBLZ();
+                              gegenkontoBLZ = IbanTeile.blz(ibanObject);
                               Logger.trace("[WebSync:Santander] " + getLogMethod + "BLZ aus IBAN: " + gegenkontoBLZ);
                            }
                         }

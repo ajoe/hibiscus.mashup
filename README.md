@@ -60,7 +60,7 @@ Unterschiede von Hand in den umgebauten Fork-Code übertragen (Markierung `// Fo
 
 Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
 
-Jameica, Hibiscus und Obantoo liegen nicht in Maven Central und werden zum Kompilieren aus der
+Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der
 lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 `.mvn/maven.config.example`) oder werden per `-D` übergeben:
 
@@ -287,6 +287,17 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
   implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).
   Aufgefallen beim ersten Build gegen die aktuellen Pakete von willuhn.de.
+* IBAN-Zerlegung mit **iban-commons** statt OBanToo (Issue #14): Hibiscus hat OBanToo in 2.15-nightly
+  durch iban-commons ersetzt und liefert das OBanToo-Jar nur noch übergangsweise mit. Betroffen waren
+  Konto-Assistent und Kontoanlage (BLZ und Kontonummer aus der eingegebenen IBAN) sowie der Umsatzabruf
+  von DAB BNP Paribas und Santander (Gegenkonto). Die Hilfsklasse `utils/IbanTeile` liefert die Teile
+  wie bisher (Kontonummer ohne führende Nullen); ein Vergleich über alle 126 Länder zeigte für
+  Deutschland, Österreich, die Schweiz u. a. gleiche Ergebnisse, für Länder mit Filialnummer (z. B.
+  FR, IT, ES, GB) trennt iban-commons Bank, Filiale und Konto richtig, wo OBanToo sich verzählte.
+  Das Plugin liefert iban-commons (Apache 2.0, ca. 0,2 MB) selbst mit, Regel `mitgeliefert` in
+  `bibliotheken-pruefung.txt`: Sobald eine Hibiscus-Version es ebenfalls enthält, meldet die
+  Prüfung das als Hinweis (in GitHub Actions als Warnung). Dann kann es entfallen, sobald diese
+  Version die Mindestversion ist (`pom.xml` auf `provided`, Regel auf `basis`).
 
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):

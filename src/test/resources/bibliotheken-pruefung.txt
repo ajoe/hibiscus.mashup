@@ -3,6 +3,8 @@
 # basis <Paket>                 Kommt aus Jameica bzw. Hibiscus. Jede verwendete Klasse, Methode und jedes
 #                               Feld muss dort in genau dieser Form vorhanden sein und darf NICHT zusätzlich
 #                               im Plugin liegen.
+# mitgeliefert <Paket> <Grund> Liefert das Plugin selbst mit. Bringen Jameica/Hibiscus das Paket ebenfalls mit,
+#                               gibt die Prüfung einen Hinweis (dann prüfen, ob es aus der Basis genommen werden kann).
 # optional <Paket> <Grund>      Optionaler Teil einer mitgelieferten Bibliothek, der absichtlich fehlt.
 #                               Gilt nie für den eigenen Plugin-Code. Eine Ausnahme, die mit der
 #                               verwendeten Jameica-/Hibiscus-Version nicht gebraucht wird, erscheint
@@ -10,7 +12,7 @@
 
 # ---- Jameica und Hibiscus selbst ----
 basis de/willuhn/
-basis de/jost_net/                    obantoo (Hibiscus lib/obantoo-bin-*.jar)
+# OBanToo (de/jost_net/) wird seit 1.0.8 nicht mehr verwendet, siehe iban-commons unten (Issue #14)
 basis org/eclipse/swt/
 basis org/eclipse/jface/
 
@@ -22,6 +24,9 @@ basis org/apache/pdfbox/              PDFBox aus Hibiscus
 basis org/apache/fontbox/             PDFBox aus Hibiscus
 basis javax/xml/bind/                 JAXB aus Jameica
 basis javax/annotation/               javax.annotation-api aus Jameica
+
+# ---- Vom Plugin mitgeliefert, bis Jameica/Hibiscus es selbst enthalten ----
+mitgeliefert de/speedbanking/         iban-commons: Hibiscus nutzt es seit 2.15-nightly statt OBanToo (Issue #14)
 
 # ---- Optionale Teile mitgelieferter Bibliotheken (absichtlich nicht enthalten) ----
 # Apache POI: das Plugin liest nur Zellwerte aus .xlsx-Dateien (poi-ooxml-lite genügt)
