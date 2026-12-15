@@ -1,6 +1,9 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.1 (Fork hibiscus.mashup-finance.websync)
+  - N26: Umsatzabruf scheiterte seit August 2025 mit "element 'submitDownload' not found", weil N26 den Button "CSV herunterladen" in "Herunterladen" umbenannt hat; der Button wird jetzt über sein Attribut data-testid gefunden (ungetestet, Rückmeldung erbeten)
+
 1.0.0 (Fork hibiscus.mashup-finance.websync)
   - hibiscus.mashup 0.9.48 und finance.websync 0.9.83 zu einem Plugin zusammengeführt
   - Build mit Maven statt Ant

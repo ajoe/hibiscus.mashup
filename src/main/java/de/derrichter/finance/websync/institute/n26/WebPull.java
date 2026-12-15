@@ -217,7 +217,8 @@ public class WebPull {
                );
             }
 
-            submitDownloadPath = "//button[text()='CSV herunterladen']";
+            // Fork 1.0.1: N26 hat den Button im August 2025 in "Herunterladen" umbenannt; daher primär über das data-testid-Attribut suchen.
+            submitDownloadPath = "//button[@data-testid='download-csv-submit-button' or normalize-space()='CSV herunterladen']";
 
             try {
                SeleniumUtils.clickElementHandleErrors(
