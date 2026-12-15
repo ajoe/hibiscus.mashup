@@ -191,6 +191,12 @@ public class Collector extends KontoSyncHandler {
          Logger.info("Kontoauszug erfolgreich. Importiere Daten ...");
          monitor.log("Kontoauszug erfolgreich. Importiere Daten ...");
 
+         // Fork 1.0.4: vorhandene Umsätze an die deutschen Buchungstypen anpassen, sonst legt der Abgleich sie doppelt an
+         int angepasst = N26Altbuchungen.anpassen(konto);
+         if (angepasst > 0) {
+            monitor.log(angepasst + " vorhandene Umsätze an die deutschen Buchungstypen angepasst (z. B. Presentment -> Kartenzahlung)");
+         }
+
          try {
             DataWorker.syncDataAndAccount(formatedWebSyncList, konto, monitor, ctx_saldo, ctx_umsatz, this.getShortName(), "");
          } catch (Exception error) {

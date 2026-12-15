@@ -1,6 +1,11 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.4 (Fork hibiscus.mashup-finance.websync)
+  - N26: englische Buchungstypen werden übersetzt (Presentment -> Kartenzahlung, Direct Debit -> Lastschrift, Credit/Debit Transfer -> Gutschrift bzw. Überweisung); bei Kartenzahlungen steht damit nicht mehr "Presentment" in Art und Verwendungszweck
+  - N26: bereits gespeicherte Umsätze werden beim ersten Abruf einmalig angepasst (Art, Verwendungszweck, Prüfsumme), damit sie nicht doppelt angelegt werden
+  - N26: Abruf mit 1.0.1 von einem Forennutzer bestätigt
+
 1.0.3 (Fork hibiscus.mashup-finance.websync)
   - Plugin-ZIP von 55 auf 45 MB verkleinert: nicht benötigte Bibliotheken Byte Buddy (nur für Selenium-Augmenter) und commons-math3 (nur für Excel-Formelberechnung) sowie die ungenutzte Browser-Erweiterung tester.crx entfernt
 

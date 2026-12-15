@@ -517,8 +517,10 @@ public class WebPull {
                            + "][4]  hat nun folgenden Inhalt: (Währung)             : "
                            + ((ArrayList)transactionDataList.get(arrayRowCount)).get(4)
                      );
-                     if (!StringCharUtils.isNullOrEmptyOrNothing(matrixArrayDataCSV[i][4])) {
-                        ((ArrayList)transactionDataList.get(arrayRowCount)).add(matrixArrayDataCSV[i][4]);
+                     // Fork 1.0.4: englischen N26-Buchungstyp (z. B. "Presentment") ins Deutsche übersetzen
+                     String buchungstyp = N26Buchungstyp.deutsch(matrixArrayDataCSV[i][4], Betrag);
+                     if (!StringCharUtils.isNullOrEmptyOrNothing(buchungstyp)) {
+                        ((ArrayList)transactionDataList.get(arrayRowCount)).add(buchungstyp);
                      } else {
                         ((ArrayList)transactionDataList.get(arrayRowCount)).add(new String());
                      }
@@ -533,8 +535,8 @@ public class WebPull {
                      );
                      if (!StringCharUtils.isNullOrEmptyOrNothing(matrixArrayDataCSV[i][5])) {
                         ((ArrayList)transactionDataList.get(arrayRowCount)).add(matrixArrayDataCSV[i][5]);
-                     } else if (!StringCharUtils.isNullOrEmptyOrNothing(matrixArrayDataCSV[i][4])) {
-                        ((ArrayList)transactionDataList.get(arrayRowCount)).add(matrixArrayDataCSV[i][4]);
+                     } else if (!StringCharUtils.isNullOrEmptyOrNothing(buchungstyp)) {
+                        ((ArrayList)transactionDataList.get(arrayRowCount)).add(buchungstyp);
                      } else {
                         ((ArrayList)transactionDataList.get(arrayRowCount)).add(new String());
                      }

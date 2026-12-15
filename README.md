@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.3) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.4) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.3.zip` unter
+**Download:** `hibiscus.mashup-1.0.4.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -62,7 +62,7 @@ lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
 ```
 
-Ergebnis: `target/hibiscus.mashup-1.0.3.zip`
+Ergebnis: `target/hibiscus.mashup-1.0.4.zip`
 
 ```
 hibiscus.mashup/
@@ -105,7 +105,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.3.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.4.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -255,7 +255,13 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   Ein weiteres Update derselben Version 1.0.0 über „Manuell aktualisieren…“ hat funktioniert.
 * **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
   „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
-  **Ungetestet** (kein N26-Zugang) – ob N26 seitdem weitere Seitenteile geändert hat, ist offen.
+  **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
+* **N26 (1.0.4):** Englische Buchungstypen werden übersetzt (`Presentment` → Kartenzahlung,
+  `Direct Debit` → Lastschrift, `Credit/Debit Transfer` → Gutschrift bzw. Überweisung). Vorher stand
+  bei Kartenzahlungen „Presentment“ in Art und Verwendungszweck. Weil Hibiscus doppelte Umsätze über
+  eine beim Anlegen gespeicherte Prüfsumme aus u. a. Art und Verwendungszweck erkennt, passt der
+  N26-Abruf vorhandene Umsätze des Kontos einmalig an (Art, Verwendungszweck, Prüfsumme –
+  `N26Altbuchungen`). **Ungetestet** mit echtem N26-Konto; vorher Backup anlegen.
 * **Volkswagen Bank (1.0.2):** `banking.vwfs.de/PBODE-FE-UI` leitet seit August 2026 auf die Werbeseite
   `www.vwfs.de` um. 1.0.2 nutzt `https://banking.volkswagenbank.de/#/login` und `…/#/accountoverview`
   (Formularfelder dort unverändert, am 15.12.2026 geprüft). **Ungetestet** (kein VW-Bank-Zugang);
