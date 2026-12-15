@@ -1,0 +1,41 @@
+# Fork 1.0.8: Wöchentliche Hinweise auf neue Versionen der Bibliotheken und GitHub Actions.
+# Dependabot öffnet dafür Pull Requests; der Build prüft sie mit Tests und Bibliotheksprüfung.
+# Vor dem Zusammenführen beachten (siehe AGENTS.md):
+#  - Guava, PDFBox und commons-logging kommen aus Hibiscus bzw. Jameica (scope provided) – deren Version
+#    muss zu dem passen, was Hibiscus/Jameica mitliefern, nicht zur neuesten.
+#  - httpclient 4.5 bleibt, solange HtmlUnit ihn braucht.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    ignore:
+      # Liefern Jameica/Hibiscus mit (scope provided), Version richtet sich nach der Basis
+      - dependency-name: com.google.guava:*
+      - dependency-name: commons-logging:commons-logging
+      - dependency-name: org.apache.pdfbox:*
+      - dependency-name: javax.xml.bind:*
+      - dependency-name: javax.annotation:*
+      # Jars aus der lokalen Jameica-/Hibiscus-Installation (scope system)
+      - dependency-name: de.willuhn*
+      - dependency-name: de.jost-net*
+      - dependency-name: org.eclipse:*
+      # HtmlUnit 5.x setzt httpclient 4.5 voraus (HtmlUnit#604)
+      - dependency-name: org.apache.httpcomponents:httpclient
+        update-types: ["version-update:semver-major"]
+    groups:
+      selenium:
+        patterns: ["org.seleniumhq.selenium:*"]
+      poi:
+        patterns: ["org.apache.poi:*"]
+      junit:
+        patterns: ["org.junit*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

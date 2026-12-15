@@ -44,6 +44,8 @@
     <!-- Lokale Jameica/Hibiscus-Installation (nur zum Kompilieren) -->
     <jameica.home>C:/Program Files/jameica</jameica.home>
     <hibiscus.home>${user.home}/.jameica/plugins/hibiscus</hibiscus.home>
+    <!-- Fork 1.0.8: Standardwert für die Bibliotheksprüfung, -DskipTests überspringt Tests und Prüfung -->
+    <skipTests>false</skipTests>
 
     <!-- Bibliotheksversionen (Fork 1.0.7: auf den Stand vom 15.12.2026 angehoben; PDFBox kommt von Hibiscus) -->
     <selenium.version>4.55.0</selenium.version>
@@ -302,6 +304,14 @@
         </exclusion>
       </exclusions>
     </dependency>
+
+    <!-- ============ Tests (Fork 1.0.8; nicht im Plugin-ZIP) ============ -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>6.1.3</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -315,8 +325,9 @@
         <configuration>
           <compilerArgs>
             <arg>-Xlint:-options</arg>
+            <arg>-Xlint:deprecation</arg>
           </compilerArgs>
-          <showWarnings>false</showWarnings>
+          <showWarnings>true</showWarnings>
         </configuration>
         <executions>
           <!-- Datenbank-Updates (updates/updateNNNN.class) separat übersetzen:
@@ -340,6 +351,16 @@
         </executions>
       </plugin>
 
+      <!-- Fork 1.0.8: Unit-Tests (src/test/java) laufen bei jedem Build -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.7.0</version>
+        <configuration>
+          <!-- Datum- und Zahlenformate der Tests nicht vom Rechner abhängig machen -->
+          <argLine>-Duser.language=de -Duser.country=DE -Duser.timezone=Europe/Berlin -Dfile.encoding=UTF-8</argLine>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
@@ -421,6 +442,35 @@
               </descriptors>
               <finalName>${plugin.name}-${project.version}</finalName>
               <appendAssemblyId>false</appendAssemblyId>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Fork 1.0.8: Bibliotheksprüfung nach dem Packen (mvn verify). Prüft, ob alle verwendeten Klassen,
+           Methoden und Felder zur Laufzeit im Plugin, in Jameica/Hibiscus oder im JDK vorhanden sind.
+           Regeln: src/test/resources/bibliotheken-pruefung.txt. Überspringen mit -DskipTests. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.8.0</version>
+        <executions>
+          <execution>
+            <id>bibliotheken-pruefen</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>de.derrichter.build.BibliothekenPruefung</mainClass>
+              <classpathScope>test</classpathScope>
+              <skip>${skipTests}</skip>
+              <arguments>
+                <argument>${project.build.directory}/lib</argument>
+                <argument>${project.build.outputDirectory}</argument>
+                <argument>${jameica.home}</argument>
+                <argument>${hibiscus.home}</argument>
+              </arguments>
             </configuration>
           </execution>
         </executions>

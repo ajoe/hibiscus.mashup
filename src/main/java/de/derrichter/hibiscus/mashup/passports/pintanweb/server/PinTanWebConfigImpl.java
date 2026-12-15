@@ -76,6 +76,13 @@ public class PinTanWebConfigImpl implements PinTanWebConfig {
       }
    }
 
+   // Fork 1.0.8: Hibiscus 2.14 verlangt getIdentifier() in Configuration (Fehlermeldungen im Bankzugangs-Baum).
+   // Ohne @Override, damit der Code auch gegen ältere Hibiscus-Versionen kompiliert; Wert wie in
+   // Hibiscus' PinTanConfigImpl: Pfad der Konfigurationsdatei.
+   public String getIdentifier() {
+      return this.file != null ? this.file.getAbsolutePath() : null;
+   }
+
    @Override
    public Class<Detail> getConfigDialog() throws RemoteException {
       return Detail.class;
