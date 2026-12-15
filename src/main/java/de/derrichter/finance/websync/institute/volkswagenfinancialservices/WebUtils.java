@@ -348,4 +348,33 @@ public class WebUtils {
          throw new Exception("Fehlermeldung des Systems: " + error.getMessage());
       }
    }
+
+   // Fork 1.0.8: Zwischenseite „Kreditkarte aktivieren“ nach dem Login (Issue #5).
+   // Klickt nur „SPÄTER“ (Aktivierung überspringen), niemals „AKTIVIEREN“. Liefert true, wenn die Seite übersprungen wurde.
+   static final String KARTE_AKTIVIEREN_PATH = "//*[contains(text(),'Kreditkarte aktivieren')]";
+   static final String KARTE_SPAETER_PATH =
+      "(//button[contains(translate(normalize-space(.),'SPÄTER','später'),'später')] | //a[contains(translate(normalize-space(.),'SPÄTER','später'),'später')])[1]";
+
+   static boolean ueberspringeKreditkartenAktivierung(WebDriver seleniumWebDriver, String blz) throws Exception {
+      String getLogMethod = "[ueberspringeKreditkartenAktivierung] ";
+      if (seleniumWebDriver.findElements(By.xpath(KARTE_AKTIVIEREN_PATH)).isEmpty()) {
+         return false;
+      }
+
+      if (seleniumWebDriver.findElements(By.xpath(KARTE_SPAETER_PATH)).isEmpty()) {
+         throw new Exception(
+            "Die Bank zeigt die Seite 'Kreditkarte aktivieren' ohne Knopf 'Später'. Bitte im Online-Banking unter "
+               + InstitutOptions_VolkswagenBank.LOGIN_URL
+               + " die Seite bestätigen bzw. überspringen und den Abruf wiederholen."
+         );
+      }
+
+      Logger.info(getLogIdent(blz) + getLogMethod + "Zwischenseite 'Kreditkarte aktivieren' erkannt, überspringe mit 'Später' ...");
+      WebProgressMonitor.log("Zwischenseite 'Kreditkarte aktivieren' wird mit 'Später' übersprungen (die Aktivierung bleibt Ihnen überlassen) ...");
+      SeleniumUtils.clickElementHandleErrors(
+         seleniumWebDriver, "kreditkarteSpaeter", KARTE_SPAETER_PATH, LOADER_CATCHSTRING, LOADER_EXCLUSIONS, LOADER_PATH, LOADER_TEXT, true
+      );
+      SeleniumUtils.waitForPageLoading(seleniumWebDriver, LOADER_PATH, "", true);
+      return true;
+   }
 }
