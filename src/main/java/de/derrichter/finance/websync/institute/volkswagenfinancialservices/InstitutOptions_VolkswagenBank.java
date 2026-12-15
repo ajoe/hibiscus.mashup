@@ -25,9 +25,10 @@ public class InstitutOptions_VolkswagenBank {
    public static final int MAX_PASS_LENGTH = 99;
    public static final String INSTITUT_CHARACTERISTICS = "";
    public static final long MAX_DATASYNC_TIME = 38880000000L;
-   public static final String LOGIN_URL = "https://banking.vwfs.de/PBODE-FE-UI/#/login";
+   // Fork 1.0.2: Seit August 2026 leitet banking.vwfs.de/PBODE-FE-UI auf www.vwfs.de um; das Online-Banking liegt jetzt unter banking.volkswagenbank.de.
+   public static final String LOGIN_URL = "https://banking.volkswagenbank.de/#/login";
    public static final String LOGIN_URL_DEMO = "https://banking.vwfs.de/demokonto";
-   public static final String ACCOUNTS_URL = "https://banking.vwfs.de/PBODE-FE-UI/#/accountoverview";
+   public static final String ACCOUNTS_URL = "https://banking.volkswagenbank.de/#/accountoverview";
    public static final String ACCOUNTS_URL_DEMO = "https://banking.vwfs.de/Demo/#/accountoverview";
    public static final String LOGO_PATH = "institutlogo-volkswagenbank.png";
    public static final String AD_URL = "http://www.volkswagenbank.de";

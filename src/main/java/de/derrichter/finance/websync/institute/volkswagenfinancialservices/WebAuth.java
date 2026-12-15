@@ -35,7 +35,7 @@ public class WebAuth {
       WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
 
       try {
-         String loginURL = "https://banking.vwfs.de/PBODE-FE-UI/#/login";
+         String loginURL = InstitutOptions_VolkswagenBank.LOGIN_URL;
          Logger.info(WebUtils.getLogIdent(blz) + getLogMethod + WebUtils.getShortName(blz) + "-Login aufrufen ... (GET " + loginURL + ")");
 
          try {

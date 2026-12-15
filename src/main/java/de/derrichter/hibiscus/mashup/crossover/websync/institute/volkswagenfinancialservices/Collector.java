@@ -118,7 +118,7 @@ public class Collector extends KontoSyncHandler {
                      seleniumWebDriver,
                      WebUtils.getShortName(thisBLZ),
                      WebUtils.getLogoPath(thisBLZ),
-                     "https://banking.vwfs.de/PBODE-FE-UI/#/login",
+                     de.derrichter.finance.websync.institute.volkswagenfinancialservices.InstitutOptions_VolkswagenBank.LOGIN_URL,
                      WebAuth.class,
                      thisBLZ,
                      5,

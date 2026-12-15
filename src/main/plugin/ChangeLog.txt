@@ -1,6 +1,10 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.2 (Fork hibiscus.mashup-finance.websync)
+  - Volkswagen Bank (auch Audi/Skoda/Seat Bank): Login scheiterte seit August 2026 mit "waiting for presence of element located by: By.id: username", weil banking.vwfs.de/PBODE-FE-UI auf www.vwfs.de umleitet; Login und Kontoübersicht jetzt unter banking.volkswagenbank.de (ungetestet, Rückmeldung erbeten)
+  - Volkswagen Bank: Demokonto unter banking.vwfs.de/demokonto existiert nicht mehr
+
 1.0.1 (Fork hibiscus.mashup-finance.websync)
   - N26: Umsatzabruf scheiterte seit August 2025 mit "element 'submitDownload' not found", weil N26 den Button "CSV herunterladen" in "Herunterladen" umbenannt hat; der Button wird jetzt über sein Attribut data-testid gefunden (ungetestet, Rückmeldung erbeten)
 

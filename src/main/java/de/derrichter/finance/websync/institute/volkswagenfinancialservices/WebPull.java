@@ -75,7 +75,7 @@ public class WebPull {
                      + ":\n\n\n"
                      + formWarnText.trim()
                      + "\n\nBitte melden Sie sich am Online-Banking unter\n"
-                     + "https://banking.vwfs.de/PBODE-FE-UI/#/login"
+                     + InstitutOptions_VolkswagenBank.LOGIN_URL
                      + "\nan und bestätigen Sie diese Meldung(en).",
                   WebUtils.getLogoPath(blz)
                );
@@ -149,7 +149,7 @@ public class WebPull {
             Logger.info(WebUtils.getLogIdent(blz) + "Abmelde-Counter wurde geschlossen");
          }
 
-         String accountsURL = "https://banking.vwfs.de/PBODE-FE-UI/#/accountoverview";
+         String accountsURL = InstitutOptions_VolkswagenBank.ACCOUNTS_URL;
          if (blz.equals("DEMOMODE")) {
             accountsURL = "https://banking.vwfs.de/Demo/#/accountoverview";
          }
