@@ -161,6 +161,11 @@ public class WebPull {
          try {
             seleniumWebDriver.get(accountsURL);
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, "", true);
+            // Fork 1.0.8: Zwischenseite „Kreditkarte aktivieren“ mit „Später“ überspringen, danach Kontoübersicht erneut aufrufen
+            if (WebUtils.ueberspringeKreditkartenAktivierung(seleniumWebDriver, blz)) {
+               seleniumWebDriver.get(accountsURL);
+               SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, "", true);
+            }
             Logger.debug(
                WebUtils.getLogIdent(blz) + getLogMethod + "accountspage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
             );
