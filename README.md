@@ -169,6 +169,9 @@ können. Bis 1.0.6 waren die Versionen identisch.
 * Reihenfolge: zuerst Chrome, bei Fehlschlag Edge. Festlegen lässt sich das in
   `<Benutzerordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties`
   mit `browser=auto` (Standard), `browser=chrome` oder `browser=edge`.
+* Standardmäßig läuft der Browser unsichtbar (`--headless=new`). Zur Fehlersuche lässt er sich unter
+  *Datei → Einstellungen → Mashup* mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten
+  sichtbar starten (ab 1.0.8, gespeichert als `visible=true` in derselben `.properties`-Datei).
 * Der Netzwerk-Mitschnitt (früher BrowserUp-Proxy, nur Santander) läuft jetzt über das
   Chrome-DevTools-Protokoll des Browsers selbst.
 * Downloads der Banken landen in `<temp>/chromedriver-downloads`, das Treiber-Log in
@@ -298,6 +301,15 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   `bibliotheken-pruefung.txt`: Sobald eine Hibiscus-Version es ebenfalls enthält, meldet die
   Prüfung das als Hinweis (in GitHub Actions als Warnung). Dann kann es entfallen, sobald diese
   Version die Mindestversion ist (`pom.xml` auf `provided`, Regel auf `basis`).
+
+**Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
+* Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas
+  Einstellungen (`gui/ext/EinstellungenExtension`, in `plugin.xml` als Erweiterung von
+  `de.willuhn.jameica.gui.internal.views.Settings`, gespeichert über `SettingsChangedMessage`) mit dem
+  Schalter „Browser sichtbar starten (zur Fehlersuche)“. Ist er gesetzt, lässt `BrowserFactory.start` bei
+  allen Instituten `--headless` weg und meldet das im Fortschrittsfenster und im Log. Übertragbar auf
+  anderen Quelltext: an der Stelle, an der der Browser seine Startargumente bekommt, `--headless`
+  abhängig von einer globalen Einstellung weglassen.
 
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
