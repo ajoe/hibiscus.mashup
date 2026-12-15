@@ -1,0 +1,73 @@
+name: Fehler beim Abruf
+description: Ein Institut lässt sich nicht (mehr) abrufen oder liefert falsche Umsätze.
+title: "[Institut] kurze Beschreibung"
+labels: ["Fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Der Fork hat keine eigenen Zugänge zu den meisten Banken – deine
+        Angaben sind deshalb oft die einzige Möglichkeit, einen Fehler zu finden.
+
+        **Bitte keine persönlichen Daten** (Namen, IBAN, Kartennummern, Beträge, Zugangsdaten, TANs)
+        posten. Im Log solche Stellen durch `XXX` ersetzen.
+  - type: input
+    id: institut
+    attributes:
+      label: Institut
+      description: z. B. N26, DKB-VISA, Volkswagen Bank, PayPal
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Version von Hibiscus Mashup
+      description: "Datei → Einstellungen → Plugins, oder Menü Mashup → Über"
+      placeholder: "1.0.8"
+    validations:
+      required: true
+  - type: input
+    id: umgebung
+    attributes:
+      label: Jameica, Hibiscus, Java, Betriebssystem
+      placeholder: "Jameica 2.14.0, Hibiscus 2.14.0, Java 21, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      description: Für Institute, die einen Browser brauchen
+      options:
+        - Google Chrome
+        - Microsoft Edge
+        - Chrome for Testing (automatisch geladen)
+        - weiß nicht / kein Browser nötig
+  - type: textarea
+    id: was
+    attributes:
+      label: Was passiert?
+      description: Was hast du gemacht, was hast du erwartet, was ist passiert? Seit wann?
+    validations:
+      required: true
+  - type: textarea
+    id: meldung
+    attributes:
+      label: Fehlermeldung bzw. Synchronisations-Protokoll
+      description: Text aus dem Fehlerdialog oder dem Protokoll der Synchronisation (Text kopieren).
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Auszug aus jameica.log
+      description: |
+        Die Datei liegt im Jameica-Benutzerordner (z. B. `C:\Users\<Name>\.jameica\jameica.log`).
+        Bitte nur den Teil rund um den Abruf, persönliche Daten durch `XXX` ersetzen.
+      render: text
+  - type: checkboxes
+    id: datenschutz
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Ich habe Namen, IBAN, Kartennummern, Beträge und Zugangsdaten entfernt.
+          required: true

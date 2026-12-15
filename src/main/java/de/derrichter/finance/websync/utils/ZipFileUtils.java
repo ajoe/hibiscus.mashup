@@ -39,7 +39,6 @@ import org.apache.commons.compress.archivers.zip.X7875_NewUnix;
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipExtraField;
 import org.apache.commons.compress.archivers.zip.ZipFile;
-import org.apache.commons.compress.utils.IOUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.TrueFileFilter;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -55,7 +54,7 @@ public final class ZipFileUtils {
       }
 
       try {
-         ZipFile zipFile = new ZipFile(sourceZip);
+         ZipFile zipFile = ZipFile.builder().setFile(sourceZip).get(); // Fork 1.0.8: Konstruktor veraltet (commons-compress)
 
          try {
             for (ZipArchiveEntry zipArchiveEntry : Collections.list(zipFile.getEntries())) {
@@ -80,7 +79,7 @@ public final class ZipFileUtils {
    }
 
    public static void extract(String zipArchiveEntryName, File sourceZip, File outputDir) throws IOException, NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-      ZipFile zipFile = new ZipFile(sourceZip);
+      ZipFile zipFile = ZipFile.builder().setFile(sourceZip).get(); // Fork 1.0.8: Konstruktor veraltet (commons-compress)
 
       try {
          ZipArchiveEntry zipArchiveEntry = zipFile.getEntry(zipArchiveEntryName);
@@ -130,7 +129,7 @@ public final class ZipFileUtils {
             OutputStream out = new FileOutputStream(extractedFile);
 
             try {
-               IOUtils.copy(in, out);
+               in.transferTo(out); // Fork 1.0.8: statt veraltetem commons-compress IOUtils.copy
             } catch (Throwable ignored) {
                try {
                   out.close();
@@ -270,7 +269,7 @@ public final class ZipFileUtils {
          setExtraFields(file.toPath(), 32768, newEntry);
          archive.putArchiveEntry(newEntry);
          BufferedInputStream input = new BufferedInputStream(new FileInputStream(file));
-         IOUtils.copy(input, archive);
+         input.transferTo(archive); // Fork 1.0.8: statt veraltetem commons-compress IOUtils.copy
          input.close();
          archive.closeArchiveEntry();
       } else {
