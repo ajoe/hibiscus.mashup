@@ -308,10 +308,9 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * **Nicht getestet** mit Instituten, die einen Browser brauchen. Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die
   TAN-/Captcha-Dialoge.
-* Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de.
-* Die mitgelieferten Bibliotheken haben die Versionen der bisherigen Add-ons (u. a.
-  `json 20190722`). Ein Update ist möglich, sobald die alten Add-ons nicht mehr parallel
-  installiert sein müssen.
+* Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de. Daneben gibt es
+  (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet.
+* Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
 * Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 45 MB groß (Selenium Manager allein
   enthält Programme für Windows, macOS und Linux, ≈ 8 MB; POI mit OOXML-Teil ≈ 13 MB für die
