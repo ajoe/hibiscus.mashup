@@ -16,6 +16,7 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
+import de.derrichter.finance.websync.utils.webdrivertools.FriendlyCaptcha; // Fork 1.0.8
 import java.io.InputStream;
 import java.time.Duration;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -100,6 +101,15 @@ public class WebAuth {
                "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
+         }
+
+         // Fork 1.0.8: Die DKB prüft beim Anmelden per Friendly Captcha. Erst absenden, wenn die Prüfung im Browser fertig ist,
+         // sonst meldet die Seite „Bitte verifiziere, dass du ein Mensch bist“ (Issue #1)
+         try {
+            FriendlyCaptcha.warteAufLoesung(seleniumWebDriver, "[WebSync:DKB-Visa] ", Duration.ofSeconds(90L));
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception(error.getMessage());
          }
 
          try {
@@ -556,6 +566,13 @@ public class WebAuth {
                         + seleniumWebDriver.getPageSource()
                   );
                   isSelfException = true;
+                  // Fork 1.0.8: abgelehnte Anti-Roboter-Prüfung verständlich melden (Issue #1)
+                  if (!seleniumWebDriver.findElements(By.xpath("//*[contains(text(),'dass du ein Mensch bist')]")).isEmpty()) {
+                     throw new Exception(
+                        "Die DKB hat die Anmeldung wegen der Anti-Roboter-Prüfung (Friendly Captcha) abgelehnt: 'Bitte verifiziere, dass du ein Mensch bist'. Bitte später erneut versuchen und im Issue auf GitHub melden."
+                     );
+                  }
+
                   throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. Bitte informieren Sie im Forum den Entwickler");
                }
             }
