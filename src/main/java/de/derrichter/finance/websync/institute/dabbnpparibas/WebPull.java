@@ -15,9 +15,10 @@ import de.derrichter.finance.websync.utils.StatementWorker;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
-import de.jost_net.OBanToo.SEPA.IBAN;
-import de.jost_net.OBanToo.SEPA.SEPAException;
-import de.jost_net.OBanToo.SEPA.Land.SEPALand;
+// Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+import de.derrichter.finance.websync.utils.IbanTeile;
+import de.speedbanking.iban.Iban;
+import de.speedbanking.iban.InvalidIbanException;
 import java.util.ArrayList;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.Page;
@@ -367,24 +368,24 @@ public class WebPull {
                      String Gegenkontonummer = new String("");
                      String GegenkontoBLZ = new String("");
                      if (!StringCharUtils.isNullOrEmptyOrNothing(ibanFieldToCheck)) {
-                        IBAN iban = null;
+                        // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
+                        Iban iban = null;
 
                         try {
-                           iban = new IBAN(ibanFieldToCheck);
-                        } catch (SEPAException error) {
+                           iban = Iban.of(ibanFieldToCheck);
+                        } catch (InvalidIbanException error) {
                            Logger.info("[WebSync:DAB] " + getLogMethod + "new IBAN error (set iban as useraccount-nr): " + error.getMessage());
                            Gegenkontonummer = ibanFieldToCheck;
                         }
 
                         if (iban != null) {
-                           SEPALand land = iban.getLand();
-                           if (land.getBankIdentifierLength() == null) {
+                           if (!IbanTeile.hatBankUndKonto(iban)) {
                               Logger.info("[WebSync:DAB] length of bank identifier unknown for this country, set iban as useraccount-nr");
                               Gegenkontonummer = ibanFieldToCheck;
                            } else {
-                              Gegenkontonummer = iban.getKonto();
+                              Gegenkontonummer = IbanTeile.konto(iban);
                               Logger.trace("[WebSync:DAB] " + getLogMethod + "Kontonummer aus IBAN: " + Gegenkontonummer);
-                              GegenkontoBLZ = iban.getBLZ();
+                              GegenkontoBLZ = IbanTeile.blz(iban);
                               Logger.trace("[WebSync:DAB] " + getLogMethod + "BLZ aus IBAN: " + GegenkontoBLZ);
                            }
                         }

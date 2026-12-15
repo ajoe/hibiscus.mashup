@@ -48,6 +48,8 @@ import java.util.zip.ZipFile;
  * optionale Teile der Bibliotheken, die in {@code bibliotheken-pruefung.txt} mit Begründung stehen.
  * So fällt z. B. auf, wenn eine Bibliothek ausgeschlossen wird, die doch gebraucht wird. Nicht
  * benötigte Ausnahmen werden nur als Hinweis ausgegeben, weil das von der Basisversion abhängt.</li>
+ * <li><b>Mitgeliefert:</b> Für Pakete, die das Plugin nur mitliefert, weil Jameica/Hibiscus sie (noch) nicht
+ * enthalten, gibt es einen Hinweis, sobald die Basis sie ebenfalls enthält.</li>
  * </ol>
  *
  * <p>Aufruf: {@code BibliothekenPruefung <plugin-lib> <plugin-classes> <jameica.home> <hibiscus.home>}
@@ -74,6 +76,7 @@ public final class BibliothekenPruefung {
 
    private final List<String> basisPrefixes = new ArrayList<>();
    private final Map<String, String> optionalPrefixes = new LinkedHashMap<>();
+   private final Map<String, String> mitgeliefertPrefixes = new LinkedHashMap<>();
 
    /** Klassenname → Jar (bzw. Ordner), in dem sie liegt. */
    private final Map<String, File> pluginClasses = new HashMap<>();
@@ -118,6 +121,12 @@ public final class BibliothekenPruefung {
             switch (teile[0]) {
                case "basis":
                   basisPrefixes.add(teile[1]);
+                  break;
+               case "mitgeliefert":
+                  if (begruendung.isEmpty()) {
+                     throw new IOException("mitgeliefert ohne Begründung: " + line);
+                  }
+                  mitgeliefertPrefixes.put(teile[1], begruendung);
                   break;
                case "optional":
                   if (begruendung.isEmpty()) {
@@ -188,6 +197,19 @@ public final class BibliothekenPruefung {
       for (String prefix : optionalPrefixes.keySet()) {
          if (!genutzteAusnahmen.contains(prefix)) {
             System.out.println("[Bibliotheken] Hinweis: Ausnahme hier nicht gebraucht (Klassen vorhanden): optional " + prefix);
+         }
+      }
+
+      // Mitgelieferte Bibliotheken, die Jameica/Hibiscus inzwischen selbst enthalten: nur ein Hinweis, weil ältere
+      // unterstützte Versionen sie noch nicht haben. In GitHub Actions als Warnung am Lauf sichtbar.
+      for (Map.Entry<String, String> m : mitgeliefertPrefixes.entrySet()) {
+         if (basisClasses.keySet().stream().anyMatch(k -> k.startsWith(m.getKey()))) {
+            String text = "Jameica/Hibiscus liefern " + m.getKey() + " jetzt selbst mit (" + m.getValue()
+               + "). Prüfen, ob das Plugin es weglassen kann (Mindestversion beachten).";
+            System.out.println("[Bibliotheken] Hinweis: " + text);
+            if (System.getenv("GITHUB_ACTIONS") != null) {
+               System.out.println("::warning title=Bibliotheksprüfung::" + text);
+            }
          }
       }
 

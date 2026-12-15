@@ -105,13 +105,6 @@
       <scope>system</scope>
       <systemPath>${hibiscus.home}/hibiscus.jar</systemPath>
     </dependency>
-    <dependency>
-      <groupId>de.jost-net</groupId>
-      <artifactId>obantoo</artifactId>
-      <version>local</version>
-      <scope>system</scope>
-      <systemPath>${hibiscus.home}/lib/obantoo-bin-2.1.12.jar</systemPath>
-    </dependency>
 
     <!-- ============ Laufzeit von Jameica/Hibiscus bereitgestellt (provided) ============ -->
     <dependency>
@@ -281,6 +274,14 @@
           <artifactId>commons-beanutils</artifactId>
         </exclusion>
       </exclusions>
+    </dependency>
+    <!-- Fork 1.0.8: IBAN zerlegen (Land, BLZ, Kontonummer) statt OBanToo, das Hibiscus seit 2.15-nightly
+         nicht mehr selbst nutzt (Issue #14). Wird mitgeliefert, solange Hibiscus es nicht in einer stabilen
+         Version enthält; danach auf <scope>provided</scope> umstellen (die Bibliotheksprüfung meldet das). -->
+    <dependency>
+      <groupId>de.speedbanking</groupId>
+      <artifactId>iban-commons</artifactId>
+      <version>1.8.14</version>
     </dependency>
     <dependency>
       <groupId>com.github.davidmoten</groupId>
