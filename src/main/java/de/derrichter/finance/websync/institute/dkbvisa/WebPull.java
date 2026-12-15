@@ -46,11 +46,14 @@ public class WebPull {
       boolean isSelfException = false;
       WebDriverWait wait1 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1L));
       WebDriverWait wait10 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(10L));
+      WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
       Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "Kontenübersicht aufrufen ... (GET " + "https://banking.dkb.de/login" + ")");
 
       try {
          seleniumWebDriver.get("https://banking.dkb.de/login");
          SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+         // Fork 1.0.5: aus Nightly 0.9.83 übernommen
+         Thread.sleep(5000L);
          Logger.debug(
             "[WebSync:DKB-Visa] " + getLogMethod + "accountspage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
          );
@@ -194,6 +197,9 @@ public class WebPull {
          try {
             seleniumWebDriver.get("https://banking.dkb.de/login");
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+            // Fork 1.0.5: aus Nightly 0.9.83 übernommen
+            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+            Thread.sleep(3000L);
             Logger.debug(
                "[WebSync:DKB-Visa] " + getLogMethod + "loginpage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
             );
@@ -220,6 +226,10 @@ public class WebPull {
          }
 
          SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+         // Fork 1.0.5: aus Nightly 0.9.83 übernommen – auf den neuen CSV-Eintrag warten
+         SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+         Thread.sleep(3000L);
+         wait30.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//li[@id='csv']//span/*/*")));
          String pageLoginResponse = seleniumWebDriver.getPageSource();
 
          try {
@@ -247,7 +257,7 @@ public class WebPull {
                   SeleniumUtils.clickElementHandleErrors(
                      seleniumWebDriver,
                      "csvExport",
-                     "//button[contains(.,'CSV')][last()]",
+                     "//li[@id='csv'][last()]", // Fork 1.0.5: neuer CSV-Eintrag laut Nightly 0.9.83
                      WebUtils.LOADER_CATCHSTRING,
                      WebUtils.LOADER_EXCLUSIONS,
                      WebUtils.LOADER_PATH,

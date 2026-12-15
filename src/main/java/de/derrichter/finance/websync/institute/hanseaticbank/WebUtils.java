@@ -30,8 +30,9 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebUtils {
-   static String COOKIE_DETECT_PATH = "//*[@id='popin_tc_privacy']";
-   static String COOKIE_ACCEPT_PATH = "//button[@id='popin_tc_privacy_button']";
+   // Fork 1.0.5: aus Nightly 0.9.83 übernommen (Cookie-Banner)
+   static String COOKIE_DETECT_PATH = "//*[contains(@id,'tc_privacy')]";
+   static String COOKIE_ACCEPT_PATH = "//button[contains(@id,'tc_privacy_button')]";
    static String LOADER_CATCHSTRING = "DummyCatchString";
    static String LOADER_EXCLUSIONS = "DummyExclutionCatchString";
    static String LOADER_PATH = "//*[name()='svg' and contains(@id,'loader')]//ancestor::div[@class='overlay'] | //*[@data-test-id='spinner-icon' and not(contains(@style,'display: none')) and not(contains(@style,'display:none'))]";

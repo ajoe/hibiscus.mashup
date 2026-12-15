@@ -178,6 +178,8 @@ public final class BrowserFactory {
          driver.quit();
          configure(browser, browserOptions, options, userAgent.replace("Headless", ""));
          driver = newDriver(browser, browserOptions, patchedDriver);
+         // Fork 1.0.5: aus Nightly 0.9.83 übernommen – Automatisierungsmerkmal ausblenden
+         ((JavascriptExecutor)driver).executeScript("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})");
       }
 
       TimeUnit.SECONDS.sleep(2L);
@@ -269,6 +271,8 @@ public final class BrowserFactory {
 
       if (options.isHeadless()) {
          args.add("--headless=new");
+         // Fork 1.0.5: laut Nightly 0.9.83 – feste Bildschirmgröße für den Headless-Modus
+         args.add("--screen-info={0,0 1920x1080}");
       }
 
       if (!options.isWebSecurity()) {

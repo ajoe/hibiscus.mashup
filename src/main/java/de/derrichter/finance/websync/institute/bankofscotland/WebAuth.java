@@ -235,7 +235,7 @@ public class WebAuth {
             String formtextQuestion;
 
             try {
-               formtextQuestion = htmlTableDataInput.getAttribute("value");
+               formtextQuestion = htmlTableDataInput.getDomAttribute("value");
                Logger.trace("[WebSync:BankOfScotland] " + getLogMethod + "formtextQuestion: " + formtextQuestion);
             } catch (Exception error) {
                isSelfException = true;

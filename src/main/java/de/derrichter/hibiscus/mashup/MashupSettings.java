@@ -36,12 +36,13 @@ public class MashupSettings {
    public static final DecimalFormat DECIMALFORMAT = (DecimalFormat)DecimalFormat.getInstance(Application.getConfig().getLocale());
    public static final String CURRENCY = "EUR";
 
+   // Fork 1.0.5: aus Nightly 0.9.48 übernommen (Jameica 2.10.5 vom 11.02.2025)
    public static String getNewJameicaVer() {
-      return "2.10.4";
+      return "2.10.5";
    }
 
    public static String getNewJameicaReleaseDate() {
-      return "20230414";
+      return "20250211";
    }
 
    public static String getJavaMinVer() {

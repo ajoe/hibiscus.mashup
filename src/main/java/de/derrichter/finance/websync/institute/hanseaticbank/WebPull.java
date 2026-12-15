@@ -168,7 +168,7 @@ public class WebPull {
                SeleniumUtils.clickElementHandleErrors(
                   seleniumWebDriver,
                   "cardTabButton",
-                  "//div[@data-test-id='button-tab']//div[contains(.,'" + kontonummer + "')]",
+                  "//*[@data-test-id='button-tab']//div[contains(.,'" + kontonummer + "')]",
                   WebUtils.LOADER_CATCHSTRING,
                   WebUtils.LOADER_EXCLUSIONS,
                   WebUtils.LOADER_PATH,
@@ -254,7 +254,7 @@ public class WebPull {
                SeleniumUtils.clickElementHandleErrors(
                   seleniumWebDriver,
                   "cardTabButton",
-                  "//div[@data-test-id='button-tab']//div[contains(.,'" + kontonummer + "')]",
+                  "//*[@data-test-id='button-tab']//div[contains(.,'" + kontonummer + "')]",
                   WebUtils.LOADER_CATCHSTRING,
                   WebUtils.LOADER_EXCLUSIONS,
                   WebUtils.LOADER_PATH,

@@ -18,7 +18,6 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -122,13 +121,17 @@ public class WebUtils {
 
                WebElement tanInput = seleniumWebDriver.findElement(By.xpath(tanInputPath));
                Logger.debug("[WebSync:BankOfScotland] " + getLogMethod + "tanInput: " + tanInput);
-               tanInput.click();
+               // Fork 1.0.5: aus Nightly 0.9.83 übernommen – Klick mit Fehlerbehandlung statt Scrollen per JavaScript
+               try {
+                  SeleniumUtils.clickElementHandleErrors(
+                     seleniumWebDriver, "tanInput", tanInputPath, LOADER_CATCHSTRING, LOADER_EXCLUSIONS, LOADER_PATH, LOADER_TEXT, true
+                  );
+               } catch (Exception error) {
+                  isSelfException = true;
+                  throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+               }
+
                tanInput.sendKeys(new CharSequence[]{userTanInput});
-               Thread.sleep(1000L);
-               WebElement selectElement = seleniumWebDriver.findElement(By.xpath(submitTanPath));
-               JavascriptExecutor jsExecutor = (JavascriptExecutor)seleniumWebDriver;
-               jsExecutor.executeScript("window.scrollTo(document.body.scrollHeight,1920)", new Object[0]);
-               jsExecutor.executeScript("arguments[0].scrollIntoView(true);", new Object[]{selectElement});
 
                try {
                   SeleniumUtils.clickElementHandleErrors(

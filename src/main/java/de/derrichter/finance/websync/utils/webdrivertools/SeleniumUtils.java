@@ -499,7 +499,9 @@ public class SeleniumUtils {
                      break;
                   }
 
-                  if (!clickError.getMessage().contains("element click intercepted: Element is not clickable at point")) {
+                  // Fork 1.0.5: aus Nightly 0.9.83 übernommen – Chrome nennt das Element inzwischen zwischen beiden Textteilen
+                  if (!clickError.getMessage().contains("element click intercepted: Element ")
+                     || !clickError.getMessage().contains(" is not clickable at point")) {
                      Logger.trace(
                         getLogMethod
                            + "{ElementClickInterceptedException} element '"
@@ -630,6 +632,7 @@ public class SeleniumUtils {
       WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1L));
       int waitCyclus = 0;
       int currentloaderRound = 0;
+      int allLoaderRounds = 0;
 
       do {
          try {
@@ -673,6 +676,12 @@ public class SeleniumUtils {
                js.executeScript("window.scrollTo(0, 0)", new Object[0]);
                Thread.sleep(2000L);
                currentloaderRound = 0;
+            }
+
+            // Fork 1.0.5: aus Nightly 0.9.83 übernommen – nicht endlos auf eine hängende Ladeanimation warten
+            if (++allLoaderRounds >= 7) {
+               Logger.trace("[SeleniumUtils] " + getLogMethod + "xPath und/oder Text von Loader-Animation nach vielen Runden immer noch da?! Breche daher ab...");
+               break;
             }
          } catch (TimeoutException | NoSuchElementException | IndexOutOfBoundsException notFounderr) {
             Logger.debug(
@@ -1548,18 +1557,39 @@ public class SeleniumUtils {
       return seleniumWebDriver;
    }
 
+   private static final int MAX_STALE_RETRIES = 10;
+
    public static void scrollElementInMiddleOfScreen(WebDriver seleniumWebDriver, String elementPath) throws InterruptedException {
       WebElement element = seleniumWebDriver.findElement(By.xpath(elementPath));
       JavascriptExecutor javaScriptExector = (JavascriptExecutor)seleniumWebDriver;
-      int startY = element.getLocation().getY();
-      System.out.print("element [" + elementPath + "] Start Y-Postion from Selenium: " + startY + "\n");
-      int startYj = Integer.valueOf(
-         String.valueOf(javaScriptExector.executeScript("return arguments[0].getBoundingClientRect().top;", new Object[]{element})).split("\\.")[0]
-      );
-      System.out.print("element [" + elementPath + "] Start Y-Postion from JavaScript: " + startYj + "\n");
+      // Fork 1.0.5: aus Nightly 0.9.83 übernommen – auf StaleElementReferenceException reagieren (hier zusätzlich begrenzt)
+      int startY = 0;
+      int startYj = 0;
+
+      for (int attempt = 0; attempt < MAX_STALE_RETRIES; attempt++) {
+         try {
+            startY = element.getLocation().getY();
+            System.out.print("element [" + elementPath + "] Start Y-Postion from Selenium: " + startY + "\n");
+            startYj = Integer.valueOf(
+               String.valueOf(javaScriptExector.executeScript("return arguments[0].getBoundingClientRect().top;", new Object[]{element})).split("\\.")[0]
+            );
+            System.out.print("element [" + elementPath + "] Start Y-Postion from JavaScript: " + startYj + "\n");
+            break;
+         } catch (StaleElementReferenceException staleError) {
+            try {
+               System.out.print("... reagiere auf {StaleElementReferenceException} element '" + elementPath + "'...");
+               element = seleniumWebDriver.findElement(By.xpath(elementPath));
+            } catch (NoSuchElementException notFound) {
+               System.out.print("{StaleElementReferenceException} element '" + elementPath + "' nicht mehr gefunden. Es folgt der Abbruch");
+               break;
+            }
+         }
+      }
+
+      int currentY = 0;
+      int currentYj = 0;
       int round = 0;
 
-      int currentY;
       do {
          javaScriptExector = (JavascriptExecutor)seleniumWebDriver;
          element = seleniumWebDriver.findElement(By.xpath(elementPath));
@@ -1569,18 +1599,28 @@ public class SeleniumUtils {
          );
          waitForJSandJQueryToLoad(seleniumWebDriver);
          Thread.sleep(500L);
-         element = seleniumWebDriver.findElement(By.xpath(elementPath));
-         currentY = element.getLocation().getY();
-         System.out.print("element [" + elementPath + "] current Y-Postion from Selenium: " + currentY + "\n");
-         int currentYj = Integer.valueOf(
-            String.valueOf(javaScriptExector.executeScript("return arguments[0].getBoundingClientRect().top;", new Object[]{element})).split("\\.")[0]
-         );
-         System.out.print("element [" + elementPath + "] current Y-Postion from JavaScript: " + currentYj + "\n");
+
+         for (int attempt = 0; attempt < MAX_STALE_RETRIES; attempt++) {
+            element = seleniumWebDriver.findElement(By.xpath(elementPath));
+
+            try {
+               currentY = element.getLocation().getY();
+               System.out.print("element [" + elementPath + "] current Y-Postion from Selenium: " + currentY + "\n");
+               currentYj = Integer.valueOf(
+                  String.valueOf(javaScriptExector.executeScript("return arguments[0].getBoundingClientRect().top;", new Object[]{element})).split("\\.")[0]
+               );
+               System.out.print("element [" + elementPath + "] current Y-Postion from JavaScript: " + currentYj + "\n");
+               break;
+            } catch (StaleElementReferenceException staleError) {
+               System.out.print("Wait for staleElement: StaleElementReferenceException");
+            }
+         }
+
          if (startY == currentY && startY != currentYj && startYj != currentYj) {
             currentY = currentYj;
             System.out.print("current corrected Y-Postion of element  [" + elementPath + "]: " + currentY + "\n");
          }
-      } while (++round < 5 && currentY == startY);
+      } while (++round < 3 && currentY == startY);
    }
 
    public static void checkAndCloseInfoMessage(

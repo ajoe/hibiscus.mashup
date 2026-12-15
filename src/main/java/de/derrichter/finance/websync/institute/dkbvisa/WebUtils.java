@@ -19,7 +19,8 @@ import org.openqa.selenium.WebDriver;
 public class WebUtils {
    static String LOADER_CATCHSTRING = "DummyCatchString";
    static String LOADER_EXCLUSIONS = "DummyExclutionCatchString";
-   static String LOADER_PATH = "//div[(@class='ajax_loading' and @stlye='') or (@class='skeleton-handler')]";
+   // Fork 1.0.5: aus Nightly 0.9.83 übernommen
+   static String LOADER_PATH = "//div[contains(@class,'skeleton-handler') or (contains(@class,'loading') and @stlye='')]";
    static String LOADER_TEXT = "DummyLoaderText";
    protected static String[] xpathSearchString = new String[6];
    protected static String[] xpathSearchStringExclusion = new String[1];

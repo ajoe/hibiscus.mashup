@@ -17,9 +17,9 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.Page;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlElement;
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlPage;
 
 public class WebAuth_Tg {
@@ -62,10 +62,9 @@ public class WebAuth_Tg {
          }
 
          try {
-            HtmlForm formLogin = (HtmlForm)pageLogin.getFirstByXPath("//form[@action='/']");
-            Logger.debug("[WebSync:Barclays] " + getLogMethod + "formLogin: " + formLogin);
-            formLogin.getInputByName("login[b_usr]").setValue(responseLogin);
-            formLogin.getInputByName("login[b_pwd]").setValue(responsePassword);
+            // Fork 1.0.5: aus Nightly 0.9.83 übernommen – Felder direkt über den Namen statt über das Formular setzen
+            pageLogin.<DomElement>getElementByName("login[b_usr]").setAttribute("value", responseLogin);
+            pageLogin.<DomElement>getElementByName("login[b_pwd]").setAttribute("value", responsePassword);
             submitLogin = (HtmlButton)pageLogin.getFirstByXPath("//button[@type='Submit']");
          } catch (Exception error) {
             throw new Exception(

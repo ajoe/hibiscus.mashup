@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.4) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.5) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.4.zip` unter
+**Download:** `hibiscus.mashup-1.0.5.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -50,6 +50,12 @@ Lizenztexte) liegen unverändert in [`original/`](original/).
 
 Änderungen gegenüber dem Dekompilat sind im Code mit `// Fork:` markiert bzw. unten aufgeführt.
 
+Grundlage sind die **Stable-Versionen** (Mashup 0.9.48, Websync 0.9.83). Die danach nur als Nightly
+veröffentlichten Änderungen (Mashup 0.9.48-nightly, Websync 0.9.83-nigthly) sind seit **1.0.5**
+übernommen. Ermittelt wurden sie so: Klassen beider Stände byteweise vergleichen (3 bzw. 16 geänderte
+Klassen), beide Stände mit Vineflower dekompilieren und die Quelltexte vergleichen, dann die
+Unterschiede von Hand in den umgebauten Fork-Code übertragen (Markierung `// Fork 1.0.5`).
+
 ## Bauen
 
 Voraussetzungen: JDK 11 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
@@ -62,7 +68,7 @@ lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
 ```
 
-Ergebnis: `target/hibiscus.mashup-1.0.4.zip`
+Ergebnis: `target/hibiscus.mashup-1.0.5.zip`
 
 ```
 hibiscus.mashup/
@@ -105,7 +111,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.4.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.5.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -256,6 +262,10 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
   „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
   **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
+* **Nightly-Änderungen (1.0.5):** DKB-VISA, Hanseatic Bank, Miles & More, Bank of Scotland und
+  Barclays Tagesgeld sowie die allgemeinen Selenium-Verbesserungen sind aus den Nightlies übernommen,
+  aber **ungetestet** (kein Zugang). Nicht übernommen: Firefox für DKB-VISA (Firefox ist im Fork
+  entfernt), BrowserUp 3 bei Santander (dort CDP), archivierte Institute.
 * **N26 (1.0.4):** Englische Buchungstypen werden übersetzt (`Presentment` → Kartenzahlung,
   `Direct Debit` → Lastschrift, `Credit/Debit Transfer` → Gutschrift bzw. Überweisung). Vorher stand
   bei Kartenzahlungen „Presentment“ in Art und Verwendungszweck. Weil Hibiscus doppelte Umsätze über

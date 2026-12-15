@@ -1,6 +1,19 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.5 (Fork hibiscus.mashup-finance.websync)
+  Änderungen aus den letzten Nightly-Versionen des Originals (Mashup 0.9.48-nightly, Websync 0.9.83-nigthly) übernommen:
+  - DKB-VISA: neuer CSV-Eintrag im Export-Menü, angepasster Pfad der Ladeanimation, längere Wartezeiten
+  - Hanseatic Bank: Cookie-Banner und Karten-Tab angepasst
+  - Miles & More: ";foreign-trx-fee" im Verwendungszweck stört den CSV-Parser nicht mehr
+  - Bank of Scotland: TAN-Feld wird mit Fehlerbehandlung angeklickt statt per JavaScript gescrollt; getDomAttribute statt getAttribute
+  - Barclays Tagesgeld: Login- und Datumsfelder werden direkt gesetzt, neues Saldo-Element und neuer Suchen-Button (stand nicht im Nightly-ChangeLog)
+  - Selenium allgemein: "not clickable at point" auch mit Elementangabe in der Fehlermeldung erkannt, StaleElementReferenceException beim Scrollen abgefangen, Abbruch bei hängender Ladeanimation
+  - Browser: im Headless-Modus feste Bildschirmgröße 1920x1080, im Camouflage-Modus navigator.webdriver ausgeblendet
+  - Hinweis auf neue Jameica-Version: 2.10.5 vom 11.02.2025
+  Nicht übernommen: Firefox/GeckoDriver für DKB-VISA (im Fork entfernt), BrowserUp 3 bei Santander (im Fork durch CDP ersetzt), archivierte Institute
+  Alle Änderungen ungetestet (kein Zugang zu den betroffenen Instituten)
+
 1.0.4 (Fork hibiscus.mashup-finance.websync)
   - N26: englische Buchungstypen werden übersetzt (Presentment -> Kartenzahlung, Direct Debit -> Lastschrift, Credit/Debit Transfer -> Gutschrift bzw. Überweisung); bei Kartenzahlungen steht damit nicht mehr "Presentment" in Art und Verwendungszweck
   - N26: bereits gespeicherte Umsätze werden beim ersten Abruf einmalig angepasst (Art, Verwendungszweck, Prüfsumme), damit sie nicht doppelt angelegt werden

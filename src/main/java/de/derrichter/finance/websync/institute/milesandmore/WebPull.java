@@ -317,7 +317,8 @@ public class WebPull {
                FileSysUtils.forceDeleteTarget(downloadedFile);
             }
 
-            transData = doctext;
+            // Fork 1.0.5: aus Nightly 0.9.83 übernommen: ";foreign-trx-fee" im Verwendungszweck stört den CSV-Parser
+            transData = doctext.replace(";foreign-trx-fee", ",foreign-trx-fee");
          }
 
          String[] dataResponseArray = new String[]{transData, Double.toString(amount)};

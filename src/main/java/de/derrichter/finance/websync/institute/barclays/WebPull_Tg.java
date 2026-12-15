@@ -21,9 +21,9 @@ import java.util.Date;
 import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.WebClient;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlButton;
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlSpan;
 import org.htmlunit.html.HtmlTable;
@@ -96,11 +96,12 @@ public class WebPull_Tg {
             throw new Exception("Fehlermeldung des Servers: " + error.getMessage());
          }
 
-         if (!dataPageXML.contains("class=\"betrag\"")) {
+         // Fork 1.0.5: Saldo-Element und Suchformular laut Nightly 0.9.83
+         if (!dataPageXML.contains("class=\"saldo text-nowrap\"")) {
             throw new Exception("Auf der Seite konnte kein 'Guthaben' gefunden werden. Falsche oder andere Seite");
          }
 
-         String amountText = ((HtmlSpan)postLoginPage.getFirstByXPath("//span[@class='betrag']")).asNormalizedText();
+         String amountText = ((HtmlSpan)postLoginPage.getFirstByXPath("//span[@class='saldo text-nowrap']")).getVisibleText();
          Logger.trace("[WebSync:Barclays] " + getLogMethod + "amountText: " + amountText);
          double amount = Double.parseDouble(StringCharUtils.parseAndFormatAmount(amountText));
          Logger.debug("[WebSync:Barclays] " + getLogMethod + "Amount: " + amount);
@@ -109,12 +110,12 @@ public class WebPull_Tg {
          HtmlButton searchSubmit;
 
          try {
-            HtmlForm form = (HtmlForm)dataPage.getFirstByXPath("//form[@action='" + formaction + "']");
             String[] fromDateArray = fromDateSimple.split("\\.");
             String[] toDateArray = toDateSimple.split("\\.");
-            form.getInputByName("uf[start_date]").setValue(fromDateArray[0] + "." + fromDateArray[1] + "." + fromDateArray[2]);
-            form.getInputByName("uf[end_date]").setValue(toDateArray[0] + "." + toDateArray[1] + "." + toDateArray[2]);
-            searchSubmit = (HtmlButton)dataPage.getFirstByXPath("//button[@class='btn btn-finder']");
+            postLoginPage.<DomElement>getElementByName("uf[start_date]")
+               .setAttribute("value", fromDateArray[0] + "." + fromDateArray[1] + "." + fromDateArray[2]);
+            postLoginPage.<DomElement>getElementByName("uf[end_date]").setAttribute("value", toDateArray[0] + "." + toDateArray[1] + "." + toDateArray[2]);
+            searchSubmit = (HtmlButton)dataPage.getFirstByXPath("//button[@class='btn btn-finder btn-primary']");
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
