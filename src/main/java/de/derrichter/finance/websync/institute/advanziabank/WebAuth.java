@@ -54,7 +54,15 @@ public class WebAuth {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }
 
-         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("#usercentrics-root,#focus-lock-id".split(",")[0])));
+         // Fork 1.0.8: Die Anmeldung liegt jetzt auf id.advanzia.com und hat keinen Usercentrics-Banner mehr (Issue #2).
+         // Statt fest auf den Banner zu warten, genügt der Banner, das Anmeldeformular oder der alte Login-Knopf.
+         wait.until(
+            ExpectedConditions.or(
+               ExpectedConditions.presenceOfElementLocated(By.cssSelector("#usercentrics-root")),
+               ExpectedConditions.presenceOfElementLocated(By.id("username")),
+               ExpectedConditions.presenceOfElementLocated(By.xpath("//button[contains(@class,'login')]"))
+            )
+         );
          SeleniumUtils.closeCookieLaw(
             seleniumWebDriver,
             WebUtils.getLogIdent(bankArt),
@@ -67,7 +75,8 @@ public class WebAuth {
             "//div[@id='loader' and not(contains(@style,'display: none;'))]",
             "Anfrage wird bearbeitet"
          );
-         if (!bankArt.equals("Tagesgeld")) {
+         // Fork 1.0.8: Die neue Anmeldeseite zeigt das Formular sofort, ein Login-Knopf muss nicht mehr geklickt werden
+         if (!bankArt.equals("Tagesgeld") && seleniumWebDriver.findElements(By.id("username")).isEmpty()) {
             try {
                SeleniumUtils.clickElementHandleErrors(
                   seleniumWebDriver,
@@ -135,7 +144,8 @@ public class WebAuth {
             SeleniumUtils.clickElementHandleErrors(
                seleniumWebDriver,
                "submitLogin",
-               "//button[contains(@id,'login')]",
+               // Fork 1.0.8: Anmelden-Knopf der neuen Anmeldeseite (data-testid="loginButton", ohne id)
+               "//button[contains(@id,'login')] | //button[@data-testid='loginButton']",
                "DummyCatchString",
                "DummyExclutionCatchString",
                "//div[@id='loader' and not(contains(@style,'display: none;'))]",
@@ -145,6 +155,14 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+         }
+
+         // Fork 1.0.8: Die neue Anmeldeseite lädt den nächsten Schritt per JavaScript nach, darauf warten und Fehler auswerten
+         try {
+            WebUtils.warteNachNeuerAnmeldung(seleniumWebDriver, bankArt);
+         } catch (Exception error) {
+            isSelfException = true;
+            throw new Exception(error.getMessage());
          }
 
          pageAfterLoginResponse = seleniumWebDriver.getPageSource();
@@ -185,6 +203,7 @@ public class WebAuth {
 
          try {
             WebUtils.checkTANRequest(seleniumWebDriver, bankArt);
+            WebUtils.waehleNeueLoginMethode(seleniumWebDriver, bankArt); // Fork 1.0.8
             WebUtils.checkForMTAN(seleniumWebDriver, bankArt);
          } catch (Exception error) {
             isSelfException = true;

@@ -3,6 +3,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
 
 1.0.8 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
   - Neuer Menüpunkt Mashup -> "Projektseite auf GitHub" (https://github.com/ajoe/hibiscus.mashup/): Releases, Issues und Quelltext des Forks
+  - Advanzia, gebührenfrei, free und Advanzia-Tagesgeld: Anmeldung an die neue Login-Seite (id.advanzia.com) angepasst; kein Warten mehr auf den entfallenen Cookie-Banner, Auswahl "SMS-Versand" und neues Code-Feld (Issue #2, ungetestet mangels Konto)
 
 1.0.7 (Fork hibiscus.mashup-finance.websync)
   - Bibliotheken auf aktuelle Versionen angehoben: Selenium 4.55.0, HtmlUnit 5.9.0, Apache POI 6.0.1, commons-lang3 3.22.0, commons-text 1.15.0, commons-codec 1.23.0, commons-io 2.22.0, commons-compress 1.28.0, commons-validator 1.11.0, json 20261213, jsoup 1.24.1, opencsv 5.12.0
