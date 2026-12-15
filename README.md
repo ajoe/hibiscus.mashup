@@ -288,6 +288,20 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).
   Aufgefallen beim ersten Build gegen die aktuellen Pakete von willuhn.de.
 
+**Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
+* **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
+  Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
+  Plugin 60 Sekunden gewartet hat. Neu werden Anmeldeformular, Knopf `data-testid="loginButton"`, Auswahl
+  „SMS-Versand“ bzw. Warten auf App-Freigabe und das Code-Feld `otp-1` (sendet nach 6 Ziffern selbst ab)
+  erkannt (`advanziabank/WebAuth`, `WebUtils`).
+* **DKB-VISA**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1): Die Anmeldeseite prüft per Friendly
+  Captcha (automatische Rechenaufgabe im Browser). Das Plugin wartet jetzt bis zu 90 Sekunden, bis das Feld
+  `frc-captcha-response` eine Lösung enthält, bevor es „Anmelden“ klickt (neue Klasse
+  `utils/webdrivertools/FriendlyCaptcha`, Aufruf in `dkbvisa/WebAuth`).
+* **Volkswagen Bank**, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5): Die Zwischenseite
+  „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
+  Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
+
 ## Stand der Institute
 
 Der Fork kann nur mit eigenen Zugängen getestet werden; vorhanden ist nur PayPal. Rückmeldungen zu
@@ -298,14 +312,15 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 |---|---|---|
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.7 (15.12.2026) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
-| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen |
-| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
+| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7) |
 | Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp |
-| Advanzia Bank, Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Openbank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Openbank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
 
