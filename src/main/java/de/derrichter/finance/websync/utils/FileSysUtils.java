@@ -61,7 +61,7 @@ public class FileSysUtils {
    public static File getTheNewestFile(String filePath, String ext) {
       File theNewestFile = null;
       File dir = new File(filePath);
-      FileFilter fileFilter = new WildcardFileFilter("*." + ext);
+      FileFilter fileFilter = WildcardFileFilter.builder().setWildcards("*." + ext).get(); // Fork 1.0.8: Konstruktor veraltet (commons-io)
       File[] files = dir.listFiles(fileFilter);
       if (files.length > 0) {
          Arrays.sort(files, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
@@ -73,7 +73,7 @@ public class FileSysUtils {
 
    public static File[] getTheNewestFiles(String filePath, String ext, int filesCount) {
       File dir = new File(filePath);
-      FileFilter fileFilter = new WildcardFileFilter("*." + ext);
+      FileFilter fileFilter = WildcardFileFilter.builder().setWildcards("*." + ext).get(); // Fork 1.0.8: Konstruktor veraltet (commons-io)
       File[] files = dir.listFiles(fileFilter);
       File[] filesReturn = null;
       if (filesCount == 0) {

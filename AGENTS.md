@@ -1,0 +1,148 @@
+# Hinweise für die Arbeit an diesem Projekt (Menschen und KI-Assistenten)
+
+Fork von **Hibiscus Mashup** und **Finance.Websync** (Sebastian Richter) als ein gemeinsames
+Jameica-Plugin. Projektsprache ist Deutsch (Commits, Kommentare, ChangeLog, README) – mit
+korrekten Umlauten.
+
+## 1. Der Originalquelltext kann noch kommen – alles muss übertragbar bleiben
+
+Der Quelltext unter `src/main/java` ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0,
+siehe README „Herkunft des Quelltexts“). Es ist möglich, dass der Originalautor den echten
+Quelltext später bereitstellt. Dann wird das Projekt auf diesen Quelltext umgestellt und **alle
+Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
+
+* **Java-Änderungen klein halten.** Nur ändern, was für einen Fehler, ein Institut oder eine
+  Bibliothek nötig ist. Kein Umformatieren, Umbenennen, Verschieben oder „Aufräumen nebenbei“.
+* **Jede Änderung am übernommenen Code markieren:** `// Fork x.y.z: Grund` an der geänderten
+  Zeile bzw. am Anfang des geänderten Blocks. Die Version ist die, in der die Änderung erscheint.
+  Mit `grep -rn "// Fork" src/main/java` müssen sich alle Stellen finden lassen.
+* **Neue Klassen** bekommen den „Neu im Fork“-Kopf (siehe Abschnitt 2) – sie lassen sich als
+  Ganzes übernehmen.
+* **Jede Änderung im `src/main/plugin/ChangeLog.txt` und, wenn sie für Nutzer sichtbar ist oder
+  Bibliotheken betrifft, im README** („Änderungen gegenüber den Original-Plugins“) beschreiben –
+  so, dass sie sich ohne den Fork-Code auf anderen Quelltext übertragen lässt (was, wo, warum).
+* Struktur, die es nur wegen des gemeinsamen Builds gibt (Maven, `pom.xml`, `plugin.xml`,
+  Ressourcen-Ordner), bleibt bei einer Umstellung erhalten; übertragen werden die Java-Änderungen.
+* Die Bereinigung mit OpenRewrite (`rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
+  muss bei einer Umstellung **nicht** übertragen werden – mit Ausnahme von
+  `StringLiteralEquality` (korrigiert echte `==`-Vergleiche von Strings).
+* Nachträge aus den Nightlies (`// Fork 1.0.5`) stammen selbst vom Originalautor; liegt der
+  Originalquelltext in der Nightly-Fassung vor, sind sie dort schon enthalten.
+
+### Aufräumen nur bei Gelegenheit
+
+Größere Umbauten (z. B. `Thread.sleep` durch explizite Waits ersetzen, doppelte Login-, TAN- oder
+Export-Abläufe der Institute zusammenführen, `catch (Exception e)` verfeinern) **nur dann**, wenn
+ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in diesem Institut:
+
+* `Thread.sleep(...)` vor einem Klick oder einer Eingabe → `WebDriverWait` mit passender
+  `ExpectedConditions` (z. B. `elementToBeClickable`); feste Pausen nur, wo die Bank sie wirklich
+  braucht (Kommentar mit Grund).
+* Login-/TAN-/Export-Code, der in mehreren Instituten gleich ist, erst zusammenführen, wenn das
+  zweite betroffene Institut ebenfalls getestet werden kann.
+* Keine Massenumbauten über alle Institute ohne Test mit echten Zugängen.
+
+## 2. Lizenz und Kopfzeilen
+
+* Weitergabe nur **unentgeltlich und nicht kommerziell**; Details in `LICENSE.md`, `URHEBER.md`
+  und `docs/Freigabe-Sebastian-Richter-2026-12-04.md`.
+* **Jede Quelldatei behält ihren Urhebervermerk** (Kommentarkopf mit Sebastian Richter). Er darf
+  nicht entfernt oder gekürzt werden.
+* Neue Dateien (auch Tests) bekommen diesen Kopf:
+
+  ```java
+  /*
+   * Originalprojekt: The Hibiscus-Mashup Project
+   * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+   * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+   * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+   *
+   * Neu im Fork: <was die Datei macht>. Nutzung, Veränderung und Weitergabe nur
+   * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+   */
+  ```
+
+## 3. Bauen und Testen
+
+Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus
+(Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central).
+
+* Pfade in `.mvn/maven.config` (nicht im Git; Vorlage `.mvn/maven.config.example`):
+  `-Djameica.home=…` und `-Dhibiscus.home=…` (der Plugin-Ordner von Hibiscus, also
+  `…/plugins/hibiscus`). Am besten die Version verwenden, mit der auch getestet wird.
+* `mvn -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
+  und prüft die Bibliotheken (siehe Abschnitt 4).
+* `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung.
+* Der Compiler zeigt veraltete Aufrufe (`-Xlint:deprecation`). Neue Warnungen beim Anheben einer
+  Bibliothek beheben (mit `// Fork x.y.z` markieren) statt sie zu unterdrücken.
+* GitHub Actions (`.github/workflows/build.yml`) baut jeden Push und Pull Request gegen die
+  **aktuellen** offiziellen Pakete von willuhn.de (Jameica win64 und Hibiscus, mit SHA-256-Prüfung)
+  und hängt das ZIP als Artefakt an den Lauf.
+  So fallen neue Basisversionen früh auf (Beispiel: Hibiscus 2.14 ergänzte `getIdentifier()` in
+  `Configuration`). Methoden, die erst eine neuere Basis verlangt, **ohne `@Override`** ergänzen,
+  damit der Code auch gegen die Mindestversion kompiliert.
+* Dependabot (`.github/dependabot.yml`) schlägt wöchentlich neue Versionen vor. Guava,
+  commons-logging, PDFBox und die Jameica-/Hibiscus-Jars sind ausgenommen: Sie kommen aus der Basis.
+
+### Unit-Tests (`src/test/java`)
+
+* Getestet wird nur Logik ohne Bank und ohne Browser: Betrags- und Textfunktionen, Sortierung,
+  Zip/Dateien, Übersetzungen der Buchungstypen und API-Meldungen. Testdaten sind **erfunden**
+  (z. B. `src/test/resources/csv/n26-beispiel.csv`); niemals echte Umsätze, IBANs oder Namen
+  einchecken.
+* Tests laufen mit deutschem Locale und Zeitzone Europe/Berlin (siehe `argLine` im `pom.xml`).
+* Bekannte Fehler des Originals werden **nicht** stillschweigend korrigiert, sondern mit einem
+  Test dokumentiert (Abschnitt 6). Wer einen davon behebt, markiert die Stelle mit `// Fork`, stellt
+  den Test um und trägt es im ChangeLog ein.
+
+### Grenzen beim Testen
+
+* Es gibt **keine Testzugänge** zu den Banken. Nur PayPal (NVP-API) kann der Maintainer selbst
+  testen. Alle anderen Institute gelten nach einer Änderung als **ungetestet**, bis ein Nutzer
+  den Abruf bestätigt (README „Stand der Institute“ pflegen, Issue-Vorlage „Abruf funktioniert“).
+* Das Plugin wird vom Maintainer in seiner Jameica-Installation getestet. Zugangsdaten,
+  Master-Passwort und TANs gibt ausschließlich der Nutzer selbst ein.
+* In Logs, Issues und Tests keine persönlichen Daten (Namen, IBAN, Kartennummern, Beträge,
+  Zugangsdaten).
+
+## 4. Bibliotheksprüfung (`BibliothekenPruefung`)
+
+`src/test/java/de/derrichter/build/BibliothekenPruefung.java` läuft in `mvn verify` und liest
+alle Klassen des Plugins (eigener Code und `target/lib`) sowie die Jars aus Jameica und Hibiscus.
+Sie meldet einen Fehler, wenn
+
+* eine Klasse, die das Plugin zur Laufzeit braucht, weder im Plugin noch in Jameica/Hibiscus
+  noch im JDK steht (z. B. eine zu viel ausgeschlossene Bibliothek),
+* eine Klasse aus einem „Basis“-Paket (Jameica, Hibiscus, SWT, Guava, commons-logging, PDFBox …)
+  in der Basis fehlt oder zusätzlich im Plugin liegt (wegen des gemeinsamen Klassenladers gewinnt
+  immer die Basis),
+* eine Methode oder ein Feld, das das Plugin in der Basis aufruft, dort nicht (mehr) existiert.
+
+Regeln stehen in `src/test/resources/bibliotheken-pruefung.txt`:
+
+* `basis <paket>/` – Pakete, die Jameica oder Hibiscus mitliefern.
+* `optional <paket>/  <Begründung>` – Teile von Bibliotheken, die zur Laufzeit fehlen dürfen,
+  weil der betreffende Code nie aufgerufen wird. **Immer mit Begründung.** Gilt nie für den
+  eigenen Plugin-Code. Nicht (mehr) benötigte Ausnahmen werden als Hinweis ausgegeben; entfernen,
+  wenn sie mit allen unterstützten Jameica-/Hibiscus-Versionen erscheinen.
+
+Beim Anheben oder Ausschließen einer Bibliothek: `mvn verify` laufen lassen, jede neue Meldung
+prüfen und entweder die Bibliothek wieder aufnehmen oder eine begründete `optional`-Regel ergänzen.
+Wird eine Basis-Mindestversion geändert, die Prüfung auch gegen diese Version laufen lassen.
+
+## 5. Versionen, Releases, Veröffentlichung
+
+* Version in `pom.xml`; Mindestversionen in `src/main/plugin-meta/plugin.xml`
+  (derzeit Jameica 2.12.0+, Hibiscus 2.10.21+ wegen PDFBox, Java 17 in `MashupSettings.getJavaMinVer`).
+* ChangeLog-Eintrag „x.y.z (… noch nicht veröffentlicht)“ bis zum Release.
+* **Commit, Push, Release und Beiträge in Issues/Foren nur nach ausdrücklicher Zustimmung des
+  Maintainers.** Ein Release besteht aus Tag, GitHub-Release mit ZIP und SHA-256 sowie der
+  Aktualisierung des Plugin-Repositorys (README „Eigenes Plugin-Repository“).
+
+## 6. Bekannte Fehler aus dem Original (absichtlich nicht korrigiert)
+
+| Stelle | Fehler | Test |
+|---|---|---|
+| `paypal/ApiUtils.getErrorString` | `replaceAll("\\", "")` ist ein ungültiger regulärer Ausdruck → `PatternSyntaxException`, sobald eine PayPal-Fehlermeldung ausgewertet wird | `ApiUtilsTest` (`@Disabled`) |
+| `SysUtils.parse` | teilt Texte in Stücke von bis zu 28 statt 27 Zeichen; wird nirgends aufgerufen | `StatementWorkerTest` |
+| `FileSysUtils.getTheNewestFiles` | gibt es höchstens so viele Dateien wie angefordert, bleibt der letzte Platz `null`; betrifft das Sammeln der Log-Archive für die Support-Datei (`SysUtils`, 7 `*.gz`) | `ZipUndDateiUtilsTest` |

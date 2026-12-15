@@ -1,0 +1,57 @@
+# Regeln für de.derrichter.build.BibliothekenPruefung (läuft bei "mvn verify")
+#
+# basis <Paket>                 Kommt aus Jameica bzw. Hibiscus. Jede verwendete Klasse, Methode und jedes
+#                               Feld muss dort in genau dieser Form vorhanden sein und darf NICHT zusätzlich
+#                               im Plugin liegen.
+# optional <Paket> <Grund>      Optionaler Teil einer mitgelieferten Bibliothek, der absichtlich fehlt.
+#                               Gilt nie für den eigenen Plugin-Code. Eine Ausnahme, die mit der
+#                               verwendeten Jameica-/Hibiscus-Version nicht gebraucht wird, erscheint
+#                               als Hinweis (z. B. org/objectweb/asm/, das Jameica ab 2.14 mitbringt).
+
+# ---- Jameica und Hibiscus selbst ----
+basis de/willuhn/
+basis de/jost_net/                    obantoo (Hibiscus lib/obantoo-bin-*.jar)
+basis org/eclipse/swt/
+basis org/eclipse/jface/
+
+# ---- Bibliotheken aus Jameica/Hibiscus statt im Plugin (Fork 1.0.6) ----
+basis com/google/common/              Guava 31.1 aus Hibiscus
+basis com/google/thirdparty/          Guava 31.1 aus Hibiscus
+basis org/apache/commons/logging/     commons-logging 1.2 aus Jameica
+basis org/apache/pdfbox/              PDFBox aus Hibiscus
+basis org/apache/fontbox/             PDFBox aus Hibiscus
+basis javax/xml/bind/                 JAXB aus Jameica
+basis javax/annotation/               javax.annotation-api aus Jameica
+
+# ---- Optionale Teile mitgelieferter Bibliotheken (absichtlich nicht enthalten) ----
+# Apache POI: das Plugin liest nur Zellwerte aus .xlsx-Dateien (poi-ooxml-lite genügt)
+optional org/openxmlformats/schemas/      POI: vollständige OOXML-Schemas (poi-ooxml-full), nur für seltene Dokumentteile
+optional com/microsoft/schemas/           POI: VML-/Office-Schemas aus poi-ooxml-full
+optional org/etsi/uri/                    POI: XAdES-Signaturen
+optional org/w3/x2000/                    POI: XML-Signaturen
+optional org/apache/xml/security/         POI: Signieren von Dokumenten (xmlsec)
+optional org/apache/jcp/xml/              POI: Signieren von Dokumenten (xmlsec)
+optional org/apache/batik/                POI: SVG-Ausgabe
+optional org/w3c/dom/svg/                 POI: SVG-Ausgabe (Batik)
+optional de/rototor/pdfbox/               POI: PDF-Ausgabe von Folien
+optional org/apache/commons/math3/        POI: Berechnung von Excel-Formeln, ausgeschlossen seit 1.0.3
+optional net/sf/saxon/                    xmlbeans: XPath/XQuery über Saxon
+optional com/github/javaparser/           xmlbeans: Schema-Compiler
+optional org/apache/tools/ant/            xmlbeans: Ant-Task des Schema-Compilers
+optional org/apache/maven/                xmlbeans: Maven-Plugin des Schema-Compilers
+optional com/sun/org/apache/xml/internal/resolver/   xmlbeans: XML-Katalog des Schema-Compilers
+# Selenium
+optional net/bytebuddy/                   Selenium: nur Augmenter/WebDriverDecorator, ausgeschlossen seit 1.0.3
+optional io/opentelemetry/api/incubator/  Selenium/OpenTelemetry: experimentelle API, nicht genutzt
+optional io/opentelemetry/sdk/autoconfigure/declarativeconfig/   OpenTelemetry: Konfiguration per Datei, nicht genutzt
+optional com/google/auto/value/           OpenTelemetry: AutoValue-Annotationen (nur beim Kompilieren)
+# Übrige
+optional org/htmlunit/jetty/jmx/          HtmlUnit-WebSocket: JMX-Überwachung
+optional org/htmlunit/jetty/xml/          HtmlUnit-WebSocket: Jetty-XML-Konfiguration
+optional com/google/re2j/                 jsoup: alternative Regex-Engine, nur wenn vorhanden
+optional com/github/luben/zstd/           commons-compress: Zstandard, nur bei .zst-Archiven
+optional org/tukaani/xz/                  commons-compress: XZ/LZMA, nur bei .xz-Archiven
+optional org/brotli/dec/                  commons-compress: Brotli, nur bei .br-Archiven
+optional org/objectweb/asm/               commons-compress: Pack200 (ab Jameica 2.14 dort vorhanden)
+optional org/apache/commons/beanutils/    opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen
+optional org/apache/commons/digester/     commons-validator: XML-Regeldateien, die genutzten Routinen brauchen sie nicht

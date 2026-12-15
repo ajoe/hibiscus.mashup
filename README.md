@@ -68,7 +68,10 @@ lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
 mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
 ```
 
-Ergebnis: `target/hibiscus.mashup-1.0.7.zip`
+`mvn verify` baut zusätzlich die Unit-Tests und prüft die Bibliotheken gegen die angegebene
+Jameica-/Hibiscus-Installation (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4).
+
+Ergebnis: `target/hibiscus.mashup-<version>.zip`
 
 ```
 hibiscus.mashup/
@@ -147,7 +150,7 @@ Zusätzliche Plugins sind **nicht** mehr nötig.
 | Komponente | nötig? | wofür |
 |---|---|---|
 | Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 und POI 6 brauchen Java 17, Jameica selbst seit 2.12) |
-| Hibiscus ≥ 2.10.7 | **ja** | Konten, Umsätze; liefert auch PDFBox und Guava 31.1 mit (Guava erst ab 2.10.7) |
+| Hibiscus ≥ 2.10.21 | **ja** | Konten, Umsätze; liefert auch Guava 31.1 (ab 2.10.7) und PDFBox 3.0 (ab 2.10.21) mit |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
@@ -267,6 +270,44 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Absturz `StringIndexOutOfBoundsException` beim letzten Feld der NVP-Antwort behoben.
 * `STARTDATE`/`ENDDATE` als echtes UTC im ISO-8601-Format (vorher Lokalzeit, 12-h-Uhr, ohne Füllnullen).
 * `L_SEVERITYCODE0` wird korrekt abgeschnitten.
+
+**Qualitätssicherung (1.0.8)**
+* Unit-Tests in `src/test/java` (JUnit 6) für Logik ohne Bank und Browser: Betrags- und
+  Textfunktionen, Sortierung der Umsätze, Zip/Dateien, N26-Buchungstypen (mit erfundener
+  Beispiel-CSV), Übersetzung der PayPal-Meldungen. Bekannte Fehler des Originals sind dort
+  dokumentiert, aber nicht korrigiert (Liste in [AGENTS.md](AGENTS.md)).
+* Bibliotheksprüfung in `mvn verify` (`de.derrichter.build.BibliothekenPruefung`): meldet Klassen,
+  die zur Laufzeit fehlen würden, Klassen, die doppelt in Plugin und Basis liegen, sowie Methoden
+  und Felder, die das Plugin in Jameica/Hibiscus aufruft, die es dort nicht gibt. Dabei fiel auf,
+  dass PDFBox erst ab Hibiscus 2.10.21 mitgeliefert wird – die Mindestversion ist entsprechend
+  angehoben.
+* GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete;
+  Dependabot meldet neue Bibliotheksversionen; Issue-Vorlagen für Fehler und Erfolgsmeldungen.
+* Sechs veraltete Bibliotheksaufrufe ersetzt (`FileSysUtils`, `ZipFileUtils`, `// Fork 1.0.8`).
+* Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
+  implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).
+  Aufgefallen beim ersten Build gegen die aktuellen Pakete von willuhn.de.
+
+## Stand der Institute
+
+Der Fork kann nur mit eigenen Zugängen getestet werden; vorhanden ist nur PayPal. Rückmeldungen zu
+anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose)
+(Vorlage „Fehler beim Abruf“ bzw. „Abruf funktioniert“) – die Tabelle wird danach aktualisiert.
+
+| Institut | Stand | Hinweis |
+|---|---|---|
+| PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.7 (15.12.2026) |
+| N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
+| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen |
+| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
+| Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7) |
+| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp |
+| Advanzia Bank, Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Openbank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+
+✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
 
 ## Offene Punkte
 
