@@ -1,7 +1,7 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
-1.0.9 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+1.0.9 (Fork hibiscus.mashup-finance.websync, 16.12.2026)
   - Kleineres Plugin-ZIP: Die ausführbaren Programme des Selenium Managers (je eine Datei für Windows, macOS, Linux x86_64 und Linux arm64, zusammen 10,9 MB von 48,4 MB ZIP-Größe) werden nicht mehr für alle vier Betriebssysteme mit ausgeliefert. Beim ersten Browser-Abruf legt der neue SeleniumManagerResolver die für das eigene Betriebssystem nötige Datei von Maven Central in ~/.cache/selenium/manager/<Selenium-Version>/ – genau den Ordner, den Selenium dort selbst sucht; geladen wird dafür das unveränderte jar (11 MB), die SHA-256-Prüfsumme von repo1.maven.org wird kontrolliert, behalten wird nur das eigene Programm (3,8 MB unter Windows). Das ZIP ist damit 36,7 MB. Klassen und Lizenztexte des Selenium Managers bleiben unverändert im Plugin (jar: 10,98 MB → 87 kB)
   - Für Netze ohne direkten Zugang zu Maven Central: Adresse mit selenium.manager.url in cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties auf einen Spiegel ändern (gleiche Ordnerstruktur wie Maven Central), ein eigenes Programm über die Umgebungsvariable SE_MANAGER_PATH angeben, oder die Datei – sie liegt bei jedem Build unter target/manager-programmteile/ – selbst in den Cache legen. Misslingt das Nachladen, bleibt es beim bisherigen Verhalten: nur ein Hinweis im Protokoll und in der Fortschrittsmeldung, Selenium sucht wie bisher selbst
   - Browser-Institute brauchen für den ersten Abruf nach der Installation (und nach jedem Selenium-Wechsel) zusätzlich Zugang zu repo1.maven.org
