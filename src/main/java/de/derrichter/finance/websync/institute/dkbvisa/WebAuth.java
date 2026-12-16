@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.time.Duration;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor; // Fork 1.0.14: sichtbare Meldungen der Seite lesen
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -107,17 +108,43 @@ public class WebAuth {
          // Fork 1.0.8: Die DKB prüft beim Anmelden per Friendly Captcha. Erst absenden, wenn die Prüfung im Browser fertig ist,
          // sonst meldet die Seite „Bitte verifiziere, dass du ein Mensch bist“ (Issue #1)
          try {
-            FriendlyCaptcha.warteAufLoesung(seleniumWebDriver, "[WebSync:DKB-Visa] ", Duration.ofSeconds(90L));
+            // Fork 1.0.14: Das Lösen der Prüfung dauert je nach Rechner und Verbindung bis zu einer Minute
+            FriendlyCaptcha.warteAufLoesung(seleniumWebDriver, "[WebSync:DKB-Visa] ", FriendlyCaptcha.STANDARD_WARTEZEIT);
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(error.getMessage());
+         }
+
+         // Fork 1.0.14: Die DKB-Seite blendet ihr Cookie-Overlay erst nach einigen Sekunden als Usercentrics-CMP
+         // ein (im Shadow-DOM). Es liegt dann über dem Login-Formular und fängt den Klick auf „Anmelden“ ab.
+         // Abgelehnte Cookies sind hier das mildere Mittel. Ein fehlendes Overlay meldet SeleniumUtils nur
+         // im Protokoll; schiefgehen darf das Schließen aber nicht - den Klick auf den Anmelden-Knopf
+         // absichert clickElementHandleErrors selbst, deshalb bleibt ein Fehler hier folgenlos.
+         try {
+            SeleniumUtils.closeCookieLaw(
+               seleniumWebDriver,
+               "[WebSync:DKB-Visa] ",
+               "Deutsche Kreditbank AG (VISA)",
+               "institutlogo-dkbvisa.png",
+               "#usercentrics-cmp-ui,#deny",
+               "*",
+               WebUtils.LOADER_CATCHSTRING,
+               WebUtils.LOADER_EXCLUSIONS,
+               WebUtils.LOADER_PATH,
+               WebUtils.LOADER_TEXT
+            );
+         } catch (Exception overlayFehler) {
+            Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Cookie-Overlay nicht geschlossen, mache trotzdem weiter: " + overlayFehler.getMessage());
          }
 
          try {
             SeleniumUtils.clickElementHandleErrors(
                seleniumWebDriver,
                "submitContinue",
-               "//button[contains(@class,'button--primary') and contains(@class,'large')]",
+               // Fork 1.0.14: Die Anmeldeseite verwendet jetzt die Knöpfe des Bank-Designsystems („sui-button“);
+               // der alte Klassenpfad kommt nur noch bei älteren Auslieferungen der Seite vor
+               "//button[contains(@class,'button--primary') and contains(@class,'large')]"
+                  + " | //button[contains(@class,'sui-button') and contains(normalize-space(.),'Anmelden')]",
                WebUtils.LOADER_CATCHSTRING,
                WebUtils.LOADER_EXCLUSIONS,
                WebUtils.LOADER_PATH,
@@ -519,6 +546,12 @@ public class WebAuth {
                         );
                      }
                   } while (waitBestSign);
+                  // Fork 1.0.14: Nach drei Sekunden kann noch niemand in der Banking-App bestätigt haben. Verschwindet
+                  // die Anzeige der App-Freigabe so schnell, war das Verfahren offenbar ein anderes - die Adresse der Seite
+                  // ins Log, damit in Fehlerberichten erkennbar ist, dass diese Warteschleife zu früh endet
+                  if (rounds == 0) {
+                     Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "Anzeige der Banking-App-Freigabe schon nach drei Sekunden nicht mehr gefunden. Aktuelle Seite: " + seleniumWebDriver.getCurrentUrl());
+                  }
                } catch (Exception error) {
                   if (isSelfException) {
                      throw new Exception(error.getMessage());
@@ -632,6 +665,17 @@ public class WebAuth {
 
          try {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//*[@id='username' or @name='username']"));
+
+            // Fork 1.0.14: Adresse und sichtbare Hinweise der Seite ins Log, damit in Fehlerberichten erkennbar
+            // wird, was die Bank nach dem Absenden tatsächlich gezeigt hat
+            Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "Seite nach dem Anmelden: " + seleniumWebDriver.getCurrentUrl());
+            Logger.info(
+               "[WebSync:DKB-Visa] "
+                  + getLogMethod
+                  + "Meldungen auf der Seite: "
+                  + meldeHinweiseDerSeite(seleniumWebDriver).replace(responseLogin, "*******").replace(responsePassword, "*******")
+            );
+
             isSelfException = true;
             throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } catch (TimeoutException | NoSuchElementException ignored13) {
@@ -649,6 +693,27 @@ public class WebAuth {
                + ExceptionUtils.getStackTrace(error).replace(responseLogin, "*******").replace(responsePassword, "*******")
          );
          throw new Exception("Fehlermeldung des Systems: " + error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
+      }
+   }
+
+   /**
+    * Liest die sichtbaren Meldungen der aktuellen Seite (z. B. „Bitte verifiziere, dass du ein Mensch bist“).
+    * Neu im Fork 1.0.14: Solche Meldungen waren in Fehlerberichten bisher nicht enthalten.
+    */
+   private static String meldeHinweiseDerSeite(WebDriver seleniumWebDriver) {
+      try {
+         Object texte = ((JavascriptExecutor) seleniumWebDriver).executeScript(
+            "var treffer = [];"
+               + "document.querySelectorAll('[role=\"alert\"],[class*=\"alert\"],[class*=\"notification\"],[class*=\"error\"],[class*=\"message\"]').forEach(function (feld) {"
+               + "  if (!(feld.offsetWidth || feld.offsetHeight)) { return; }"
+               + "  var text = (feld.innerText || '').replace(/\\s+/g, ' ').trim();"
+               + "  if (text && text.length <= 200) { treffer.push(text); }"
+               + "});"
+               + "return treffer.slice(0, 5).join(' | ');"
+         );
+         return (texte == null || String.valueOf(texte).isEmpty()) ? "keine" : String.valueOf(texte);
+      } catch (Exception nichtLesbar) {
+         return "nicht lesbar (" + nichtLesbar.getClass().getSimpleName() + ")";
       }
    }
 

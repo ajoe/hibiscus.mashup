@@ -613,6 +613,38 @@ sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
   („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
   weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
 
+**Anti-Roboter-Prüfung bei DKB-VISA robuster gemacht (1.0.14)**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1),
+mit `// Fork 1.0.14` markiert, ungetestet mangels Konto:
+* **Länger und mit Status warten** (`utils/webdrivertools/FriendlyCaptcha`): Die automatische Prüfung (Friendly
+  Captcha) braucht auf manchen Rechnern deutlich länger als die bisher maximal 90 Sekunden. Die neue Konstante
+  `FriendlyCaptcha.STANDARD_WARTEZEIT` (180 Sekunden) ist jetzt der gemeinsame Standard für alle Aufrufer.
+  Neu liest das Plugin zusätzlich den Zustand des Widgets aus dem Friendly-Captcha-SDK (`getState()` über das
+  Elternelement von `iframe.frc-i-widget`) und schreibt ihn ins Protokoll: wartend, laufend, Antwort wird geprüft,
+  gelöst, übersprungen oder Fehler. Meldet das Widget einen Fehler, bricht der Abruf nicht mehr erst nach dem
+  Timeout ab, sondern sofort und mit dem Grund der Bank. Bei einem Fehler helfen die Protokollzeilen
+  „Zustand des Widgets: …“ und „noch keine Antwort nach …s, …“ weiter.
+* **Prüfung nachholen, falls die Seite sie nicht startet**: Bleibt das Widget länger als 10 Sekunden im Zustand
+  „unactivated“, ruft das Plugin `start()` des SDK-Objekts auf. Normalerweise startet die Bank die Prüfung selbst,
+  sobald in ihr Formular getippt wird.
+* **Knopf „Anmelden“ finden** (`dkbvisa/WebAuth`): Die Anmeldeseite nutzt inzwischen die Knöpfe ihres
+  Designsystems (`class="_sui-button … _sui-button--large …"`); der bisherige Selektor
+  `//button[contains(@class,'button--primary') and contains(@class,'large')]` trifft dort kein Element mehr.
+  Der Selektor ist jetzt eine UNION beider Varianten und erkennt zusätzlich den Knopf über seinen Text („Anmelden“).
+* **Cookie-Overlay ablehnen** (`dkbvisa/WebAuth`): Die Seite blendet ihre Usercentrics-Auswahl erst nach einigen
+  Sekunden ein, dann im Shadow-DOM, und liegt über dem Login-Formular – sie fängt sonst den Klick auf „Anmelden“
+  ab. Das Plugin lehnt Cookies jetzt vorsorglich ab (`SeleniumUtils.closeCookieLaw` mit `#usercentrics-cmp-ui,#deny`).
+  Ein fehlendes Overlay ist kein Fehler, und schlägt das Schließen fehl, steht nur eine Protokollzeile da und es
+  geht weiter. Im Headless-Betrieb (Standard) erschien das Overlay in keinem unserer Versuche, im sichtbaren Fenster
+  nach rund 13 Sekunden – dieser Teil ist ohne echten Login nicht nachprüfbar.
+* **Meldungen der Seite im Protokoll**: Wenn die Bank trotz bekannter Abläufe auf der Anmeldeseite bleibt, stehen
+  jetzt die Adresse (`getCurrentUrl()`) und die sichtbaren Meldungen der Seite im Protokoll, bevor die Meldung
+  „Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt.“ kommt. Getippte Zugangsdaten werden
+  vorher ersetzt (neue private Methode `meldeHinweiseDerSeite` in `dkbvisa/WebAuth`). Steht die Bank dagegen in
+  der Warteschleife für die Freigabe per Banking-App und die Anzeige dazu verschwindet schon nach drei
+  Sekunden, kommt jetzt die Protokollzeile „Anzeige der Banking-App-Freigabe schon nach drei Sekunden nicht
+  mehr gefunden. Aktuelle Seite: …“ – niemand konnte in der Zeit bestätigen, das Verfahren war also ein
+  anderes; bisher war dazu nur die Meldung über die angeblich noch angezeigte Loginseite zu lesen.
+
 ## Fehler melden
 
 Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage
@@ -655,7 +687,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
-| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
+| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
