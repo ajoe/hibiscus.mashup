@@ -390,8 +390,14 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   Bereinigung wurde verworfen. Ein `;` in der Rechnungsnummer verschob die Spalten der internen CSV (im Kommentar
   stand dann ein anderes Feld statt der PayPal-Notiz). Die Rechnungsnummer selbst wird nicht übernommen;
   Verwendungszweck und Hibiscus-Prüfsumme bleiben gleich.
-* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Saldo-Vergleich mit `==` in `DataWorker`, BLZ-Erkennung
-  bei Santander, Endlosschleife beim Postbank-Weiter-Knopf): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
+* `crossover/interact/DataWorker.syncDataAndAccount` (gilt für alle Institute): zwei Vergleiche von `Double`-Salden
+  mit `==`/`!=` prüften auf dasselbe Objekt statt auf denselben Wert; jetzt über `doubleValue()`:
+  `checkSaldo_KS_SS != givenSaldo` (Prüfung „Auszugssaldo nicht aktuell“, war immer wahr) und
+  `givenSaldo == storedTransSaldo` (Zurücksetzen von „Buchungen erwartet“, war immer falsch). Vergleiche zwischen
+  `double` und `Double` waren schon richtig. Außerdem ein Hinweis-Kommentar: `givenSaldoGet` ist immer `true`, alle
+  Zweige mit `!givenSaldoGet` laufen nie (Code unverändert).
+* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. BLZ-Erkennung bei Santander, Endlosschleife beim
+  Postbank-Weiter-Knopf): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
 ## Stand der Institute

@@ -155,10 +155,6 @@ public class DataWorker {
       return needFullSync;
    }
 
-   // Fork 1.0.10: bekannter Fehler des Originals (AGENTS.md, Abschnitt 6): Double-Salden werden mit == / !=
-   // verglichen (Objekt- statt Wertvergleich). Nicht korrigiert, weil das die Saldo-Logik aller Institute ändert und
-   // sich ohne Bankzugänge nicht testen lässt.
-   @SuppressWarnings("BoxedPrimitiveEquality")
    public static void syncDataAndAccount(
       ArrayList transactionDataList,
       Konto konto,
@@ -199,6 +195,10 @@ public class DataWorker {
          );
          Double givenSaldo = StringCharUtils.mathRound(saldo, 2);
          Logger.trace("Saldo der nun zur Verarbeitung weiter verwendet wird: " + givenSaldo);
+         // Fork 1.0.10: Hinweis, Code unverändert: givenSaldoGet ist ab hier immer true, weil der Saldo aus dem
+         // Kontoauszug stets übernommen wird. Alle Abfragen auf !givenSaldoGet greifen deshalb nie (u. a. der Zweig
+         // "Der Saldo des Kontoauszuges ist nicht angegeben" bei leerem Konto und "Letzter Zwischensaldo neu gesetzt
+         // mit Kontosaldo"); "givenSaldoGet && ..." entspricht der Bedingung allein.
          givenSaldoGet = true;
          DBIterator storedTransactions = konto.getUmsaetze();
          int storedTransCount = konto.getNumUmsaetze();
@@ -634,7 +634,9 @@ public class DataWorker {
                   for (int i = 0; i < transactionDataList.size(); i++) {
                      if (givenKontoSaldo != 0.0
                         && storedTransCount > 0
-                        && (givenSaldo == konto.getSaldo() || checkSaldo_KS_SS != givenSaldo || !givenSaldoGet)
+                        // Fork 1.0.10: Wert- statt Objektvergleich (checkSaldo_KS_SS und givenSaldo sind Double); vorher immer
+                        // true, sodass der Auszugssaldo auch dann als veraltet galt, wenn Kontosaldo + neue Umsätze ihn ergaben
+                        && (givenSaldo == konto.getSaldo() || checkSaldo_KS_SS.doubleValue() != givenSaldo.doubleValue() || !givenSaldoGet)
                         && !saldoInfo
                         && newSaldo
                         && checkSaldo_LU_SS != givenKontoSaldo
@@ -1685,7 +1687,9 @@ public class DataWorker {
                Logger.debug("Entwickler-Info: der Auszugssaldo ist also im Moment NICHT aktuell; daher kontoHasRightSaldo: " + kontoHasRightSaldo);
             }
 
-            if (givenSaldoGet && givenSaldo == givenKontoSaldo && givenSaldo == storedTransSaldo && givenKontoSaldo == storedTransSaldo) {
+            // Fork 1.0.10: Wert- statt Objektvergleich (givenSaldo und storedTransSaldo sind Double); vorher immer false,
+            // sodass "Buchungen erwartet" erst beim nächsten Abruf zurückgesetzt wurde
+            if (givenSaldoGet && givenSaldo == givenKontoSaldo && givenSaldo.doubleValue() == storedTransSaldo.doubleValue() && givenKontoSaldo == storedTransSaldo) {
                konto.setMeta("transactionIsComming." + metaIdentifier, "FALSE");
                transactionIsComming = konto.getMeta("transactionIsComming." + metaIdentifier, "FALSE");
                Logger.debug("Entwickler-Info: es werden im Moment anscheinend keine Buchungen erwartet; daher transactionIsComming: " + transactionIsComming);

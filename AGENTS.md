@@ -195,7 +195,6 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 
 | Stelle | Fehler | Warum nicht behoben | Test / Markierung |
 |---|---|---|---|
-| `crossover/interact/DataWorker.syncDataAndAccount` | `Double`-Salden mit `==`/`!=` verglichen (Objekt- statt Wertvergleich); Bedingungen fallen dadurch fast immer gleich aus | ändert die Saldo-Logik aller Institute | `@SuppressWarnings("BoxedPrimitiveEquality")` |
 | `santanderconsumerbank/Collector.isSupported`, `.run`, `Transfer.isSupported`, `HibiscusMashup.shutDown` | `konto.getBLZ().equals(InstitutOptions.BLZ)` vergleicht einen String mit einer Liste → immer `false`; Konten werden nur über die BIC erkannt | Korrektur (`BLZ.contains(…)`) würde zusätzlich Konten mit BLZ 50033300 übernehmen | SpotBugs-Baseline (`EC_UNRELATED_TYPES`) |
 | `passports/pintanweb/server/PassportImpl.getHandle` | Cast von `PassportHandleImpl` auf Hibiscus' `PassportHandle` ist unmöglich → `ClassCastException`, falls Hibiscus die Methode aufruft | richtige Umsetzung unklar; offenbar nie aufgerufen | SpotBugs-Baseline (`BC_IMPOSSIBLE_CAST`) |
 | `postbanktask/WebPull.getTransData` (Weiter-Knopf) | `while (haveNextButton)` ohne Änderung der Bedingung; endet nur über eine Ausnahme | Ablauf der Bankseite ungetestet | SpotBugs-Baseline (`IL_INFINITE_LOOP`) |
@@ -204,4 +203,5 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 
 Behoben in 1.0.10 (früher hier aufgeführt): `paypal/ApiUtils.getErrorString` (ungültiger regulärer
 Ausdruck), `SysUtils.parse` (28 statt 27 Zeichen), `FileSysUtils.getTheNewestFiles` (letzter Platz
-`null`), `paypal/ApiPull.getTransData` (Rechnungsnummer wurde nicht bereinigt) – siehe ChangeLog.
+`null`), `paypal/ApiPull.getTransData` (Rechnungsnummer wurde nicht bereinigt),
+`DataWorker.syncDataAndAccount` (zwei `Double`-Salden als Objekte verglichen) – siehe ChangeLog.
