@@ -5,12 +5,14 @@
  * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
  * Neu im Fork: Reiter "Mashup" in Jameicas Einstellungen (Datei -> Einstellungen) mit dem Schalter,
- * den Browser beim Abruf sichtbar zu starten (Issue #6). Nutzung, Veränderung und Weitergabe nur
- * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ * den Browser beim Abruf sichtbar zu starten (Issue #6), und mit dem Schalter für den eigenen
+ * .xlsx-Leser (XlsxTextLeser). Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht
+ * kommerziell (siehe LICENSE.md und URHEBER.md).
  */
 package de.derrichter.hibiscus.mashup.gui.ext;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.ExcelTextUtils;
 import de.willuhn.jameica.gui.extension.Extendable;
 import de.willuhn.jameica.gui.extension.Extension;
 import de.willuhn.jameica.gui.input.CheckboxInput;
@@ -53,7 +55,23 @@ public class EinstellungenExtension implements Extension {
             true
          );
 
-         MessageConsumer consumer = new SpeichernConsumer(visible);
+         tab.addHeadline("Excel-Auswertung (.xlsx)");
+
+         CheckboxInput eigenerLeser = new CheckboxInput(ExcelTextUtils.isEigenerLeser());
+         tab.addCheckbox(eigenerLeser, "Auswertung ohne die großen Excel-Bibliotheken lesen (experimentell)");
+         tab.addText(
+            "Gilt nur für .xlsx-Auswertungen, zum Beispiel von Barclays-Kreditkarte und Akbank; .xls-Dateien wie "
+               + "die der Bank of Scotland bleiben unverändert. Die heruntergeladene Datei wird dann von einer "
+               + "eigenen, kleinen Klasse gelesen statt von Apache POI – am Abruf und an den Buchungen ändert "
+               + "sich nichts. Der Weg ist eine Vorschau: Erst wenn er sich mit echten Auswertungen bestätigt "
+               + "hat, können die Bibliotheken poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi entfallen "
+               + "(zusammen 10 MB, das Plugin-ZIP wird rund 9 MB kleiner). Bis dahin werden sie noch mit "
+               + "ausgeliefert. Bitte Ergebnis im Forum melden; durch Deaktivieren gilt wieder das bisherige "
+               + "Verhalten.",
+            true
+         );
+
+         MessageConsumer consumer = new SpeichernConsumer(visible, eigenerLeser);
          Application.getMessagingFactory().registerMessageConsumer(consumer);
          tab.getComposite().addDisposeListener(e -> Application.getMessagingFactory().unRegisterMessageConsumer(consumer));
       } catch (Exception e) {
@@ -64,9 +82,11 @@ public class EinstellungenExtension implements Extension {
    /** Übernimmt die Werte des Reiters, wenn die Einstellungen gespeichert oder zurückgesetzt werden. */
    private static final class SpeichernConsumer implements MessageConsumer {
       private final CheckboxInput visible;
+      private final CheckboxInput eigenerLeser;
 
-      private SpeichernConsumer(CheckboxInput visible) {
+      private SpeichernConsumer(CheckboxInput visible, CheckboxInput eigenerLeser) {
          this.visible = visible;
+         this.eigenerLeser = eigenerLeser;
       }
 
       @Override
@@ -78,11 +98,16 @@ public class EinstellungenExtension implements Extension {
       public void handleMessage(Message message) throws Exception {
          if (message instanceof SettingsRestoredMessage) {
             this.visible.setValue(Boolean.FALSE);
+            this.eigenerLeser.setValue(Boolean.FALSE);
          }
 
-         boolean value = Boolean.TRUE.equals(this.visible.getValue());
-         BrowserFactory.setVisible(value);
-         Logger.info(LOG_PREFIX + "Browser sichtbar starten: " + value);
+         boolean browserSichtbar = Boolean.TRUE.equals(this.visible.getValue());
+         BrowserFactory.setVisible(browserSichtbar);
+         Logger.info(LOG_PREFIX + "Browser sichtbar starten: " + browserSichtbar);
+
+         boolean ohnePoi = Boolean.TRUE.equals(this.eigenerLeser.getValue());
+         ExcelTextUtils.setEigenerLeser(ohnePoi);
+         Logger.info(LOG_PREFIX + "Excel-Auswertung (.xlsx) ohne die großen Excel-Bibliotheken lesen: " + ohnePoi);
       }
 
       @Override

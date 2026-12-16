@@ -15,12 +15,12 @@ import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
+import de.derrichter.finance.websync.utils.ExcelTextUtils; // Fork 1.0.9: Excel-Lesen in ExcelTextUtils zentralisiert
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -29,16 +29,11 @@ import java.text.DecimalFormat;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Capabilities;
 import org.openqa.selenium.ElementClickInterceptedException;
@@ -1230,49 +1225,31 @@ public class SeleniumUtils {
          } while (downloadedFileIsFalse);
 
          if (doctype.equals("xls")) {
-            FileInputStream fis = new FileInputStream(downloadedFile);
-            HSSFWorkbook workbook = new HSSFWorkbook(fis);
-            Logger.debug(logIdent + getLogMethod + "[workbook " + doctype + "-FILE]: " + workbook);
+            Logger.debug(logIdent + getLogMethod + "[downloaded " + doctype + "-FILE]: " + downloadedFile);
             Logger.debug(logIdent + getLogMethod + "Erzeuge einen Kontoauszug aus dem " + doctype.toUpperCase() + "-Dokument ...");
 
             try {
-               for (Row row : workbook.getSheetAt(0)) {
-                  Iterator<Cell> cellIterator = row.cellIterator();
-
-                  while (cellIterator.hasNext()) {
-                     Cell cell = cellIterator.next();
-                     doctext = doctext + StringCharUtils.shrinkString(cell.toString()) + ";";
-                  }
-
-                  doctext = doctext + "\n";
+               // Fork 1.0.9: Leseablauf jetzt in ExcelTextUtils. doctext ist hier noch null – der
+               // Originalcode hat "doctext = doctext + …" gerechnet, der Text beginnt deshalb bis heute
+               // mit dem Wort "null". Genau so bleibt es.
+               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, ExcelTextUtils.Format.XLS, true);
+               if (!excelText.isEmpty()) {
+                  doctext = doctext + excelText;
                }
-
-               workbook.close();
-               fis.close();
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception("Beim Lesen der hat es Fehler gegeben (siehe Log)\nLog-Eintrag: " + ExceptionUtils.getStackTrace(error));
             }
          } else if (doctype.equals("xlsx")) {
-            FileInputStream fis = new FileInputStream(downloadedFile);
-            XSSFWorkbook workbook = new XSSFWorkbook(fis);
-            Logger.debug(logIdent + getLogMethod + "[workbook " + doctype + "-FILE]: " + workbook);
+            Logger.debug(logIdent + getLogMethod + "[downloaded " + doctype + "-FILE]: " + downloadedFile);
             Logger.debug(logIdent + getLogMethod + "Erzeuge einen Kontoauszug aus dem " + doctype.toUpperCase() + "-Dokument ...");
 
             try {
-               for (Row row : workbook.getSheetAt(0)) {
-                  Iterator<Cell> cellIterator = row.cellIterator();
-
-                  while (cellIterator.hasNext()) {
-                     Cell cell = cellIterator.next();
-                     doctext = doctext + StringCharUtils.shrinkString(cell.toString()) + ";";
-                  }
-
-                  doctext = doctext + "\n";
+               // Fork 1.0.9: Leseablauf jetzt in ExcelTextUtils, siehe den xls-Zweig oben.
+               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, ExcelTextUtils.Format.XLSX, true);
+               if (!excelText.isEmpty()) {
+                  doctext = doctext + excelText;
                }
-
-               workbook.close();
-               fis.close();
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception("Beim Lesen der hat es Fehler gegeben (siehe Log)\nLog-Eintrag: " + ExceptionUtils.getStackTrace(error));

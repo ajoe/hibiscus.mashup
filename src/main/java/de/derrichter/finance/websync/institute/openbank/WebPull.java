@@ -16,6 +16,7 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.FileSysUtils;
+import de.derrichter.finance.websync.utils.HtmlTabellenLeser;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
@@ -26,9 +27,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
@@ -461,7 +459,9 @@ public class WebPull {
             + "\nKontostand:;"
             + amount
             + "\n";
-         String doctext = null;
+         // Fork 1.0.9: leerer Anfang statt null – der Text der Tabelle begann vorher mit dem Wort
+         // null, weil null mit dem ersten Zelltext verkettet wurde
+         String doctext = "";
          String doctype = "";
          if (haveNewTrans || localTest) {
             boolean downloadedFileIsFalse = false;
@@ -561,17 +561,9 @@ public class WebPull {
             Logger.debug("[WebSync:Openbank] " + getLogMethod + "Erzeuge einen Kontoauszug aus dem " + doctype + "-Dokument ...");
 
             try {
-               Document doc = Jsoup.parse(downloadedFile, "ISO-8859-15", "http://example.com/");
-               Logger.trace("[WebSync:Openbank] " + getLogMethod + "[XHTML-Document.load FILE]:\n" + doc);
-               Element table = doc.select("table").first();
-
-               for (Element row : table.select("tr")) {
-                  for (Element col : row.select("td")) {
-                     doctext = doctext + col.text() + ";";
-                  }
-
-                  doctext = doctext + "\n";
-               }
+               // Fork 1.0.9: jsoup (581 kB) ersetzt durch den HtmlUnit-Parser, den das Plugin für die
+               // Browser-Abrufe sowieso mitliefert; der Zellentext entspricht jsoups col.text()
+               doctext = HtmlTabellenLeser.ersteTabelleAlsText(downloadedFile, "ISO-8859-15");
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(

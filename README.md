@@ -85,7 +85,7 @@ hibiscus.mashup/
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
 │                                 Programmteile für vier Betriebssysteme – siehe „Browser und
 │                                 Treiber“), HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
-│                                 -compress, json, jsoup, opencsv u. a. (ca. 43 JARs)
+│                                 -compress, json, opencsv u. a. (37 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
 ├── img/                       ← Icons und Institutslogos beider Plugins
@@ -182,7 +182,8 @@ können. Bis 1.0.6 waren die Versionen identisch.
   `~/.cache/selenium/manager/<Selenium-Version>/` – genau dorthin, wo Selenium sie selbst sucht. Geladen
   wird dafür das unveränderte jar (11,0 MB); behalten wird nur das eigene Programm (3,8 MB unter
   Windows). Das geschieht einmal je Selenium-Version – danach bleibt es wie bisher. Das Plugin-ZIP ist
-  damit 36,7 MB groß. `mvn -B package -Dselenium.manager.binaries.mitliefern=true` lässt das jar
+  damit 36,7 MB groß; die weiteren in 1.0.9 entfallenen Bibliotheken (siehe „Kleinere Bibliotheken“)
+  bringen es auf 32,2 MB. `mvn -B package -Dselenium.manager.binaries.mitliefern=true` lässt das jar
   unverändert; die vier Programmteile liegen bei jedem Build unter `target/manager-programmteile/`.
 * Voraussetzungen dafür sind nur ein Zugang zu `repo1.maven.org` und der dortigen Datei
   `selenium-manager/<Version>/selenium-manager-<Version>.jar` nebst `.sha256` (die Prüfsumme wird
@@ -258,6 +259,8 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Ab 1.0.7 auf aktuelle Versionen angehoben (Stand 15.12.2026): Selenium 4.31 → 4.55,
   HtmlUnit 4.4 → 5.9, POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress/-validator,
   json, jsoup, opencsv, word-wrap, guava-mini. Dafür ist jetzt Java 17 nötig (HtmlUnit 5, POI 6).
+  (`commons-validator`, `jsoup`, `word-wrap` und `guava-mini` entfallen ab 1.0.9 wieder – siehe
+  „Kleinere Bibliotheken“.)
   Einzige Codeänderung: In `ZipFileUtils` ist `ArchiveException` ab commons-compress 1.28 eine
   `IOException`. `commons-exec`, `commons-net` und Brotli werden nicht mehr gebraucht; neu sind
   JetBrains-`annotations` (von Selenium).
@@ -355,6 +358,85 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   anderen Quelltext: an der Stelle, an der der Browser seine Startargumente bekommt, `--headless`
   abhängig von einer globalen Einstellung weglassen.
 
+**Eigener .xlsx-Leser als Vorschau (1.0.9)**:
+* Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest
+  das erste Blatt einer `.xlsx` deshalb mit Mitteln des JDK (`java.util.zip` und StAX) – ohne poi-ooxml. Der
+  Text jeder Zelle entspricht `Cell.toString()` von Apache POI: Formeltext statt Ergebnis, `TRUE`/`FALSE`,
+  Fehlertext wie `#DIV/0!`, leere Zelle leer, ein Datum nur bei Datumsformat *und* gültigem Excel-Datum,
+  sonst der reine Zahlenwert. Für die Datums- und Zahlenformate benutzt die Klasse den poi-Kern
+  (`DateUtil`, `DataFormatter`, `HSSFDataFormat`, `ErrorEval`), der wegen `.xls` (Bank of Scotland) ohnehin
+  mitgeliefert wird. Entbehrlich wären poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi – zusammen 10,1 MB
+  roh, 8,8 MB im gepackten ZIP.
+* Einschaltbar unter *Datei → Einstellungen → Mashup* mit „Auswertung ohne die großen Excel-Bibliotheken
+  lesen (experimentell)“, gespeichert als `xlsx.eigener.leser=true` in
+  `<Benutzerordner>/cfg/de.derrichter.finance.websync.utils.ExcelTextUtils.properties`; alternativ beim Start
+  von Jameica mit `-Dxlsx.eigener.leser=true` (eine gespeicherte Einstellung überwiegt). Standard ist aus,
+  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank). Die
+  `.xls`-Auswertung der Bank of Scotland liest weiterhin POI.
+* Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
+  25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
+  Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
+  Instituts-Ausgabe, jetzt auch mit eingeschaltetem eigenem Leser).
+* Bewusste, im Code kommentierte Abweichungen von POI: eine Formel ohne eigenen Formeltext liefert den in der
+  Datei gespeicherten Wert (POI würde sie umrechnen) und meldet das im Log, und ein Datum nach ISO 8601
+  (`t="d"`) liefert dessen Text statt der Ausnahme, die POI an dieser Stelle wirft.
+* Übertragbar auf anderen Quelltext: Wo ein Institut ein Arbeitsblatt in Text umwandelt, den zentralen
+  Helfer `ExcelTextUtils.getSheetAsText(File, Format, boolean)` aufrufen (Stufe 0) und dort `.xlsx`
+  wahlweise von `XlsxTextLeser` lesen lassen.
+
+**Kleinere Bibliotheken (1.0.9)** – Plugin-ZIP von 36,7 auf 32,2 MB (−2,9 MB), alle Änderungen mit
+`// Fork 1.0.9` markiert:
+* **`htmlunit-websocket-client` (2,3 MB) im Build ausgeschlossen** (`pom.xml`, `<exclusions>` des
+  HtmlUnit-Artefakts). Das jar enthält ausschließlich `org/htmlunit/jetty/**` (1 281 Klassen) – die
+  Jetty-Programmteile, mit denen ein *Seitenskript* in HtmlUnit eine WebSocket-Verbindung aufbaut.
+  HtmlUnit selbst bleibt unverändert. Eingeschaltetes JavaScript gibt es nur an vier Stellen:
+  `dabbnpparibas/WebPull` (zwei), `consorsfinanzbnpparibas/WebPull` (eine) und
+  `utils/webdrivertools/HTMLUnitUtils` (zwei); die eigentlichen Umsatzabrufe laufen über Formulare, HTTP
+  und CSV-/HTML-Dateien, und beim Selenium-Abruf verbindet sich der echte Browser selbst.
+  **Restrisiko:** Benutzt eine dieser Bankseiten aus ihrem Skript trotzdem eine WebSocket-Verbindung,
+  bricht genau dieses Skript ab. An einer erfundenen Testseite gemessen: ohne das jar meldet HtmlUnit
+  einen Skriptfehler (`NoClassDefFoundError: org/htmlunit/jetty/http/HttpCookieStore`), das Dokument wird
+  danach unverändert gelesen (Titel, DOM, XPath-Auswahl identisch) – nur die Änderung, die das Skript
+  nach `new WebSocket(…)` am Dokument vornehmen wollte, bleibt aus. Mit dem jar läuft das Skript an dieser
+  Stelle durch. Die Bankseiten sind ohne Kontozugang nicht prüfbar; meldet DAB BNP Paribas oder Consors
+  Finanz einen Fehler, die `exclusions` in `pom.xml` wieder entfernen.
+* **jsoup (581 kB) ersetzt durch `utils/HtmlTabellenLeser`** (neue Klasse, als Ganzes übernehmbar).
+  Benutzt wurde jsoup nur von `openbank/WebPull`, und dort nur für den Download der Bank mit der Endung
+  „.xls“, der eine HTML-Tabelle enthält. Der Text einer Zelle entspricht jsoups `Element.text()`:
+  HtmlUnits `asNormalizedText()`, wobei Tabstopp und Zeilenvorschub (auch von `<br>` und verschachtelten
+  Tabellen) zu Leerzeichen und mehrere Leerschritte zu einem werden – Zelle für Zelle verglichen und in
+  `HtmlTabellenLeserTest` festgehalten. Wie vorher werden nur `<td>` gelesen (`<th>`-Zeilen ergeben also
+  leere Zeilen), jede Tabellenzeile in einer eigenen Zeile, die Zellen mit `;` getrennt (auch nach der
+  letzten), und ein im Dokument deklarierter Zeichensatz wird ignoriert – aufgerufen wird wie bisher mit
+  `ISO-8859-15`. Enthält die Datei keine Tabelle, kommt eine `IOException` statt einer
+  `NullPointerException`; der Aufrufer wirft an der Stelle ohnehin seine eigene Meldung. Fällt weg, dass
+  der Ausgangstext `null` mit der ersten Zelle verkettet wurde: Die erste Zeile begann vorher mit dem
+  Wort „null“. **Ungetestet mangels Openbank-Zugang.** Übertragbar: wo dort `Jsoup.parse(…)` und die
+  `select("tr")`/`select("td")`-Schleife stehen, `HtmlTabellenLeser.ersteTabelleAlsText(Datei,
+  "ISO-8859-15")` aufrufen.
+* **commons-validator (203 kB) ersetzt durch `utils/NummernPruefung`** (neue Klasse, als Ganzes
+  übernehmbar). In `gui/wizards/AccountCreator` wurden nur drei Routinen gebraucht: `IBANCheckDigit`
+  (IBAN-Eingabe), `LongValidator` (Kontonummer, Teile der Kartennummer) und `CreditCardValidator(7L)`
+  (Kartennummer). Beide Prüfverfahren sind nach dem Vorbild nachgebaut (IBAN: Modulo 97 über die
+  umgestellten Zeichen, Buchstaben als 10…35; Karte: Bereiche und Luhn-Prüfziffer wie bei Visa,
+  Mastercard und American Express) und gegen commons-validator 1.11 verglichen: 104 445 IBAN-Texte
+  (gültige IBANen aller 127 Länder des IBAN-Registers, verfälschte Formen, 100 000 Zufallstexte) und
+  320 000 systematisch erzeugte Kartennummern ohne abweichendes Ergebnis. Zwei Randfälle sind bewusst
+  anders, weil die alte Prüfung dort nur scheinbar durchließ: Dezimaltexte wie „1.234“ oder „12.0“ gelten
+  bei der Kontonummer nicht mehr als gültig (der unmittelbar folgende Aufruf von `Long.parseLong` hätte
+  sie abgelehnt), und eine Luhn-Quersumme von 0 („0“, „00“, „0000000000000000“) gilt wie beim Vorbild als
+  ungültig – dort wirft commons-validator eine `CheckDigitException`; Kartennummernbereiche lassen so eine
+  Nummer ohnehin nicht zu. Wie vorher werden der länderspezifische Aufbau einer IBAN und Trennzeichen in
+  Kartennummern *nicht* geprüft. Abgedeckt durch `NummernPruefungTest`.
+* **word-wrap und guava-mini (zusammen 34 kB) ersetzt durch `WordUtils.wrap`** aus dem bereits
+  mitgelieferten commons-text (`gui/dialogs/security/PasswordDialog`). Der umgebrochene Text wird dort nur
+  gezählt, um die Höhe des Dialogs zu bemessen; gemessen an 64 erfundenen Texten waren 14 Umbrüche
+  unterschiedlich (commons-text zerteilt Worte mit Bindestrich nicht, sondern nur zu lange Worte), Inhalt
+  und Reihenfolge bleiben gleich.
+* Passend dazu die Regeln in `src/test/resources/bibliotheken-pruefung.txt`: eine Regel
+  `optional org/htmlunit/jetty/` statt zwei (`jmx`, `xml`) und ohne `com/google/re2j/` und
+  `org/apache/commons/digester/`, weil diese jars nicht mehr im Plugin liegen.
+
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
   Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
@@ -425,7 +507,9 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7) |
 | Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
-| Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Openbank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
+| DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
 
@@ -476,7 +560,16 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet.
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
 * Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
-* Das ZIP ist durch die mitgelieferten Bibliotheken rund 37 MB groß (war bis 1.0.8 rund 48 MB: die
-  Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, werden jetzt erst beim
-  ersten Browser-Abruf geholt – siehe „Browser und Treiber“). Dazu kommen POI mit OOXML-Teil
-  (≈ 13 MB für die Excel-Auszüge von Akbank, Barclays und Bank of Scotland) und HtmlUnit.
+* Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
+  zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
+  ersten Browser-Abruf umgestellt – siehe „Browser und Treiber“ – und danach `htmlunit-websocket-client`,
+  `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). Größter Rest ist
+  POI mit OOXML-Teil (≈ 13 MB für die Excel-Auszüge von Akbank, Barclays und Bank of Scotland), dann
+  HtmlUnit. Der OOXML-Teil davon (poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi, zusammen 10,1 MB) ist
+  seit 1.0.9 abschaltbar – siehe
+  „Eigener .xlsx-Leser als Vorschau“ weiter oben; aus dem ZIP genommen wird er, wenn der Weg bestätigt ist.
+* Geprüft, aber nicht gemacht: `org.jetbrains:annotations` (30 kB) bleibt, weil 351 Selenium-Klassen auf
+  `org.jetbrains.annotations.ApiStatus$Internal` verweisen und die Bibliotheksprüfung jede Lücke meldet;
+  `opencsv` (237 kB) und `org.json` (89 kB, PayPal-Antworten) durch andere Bibliotheken zu ersetzen würde
+  zwei Stellen mit echten Bankantworten betreffen, die ohne Kontozugang nicht prüfbar sind; HtmlUnit durch
+  etwas Schlankeres zu ersetzen passt nicht, weil 28 Dateien `org.htmlunit` importieren.

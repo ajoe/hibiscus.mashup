@@ -314,6 +314,16 @@
       <groupId>org.htmlunit</groupId>
       <artifactId>htmlunit</artifactId>
       <version>${htmlunit.version}</version>
+      <exclusions>
+        <!-- Fork 1.0.9: htmlunit-websocket-client (2,3 MB) mitsamt den Jetty-Bibliotheken, die es
+             mitbringt. Das Plugin schaltet keine Skripte ein (WebClientOptionUtil setzt
+             setJavaScriptEnabled(false)), und ohne Skripte gibt es keine WebSocket-Verbindungen.
+             Getestet ohne das jar: WebClient erzeugen, HTML laden und XPath auswerten unverändert. -->
+        <exclusion>
+          <groupId>org.htmlunit</groupId>
+          <artifactId>htmlunit-websocket-client</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.apache.poi</groupId>
@@ -358,16 +368,23 @@
       <artifactId>commons-compress</artifactId>
       <version>1.28.0</version>
     </dependency>
+    <!-- org.json (89 kB) bleibt, obwohl es klein ersetzt werden könnte: sieben Dateien lesen damit
+         JSON-Antworten der Banken (suresse/*, santanderconsumerbank/WebPull samt NetworkCapture,
+         crossover/interact/Auth). Ein Tausch gegen eine andere JSON-Bibliothek wäre eine
+         Verhaltensänderung bei der Buchungserkennung dreier Institute, von denen keins mit echtem
+         Zugang getestet werden kann – deshalb wie üblich nur bei Gelegenheit (AGENTS.md). -->
     <dependency>
       <groupId>org.json</groupId>
       <artifactId>json</artifactId>
       <version>20261213</version>
     </dependency>
-    <dependency>
-      <groupId>org.jsoup</groupId>
-      <artifactId>jsoup</artifactId>
-      <version>1.24.1</version>
-    </dependency>
+    <!-- Fork 1.0.9: jsoup (581 kB) weggefallen. Es wurde nur die HTML-Tabelle des Openbank-Auszugs
+         gelesen (WebPull); das übernimmt jetzt HtmlTabellenLeser mit dem HtmlUnit-Parser. -->
+    <!-- opencsv (237 kB) bleibt, obwohl nur eine Datei es importiert: utils/StringCharUtils liest damit
+         in csvfile2array und data2matrixArray die CSV-Auszüge – 28 Sammler (u. a. N26, DKB-VISA,
+         Advanzia, Barclays, Postbank) hängen an diesen beiden Helfern. Ein eigener Parser oder
+         commons-csv wäre gleichzeitig eine Änderung an allen diesen Instituten, und getestet werden kann
+         davon nur PayPal – deshalb wie üblich nur bei Gelegenheit (AGENTS.md). -->
     <dependency>
       <groupId>com.opencsv</groupId>
       <artifactId>opencsv</artifactId>
@@ -389,28 +406,9 @@
       <artifactId>iban-commons</artifactId>
       <version>1.8.14</version>
     </dependency>
-    <dependency>
-      <groupId>com.github.davidmoten</groupId>
-      <artifactId>word-wrap</artifactId>
-      <version>0.1.13</version>
-    </dependency>
-    <dependency>
-      <groupId>com.github.davidmoten</groupId>
-      <artifactId>guava-mini</artifactId>
-      <version>0.1.7</version>
-    </dependency>
-    <dependency>
-      <groupId>commons-validator</groupId>
-      <artifactId>commons-validator</artifactId>
-      <version>1.11.0</version>
-      <exclusions>
-        <!-- die verwendeten routines (IBAN, Kreditkarte, Zahlen) brauchen diese Bibliotheken nicht -->
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
+    <!-- Fork 1.0.9: commons-validator (203 kB), word-wrap (19 kB) und guava-mini (15 kB) sind weg.
+         Die IBAN-, Kontonummer- und Kreditkartenprüfung von commons-validator hat NummernPruefung
+         übernommen, den Zeilenumbruch im Passwort-Dialog macht commons-text (WordUtils.wrap). -->
 
     <!-- ============ Tests (Fork 1.0.8; nicht im Plugin-ZIP) ============ -->
     <dependency>
