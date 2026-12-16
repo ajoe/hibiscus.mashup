@@ -22,7 +22,7 @@
 
   <groupId>de.derrichter.hibiscus</groupId>
   <artifactId>hibiscus.mashup</artifactId>
-  <version>1.0.8</version>
+  <version>1.0.9</version>
   <packaging>jar</packaging>
 
   <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
@@ -52,6 +52,9 @@
     <htmlunit.version>5.9.0</htmlunit.version>
     <poi.version>6.0.1</poi.version>
     <pdfbox.version>3.0.2</pdfbox.version>
+    <!-- Fork 1.0.9: auf true setzen (-Dselenium.manager.binaries.mitliefern=true), um die
+         Programmteile des Selenium Managers wieder ins jar zu paketen (siehe antrun-Schritt) -->
+    <selenium.manager.binaries.mitliefern>false</selenium.manager.binaries.mitliefern>
   </properties>
 
   <dependencies>
@@ -174,6 +177,16 @@
           <groupId>com.google.guava</groupId>
           <artifactId>guava</artifactId>
         </exclusion>
+        <!-- Fork 1.0.9: auto-service-annotations ausgeschlossen (3 KB, eine Compile-Zeit-
+             Annotation-Klasse, die das Plugin zur Laufzeit nicht braucht; @Retention CLASS ->
+             zur Laufzeit unsichtbar). selenium-support deklariert das Jar ebenso wie
+             remote-driver und die chrome-/edge-Treiber; alle vier schließen es aus, damit es
+             nicht mitgeliefert wird (1.0.8 schloss es nur hier, das Jar kam trotzdem über
+             remote-driver). -->
+        <exclusion>
+          <groupId>com.google.auto.service</groupId>
+          <artifactId>auto-service-annotations</artifactId>
+        </exclusion>
       </exclusions>
     </dependency>
     <dependency>
@@ -236,20 +249,45 @@
           <groupId>io.opentelemetry</groupId>
           <artifactId>opentelemetry-sdk-trace</artifactId>
         </exclusion>
+        <!-- Fork 1.0.9: auto-service-annotations ausgeschlossen (3 KB, eine Compile-Zeit-
+             Annotation-Klasse, die das Plugin zur Laufzeit nicht braucht; @Retention CLASS ->
+             zur Laufzeit unsichtbar). Das Jar kommt über selenium-remote-driver und die
+             chrome-/edge-Treiber; hier ausgeschlossen, damit es nicht mitgeliefert wird. -->
+        <exclusion>
+          <groupId>com.google.auto.service</groupId>
+          <artifactId>auto-service-annotations</artifactId>
+        </exclusion>
       </exclusions>
     </dependency>
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-chrome-driver</artifactId>
       <version>${selenium.version}</version>
+      <exclusions>
+        <!-- Fork 1.0.9: auto-service-annotations ausgeschlossen (siehe selenium-remote-driver). -->
+        <exclusion>
+          <groupId>com.google.auto.service</groupId>
+          <artifactId>auto-service-annotations</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-edge-driver</artifactId>
       <version>${selenium.version}</version>
+      <exclusions>
+        <!-- Fork 1.0.9: auto-service-annotations ausgeschlossen (siehe selenium-remote-driver). -->
+        <exclusion>
+          <groupId>com.google.auto.service</groupId>
+          <artifactId>auto-service-annotations</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <!-- Selenium Manager: ermittelt den installierten Browser und lädt den passenden Treiber
-         (chromedriver/msedgedriver) direkt vom Hersteller nach ~/.cache/selenium -->
+         (chromedriver/msedgedriver) direkt vom Hersteller nach ~/.cache/selenium.
+         Fork 1.0.9: das jar enthält die Programme für vier Betriebssysteme (rund 10 MB); die vier
+         Ordner werden im Build entfernt (siehe maven-antrun-plugin). Das nötige Programm holt
+         SeleniumManagerResolver beim ersten Browser-Abruf von Maven Central in denselben Cache. -->
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-manager</artifactId>
@@ -447,6 +485,106 @@
             <configuration>
               <includeScope>runtime</includeScope>
               <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+          <!-- Fork 1.0.9: das unveränderte selenium-manager-jar noch einmal holen. Nach einem früheren
+               Build liegt in target/lib nämlich schon die verkleinerte Fassung, und copy-dependencies
+               überschreibt vorhandene Dateien nicht. -->
+          <execution>
+            <id>selenium-manager-urspruenglich</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy</goal>
+            </goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.seleniumhq.selenium</groupId>
+                  <artifactId>selenium-manager</artifactId>
+                  <version>${selenium.version}</version>
+                  <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                  <overWrite>true</overWrite>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Fork 1.0.9: Selenium Manager wird nicht mehr für alle vier Betriebssysteme mit ausgeliefert.
+           Aus target/lib/selenium-manager-<Version>.jar werden die Programmteile für Windows, macOS,
+           Linux x86_64 und Linux arm64 (zusammen rund 10 MB) entfernt; sie landen unter
+           target/manager-programmteile/ und sind dort für ein manuelles Nachlegen im Cache zu finden.
+           Klassen und Lizenztexte bleiben im jar, damit Selenium die Klassen weiterhin findet und das
+           Plugin-Repository unverändert weiter funktioniert. Beim ersten Browser-Abruf holt
+           SeleniumManagerResolver das passende Programm von Maven Central in ~/.cache/selenium.
+           Mit -Dselenium.manager.binaries.mitliefern bleibt das jar unangetastet. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>manager-programmteile-entfernen</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <!-- -Dselenium.manager.binaries.mitliefern=true hält den Schritt an -->
+              <skip>${selenium.manager.binaries.mitliefern}</skip>
+              <target name="manager-programmteile-entfernen">
+                <property name="manager.jar" value="${project.build.directory}/lib/selenium-manager-${selenium.version}.jar"/>
+                <property name="manager.ausgepackt" value="${project.build.directory}/manager-ausgepackt"/>
+                <property name="manager.programmteile" value="${project.build.directory}/manager-programmteile"/>
+
+                <fail message="target/lib/selenium-manager-${selenium.version}.jar fehlt - läuft dieser Schritt vor copy-plugin-libs?">
+                  <condition>
+                    <not>
+                      <available file="${manager.jar}"/>
+                    </not>
+                  </condition>
+                </fail>
+
+                <delete dir="${manager.ausgepackt}"/>
+                <delete dir="${manager.programmteile}"/>
+                <unzip src="${manager.jar}" dest="${manager.ausgepackt}"/>
+
+                <!-- ohne die Ordner wäre das jar schon verkleinert (siehe Ausführung
+                   selenium-manager-urspruenglich) – lieber laut abbrechen als still zu wenig zu liefern -->
+                <fail message="in ${manager.jar} sind keine Programmteile mehr – wurde das unveränderte jar aus dem Repository geholt?">
+                  <condition>
+                    <not>
+                      <available file="${manager.ausgepackt}/org/openqa/selenium/manager/windows/selenium-manager.exe"/>
+                    </not>
+                  </condition>
+                </fail>
+
+                <!-- die Programmteile werden kopiert und dann aus dem jar entfernt, damit sie im
+                     Build-Ordner bleiben (ein Nutzer ohne Zugang zu Maven Central kann sie dort
+                     selbst in ~/.cache/selenium/manager/<Version>/ legen) -->
+                <copy todir="${manager.programmteile}" flatten="false">
+                  <fileset dir="${manager.ausgepackt}">
+                    <include name="org/openqa/selenium/manager/windows/**"/>
+                    <include name="org/openqa/selenium/manager/macos/**"/>
+                    <include name="org/openqa/selenium/manager/linux-x86_64/**"/>
+                    <include name="org/openqa/selenium/manager/linux-arm64/**"/>
+                  </fileset>
+                </copy>
+
+                <delete dir="${manager.ausgepackt}/org/openqa/selenium/manager/windows"/>
+                <delete dir="${manager.ausgepackt}/org/openqa/selenium/manager/macos"/>
+                <delete dir="${manager.ausgepackt}/org/openqa/selenium/manager/linux-x86_64"/>
+                <delete dir="${manager.ausgepackt}/org/openqa/selenium/manager/linux-arm64"/>
+
+                <!-- das alte jar muss vorher weg: Ants zip überschreibt eine Zieldatei nur, wenn sie
+                     älter als die Quellen ist, und die ausgepackten Einträge tragen die Urzeiten des jars -->
+                <delete file="${manager.jar}"/>
+                <zip destfile="${manager.jar}" basedir="${manager.ausgepackt}" defaultexcludes="false"/>
+                <delete dir="${manager.ausgepackt}"/>
+
+                <echo message="selenium-manager-${selenium.version}.jar ohne die vier Programmteile; sie liegen in ${manager.programmteile}"/>
+              </target>
             </configuration>
           </execution>
         </executions>

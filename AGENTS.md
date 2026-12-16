@@ -73,6 +73,18 @@ Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation 
 * `mvn -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
   und prüft die Bibliotheken (siehe Abschnitt 4).
 * `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung.
+* Der Selenium Manager wird im Build verkleinert (`maven-antrun-plugin`, Phase `prepare-package`):
+  aus `target/lib/selenium-manager-<version>.jar` fliegen die vier Programmteile (`windows/`, `macos/`,
+  `linux-x86_64/`, `linux-arm64/`, gepackt 10,9 MB) – sie bleiben unter `target/manager-programmteile/`
+  liegen (jar: 10,98 MB → 87 kB; ZIP: 48,4 MB → 36,7 MB). Klassen und Lizenztexte bleiben im jar, deshalb
+  braucht das **keine** Regel in `bibliotheken-pruefung.txt`. Davor sichert die Ausführung
+  `selenium-manager-urspruenglich` des `maven-dependency-plugin` das unveränderte jar in `target/lib`
+  (sonst läge dort nach einem Build ohne `clean` schon die verkleinerte Fassung). Beim ersten
+  Browser-Abruf holt `SeleniumManagerResolver` das nötige
+  Programm von Maven Central in `~/.cache/selenium/manager/<version>/`. Mit
+  `-Dselenium.manager.binaries.mitliefern=true` (auch in `.mvn/maven.config`) bleibt das jar unverändert –
+  z. B. zum Vergleichen oder für Bauweisen ohne Maven-Central-Zugang im Zielsystem. Beim Anheben von
+  Selenium an einer neuen Version nichts weiter zu tun; `mvn -B verify` prüft das jar wie bisher.
 * Der Compiler zeigt veraltete Aufrufe (`-Xlint:deprecation`). Neue Warnungen beim Anheben einer
   Bibliothek beheben (mit `// Fork x.y.z` markieren) statt sie zu unterdrücken.
 * GitHub Actions (`.github/workflows/build.yml`) baut jeden Push und Pull Request gegen die

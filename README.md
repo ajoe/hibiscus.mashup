@@ -77,8 +77,9 @@ Ergebnis: `target/hibiscus.mashup-<version>.zip`
 hibiscus.mashup/
 ├── plugin.xml
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
-├── lib/                       ← alle Bibliotheken: Selenium 4.55 (inkl. Selenium Manager),
-│                                 HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
+├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
+│                                 Programmteile für vier Betriebssysteme – siehe „Browser und
+│                                 Treiber“), HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
 │                                 -compress, json, jsoup, opencsv u. a. (ca. 43 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
@@ -89,7 +90,8 @@ hibiscus.mashup/
 ```
 
 Weitere Maven-Properties: `plugin.url` (Download-URL des ZIPs für das Repository),
-`plugin.homepage`, `plugin.buildnumber`.
+`plugin.homepage`, `plugin.buildnumber` und `selenium.manager.binaries.mitliefern`
+(`true` = Selenium Manager mitsamt den Programmteilen aller vier Betriebssysteme mitliefern).
 
 ## Umstieg für bestehende Nutzer (Migration)
 
@@ -166,6 +168,32 @@ können. Bis 1.0.6 waren die Versionen identisch.
 * Der Treiber (`chromedriver` bzw. `msedgedriver`) wird von **Selenium Manager** passend zur
   installierten Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Eine eigene
   Download- und Prüfsummenlogik (früher über `scripting-updates.derrichter.de`) gibt es nicht mehr.
+* **Seit 1.0.9** ist das *Programm* des Selenium Managers nicht mehr im Plugin-ZIP enthalten – es
+  kommt beim ersten Browser-Abruf. Grund: das jar `selenium-manager-<Version>.jar` liefert das
+  Programm viermal aus – für Windows, macOS, Linux x86_64 und Linux arm64 – gepackt 10,9 MB, also rund
+  ein Viertel des Plugin-ZIPs (48,4 MB). Im Build werden diese vier Ordner aus dem jar entfernt
+  (Klassen und Lizenztexte bleiben enthalten, das jar wiegt dann nur noch 87 kB), und
+  `SeleniumManagerResolver` holt die für das eigene Betriebssystem nötige Datei von Maven Central nach
+  `~/.cache/selenium/manager/<Selenium-Version>/` – genau dorthin, wo Selenium sie selbst sucht. Geladen
+  wird dafür das unveränderte jar (11,0 MB); behalten wird nur das eigene Programm (3,8 MB unter
+  Windows). Das geschieht einmal je Selenium-Version – danach bleibt es wie bisher. Das Plugin-ZIP ist
+  damit 36,7 MB groß. `mvn -B package -Dselenium.manager.binaries.mitliefern=true` lässt das jar
+  unverändert; die vier Programmteile liegen bei jedem Build unter `target/manager-programmteile/`.
+* Voraussetzungen dafür sind nur ein Zugang zu `repo1.maven.org` und der dortigen Datei
+  `selenium-manager/<Version>/selenium-manager-<Version>.jar` nebst `.sha256` (die Prüfsumme wird
+  kontrolliert). Der in den Jameica-Einstellungen hinterlegte Proxy wird benutzt.
+* Klappt das Nachladen nicht (kein Zugang zu Maven Central, Spiegel, eigene Vorgaben), hilft eines von drei Dingen:
+  * `selenium.manager.url=https://<spiegel>/` in
+    `<Benutzerordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties` – der
+    Spiegel muss die Dateien wie Maven Central enthalten (`<Version>/selenium-manager-<Version>.jar`
+    und dieselbe Datei mit Endung `.sha256`);
+  * `SE_MANAGER_PATH=<pfad>` als Umgebungsvariable: Selenium benutzt das dort angegebene Programm
+    direkt, das Plugin lädt dann nichts herunter;
+  * die Datei von Hand in `~/.cache/selenium/manager/<Selenium-Version>/` ablegen (Windows:
+    `selenium-manager.exe`, sonst `selenium-manager`) – z. B. aus `target/manager-programmteile/`
+    eines eigenen Builds.
+* Ein Fehlversuch behindert den Abruf nicht: Das Plugin schreibt nur einen Hinweis ins Protokoll
+  (`[WebSync:SeleniumManager]`) und überlässt Selenium das Suchen – wie vor 1.0.9.
 * Reihenfolge: zuerst Chrome, bei Fehlschlag Edge. Festlegen lässt sich das in
   `<Benutzerordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties`
   mit `browser=auto` (Standard), `browser=chrome` oder `browser=edge`.
@@ -399,12 +427,13 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   ein Forennutzer meldet Erfolg mit derselben Änderung. Ob Audi/Skoda/Seat Bank dieselbe Adresse
   nutzen, ist offen. Das Demokonto (`banking.vwfs.de/demokonto`) gibt es nicht mehr.
 * **Nicht getestet** mit Instituten, die einen Browser brauchen. Besonders zu prüfen: Start über `BrowserFactory`
-  (Chrome und Edge), Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die
-  TAN-/Captcha-Dialoge.
+  (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
+  Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 * Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de. Daneben gibt es
   (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet.
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
 * Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
-* Das ZIP ist durch die mitgelieferten Bibliotheken rund 45 MB groß (Selenium Manager allein
-  enthält Programme für Windows, macOS und Linux, ≈ 8 MB; POI mit OOXML-Teil ≈ 13 MB für die
-  Excel-Auszüge von Akbank, Barclays und Bank of Scotland).
+* Das ZIP ist durch die mitgelieferten Bibliotheken rund 37 MB groß (war bis 1.0.8 rund 48 MB: die
+  Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, werden jetzt erst beim
+  ersten Browser-Abruf geholt – siehe „Browser und Treiber“). Dazu kommen POI mit OOXML-Teil
+  (≈ 13 MB für die Excel-Auszüge von Akbank, Barclays und Bank of Scotland) und HtmlUnit.

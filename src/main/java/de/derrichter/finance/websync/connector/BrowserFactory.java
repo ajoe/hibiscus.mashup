@@ -57,9 +57,13 @@ import org.openqa.selenium.remote.service.DriverService;
  * Startet den Browser für die Selenium-Institute.
  *
  * <p>Verwendet wird der auf dem System installierte Google Chrome oder Microsoft Edge. Den passenden
- * Treiber (chromedriver bzw. msedgedriver) besorgt der in Selenium enthaltene Selenium Manager direkt
- * vom Hersteller und legt ihn unter {@code ~/.cache/selenium} ab. Ist kein Chrome installiert, lädt
- * Selenium Manager "Chrome for Testing" von Google; schlägt Chrome fehl, wird Edge versucht.
+ * Treiber (chromedriver bzw. msedgedriver) besorgt der Selenium Manager direkt vom Hersteller und legt
+ * ihn unter {@code ~/.cache/selenium} ab. Ist kein Chrome installiert, lädt Selenium Manager
+ * "Chrome for Testing" von Google; schlägt Chrome fehl, wird Edge versucht.
+ *
+ * <p>Das Programm des Selenium Managers wird nicht mehr mit ausgeliefert, sondern beim ersten Abruf
+ * von Maven Central in denselben Cache geholt (siehe {@link SeleniumManagerResolver}); danach ist für
+ * diese Selenium-Version kein Download mehr nötig.
  *
  * <p>Die Reihenfolge lässt sich in {@code cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties}
  * mit {@code browser=auto|chrome|edge} festlegen.
@@ -129,6 +133,9 @@ public final class BrowserFactory {
 
       Logger.info(LOG_PREFIX + "Browser wird vorbereitet: " + options);
 
+      // Fork 1.0.9: Selenium Manager steckt nicht mehr im Plugin -> vor der Treibersuche besorgen
+      SeleniumManagerResolver.bereitstellen();
+
       Browser wanted = configuredBrowser();
       List<String> failures = new ArrayList<>();
       for (Browser browser : order(wanted)) {
@@ -146,6 +153,8 @@ public final class BrowserFactory {
       throw new Exception(
          "Es konnte kein Browser gestartet werden. Benötigt wird Google Chrome oder Microsoft Edge "
             + "(der passende Treiber wird automatisch geladen, dafür ist beim ersten Start eine Internetverbindung nötig).\n"
+            + "Fehlt das Treiber-Programm (Selenium Manager), steht weiter oben im Protokoll, was geladen werden sollte;\n"
+            + "siehe auch die Hinweise im README zu selenium.manager.url und SE_MANAGER_PATH.\n"
             + String.join("\n", failures)
       );
    }
