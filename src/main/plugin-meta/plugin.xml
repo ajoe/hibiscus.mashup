@@ -35,6 +35,7 @@
 			<item id="mashup.menu.newaccount" name="Neues non-HBCI Konto anlegen" icon="nonhbci-new.png" action="de.derrichter.hibiscus.mashup.gui.action.AccountAssistant" />
 			<item name="-" />
 			<item id="mashup.menu.github" name="Projektseite auf &amp;GitHub" icon="network-transmit-receive.png" action="de.derrichter.hibiscus.mashup.gui.action.GitHubProjektUrlOpen"/>
+			<item id="mashup.menu.diagnose" name="&amp;Diagnose-Bericht kopieren (für Fehlermeldungen)" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.DiagnoseKopieren"/>
 			<item id="mashup.menu.homepage" name="&amp;Ursprüngliche Projektseite (FAQ)" icon="mashup-icon-16x16.png" action="de.derrichter.hibiscus.mashup.gui.action.FaqHompageUrlOpen"/>
 			<item name="-" />
 			<item id="mashup.menu.license" name="&amp;Lizenzinformationen" icon="emblem-documents.png" action="de.derrichter.hibiscus.mashup.gui.action.License" />

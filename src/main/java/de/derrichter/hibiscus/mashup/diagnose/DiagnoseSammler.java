@@ -1,0 +1,143 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork: sammelt Versionen, Mashup-Konten und Log-Auszug für den Diagnose-Bericht. Nutzung,
+ * Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.hibiscus.mashup.diagnose;
+
+import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.hibiscus.mashup.HibiscusMashup;
+import de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend;
+import de.willuhn.datasource.rmi.DBIterator;
+import de.willuhn.jameica.hbci.HBCI;
+import de.willuhn.jameica.hbci.Settings;
+import de.willuhn.jameica.hbci.rmi.Konto;
+import de.willuhn.jameica.hbci.rmi.KontoType;
+import de.willuhn.jameica.plugin.Manifest;
+import de.willuhn.jameica.system.Application;
+import de.willuhn.logging.Logger;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.SeekableByteChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.rmi.RemoteException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.openqa.selenium.BuildInfo;
+
+/**
+ * Sammelt die Angaben für den {@link DiagnoseBericht} aus Jameica, Hibiscus und {@code jameica.log}.
+ * Nichts davon verlässt den Rechner: Der Bericht landet nur in der Zwischenablage.
+ */
+public final class DiagnoseSammler {
+   /** So viele Warnungen und Fehler kommen höchstens in den Bericht. */
+   static final int MAX_LOG_EINTRAEGE = 20;
+   /** Vom Ende des Logs gelesen; genug für mehrere Abrufe auch mit TRACE. */
+   private static final int MAX_LOG_BYTES = 4 * 1024 * 1024;
+   private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY);
+   private static final DateTimeFormatter DATUM_ZEIT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.GERMANY);
+
+   private DiagnoseSammler() {
+   }
+
+   /**
+    * Erstellt den Diagnose-Bericht. Was sich nicht ermitteln lässt, steht als Hinweis im Bericht.
+    *
+    * @return der Bericht als Text
+    */
+   public static String erstellen() {
+      List<String> woerter = Arrays.asList(System.getProperty("user.home"), System.getProperty("user.name"));
+      List<String> log = new ArrayList<>();
+      try {
+         for (String eintrag : DiagnoseLogAuszug.auszug(logZeilen(), MAX_LOG_EINTRAEGE)) {
+            log.add(DiagnoseMaskierung.maskieren(eintrag, woerter));
+         }
+      } catch (IOException e) {
+         Logger.error("Diagnose-Bericht: jameica.log nicht lesbar", e);
+         log.add("jameica.log nicht lesbar: " + e.getClass().getSimpleName());
+      }
+
+      return DiagnoseBericht.text(LocalDateTime.now().format(DATUM_ZEIT), umgebung(), konten(), log);
+   }
+
+   private static Map<String, String> umgebung() {
+      Map<String, String> werte = new LinkedHashMap<>();
+      Manifest mashup = Application.getPluginLoader().getPlugin(HibiscusMashup.class).getManifest();
+      werte.put("Hibiscus Mashup", mashup.getVersion() + " (Build " + mashup.getBuildnumber() + ")");
+      werte.put("Jameica", String.valueOf(Application.getManifest().getVersion()));
+      werte.put("Hibiscus", String.valueOf(Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getVersion()));
+      werte.put("Java", System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")");
+      werte.put(
+         "Betriebssystem",
+         System.getProperty("os.name") + " " + System.getProperty("os.version") + " (" + System.getProperty("os.arch") + ")"
+      );
+      werte.put("Sprache, Zeitzone", Locale.getDefault() + ", " + ZoneId.systemDefault());
+      werte.put("Log-Level", Application.getConfig().getLogLevel());
+      werte.put("Browser (Einstellung)", BrowserFactory.configuredBrowser() + ", sichtbar: " + (BrowserFactory.isVisible() ? "ja" : "nein"));
+      werte.put("Selenium", new BuildInfo().getReleaseLabel());
+      return werte;
+   }
+
+   /** Je Mashup-Konto: BLZ, Kontoart, Tag des letzten Saldos – keine Bezeichnung, Nummer oder Inhaber. */
+   private static List<String> konten() {
+      List<String> zeilen = new ArrayList<>();
+      try {
+         DBIterator<Konto> liste = Settings.getDBService().createList(Konto.class);
+         while (liste.hasNext()) {
+            Konto konto = liste.next();
+            if (!WebSynchronizeBackend.class.getName().equals(konto.getBackendClass())) {
+               continue;
+            }
+
+            KontoType art = KontoType.find(konto.getAccountType());
+            var saldoDatum = konto.getSaldoDatum();
+            zeilen.add(
+               "BLZ " + konto.getBLZ()
+                  + ", " + (art == null ? "Kontoart unbekannt" : art.getName())
+                  + ", letzter Saldo " + (saldoDatum == null ? "nie" : DATUM.format(Instant.ofEpochMilli(saldoDatum.getTime()).atZone(ZoneId.systemDefault())))
+                  + (konto.hasFlag(Konto.FLAG_DISABLED) ? ", deaktiviert" : "")
+            );
+         }
+      } catch (RemoteException e) {
+         Logger.error("Diagnose-Bericht: Konten nicht lesbar", e);
+         zeilen.add("Konten nicht lesbar: " + e.getClass().getSimpleName());
+      }
+
+      return zeilen;
+   }
+
+   /** Die Zeilen am Ende von jameica.log (höchstens {@link #MAX_LOG_BYTES}); die erste, angeschnittene fällt weg. */
+   private static List<String> logZeilen() throws IOException {
+      Path datei = Path.of(Application.getConfig().getLogFile());
+      try (SeekableByteChannel kanal = Files.newByteChannel(datei)) {
+         long start = Math.max(0, kanal.size() - MAX_LOG_BYTES);
+         kanal.position(start);
+         ByteBuffer puffer = ByteBuffer.allocate((int)(kanal.size() - start));
+         int gelesen;
+         do {
+            gelesen = kanal.read(puffer);
+         } while (gelesen > 0 && puffer.hasRemaining());
+
+         List<String> zeilen = new ArrayList<>(Arrays.asList(new String(puffer.array(), 0, puffer.position(), StandardCharsets.UTF_8).split("\\R")));
+         if (start > 0 && !zeilen.isEmpty()) {
+            zeilen.remove(0);
+         }
+
+         return zeilen;
+      }
+   }
+}

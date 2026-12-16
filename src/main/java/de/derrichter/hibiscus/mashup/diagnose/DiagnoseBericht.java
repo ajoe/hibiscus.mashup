@@ -1,0 +1,77 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork: setzt den Diagnose-Bericht für Fehlermeldungen (GitHub-Issue) zusammen. Nutzung,
+ * Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.hibiscus.mashup.diagnose;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Setzt den Text des Diagnose-Berichts zusammen. Die Angaben sammelt {@link DiagnoseSammler}; die
+ * Log-Einträge kommen hier schon maskiert an ({@link DiagnoseMaskierung}).
+ */
+public final class DiagnoseBericht {
+   /**
+    * Hinweis, den die Sync-Jobs an jede Fehlermeldung hängen (ersetzt im Fork den Verweis auf das alte
+    * Support-Forum und den Download auf derrichter.de). Meldungen der Institute nennen weiterhin „das Forum“.
+    */
+   public static final String HINWEIS_BEI_FEHLER =
+      "\n\nTipp: Sollten Sie mit dieser Fehlermeldung nichts anfangen können, bitte helfen Sie uns:"
+         + "\n- Installieren Sie die neueste Version von Hibiscus Mashup: https://github.com/ajoe/hibiscus.mashup/releases"
+         + "\n- Schauen Sie unter https://github.com/ajoe/hibiscus.mashup/issues, ob der Fehler schon bekannt ist."
+         + " Hinweise auf „das Forum“ in Fehlermeldungen meinen jetzt diese Seite."
+         + "\n- Sonst legen Sie dort ein Issue „Fehler beim Abruf“ an und fügen den Diagnose-Bericht ein"
+         + " (Menü Mashup -> Diagnose-Bericht kopieren)."
+         + "\nBitte keine Bildschirmfotos, Support-Pakete oder Protokolle mit Namen, IBAN oder Beträgen veröffentlichen."
+         + " Vielen Dank!";
+
+   private DiagnoseBericht() {
+   }
+
+   /**
+    * Erzeugt den Bericht.
+    *
+    * @param erstellt Zeitpunkt der Erstellung (lesbar)
+    * @param umgebung Bezeichnung → Wert (Versionen, Betriebssystem, Einstellungen), in dieser Reihenfolge
+    * @param konten eine Zeile je Mashup-Konto (ohne Bezeichnung, Kontonummer, Inhaber)
+    * @param logEintraege maskierte Warnungen und Fehler des Plugins, älteste zuerst
+    * @return der Bericht als Text
+    */
+   public static String text(String erstellt, Map<String, String> umgebung, List<String> konten, List<String> logEintraege) {
+      StringBuilder sb = new StringBuilder(4096);
+      sb.append("Diagnose-Bericht Hibiscus Mashup (erstellt ").append(erstellt).append(")\n")
+         .append("Automatisch ersetzt: IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern, Benutzername.\n")
+         .append("Bitte vor dem Absenden durchsehen (z. B. Namen in Fehlermeldungen).\n");
+
+      sb.append("\n== Umgebung\n");
+      for (Map.Entry<String, String> eintrag : umgebung.entrySet()) {
+         sb.append(eintrag.getKey()).append(": ").append(eintrag.getValue()).append('\n');
+      }
+
+      sb.append("\n== Mashup-Konten (").append(konten.size()).append(")\n");
+      if (konten.isEmpty()) {
+         sb.append("keine\n");
+      }
+
+      for (String konto : konten) {
+         sb.append(konto).append('\n');
+      }
+
+      sb.append("\n== Warnungen und Fehler des Plugins aus jameica.log (").append(logEintraege.size()).append(")\n");
+      if (logEintraege.isEmpty()) {
+         sb.append("keine\n");
+      }
+
+      for (String eintrag : logEintraege) {
+         sb.append(eintrag).append('\n');
+      }
+
+      return sb.toString();
+   }
+}

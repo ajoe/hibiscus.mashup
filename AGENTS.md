@@ -145,6 +145,10 @@ Berichte und das Vorgehen bei Funden: [`qualitaet/README.md`](qualitaet/README.m
   Master-Passwort und TANs gibt ausschließlich der Nutzer selbst ein.
 * In Logs, Issues und Tests keine persönlichen Daten (Namen, IBAN, Kartennummern, Beträge,
   Zugangsdaten).
+* Bei Fehlermeldungen nach dem **Diagnose-Bericht** fragen (Menü Mashup → Diagnose-Bericht kopieren,
+  README „Fehler melden“; Klassen in `hibiscus/mashup/diagnose/`). Kein Support-Paket anfordern: Es
+  enthält Bildschirmfotos und Seiten der Bank mit Namen, IBAN und Umsätzen. Neue Arten persönlicher
+  Daten, die im Bericht auffallen, in `DiagnoseMaskierung` ergänzen (mit Test).
 
 ## 4. Bibliotheksprüfung (`BibliothekenPruefung`)
 

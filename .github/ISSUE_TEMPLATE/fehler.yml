@@ -11,6 +11,11 @@ body:
 
         **Bitte keine persönlichen Daten** (Namen, IBAN, Kartennummern, Beträge, Zugangsdaten, TANs)
         posten. Im Log solche Stellen durch `XXX` ersetzen.
+
+        Am meisten hilft der **Diagnose-Bericht** (ab Version 1.0.12): in Jameica Menü
+        *Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)*, dann unten einfügen.
+        Das **Support-Paket** (ZIP auf dem Desktop) bitte **nicht** anhängen – es enthält Namen, IBAN und
+        Umsätze.
   - type: input
     id: institut
     attributes:
@@ -26,6 +31,12 @@ body:
       placeholder: "1.0.8"
     validations:
       required: true
+  - type: input
+    id: zuletzt
+    attributes:
+      label: Letzte Version, mit der es funktioniert hat
+      description: Falls bekannt – Version von Hibiscus Mashup oder ungefähres Datum
+      placeholder: "1.0.9 bzw. bis November 2026"
   - type: input
     id: umgebung
     attributes:
@@ -50,6 +61,14 @@ body:
       description: Was hast du gemacht, was hast du erwartet, was ist passiert? Seit wann?
     validations:
       required: true
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: Diagnose-Bericht
+      description: |
+        Menü *Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)*, hier einfügen und durchsehen.
+        Er enthält bereits Versionen und Umgebung; die Felder oben dürfen dann kurz bleiben.
+      render: text
   - type: textarea
     id: meldung
     attributes:

@@ -462,6 +462,20 @@ Build-Konfiguration:
   httpclient-Änderung ist ohne lokalen Build nicht verifizierbar und vor dem nächsten Build mit
   dem Maven-Wrapper zu prüfen.
 
+**Diagnose-Bericht (1.0.12)** – neue Klassen in `hibiscus/mashup/diagnose/` und
+`gui/action/DiagnoseKopieren`, Menüpunkt in `plugin.xml`; der übernommene Code ist unverändert. Erzeugt
+einen anonymisierten Text für Fehlermeldungen (Inhalt siehe „Fehler melden“) und legt ihn in die
+Zwischenablage. Maskierung und Log-Auszug sind mit erfundenen Daten getestet (`DiagnoseMaskierungTest`,
+`DiagnoseLogAuszugTest`).
+Dazu zwei kleine Änderungen am übernommenen Code (`// Fork 1.0.12`): Der Tipp, den
+`WebSynchronizeJobKontoauszug` und `WebSynchronizeJobSepaUeberweisung` an jede Fehlermeldung hängen,
+verwies auf das „Rundum-Sorglos-Paket“ von derrichter.de, auf einen nicht mehr vorhandenen Menüpunkt
+„Online-Supportforum“ und darauf, Status-Log und Fehler-Screenshot im Forum zu posten. Er nennt jetzt die
+Releases und Issues auf GitHub und den Diagnose-Bericht (Text in `DiagnoseBericht.HINWEIS_BEI_FEHLER`) und
+warnt davor, Bildschirmfotos oder Protokolle mit persönlichen Daten zu veröffentlichen. Der Info-Dialog
+(`InfoDialog`, Menü „Über“) hat einen Absatz „Weiterentwicklung (Fork)“ mit dem Link auf GitHub; der
+Urhebervermerk mit Adresse und Projektseite des Originals bleibt unverändert.
+
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
   Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
@@ -513,6 +527,31 @@ Build-Konfiguration:
 * Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Endlosschleife beim Postbank-Weiter-Knopf, unmöglicher
   Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
+
+## Fehler melden
+
+Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage
+„Fehler beim Abruf“ melden. Am meisten hilft dabei der **Diagnose-Bericht** (ab 1.0.12):
+
+1. Abruf wie gewohnt starten, bis der Fehler auftritt.
+2. Menü **Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)** – der Bericht liegt jetzt in der
+   Zwischenablage; gesendet wird nichts.
+3. Im Issue in das Feld „Diagnose-Bericht“ einfügen und **vor dem Absenden durchsehen**.
+
+Der Bericht enthält die Versionen von Plugin, Jameica, Hibiscus, Java, Betriebssystem und Selenium, die
+Browser-Einstellung, je Mashup-Konto nur BLZ, Kontoart und den Tag des letzten Saldos sowie die letzten
+20 Warnungen und Fehler des Plugins aus `jameica.log` (mit gekürztem Stacktrace). In den Log-Zeilen sind
+IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der Benutzername des Rechners ersetzt. Namen in
+Fehlermeldungen kann das Plugin nicht erkennen – deshalb der Blick vor dem Absenden.
+
+**Support-Paket bitte nicht verschicken.** Ist in den Sync-Optionen eines Kontos „Erstelle ein
+Support-Paket bei einem Websync-Fehler“ eingeschaltet (und das Log-Level auf TRACE), legt das Plugin bei
+einem Fehler ein ZIP auf dem Desktop ab. Es enthält ein Bildschirmfoto bzw. den Inhalt der Bankseite und
+das vollständige Log – also Namen, IBAN und Umsätze; ersetzt werden nur Benutzername und Passwort der
+Bank. Die Meldung im Plugin nennt „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
+im Fork nicht. Das Paket ist trotzdem nützlich: selbst hineinschauen (Bildschirmfoto: An welcher Stelle
+blieb der Abruf stehen?) und das Ergebnis mit eigenen Worten ins Issue schreiben. Danach das Log-Level
+wieder auf INFO stellen.
 
 ## Stand der Institute
 
@@ -587,6 +626,9 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 * Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de. Daneben gibt es
   (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet.
+* Rund 220 Fehlermeldungen der Institute enthalten noch „Bitte den Entwickler im Forum informieren“; sie
+  bleiben unverändert (kein Massenumbau). Der Tipp darunter erklärt seit 1.0.12, dass damit die Issues auf
+  GitHub gemeint sind.
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
 * Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat

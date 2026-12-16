@@ -13,6 +13,7 @@ package de.derrichter.hibiscus.mashup.crossover.websync;
 
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
+import de.derrichter.hibiscus.mashup.diagnose.DiagnoseBericht;
 import de.willuhn.jameica.hbci.messaging.ObjectChangedMessage;
 import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.rmi.Konto;
@@ -72,8 +73,8 @@ public class WebSynchronizeJobSepaUeberweisung extends SynchronizeJobSepaUeberwe
                "SeleniumWebDriverInit fehlerhaft: googlechromelabs.github.io <-> Sie sind offline! Besteht eine Internetverbindung?"
             );
             if (!errMsg.contains("OperationCanceled")) {
-               errMsg = errMsg
-                  + "\n\nTipp: Sollten Sie mit dieser Fehlermeldung nichts anfangen können, bitte helfen Sie uns:\nInstallieren Sie alle Updates und verwenden für das Jameica-Upgrade das Rundum-Sorglos-Paket (https://hibiscus-mashup.derrichter.de/index.php/download)\nSuchen Sie diese im Support-Forum über Menü Mashup->Online-Supportforum (https://scripting-forum.derrichter.de/viewforum.php?f=34)\nIst keine Lösung vorhanden, kopieren Sie am besten gleich, mit einem Klick auf den 'Text kopieren'-Button, hier rechts in der Fensterleiste,\nden gesamten Inhalt dieses Status-Log, erstellen ein 'Neues Thema' im Forum und fügen dies in einem Code-Block ein. (Erst den </>-Button, dann Einfügen)\nZusätzlich können Sie in den Sync-Optionen des Kontos einen Fehler-Screenshot aktivieren und diesen bei Ihrem Beitrag als Dateianhang hinzufügen.\nDamit kann Ihnen geholfen werden und Sie weisen uns darauf hin. Vielen Dank";
+               // Fork 1.0.12: Hinweis verweist auf GitHub-Issues und den Diagnose-Bericht statt auf Forum und Download von derrichter.de
+               errMsg = errMsg + DiagnoseBericht.HINWEIS_BEI_FEHLER;
             }
 
             throw new Exception(errMsg);
