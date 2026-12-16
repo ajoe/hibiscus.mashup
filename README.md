@@ -528,6 +528,26 @@ Urhebervermerk mit Adresse und Projektseite des Originals bleibt unverändert.
   Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
+**Anpassung an die neue easybank-Seite (1.0.12)**, ungetestet mangels easybank-Konto, mit `// Fork 1.0.12` markiert:
+* **easybank (Kreditkarte, ehemals Barclays)**, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19):
+  Die Bank hat die Seiten nach dem Rebranding zu easybank neu gestaltet; Anmelden und TAN-Eingabe waren nicht
+  mehr möglich. Zwei Stellen in `institute/barclays/`:
+  * *Anmeldung* (`WebAuth_Kk.loginWithSelenium`): Nach `location.reload(true)` zeichnet die Seite das Formular
+    neu, das Benutzername-Feld ist zu diesem Zeitpunkt nicht bedienbar – das vorherige Warten auf bloßes
+    Vorhandensein (`presenceOfElementLocated`) führte beim Ausfüllen zu einer
+    `ElementNotInteractableException`. Jetzt wird zuerst auf `elementToBeClickable` (Bedienbarkeit) gewartet
+    und die Feld-Referenz festgehalten; nach dem Neuladen wird gewartet, bis das alte Feld veraltet ist
+    (`stalenessOf` – die Seite hat inzwischen ein neues Feld), und dann erst auf `elementToBeClickable`,
+    bevor das Formular ausgefüllt wird.
+  * *TAN-Eingabe* (`WebAuth_Kk`, `WebPull_Kk.getTransData`): Die Bank erzeugt die ID des TAN-Eingabefelds zur
+    Laufzeit; die alte feste ID `OTPPassword-Full-field` gibt es nicht mehr (`NoSuchElementException`). Das
+    Plugin sucht das Feld jetzt zur Laufzeit: das erste Texteingabefeld der TAN-Maske, bevorzugt mit
+    `autocomplete="one-time-code"` (Anmeldung innerhalb `OTPContentContainer`, Abruf innerhalb
+    `TransactionViewOTP`). Der Absende-Knopf (`submitTanPath`) bleibt wie vorher.
+  Übertragbar auf anderen Quelltext: an der Anmelde-Stelle `presenceOfElementLocated` durch
+  `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
+  festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
+
 ## Fehler melden
 
 Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage
@@ -569,7 +589,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
-| Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7) |
+| Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7); Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
 | Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |

@@ -74,7 +74,10 @@ public class WebAuth_Kk {
             throw new Exception("Fehler auf der Login-Seite: " + error.getMessage());
          }
 
-         wait.until(ExpectedConditions.presenceOfElementLocated(By.id("UserName-field")));
+         // Fork 1.0.12: Die Seite der Bank (easybank) zeichnet das Anmeldeformular neu; das Feld muss
+         // tatsächlich bedienbar sein, nicht bloß vorhanden (Issue #19, ElementNotInteractableException).
+         // Die Referenz wird für die Veraltungsprüfung nach dem Neuladen gebraucht.
+         WebElement userNameField = wait.until(ExpectedConditions.elementToBeClickable(By.id("UserName-field")));
          SeleniumUtils.closeCookieLaw(
             seleniumWebDriver,
             "[WebSync:Barclays] ",
@@ -88,8 +91,11 @@ public class WebAuth_Kk {
             WebUtils_Kk.LOADER_TEXT
          );
          JavascriptExecutor jse = (JavascriptExecutor)seleniumWebDriver;
+         // Fork 1.0.12: Nach dem Neuladen ist das vorher gefundene Feld losgelöst; warten, bis es durch
+         // ein neues ersetzt ist und dieses bedienbar ist, bevor das Formular ausgefüllt wird (Issue #19).
          jse.executeScript("location.reload(true);", new Object[0]);
-         wait.until(ExpectedConditions.presenceOfElementLocated(By.id("UserName-field")));
+         wait.until(ExpectedConditions.stalenessOf(userNameField));
+         wait.until(ExpectedConditions.elementToBeClickable(By.id("UserName-field")));
 
          try {
             WebElement inputUsername = seleniumWebDriver.findElement(By.id("UserName-field"));
@@ -129,7 +135,10 @@ public class WebAuth_Kk {
          String tanArt = "mobileTAN";
          String detectTANformPath = "//vc-main-container[@id='OTPContentContainer']";
          String secTextPath = "//vc-label[@vb-id='CheckOTPInstruction' or @vb-id='SmsSentLabel'or @vb-id='MobileNumberLabel' or @id='CheckOTPInstruction' or @id='SmsSentLabel'or @id='MobileNumberLabel']";
-         String tanInputPath = "//input[@id='OTPPassword-Full-field']";
+         // Fork 1.0.12: Die Bank erzeugt die ID des TAN-Felds zur Laufzeit (die alte
+         // OTPPassword-Full-field gibt es nicht mehr); das erste Texteingabefeld der TAN-Maske
+         // wird gesucht, dabei bevorzugt autocomplete="one-time-code" (Issue #19).
+         String tanInputPath = "(//vc-main-container[@id='OTPContentContainer']//input[@autocomplete='one-time-code' or @type='text' or not(@type)])[1]";
          String submitTanPath = "//button[@id='btn-NextButton']";
          boolean retryInput = false;
          Logger.debug("[WebSync:Barclays] " + getLogMethod + "Prüfen auf " + tanArt + "-Verfahren der Zwei-Faktor-Authentifizierung ...");

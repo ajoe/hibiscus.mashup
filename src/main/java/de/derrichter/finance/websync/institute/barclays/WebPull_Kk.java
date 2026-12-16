@@ -220,7 +220,10 @@ public class WebPull_Kk {
          String tanArt = "mobileTAN";
          String detectTANformPath = "//vc-otp-box[@id='TransactionViewOTP']";
          String secTextPath = "//vc-label[@vb-id='CheckOTPInstruction' or @vb-id='SmsSentLabel'or @vb-id='MobileNumberLabel' or @id='CheckOTPInstruction' or @id='SmsSentLabel'or @id='MobileNumberLabel']";
-         String tanInputPath = "//input[@id='OTPPassword-Full-field']";
+         // Fork 1.0.12: Die Bank erzeugt die ID des TAN-Felds zur Laufzeit (die alte
+         // OTPPassword-Full-field gibt es nicht mehr); das erste Texteingabefeld der TAN-Maske
+         // wird gesucht, dabei bevorzugt autocomplete="one-time-code" (Issue #19).
+         String tanInputPath = "(//vc-otp-box[@id='TransactionViewOTP']//input[@autocomplete='one-time-code' or @type='text' or not(@type)])[1]";
          String submitTanPath = "//vc-button-group[@id='OtpModalButtonGroup']//button[@id='btn-NextButton']";
          boolean retryInput = false;
          Logger.debug("[WebSync:Barclays] " + getLogMethod + "Prüfen auf " + tanArt + "-Verfahren der Zwei-Faktor-Authentifizierung ...");
