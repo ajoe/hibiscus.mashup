@@ -9,7 +9,7 @@ ab. Jeder neue Fund bricht ab.** Behobene Funde verschwinden aus der Liste.
 |---|---|---|---|---|
 | Maven Enforcer | Maven < 3.9, Java < 17, Plugins ohne feste Version, SNAPSHOT-/Bereichsversionen, doppelte Abhängigkeiten, ältere Bibliothek als verlangt | `validate` | `pom.xml` | Konsole |
 | Error Prone | typische Programmierfehler beim Kompilieren (ungültige reguläre Ausdrücke, verworfene Rückgabewerte, Endlosrekursion …) | `compile`, nur ab JDK 21 | `pom.xml` (Profil `errorprone`); Ausnahmen als `@SuppressWarnings` mit `// Fork`-Kommentar am Code | Konsole |
-| SpotBugs + FindSecBugs | Fehler und Sicherheitsprobleme im Bytecode | `verify` | `spotbugs-ausschluss.xml` (passt grundsätzlich nicht), `spotbugs-baseline.xml` | `target/spotbugs.html`, `target/spotbugsXml.xml` |
+| SpotBugs + FindSecBugs | Fehler und Sicherheitsprobleme im Bytecode | `verify` | `spotbugs-ausschluss.xml` (passt grundsätzlich nicht), `spotbugs-baseline.xml` | `target/reports/spotbugs.html`, `target/spotbugsXml.xml` |
 | PMD | Fehlerquellen im Quelltext (keine Stilregeln) | `verify` | `pmd-regeln.xml`, `pmd-baseline.properties` | `target/pmd.xml` |
 | CPD | kopierter Code (ab 100 Tokens) | `verify` | `cpd-baseline.txt` | `target/cpd.xml` |
 | ArchUnit | Architekturregeln (Finance.Websync ↔ Mashup, Institute unabhängig, kein `System.exit`, keine neuen `Thread.sleep`/Konsolenausgaben) | `test` | `src/test/java/de/derrichter/build/ArchitekturTest.java`, eingefroren in `archunit/` | Konsole |

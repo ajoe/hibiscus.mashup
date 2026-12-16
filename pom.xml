@@ -22,7 +22,7 @@
 
   <groupId>de.derrichter.hibiscus</groupId>
   <artifactId>hibiscus.mashup</artifactId>
-  <version>1.0.11</version>
+  <version>1.0.12</version>
   <packaging>jar</packaging>
 
   <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
@@ -805,7 +805,7 @@
       </plugin>
 
       <!-- Fork 1.0.10: SpotBugs (mit FindSecBugs) sucht im Bytecode nach Fehlern und Sicherheitsproblemen.
-           Bericht: target/spotbugsXml.xml und target/spotbugs.html.
+           Bericht: target/spotbugsXml.xml und target/reports/spotbugs.html.
            qualitaet/spotbugs-ausschluss.xml: Prüfungen, die für das Plugin grundsätzlich nicht passen.
            qualitaet/spotbugs-baseline.xml: Funde vom 16.12.2026 im rekonstruierten Code (Klasse + Methode
            + Fehlerart, ohne Zeilennummern); sie brechen den Build nicht ab, jeder neue Fund schon.

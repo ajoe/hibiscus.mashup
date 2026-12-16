@@ -1,6 +1,9 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.12 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
+  - Für Entwickler: Der HTML-Bericht von SpotBugs liegt unter target/reports/spotbugs.html (nicht target/spotbugs.html); GitHub Actions hängt ihn jetzt mit an (bisher nur die XML-Fassung), Pfad in qualitaet/README.md und im pom.xml-Kommentar berichtigt
+
 1.0.11 (Fork hibiscus.mashup-finance.websync, 16.12.2026)
   - Enthält alle Änderungen des Abschnitts 1.0.10 (unten): 1.0.10 wurde nicht als Release veröffentlicht, die Änderungen erscheinen erst mit 1.0.11 (im Code bleiben sie mit "// Fork 1.0.10" markiert)
   - Getestet mit Jameica 2.14.0 und Hibiscus 2.14.0 (Java 21): PayPal-Abruf ohne Fehler
