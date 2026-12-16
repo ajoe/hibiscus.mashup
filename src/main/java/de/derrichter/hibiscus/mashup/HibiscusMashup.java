@@ -17,6 +17,7 @@ import de.derrichter.hibiscus.mashup.manager.WebPassportUtils;
 import de.derrichter.hibiscus.mashup.rmi.MashupDBService;
 import de.derrichter.hibiscus.mashup.server.DBSupportH2Impl;
 import de.derrichter.hibiscus.mashup.server.MashupDBServiceImpl;
+import de.derrichter.hibiscus.mashup.tools.LegacyAddonsMelder;
 import de.derrichter.hibiscus.mashup.tools.LegacyWebsyncRemover;
 import de.derrichter.hibiscus.mashup.tools.Migration;
 import de.derrichter.hibiscus.mashup.tools.MigrationTools;
@@ -210,6 +211,12 @@ public class HibiscusMashup extends AbstractPlugin {
       // Ein noch installiertes, separates Plugin 'finance.websync' wird automatisch zum Löschen beim
       // nächsten Start vorgemerkt; bis dahin startet Mashup nicht (sonst doppelte Klassen).
       LegacyWebsyncRemover.removeIfInstalled();
+
+      // Fork 1.0.13: Die Add-ons hibiscus.scripting.* (Selenium, HtmlUnit, POI …) sind seit dem Fork
+      // überflüssig und können mit ihren älteren Bibliotheken im gemeinsamen Classloader die dieses
+      // Plugins verdecken (Issue #19). Sie gehören einem anderen Anbieter, werden deshalb nur gemeldet
+      // (Log und Diagnose-Bericht), nicht automatisch gelöscht.
+      LegacyAddonsMelder.meldeIfInstalled();
 
       // Fork: Der frühere Selbst-Installer (Nachladen von Komponenten, Löschen von Dateien anderer
       // Plugins) und die Dateisystem-Migration aus der Hibiscus-Scripting-Zeit wurden entfernt.

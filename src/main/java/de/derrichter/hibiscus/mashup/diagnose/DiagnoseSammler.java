@@ -12,6 +12,7 @@ package de.derrichter.hibiscus.mashup.diagnose;
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.hibiscus.mashup.HibiscusMashup;
 import de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend;
+import de.derrichter.hibiscus.mashup.tools.LegacyAddonsMelder;
 import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.Settings;
@@ -21,12 +22,15 @@ import de.willuhn.jameica.plugin.Manifest;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.rmi.RemoteException;
+import java.security.CodeSource;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -88,8 +92,43 @@ public final class DiagnoseSammler {
       werte.put("Sprache, Zeitzone", Locale.getDefault() + ", " + ZoneId.systemDefault());
       werte.put("Log-Level", Application.getConfig().getLogLevel());
       werte.put("Browser (Einstellung)", BrowserFactory.configuredBrowser() + ", sichtbar: " + (BrowserFactory.isVisible() ? "ja" : "nein"));
-      werte.put("Selenium", new BuildInfo().getReleaseLabel());
+      werte.put("Selenium", new BuildInfo().getReleaseLabel() + seleniumQuelle());
+      // Fork 1.0.13: Die früheren Add-ons können im gemeinsamen Classloader ältere Bibliotheken
+      // mitbringen; ob das passiert, ist sonst nur aus dem Log ersichtlich (Issue #19).
+      werte.put("Frühere Add-ons", LegacyAddonsMelder.diagnoseZeile(LegacyAddonsMelder.findAddons()));
       return werte;
+   }
+
+   /**
+    * Fork 1.0.13: Ort, aus dem die Selenium-Klassen geladen werden – zum Beispiel das Plugin selbst oder
+    * ein altes Add-on „hibiscus.scripting.selenium“. Ohne den Benutzerordner, er gehört nicht in den Bericht.
+    *
+    * @return Ergänzung in Klammern oder ein leerer String, wenn die Herkunft nicht ermittelbar ist
+    */
+   static String seleniumQuelle() {
+      try {
+         CodeSource quelle = BuildInfo.class.getProtectionDomain().getCodeSource();
+         if (quelle == null || quelle.getLocation() == null) {
+            return "";
+         }
+
+         return " (geladen aus " + pfadOhneBenutzerordner(Path.of(quelle.getLocation().toURI()).toString(), System.getProperty("user.home")) + ")";
+      } catch (URISyntaxException | InvalidPathException e) {
+         Logger.debug("Herkunft von Selenium nicht ermittelbar: " + e.getMessage());
+         return "";
+      }
+   }
+
+   /**
+    * Fork 1.0.13: Ersetzt den Anfang eines Pfades durch {@code ~}, damit der Bericht keinen
+    * Benutzernamen enthält.
+    */
+   static String pfadOhneBenutzerordner(String pfad, String benutzerOrdner) {
+      if (benutzerOrdner != null && !benutzerOrdner.isEmpty() && pfad.startsWith(benutzerOrdner)) {
+         return "~" + pfad.substring(benutzerOrdner.length());
+      }
+
+      return pfad;
    }
 
    /** Je Mashup-Konto: BLZ, Kontoart, Tag des letzten Saldos – keine Bezeichnung, Nummer oder Inhaber. */

@@ -1,0 +1,48 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork (1.0.13): Tests für die Herkunftsangabe von Selenium im Diagnose-Bericht. Die Pfade sind
+ * erfunden, nur der echte Benutzerordner des Rechners stammt aus dem System. Nutzung, Veränderung und
+ * Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.hibiscus.mashup.diagnose;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class DiagnoseSammlerPfadTest {
+
+   @Test
+   void benutzerordnerWirdDurchTildeErsetzt() {
+      assertEquals(
+         "~/.jameica/plugins/hibiscus.scripting.selenium/lib/selenium-api-4.31.0.jar",
+         DiagnoseSammler.pfadOhneBenutzerordner("/home/hilde/.jameica/plugins/hibiscus.scripting.selenium/lib/selenium-api-4.31.0.jar", "/home/hilde")
+      );
+      assertEquals(
+         "~\\plugins\\hibiscus.mashup\\lib\\selenium-api-4.55.0.jar",
+         DiagnoseSammler.pfadOhneBenutzerordner("C:\\Users\\Hilde\\plugins\\hibiscus.mashup\\lib\\selenium-api-4.55.0.jar", "C:\\Users\\Hilde")
+      );
+   }
+
+   @Test
+   void pfadAusserhalbDesBenutzerordnersBleibtUnveraendert() {
+      assertEquals("/opt/jameica/plugins/hibiscus.mashup", DiagnoseSammler.pfadOhneBenutzerordner("/opt/jameica/plugins/hibiscus.mashup", "/home/hilde"));
+      assertEquals("/tmp/x.jar", DiagnoseSammler.pfadOhneBenutzerordner("/tmp/x.jar", ""));
+      assertEquals("/tmp/x.jar", DiagnoseSammler.pfadOhneBenutzerordner("/tmp/x.jar", null));
+   }
+
+   @Test
+   void herkunftVomBenutzerordnerBefreit() {
+      String quelle = DiagnoseSammler.seleniumQuelle();
+
+      // Entweder gar keine Angabe oder die Ergänzung „ (geladen aus …)“ – beides ohne Benutzerordner
+      assertTrue(quelle.isEmpty() || quelle.startsWith(" (geladen aus ") && quelle.endsWith(")"), quelle);
+      assertFalse(quelle.contains(System.getProperty("user.home")), quelle);
+   }
+}

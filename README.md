@@ -166,7 +166,23 @@ Zusätzliche Plugins sind **nicht** mehr nötig.
 Die alten Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten ab 1.0.7
 deinstalliert werden (*Datei → Einstellungen → Plugins*): Sie enthalten ältere Versionen derselben
 Bibliotheken, die im gemeinsamen Jameica-Classloader sonst vor denen dieses Plugins gefunden werden
-können. Bis 1.0.6 waren die Versionen identisch.
+können. Bis 1.0.6 waren die Versionen identisch. **Seit 1.0.13** meldet das Plugin beim Start im
+Protokoll (`~/.jameica/jameica.log`), welche dieser Add-ons noch gefunden wurden – mit `WARN`, wenn
+`hibiscus.scripting.selenium`, `.htmlunit` oder `.poi` dabei sind. Der Diagnose-Bericht (ab 1.0.12) zeigt
+sie seit 1.0.13 in der Zeile „Frühere Add-ons“ und sagt bei Selenium, aus welcher Datei die Klassen
+tatsächlich kommen.
+
+Für eine Fehlermeldung genügt ein Blick in die Plugin-Ordner (`~/.jameica/plugins`, bei Windows
+`C:\Users\<Name>\.jameica\plugins`):
+
+```bash
+ls ~/.jameica/plugins/                                        # was ist überhaupt installiert?
+grep -o 'version="[^"]*"' ~/.jameica/plugins/*/plugin.xml      # Versionen aller Plugins und Add-ons
+ls ~/.jameica/plugins/hibiscus.mashup/lib | grep -i selenium   # 4.55.0 → Fork 1.0.7 oder neuer
+```
+
+Fehlt in der letzten Zeile ein Selenium-Jar, wird das Plugin aus dem Original (0.9.x) stammen. Steht dort
+ein Add-on-Ordner mit älterer Version, sollte er deinstalliert und Jameica neu gestartet werden.
 
 ### Browser und Treiber
 
@@ -481,6 +497,20 @@ warnt davor, Bildschirmfotos oder Protokolle mit persönlichen Daten zu veröffe
 (`InfoDialog`, Menü „Über“) hat einen Absatz „Weiterentwicklung (Fork)“ mit dem Link auf GitHub; der
 Urhebervermerk mit Adresse und Projektseite des Originals bleibt unverändert.
 
+**Meldung überflüssiger Add-ons (1.0.13)** – neue Klasse `hibiscus/mashup/tools/LegacyAddonsMelder`,
+aufgerufen im Konstruktor von `HibiscusMashup` direkt nach `LegacyWebsyncRemover.removeIfInstalled()`
+(`// Fork 1.0.13`). Die früheren Add-ons `hibiscus.scripting.*` bringen eigene, ältere Fassungen von
+Selenium, HtmlUnit und POI mit, die im gemeinsamen Jameica-Classloader vor denen dieses Plugins
+gefunden werden können (Issue #19). Die Klasse listet die Add-ons samt Version aus den Plugin-Ordnern
+(`getUserPluginDir()` und `getSystemPluginDir()` der Jameica-Konfiguration, `plugin.xml` muss vorhanden
+sein), schreibt sie ins Protokoll – `Logger.warn` bei `…selenium`/`…htmlunit`/`…poi`, sonst
+`Logger.info` – und stellt den Text für die Diagnose-Zeile „Frühere Add-ons“ bereit. Anders als beim
+früheren Plugin `finance.websync` wird **nichts** gelöscht oder vorgemerkt: Die Add-ons gehören einem
+anderen Anbieter, enthalten keine Duplikate der Plugin-Klassen, und ihr Entfernen ist Sache des Nutzers
+(`LegacyAddonsMelderTest`). Ergänzend gibt `DiagnoseSammler.seleniumQuelle()` an, aus welcher Datei die
+Selenium-Klassen geladen werden (`CodeSource` von `org.openqa.selenium.BuildInfo`), mit dem
+Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
+
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
   Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
@@ -563,11 +593,17 @@ Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choo
    Zwischenablage; gesendet wird nichts.
 3. Im Issue in das Feld „Diagnose-Bericht“ einfügen und **vor dem Absenden durchsehen**.
 
-Der Bericht enthält die Versionen von Plugin, Jameica, Hibiscus, Java, Betriebssystem und Selenium, die
-Browser-Einstellung, je Mashup-Konto nur BLZ, Kontoart und den Tag des letzten Saldos sowie die letzten
-20 Warnungen und Fehler des Plugins aus `jameica.log` (mit gekürztem Stacktrace). In den Log-Zeilen sind
-IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der Benutzername des Rechners ersetzt. Namen in
-Fehlermeldungen kann das Plugin nicht erkennen – deshalb der Blick vor dem Absenden.
+Der Bericht enthält die Versionen von Plugin, Jameica, Hibiscus, Java, Betriebssystem und Selenium – bei
+Selenium auch (seit 1.0.13), aus welcher Datei die Klassen geladen werden (`~/.jameica/plugins/…`), und
+die noch gefundenen Add-ons `hibiscus.scripting.*` –, die Browser-Einstellung, je Mashup-Konto nur BLZ,
+Kontoart und den Tag des letzten Saldos sowie die letzten 20 Warnungen und Fehler des Plugins aus
+`jameica.log` (mit gekürztem Stacktrace). In den Log-Zeilen sind IBAN, E-Mail-Adressen, Beträge, Nummern
+ab 6 Ziffern und der Benutzername des Rechners ersetzt. Namen in Fehlermeldungen kann das Plugin nicht
+erkennen – deshalb der Blick vor dem Absenden.
+
+Ist die Selenium-Zeile älter als die im Plugin (`lib/selenium-…-4.55.0.jar` seit 1.0.7), lädt ein altes
+Add-on – dazu steht seit 1.0.13 im Protokoll beim Start eine Warnung; Abhilfe im Abschnitt „Voraussetzungen
+für den Bank-Abruf“.
 
 **Support-Paket bitte nicht verschicken.** Ist in den Sync-Optionen eines Kontos „Erstelle ein
 Support-Paket bei einem Websync-Fehler“ eingeschaltet (und das Log-Level auf TRACE), legt das Plugin bei
