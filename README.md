@@ -58,7 +58,9 @@ Unterschiede von Hand in den umgebauten Fork-Code übertragen (Markierung `// Fo
 
 ## Bauen
 
-Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
+Voraussetzungen: JDK 17 oder neuer (JDK 21 oder neuer, damit auch Error Prone prüft), Maven 3.9 oder
+neuer – oder der mitgelieferte Maven Wrapper (`mvnw.cmd` bzw. `./mvnw`, lädt Maven 3.10.3) –, eine lokale
+Jameica-Installation mit Hibiscus.
 
 Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der
 lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
@@ -69,7 +71,10 @@ mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/
 ```
 
 `mvn verify` baut zusätzlich die Unit-Tests und prüft die Bibliotheken gegen die angegebene
-Jameica-/Hibiscus-Installation (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4).
+Jameica-/Hibiscus-Installation (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4). Seit 1.0.10 laufen
+dabei auch die Qualitätswerkzeuge (Maven Enforcer, Error Prone, SpotBugs mit FindSecBugs, PMD, CPD,
+ArchUnit, JaCoCo); vorhandene Funde stehen in Ausgangslisten, nur neue brechen ab – siehe
+[qualitaet/README.md](qualitaet/README.md).
 
 Ergebnis: `target/hibiscus.mashup-<version>.zip`
 
@@ -363,6 +368,27 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * **Volkswagen Bank**, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5): Die Zwischenseite
   „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
   Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
+
+**Fehler aus der statischen Analyse (1.0.10)**, gefunden mit Error Prone und SpotBugs, mit `// Fork 1.0.10` markiert.
+Übertragbar auf anderen Quelltext jeweils an der genannten Methode:
+* `paypal/ApiUtils.getErrorString` und `suresse/JsonUtils.getErrorString`: `replaceAll("\\", "")` → `replace("\\", "")`.
+  Der reguläre Ausdruck war ungültig; statt der Fehlermeldung der Bankseite kam eine `PatternSyntaxException`.
+* `connector/HtmlUnitWebClientInit.connConfig`: `ProxyConfig proxyConfigSet` wird mit `new ProxyConfig()` statt
+  `null` angelegt. Sobald ein Proxy (System oder Jameica) eingestellt war, brach jeder HtmlUnit-Abruf mit einer
+  `NullPointerException` ab (ungetestet mangels Proxy).
+* `utils/FileSysUtils.getTheNewestFiles`: Ergebnis so groß wie die Zahl der gefundenen Dateien, Schleife bis
+  `files.length` statt `files.length - 1`. Vorher blieb ein Platz `null` (Log-Archive für die Support-Datei).
+* `utils/SysUtils.parse`: Zeilenumbruch ab Position 27 statt 28 (`pos > 27`); ungenutzt.
+* `sql/GenericObjectHashMap.getAttributeNames`: `keySet().toArray(new String[0])` statt `(String[])keySet().toArray()`
+  (immer `ClassCastException`).
+* `passport/AbstractWebPassport.close`: rief sich selbst auf (`StackOverflowError` über
+  `WebPassportPinTanWeb.close` → `super.close`); jetzt leer.
+* `manager/WebPassportUtils.string2BigDecimal`: Ergebnis von `setScale(2, HALF_EVEN)` wird übernommen; ungenutzt.
+* Log-Zeilen in `HtmlUnitWebClientInit` (Proxy), `SeleniumUtils` (Shadow-DOM-Pfad) und `StringCharUtils.createMD5Hash`
+  geben Arrays mit `Arrays.toString` aus statt ihrer Speicheradresse.
+* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Saldo-Vergleich mit `==` in `DataWorker`, BLZ-Erkennung
+  bei Santander, Rechnungsnummer bei PayPal): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
+  mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
 ## Stand der Institute
 

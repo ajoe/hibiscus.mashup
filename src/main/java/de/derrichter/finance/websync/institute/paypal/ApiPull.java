@@ -30,6 +30,10 @@ import org.htmlunit.Page;
 import org.htmlunit.WebClient;
 
 public class ApiPull {
+   // Fork 1.0.10: bekannter Fehler des Originals (AGENTS.md, Abschnitt 6): das Ergebnis von
+   // shrinkString(...).replace(...) für die Rechnungsnummer wird verworfen. Nicht korrigiert, weil sich sonst der
+   // Verwendungszweck und damit die Hibiscus-Prüfsumme vorhandener Umsätze ändern könnte (doppelte Umsätze).
+   @SuppressWarnings("ReturnValueIgnored")
    public static ArrayList getTransData(
       WebClient syncWebClient,
       String kundennummer,

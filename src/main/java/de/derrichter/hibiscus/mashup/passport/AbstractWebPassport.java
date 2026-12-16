@@ -199,7 +199,8 @@ public abstract class AbstractWebPassport implements WebPassportInternal, Serial
 
    @Override
    public void close() {
-      this.close();
+      // Fork 1.0.10: rief sich selbst auf (StackOverflowError, z. B. über WebPassportPinTanWeb.close -> super.close);
+      // hier gibt es nichts zu schließen
    }
 
    protected SecretKey calculatePassportKey(boolean forSaving) throws Exception {

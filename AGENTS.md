@@ -64,15 +64,23 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
 
 ## 3. Bauen und Testen
 
-Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus
-(Jameica und Hibiscus gibt es nicht in Maven Central).
+Voraussetzungen: JDK 17 oder neuer (für Error Prone JDK 21 oder neuer), Maven 3.9 oder neuer, eine
+lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in Maven Central).
+
+* **Maven Wrapper:** `./mvnw` (Linux/macOS, Git Bash mit `unzip`) bzw. `mvnw.cmd` (Windows) laden
+  Maven 3.10.3 (mit SHA-256-Prüfung) und bauen damit; ein installiertes Maven ab 3.9 geht ebenso.
+  In Git Bash **ohne** `unzip` lädt `./mvnw` die `.tar.gz`-Fassung, deren Prüfsumme nicht passt –
+  dort `mvnw.cmd` oder das installierte `mvn` nehmen. `.mvn/jvm.config` öffnet die Compiler-Pakete
+  für Error Prone (unter JDK 17 wirkungslos, aber unschädlich).
 
 * Pfade in `.mvn/maven.config` (nicht im Git; Vorlage `.mvn/maven.config.example`):
   `-Djameica.home=…` und `-Dhibiscus.home=…` (der Plugin-Ordner von Hibiscus, also
   `…/plugins/hibiscus`). Am besten die Version verwenden, mit der auch getestet wird.
 * `mvn -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
   und prüft die Bibliotheken (siehe Abschnitt 4).
-* `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung.
+* `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung
+  (die Qualitätswerkzeuge laufen trotzdem; einzeln abschalten z. B. mit `-Dspotbugs.skip -Dpmd.skip
+  -Dcpd.skip -Djacoco.skip -P!errorprone`).
 * Der Selenium Manager wird im Build verkleinert (`maven-antrun-plugin`, Phase `prepare-package`):
   aus `target/lib/selenium-manager-<version>.jar` fliegen die vier Programmteile (`windows/`, `macos/`,
   `linux-x86_64/`, `linux-arm64/`, gepackt 10,9 MB) – sie bleiben unter `target/manager-programmteile/`
@@ -91,12 +99,31 @@ Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation 
   offiziellen Pakete von willuhn.de (Jameica win64 und Hibiscus, mit SHA-256-Prüfung), und zwar in
   zwei Läufen: gegen die **aktuelle** Version und gegen die **Mindestversion** (Jameica 2.12.0,
   Hibiscus 2.12.1 – 2.12.0 gibt es nicht mehr). Bei neuer Mindestversion die Matrix in `build.yml` anpassen
-  und hängt das ZIP als Artefakt an den Lauf.
+  und hängt das ZIP als Artefakt an den Lauf. Der Lauf „aktuell“ nutzt Java 21 (damit Error Prone läuft),
+  „mindestversion“ Java 17; beide bauen mit `./mvnw` und hängen die Berichte der Qualitätswerkzeuge an.
   So fallen neue Basisversionen früh auf (Beispiel: Hibiscus 2.14 ergänzte `getIdentifier()` in
   `Configuration`). Methoden, die erst eine neuere Basis verlangt, **ohne `@Override`** ergänzen,
   damit der Code auch gegen die Mindestversion kompiliert.
 * Dependabot (`.github/dependabot.yml`) schlägt wöchentlich neue Versionen vor. Guava,
   commons-logging, PDFBox und die Jameica-/Hibiscus-Jars sind ausgenommen: Sie kommen aus der Basis.
+
+### Qualitätswerkzeuge (Fork 1.0.10)
+
+`mvn verify` prüft zusätzlich mit Maven Enforcer, Error Prone (ab JDK 21), SpotBugs + FindSecBugs,
+PMD, CPD, ArchUnit, einer Prüfung der Urhebervermerke und JaCoCo (Mindestabdeckung). Übersicht,
+Berichte und das Vorgehen bei Funden: [`qualitaet/README.md`](qualitaet/README.md). Kurz:
+
+* Alles, was am 16.12.2026 schon im rekonstruierten Code war, steht in einer Baseline unter
+  `qualitaet/` und bricht nicht ab. **Neue Funde brechen den Build ab** – beheben oder begründet
+  ausnehmen; Baselines nie von Hand ergänzen, `jacoco.mindestabdeckung` nie senken.
+* Echte Fehler, die ein Werkzeug im übernommenen Code findet, werden wie jede Änderung mit
+  `// Fork x.y.z` markiert. Werden sie bewusst nicht behoben, kommen sie in die Tabelle in Abschnitt 6
+  und die Meldung wird an der Stelle mit Begründung unterdrückt (`@SuppressWarnings` + `// Fork`).
+* Bei einer Umstellung auf den Originalquelltext: Baselines mit `mvn verify -Pbaseline-neu` und
+  `java qualitaet/BaselineErzeugen.java` neu erzeugen; die `@SuppressWarnings`-Stellen gehören zu den
+  übertragenen Fork-Änderungen.
+* Kein Stilwerkzeug (Checkstyle, Spotless) und kein Umformatieren: `.editorconfig` beschreibt nur den
+  vorhandenen Stil (Java: 3 Leerzeichen, wie Vineflower).
 
 ### Unit-Tests (`src/test/java`)
 
@@ -162,8 +189,20 @@ Wird eine Basis-Mindestversion geändert, die Prüfung auch gegen diese Version 
 
 ## 6. Bekannte Fehler aus dem Original (absichtlich nicht korrigiert)
 
-| Stelle | Fehler | Test |
-|---|---|---|
-| `paypal/ApiUtils.getErrorString` | `replaceAll("\\", "")` ist ein ungültiger regulärer Ausdruck → `PatternSyntaxException`, sobald eine PayPal-Fehlermeldung ausgewertet wird | `ApiUtilsTest` (`@Disabled`) |
-| `SysUtils.parse` | teilt Texte in Stücke von bis zu 28 statt 27 Zeichen; wird nirgends aufgerufen | `StatementWorkerTest` |
-| `FileSysUtils.getTheNewestFiles` | gibt es höchstens so viele Dateien wie angefordert, bleibt der letzte Platz `null`; betrifft das Sammeln der Log-Archive für die Support-Datei (`SysUtils`, 7 `*.gz`) | `ZipUndDateiUtilsTest` |
+Gefunden beim Lesen oder von Error Prone/SpotBugs (Fork 1.0.10). Nicht behoben, weil die Korrektur
+ungetestet das Verhalten bei Bankabrufen ändern würde. Wer einen davon behebt: Stelle mit `// Fork`
+markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier entfernen.
+
+| Stelle | Fehler | Warum nicht behoben | Test / Markierung |
+|---|---|---|---|
+| `paypal/ApiPull.getTransData` (Rechnungsnummer, `&INVNUM=`) | Ergebnis von `shrinkString(…).replace(…)` wird verworfen; Anführungszeichen und `;` bleiben in der Rechnungsnummer | sonst ändern sich Verwendungszweck und Hibiscus-Prüfsumme vorhandener Umsätze (doppelte Umsätze) | `@SuppressWarnings("ReturnValueIgnored")` |
+| `crossover/interact/DataWorker.syncDataAndAccount` | `Double`-Salden mit `==`/`!=` verglichen (Objekt- statt Wertvergleich); Bedingungen fallen dadurch fast immer gleich aus | ändert die Saldo-Logik aller Institute | `@SuppressWarnings("BoxedPrimitiveEquality")` |
+| `santanderconsumerbank/Collector.isSupported`, `.run`, `Transfer.isSupported`, `HibiscusMashup.shutDown` | `konto.getBLZ().equals(InstitutOptions.BLZ)` vergleicht einen String mit einer Liste → immer `false`; Konten werden nur über die BIC erkannt | Korrektur (`BLZ.contains(…)`) würde zusätzlich Konten mit BLZ 50033300 übernehmen | SpotBugs-Baseline (`EC_UNRELATED_TYPES`) |
+| `passports/pintanweb/server/PassportImpl.getHandle` | Cast von `PassportHandleImpl` auf Hibiscus' `PassportHandle` ist unmöglich → `ClassCastException`, falls Hibiscus die Methode aufruft | richtige Umsetzung unklar; offenbar nie aufgerufen | SpotBugs-Baseline (`BC_IMPOSSIBLE_CAST`) |
+| `postbanktask/WebPull.getTransData` (Weiter-Knopf) | `while (haveNextButton)` ohne Änderung der Bedingung; endet nur über eine Ausnahme | Ablauf der Bankseite ungetestet | SpotBugs-Baseline (`IL_INFINITE_LOOP`) |
+| `finance/websync/utils/SysUtils.getHour`, `.setDateTimeToZero` | `Calendar.HOUR` (12-Stunden-Uhr) statt `HOUR_OF_DAY`: nachmittags 3 statt 15 bzw. 12:00 statt 00:00 | `getHour` nur im PayPal-Abruf mit 0 Uhr aufgerufen (ohne Auswirkung), `setDateTimeToZero` ungenutzt | `SysUtilsDatumTest` |
+| `advanziabank/WebPull.getTransData` (Log „CSV-Zeile (…)“) | gibt nur die Adresse des Arrays aus | absichtlich: sonst stünden Umsatzdaten auf INFO-Level im Log | `@SuppressWarnings("ArrayToString")` |
+
+Behoben in 1.0.10 (früher hier aufgeführt): `paypal/ApiUtils.getErrorString` (ungültiger regulärer
+Ausdruck), `SysUtils.parse` (28 statt 27 Zeichen), `FileSysUtils.getTheNewestFiles` (letzter Platz
+`null`) – siehe ChangeLog.

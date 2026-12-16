@@ -696,7 +696,7 @@ public class StringCharUtils {
          stringBuffer.append(Integer.toString((digest[i] & 255) + 256, 16).substring(1));
       }
 
-      Logger.debug("[WebSync:StringCharUtils] createMD5Hash digested: " + digest);
+      Logger.debug("[WebSync:StringCharUtils] createMD5Hash digested: " + java.util.Arrays.toString(digest)); // Fork 1.0.10: Array statt seiner Adresse ins Log
       Logger.debug("[WebSync:StringCharUtils] createMD5Hash digested(hex): " + stringBuffer.toString());
       return stringBuffer.toString();
    }

@@ -21,6 +21,8 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public class StatementWorker {
 
+   // Fork 1.0.10: liste.removeAll(liste) leert die Liste wie clear() – richtig, nur ungewöhnlich
+   @SuppressWarnings("ModifyingCollectionWithItself")
    public static ArrayList sortBankArrayList(
       ArrayList transactionDataList, boolean reverse, String institutCharacteristics
    ) throws Exception {

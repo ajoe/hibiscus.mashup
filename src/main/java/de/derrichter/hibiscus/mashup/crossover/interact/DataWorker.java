@@ -155,6 +155,10 @@ public class DataWorker {
       return needFullSync;
    }
 
+   // Fork 1.0.10: bekannter Fehler des Originals (AGENTS.md, Abschnitt 6): Double-Salden werden mit == / !=
+   // verglichen (Objekt- statt Wertvergleich). Nicht korrigiert, weil das die Saldo-Logik aller Institute ändert und
+   // sich ohne Bankzugänge nicht testen lässt.
+   @SuppressWarnings("BoxedPrimitiveEquality")
    public static void syncDataAndAccount(
       ArrayList transactionDataList,
       Konto konto,

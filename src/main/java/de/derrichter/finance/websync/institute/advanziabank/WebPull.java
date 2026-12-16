@@ -42,6 +42,9 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebPull {
+   // Fork 1.0.10: die Log-Zeile "CSV-Zeile (...)" gibt nur die Adresse des Arrays aus. Absichtlich nicht
+   // korrigiert: sonst stünden Umsatzdaten (Betrag, Text) auf INFO-Level im Log (AGENTS.md: keine persönlichen Daten).
+   @SuppressWarnings("ArrayToString")
    public static ArrayList getTransData(
       WebDriver seleniumWebDriver,
       String kontonummer,

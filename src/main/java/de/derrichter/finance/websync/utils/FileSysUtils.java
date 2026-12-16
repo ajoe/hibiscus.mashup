@@ -82,9 +82,9 @@ public class FileSysUtils {
 
       if (files.length > 0) {
          Arrays.sort(files, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
-         filesReturn = new File[filesCount];
+         filesReturn = new File[Math.min(filesCount, files.length)]; // Fork 1.0.10: nicht größer als nötig (keine leeren Plätze)
          if (files.length <= filesCount) {
-            filesCount = files.length - 1;
+            filesCount = files.length; // Fork 1.0.10: war files.length - 1, der letzte Platz blieb null
          }
 
          for (int f = 0; f < filesCount; f++) {

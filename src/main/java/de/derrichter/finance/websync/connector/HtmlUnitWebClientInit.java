@@ -93,7 +93,7 @@ public class HtmlUnitWebClientInit {
             "[WebSync:HtmlUnitWebClientInit] Loggin-Einstellung von 'com.gargoylesoftware' ist " + Logger.getLogger("com.gargoylesoftware").getLevel()
          );
          de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] es wird auf eine Proxy-Konfiguration geprüft ...");
-         ProxyConfig proxyConfigSet = null;
+         ProxyConfig proxyConfigSet = new ProxyConfig(); // Fork 1.0.10: war null -> NullPointerException, sobald ein Proxy eingestellt ist
          if (appSysProxyUse
             || appProxyHost != null && appProxyPort != -1 && !appSysProxyUse
             || appHttpsProxyHost != null && appHttpsProxyPort != -1 && !appSysProxyUse) {
@@ -124,13 +124,13 @@ public class HtmlUnitWebClientInit {
                   int sysProxyPort = 0;
                   if (!"DIRECT".equals(sysProxyInfoHTTP)) {
                      String[] SysProxyValuesString = sysProxyInfoHTTP.split(" @ ");
-                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysProxyValuesString: " + SysProxyValuesString);
+                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysProxyValuesString: " + java.util.Arrays.toString(SysProxyValuesString)); // Fork 1.0.10: Array statt seiner Adresse ins Log
                      String SysProxyProtokol = SysProxyValuesString[0];
                      de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysProxyProtokol: " + SysProxyProtokol);
                      String SysProxySetting = SysProxyValuesString[1];
                      de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysProxySetting: " + SysProxySetting);
                      String[] SysProxyString = SysProxySetting.split(":");
-                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysProxyString: " + SysProxyString);
+                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysProxyString: " + java.util.Arrays.toString(SysProxyString)); // Fork 1.0.10: Array statt seiner Adresse ins Log
                      sysProxyHost = SysProxyString[0];
                      de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] HTTP-Proxy Host des Systems ist für Java: " + sysProxyHost);
                      sysProxyPort = Integer.parseInt(SysProxyString[1]);
@@ -149,13 +149,13 @@ public class HtmlUnitWebClientInit {
                   int sysHttpsProxyPort = 0;
                   if (!"DIRECT".equals(sysProxyInfoHTTPS)) {
                      String[] SysHttpsProxyValuesString = sysProxyInfoHTTPS.split(" @ ");
-                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysHttpsProxyValuesString: " + SysHttpsProxyValuesString);
+                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysHttpsProxyValuesString: " + java.util.Arrays.toString(SysHttpsProxyValuesString)); // Fork 1.0.10: Array statt seiner Adresse ins Log
                      String SysHttpsProxyProtokol = SysHttpsProxyValuesString[0];
                      de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysHttpsProxyProtokol: " + SysHttpsProxyProtokol);
                      String SysHttpsProxySetting = SysHttpsProxyValuesString[1];
                      de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysHttpsProxySetting: " + SysHttpsProxySetting);
                      String[] SysHttpsProxyString = SysHttpsProxySetting.split(":");
-                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysHttpsProxyString: " + SysHttpsProxyString);
+                     de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] SysHttpsProxyString: " + java.util.Arrays.toString(SysHttpsProxyString)); // Fork 1.0.10: Array statt seiner Adresse ins Log
                      sysHttpsProxyHost = SysHttpsProxyString[0];
                      de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] HTTPS-Proxy Host des Systems ist für Java: " + sysHttpsProxyHost);
                      sysHttpsProxyPort = Integer.parseInt(SysHttpsProxyString[1]);

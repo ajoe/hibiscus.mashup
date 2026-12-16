@@ -40,6 +40,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 public class WebPull {
    private static String logIdent = "[WebSync:Postbank] ";
 
+   // Fork 1.0.10: formWarnText.contains(...) ohne Verwendung ist wirkungslos (Rest eines leeren if-Blocks), harmlos
+   @SuppressWarnings("ReturnValueIgnored")
    public static ArrayList getTransData(
       WebDriver seleniumWebDriver,
       String kontonummer,

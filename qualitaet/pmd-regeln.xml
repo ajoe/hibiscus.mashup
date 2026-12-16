@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Neu im Fork (1.0.10): PMD-Regeln für hibiscus.mashup.
+  Ausgewählt sind Regeln, die auf echte Fehlerquellen zielen (vergessene Ressourcen, verlorene
+  Ausnahmen, String-Vergleich mit ==, nicht threadsichere Formatierer …) – keine Stilregeln,
+  denn der Quelltext ist aus dem Bytecode rekonstruiert und soll nicht umformatiert werden.
+  Funde vom 16.12.2026 stehen in pmd-baseline.properties und brechen den Build nicht ab.
+-->
+<ruleset name="hibiscus.mashup"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+  <description>Fehlerquellen statt Stil (siehe AGENTS.md, Abschnitt „Qualitätswerkzeuge“)</description>
+
+  <!-- Fehleranfällige Konstrukte -->
+  <rule ref="category/java/errorprone.xml">
+    <!-- Stil bzw. Folgen der Rekonstruktion aus dem Bytecode, keine Fehler -->
+    <exclude name="AssignmentInOperand"/>
+    <exclude name="AvoidDuplicateLiterals"/>
+    <exclude name="AvoidFieldNameMatchingMethodName"/>
+    <exclude name="AvoidFieldNameMatchingTypeName"/>
+    <exclude name="AvoidLiteralsInIfCondition"/>
+    <exclude name="NullAssignment"/>
+    <exclude name="ReturnEmptyCollectionRatherThanNull"/>
+    <!-- Jameica bringt einen eigenen Logger mit (de.willuhn.logging.Logger, statisch) -->
+    <exclude name="ProperLogger"/>
+    <exclude name="MoreThanOneLogger"/>
+    <!-- toLowerCase()/toUpperCase() ohne Locale: im Plugin nur auf Bankseiten-Texten, Jameica läuft deutsch -->
+    <exclude name="UseLocaleWithCaseConversions"/>
+    <!-- Serialisierung nutzt das Plugin nicht (nur Jameica-RMI im selben Prozess) -->
+    <exclude name="MissingSerialVersionUID"/>
+    <!-- Tests sind nicht Teil der Prüfung -->
+    <exclude name="TestClassWithoutTestCases"/>
+  </rule>
+
+  <!-- Bewährte Praktiken, die Fehler verhindern -->
+  <rule ref="category/java/bestpractices.xml/AvoidPrintStackTrace"/>
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables"/>
+  <rule ref="category/java/bestpractices.xml/AvoidStringBufferField"/>
+  <rule ref="category/java/bestpractices.xml/CheckResultSet"/>
+  <!-- MissingOverride fehlt absichtlich: Methoden, die erst eine neuere Jameica-/Hibiscus-Version
+       verlangt, werden ohne @Override ergänzt (AGENTS.md, Abschnitt 3) -->
+  <rule ref="category/java/bestpractices.xml/PreserveStackTrace"/>
+  <rule ref="category/java/bestpractices.xml/PrimitiveWrapperInstantiation"/>
+  <rule ref="category/java/bestpractices.xml/SystemPrintln"/>
+  <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+  <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+
+  <!-- Nebenläufigkeit (Abrufe laufen in eigenen Threads von Jameica) -->
+  <rule ref="category/java/multithreading.xml/DoubleCheckedLocking"/>
+  <rule ref="category/java/multithreading.xml/NonThreadSafeSingleton"/>
+  <rule ref="category/java/multithreading.xml/UnsynchronizedStaticFormatter"/>
+
+  <!-- Sicherheit (fest eingebaute Schlüssel, Initialisierungsvektoren) -->
+  <rule ref="category/java/security.xml"/>
+</ruleset>

@@ -156,7 +156,7 @@ public class SysUtils {
                rest = "";
             } else {
                int pos = rest.indexOf(32, lastpos + 1);
-               boolean zulang = pos > 28 || pos == -1;
+               boolean zulang = pos > 27 || pos == -1; // Fork 1.0.10: war pos > 28, Zeilen bis 28 statt 27 Zeichen
                if (lastpos == 0 && zulang) {
                   out.add(rest.substring(0, 27));
                   rest = rest.substring(27).trim();

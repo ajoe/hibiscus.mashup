@@ -42,7 +42,7 @@ public class GenericObjectHashMap implements GenericObject {
 
    @Override
    public String[] getAttributeNames() throws RemoteException {
-      return (String[])this.map.keySet().toArray();
+      return this.map.keySet().toArray(new String[0]); // Fork 1.0.10: (String[])toArray() warf immer eine ClassCastException
    }
 
    @Override

@@ -71,8 +71,8 @@ class StatementWorkerTest {
    }
 
    /**
-    * Zerlegt einen Text an Leerzeichen in Zeilen. Gedacht für 27 Zeichen, tatsächlich (aus dem Original)
-    * bis zu 28 Zeichen; die Methode wird im Plugin derzeit nicht aufgerufen.
+    * Zerlegt einen Text an Leerzeichen in Zeilen zu höchstens 27 Zeichen (bis 1.0.9 aus dem Original:
+    * bis zu 28 Zeichen); die Methode wird im Plugin derzeit nicht aufgerufen.
     */
    @Test
    void verwendungszweckZerlegen() {
@@ -80,7 +80,7 @@ class StatementWorkerTest {
       String[] teile = SysUtils.parse(text);
       assertTrue(teile.length > 1);
       for (String teil : teile) {
-         assertTrue(teil.length() <= 28, "zu lang: " + teil);
+         assertTrue(teil.length() <= 27, "zu lang: " + teil);
       }
       assertEquals(text, String.join(" ", teile));
       assertEquals(0, SysUtils.parse("").length);

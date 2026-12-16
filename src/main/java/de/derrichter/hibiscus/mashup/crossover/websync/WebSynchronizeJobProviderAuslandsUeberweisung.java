@@ -74,6 +74,9 @@ public class WebSynchronizeJobProviderAuslandsUeberweisung implements WebSynchro
       return jobs;
    }
 
+   // Fork 1.0.10: JOBS.contains(k.getBackendClass()) sucht einen String in einer Liste von Klassen und ist immer
+   // false; das Ergebnis (nur die Auftragsarten aus JOBS) ist trotzdem richtig. Nicht geändert.
+   @SuppressWarnings("CollectionIncompatibleType")
    @Override
    public boolean supports(Class<? extends SynchronizeJob> type, Konto k) {
       if (JOBS.contains(type)) {

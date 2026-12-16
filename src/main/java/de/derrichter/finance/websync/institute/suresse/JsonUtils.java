@@ -64,7 +64,7 @@ public class JsonUtils {
          Logger.debug("[WebSync:Suresse] " + getLogMethod + "shortErrorIDXend: " + shortErrorIDXend);
          String shortErrorText = contentStringToParse.substring(shortErrorIDXstart, shortErrorIDXend);
          String shortErrorTextString = StringCharUtils.HEXtoChar(shortErrorText);
-         shortErrorTextString = shortErrorTextString.replaceAll("\\", "");
+         shortErrorTextString = shortErrorTextString.replace("\\", ""); // Fork 1.0.10: replaceAll("\\", "") war ein ungültiger regulärer Ausdruck (PatternSyntaxException)
          shortErrorTextString = StringEscapeUtils.unescapeHtml4(shortErrorTextString);
          Logger.debug("[WebSync:Suresse] " + getLogMethod + "shortErrorTextString (formatiert): " + shortErrorTextString);
          return shortErrorTextString;
