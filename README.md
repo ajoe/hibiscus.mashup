@@ -354,6 +354,11 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete und gegen
   die Mindestversion (Jameica 2.12.0, Hibiscus 2.12.1);
   Dependabot meldet neue Bibliotheksversionen; Issue-Vorlagen für Fehler und Erfolgsmeldungen.
+* GitHub Actions übermittelt den Abhängigkeitsgraphen seit 1.0.14 selbst (Schritt im Lauf „aktuell“, damit
+  Dependabot die Bibliotheken aus Maven Central inklusive ihrer Übergangsabhängigkeiten sieht). Grund: Githubs
+  eigene Funktion „Automatic dependency submission“ führte bei jedem Push ein nacktes `mvn validate` aus, das
+  die Jameica-/Hibiscus-Jars nicht findet (nicht in Maven Central, Pfade aus `.mvn/maven.config` nicht in Git)
+  und deshalb fehlschlug; sie ist in den Repository-Einstellungen ausgeschaltet.
 * Sechs veraltete Bibliotheksaufrufe ersetzt (`FileSysUtils`, `ZipFileUtils`, `// Fork 1.0.8`).
 * Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
   implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).

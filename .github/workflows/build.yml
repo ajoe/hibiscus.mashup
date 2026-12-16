@@ -19,6 +19,12 @@
 # Fork 1.0.12: die Basis-Pakete von willuhn.de (Jameica und Hibiscus) werden ebenfalls gecacht: die ZIPs
 # samt entpackter Fassung im actions/cache, benannt nach den Dateinamen der Pakete. Die SHA-256-Dateien
 # lädt der Lauf jedes Mal frisch und prüft die ZIPs – auch die aus dem Cache – dagegen.
+# Fork 1.0.14: Abhängigkeits-Snapshot (GitHub-Abhängigkeitsgraph) im Lauf „aktuell“. GitHub hatte dafür die
+# Funktion „Automatic dependency submission“ an, die bei jedem Push ein nacktes `mvn validate` auf dem Runner
+# ausführt – ohne die Basis von willuhn.de und ohne .mvn/maven.config (die nicht in Git ist). Sie scheiterte
+# deshalb dauerhaft an den systemPath-Angaben im pom.xml. Die Funktion ist in den Repository-Einstellungen
+# ausgeschaltet (Settings → Security and quality → Advanced Security → Dependency graph →
+# Automatic dependency submission → Disabled); der Snapshot entsteht jetzt hier, wo die Basis bekannt ist.
 name: Build
 
 on:
@@ -34,6 +40,9 @@ jobs:
   build:
     name: Build (${{ matrix.basis }})
     runs-on: ubuntu-latest
+    # write statt read wie oben: der Abhängigkeits-Snapshot am Ende des Laufs braucht Schreibzugriff
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -158,6 +167,18 @@ jobs:
           name: hibiscus.mashup-zip
           path: target/hibiscus.mashup-*.zip
           if-no-files-found: error
+
+      # Fork 1.0.14: Abhängigkeitsgraph für Dependabot füllen (nur im Lauf „aktuell“, damit der Snapshot
+      # nicht zweimal entsteht). Die Aktion ruft denselben Maven Wrapper auf; die -D-Argumente müssen sein,
+      # sonst gelten die Windows-Pfade aus pom.xml als nicht absolut und das pom lässt sich nicht lesen.
+      # Jameica und Hibiscus bleiben als system-Scope außerhalb des Graphen (kein Dependabot-Ökosystem),
+      # gemeldet werden die Bibliotheken aus Maven Central – die, die auch Dependabots Versionsvorschläge
+      # betreffen.
+      - name: Abhängigkeits-Snapshot übermitteln
+        if: matrix.basis == 'aktuell'
+        uses: advanced-security/maven-dependency-submission-action@v6.0.1
+        with:
+          maven-args: "-B -ntp -Djameica.home=${{ env.JAMEICA_HOME }} -Dhibiscus.home=${{ env.HIBISCUS_HOME }}"
 
       - name: Berichte der Qualitätswerkzeuge
         if: always()
