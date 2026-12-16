@@ -80,7 +80,10 @@ lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in 
   und prüft die Bibliotheken (siehe Abschnitt 4).
 * `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung
   (die Qualitätswerkzeuge laufen trotzdem; einzeln abschalten z. B. mit `-Dspotbugs.skip -Dpmd.skip
-  -Dcpd.skip -Djacoco.skip -P!errorprone`).
+  -Dcpd.skip -Djacoco.skip -P!errorprone`). In **PowerShell** solche Optionen einzeln **anführen**
+  (`.\mvnw.cmd -B "-DskipTests" "-Dspotbugs.skip"`): sonst zerlegt PowerShell `-Dspotbugs.skip` in
+  zwei Argumente und Maven meldet „Unknown lifecycle phase '.skip'“. In Git Bash und `cmd.exe`
+  ist das nicht nötig.
 * Der Selenium Manager wird im Build verkleinert (`maven-antrun-plugin`, Phase `prepare-package`):
   aus `target/lib/selenium-manager-<version>.jar` fliegen die vier Programmteile (`windows/`, `macos/`,
   `linux-x86_64/`, `linux-arm64/`, gepackt 10,9 MB) – sie bleiben unter `target/manager-programmteile/`
