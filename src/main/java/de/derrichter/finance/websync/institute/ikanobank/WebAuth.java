@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.ikanobank;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.willuhn.logging.Logger;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.WebClient;
@@ -98,7 +99,7 @@ public class WebAuth {
             }
          } catch (Exception error) {
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -129,7 +130,7 @@ public class WebAuth {
 
          if (postLoginXML.contains("action=\"/plus-iss/iss/login.jsf\"")) {
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } else {
             return postLoginPage;
          }
@@ -180,7 +181,7 @@ public class WebAuth {
             && !postLogoutPageXML.contains("Bitte melde Dich erneut an")) {
             Logger.trace("[WebSync:IkanoBank] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
 
          Logger.info("[WebSync:IkanoBank] " + getLogMethod + "Logout bei der '" + "Ikano Bank AB (publ)" + "' war erfolgreich");

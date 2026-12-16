@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.volkswagenfinancialservices;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.willuhn.logging.Logger;
 import java.time.Duration;
@@ -70,7 +71,7 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -130,7 +131,7 @@ public class WebAuth {
                      + seleniumWebDriver.getPageSource()
                );
                isSelfException = true;
-               throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. Bitte informieren Sie im Forum den Entwickler");
+               throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. " + EntwicklerHinweis.TEXT);
             }
 
             Logger.info(WebUtils.getLogIdent(blz) + getLogMethod + WebUtils.getShortName(blz) + "-2FA-Login mit PhotoTAN durchlaufen");
@@ -151,7 +152,7 @@ public class WebAuth {
          try {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//*[contains(@id,'tan')]"));
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } catch (TimeoutException | NoSuchElementException ignored) {
             return seleniumWebDriver;
          }
@@ -208,7 +209,7 @@ public class WebAuth {
             && (!postLogoutPageXML.contains("erfolgreich") || !postLogoutPageXML.contains("abgemeldet"))) {
             Logger.trace(WebUtils.getLogIdent(blz) + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
 
          Logger.info(WebUtils.getLogIdent(blz) + getLogMethod + "Logout bei der '" + WebUtils.getLongName(blz) + "' war erfolgreich");

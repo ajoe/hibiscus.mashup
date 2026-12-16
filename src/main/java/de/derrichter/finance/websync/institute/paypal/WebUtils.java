@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.paypal;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
@@ -150,7 +151,7 @@ public class WebUtils {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -203,7 +204,7 @@ public class WebUtils {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }

@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.openbank;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
@@ -182,7 +183,7 @@ public class WebPush {
 
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen der Auftrags-Werte (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen der Auftrags-Werte (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -367,7 +368,7 @@ public class WebPush {
             Logger.trace("[WebSync:Openbank] " + getLogMethod + "Ergebnisseite zum unbestätigtem Auftrag:\n" + postTransferSendXML);
             isSelfException = true;
             throw new Exception(
-               "Auftrag konnte nicht bestätigt werden. Manuelle Prüfung und Erledigt-Kennzeichnung erforderlich! (Bitte dem Entwickler im Forum melden)"
+               "Auftrag konnte nicht bestätigt werden. Manuelle Prüfung und Erledigt-Kennzeichnung erforderlich! (" + EntwicklerHinweis.TEXT + ")"
             );
          } catch (Exception error) {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));

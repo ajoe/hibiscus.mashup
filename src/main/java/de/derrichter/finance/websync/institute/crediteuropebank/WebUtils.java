@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.crediteuropebank;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
@@ -131,7 +132,7 @@ public class WebUtils {
                   throw new Exception("DialogCaptcha fehlerhaft: " + error.getMessage());
                } catch (Exception error) {
                   throw new Exception(
-                     "Fehler bei der Captcha-Abfrage oder Abbruch durch Benutzer (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                     "Fehler bei der Captcha-Abfrage oder Abbruch durch Benutzer (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                         + ExceptionUtils.getStackTrace(error)
                   );
                }

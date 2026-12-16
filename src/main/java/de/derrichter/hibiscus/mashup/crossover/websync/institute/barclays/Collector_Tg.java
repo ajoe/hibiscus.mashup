@@ -14,6 +14,7 @@ package de.derrichter.hibiscus.mashup.crossover.websync.institute.barclays;
 import de.derrichter.finance.websync.connector.HtmlUnitWebClientInit;
 import de.derrichter.finance.websync.institute.barclays.WebAuth_Tg;
 import de.derrichter.finance.websync.institute.barclays.WebPull_Tg;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
@@ -194,8 +195,8 @@ public class Collector_Tg extends KontoSyncHandler {
                   WebAuth_Tg.logout(mashupWebClient, null);
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe." + error.getMessage());
-                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + error.getMessage());
+                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT);
                   logoutHasErrors = true;
                }
             }

@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.ingdiba;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.willuhn.logging.Logger;
 import java.time.Duration;
@@ -85,7 +86,7 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -148,7 +149,7 @@ public class WebAuth {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//input[contains(@name,'zugangskennung')]"));
             isSelfException = true;
             throw new Exception(
-               "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Bitte prüfen Sie dies zuerst manuell Online, ansonsten informieren Sie bitte den Entwickler im Forum"
+               "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Bitte prüfen Sie dies zuerst manuell Online. " + EntwicklerHinweis.TEXT
             );
          } catch (TimeoutException | NoSuchElementException ignored) {
             return seleniumWebDriver;
@@ -208,7 +209,7 @@ public class WebAuth {
             isSelfException = true;
             Logger.trace("[WebSync:ING] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPage);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
       } catch (Exception error) {
          if (isSelfException) {

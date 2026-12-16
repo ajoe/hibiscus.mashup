@@ -14,6 +14,7 @@ package de.derrichter.hibiscus.mashup.crossover.websync.institute.dabbnpparibas;
 import de.derrichter.finance.websync.connector.HtmlUnitWebClientInit;
 import de.derrichter.finance.websync.institute.dabbnpparibas.WebAuth;
 import de.derrichter.finance.websync.institute.dabbnpparibas.WebPull;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
@@ -200,8 +201,8 @@ public class Collector extends KontoSyncHandler {
                   WebAuth.logout(mashupWebClient, konto.getUnterkonto());
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe." + error.getMessage());
-                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + error.getMessage());
+                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT);
                   logoutHasErrors = true;
                }
             }

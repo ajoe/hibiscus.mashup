@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.postbanktask;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.willuhn.logging.Logger;
 import java.time.Duration;
@@ -113,7 +114,7 @@ public class WebAuth {
 
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des PostbankID-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des PostbankID-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -234,7 +235,7 @@ public class WebAuth {
                } catch (Exception error) {
                   isSelfException = true;
                   throw new Exception(
-                     "Fehler beim Setzen des Passwort-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                     "Fehler beim Setzen des Passwort-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                         + ExceptionUtils.getStackTrace(error)
                   );
                }
@@ -365,7 +366,7 @@ public class WebAuth {
          try {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//input[contains(@id,'db-input')]"));
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } catch (TimeoutException | NoSuchElementException ignored) {
             return seleniumWebDriver;
          }
@@ -432,7 +433,7 @@ public class WebAuth {
             );
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
          } catch (TimeoutException | NoSuchElementException notFounderr) {
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          } catch (Exception error) {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }

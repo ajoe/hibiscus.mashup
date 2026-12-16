@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.ingdiba;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
@@ -266,7 +267,7 @@ public class WebPush {
 
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen der Auftrags-Werte (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen der Auftrags-Werte (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -486,7 +487,7 @@ public class WebPush {
             } catch (TimeoutException | NoSuchElementException notFounderr) {
                isSelfException = true;
                throw new Exception(
-                  "Erfolgreiche Ausführung des Auftrags konnte nicht bestätigt werden! Bitte online prüfen. (Falls dennoch ausgeführt: Wenn notwendig, Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)"
+                  "Erfolgreiche Ausführung des Auftrags konnte nicht bestätigt werden! Bitte online prüfen. (Falls dennoch ausgeführt: Wenn notwendig, " + EntwicklerHinweis.TEXT + ")"
                      + ExceptionUtils.getStackTrace(notFounderr)
                );
             } catch (Exception error) {
@@ -501,7 +502,7 @@ public class WebPush {
             WebProgressMonitor.setPercentComplete(85);
          } else {
             isSelfException = true;
-            throw new Exception("Verifizierungs-Verfahren nicht bekannt (Bitte dem Entwickler im Forum melden)");
+            throw new Exception("Verifizierungs-Verfahren nicht bekannt (" + EntwicklerHinweis.TEXT + ")");
          }
       } catch (Exception error) {
          if (isSelfException) {

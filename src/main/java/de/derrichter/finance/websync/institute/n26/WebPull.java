@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.n26;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -139,7 +140,7 @@ public class WebPull {
          } catch (Exception error1) {
             isSelfException = true;
             throw new Exception(
-               "Unerwartete Meldung bzw. Seite oder Sprache konnte nicht gefunden werden; Stellen Sie in Ihrem Online-Account unter App-Einstellungen die Sprache auf 'Deutsch'; Ist dies der Fall informieren Sie bitte den Entwickler im Forum."
+               "Unerwartete Meldung bzw. Seite oder Sprache konnte nicht gefunden werden; Stellen Sie in Ihrem Online-Account unter App-Einstellungen die Sprache auf 'Deutsch'; Ist dies der Fall: " + EntwicklerHinweis.TEXT
             );
          }
 
@@ -212,7 +213,7 @@ public class WebPull {
                fromDate.sendKeys(new CharSequence[]{fromDateSimple});
             } catch (Exception error) {
                throw new Exception(
-                  "Fehler beim Setzen des Umsatz-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  "Fehler beim Setzen des Umsatz-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                      + ExceptionUtils.getStackTrace(error)
                );
             }
@@ -326,7 +327,7 @@ public class WebPull {
                   fromDate.sendKeys(new CharSequence[]{newFromDate});
                } catch (Exception error) {
                   throw new Exception(
-                     "Fehler beim Setzen des Umsatz-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                     "Fehler beim Setzen des Umsatz-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                         + ExceptionUtils.getStackTrace(error)
                   );
                }

@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.barclays;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.willuhn.logging.Logger;
 import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -68,7 +69,7 @@ public class WebAuth_Tg {
             submitLogin = (HtmlButton)pageLogin.getFirstByXPath("//button[@type='Submit']");
          } catch (Exception error) {
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -102,7 +103,7 @@ public class WebAuth_Tg {
 
          if (postLoginXML.contains("name=\"login[b_usr]\"") && postLoginXML.contains("name=\"login[b_pwd]\"")) {
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } else {
             return postLoginPage;
          }
@@ -171,7 +172,7 @@ public class WebAuth_Tg {
          if (logoutButton == null) {
             Logger.trace("[WebSync:Barclays] " + getLogMethod + "logoutPageXML: \n" + logoutPage.asXml());
             throw new Exception(
-               "Button 'Abmelden' in der linken Navigation nicht gefunden! Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.!"
+               "Button 'Abmelden' in der linken Navigation nicht gefunden! " + EntwicklerHinweis.TEXT
             );
          }
 
@@ -199,7 +200,7 @@ public class WebAuth_Tg {
          } else {
             Logger.trace("[WebSync:Barclays] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
       } catch (Exception error) {
          if (isSelfException) {

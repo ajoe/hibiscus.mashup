@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.barclays;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -183,7 +184,7 @@ public class WebPull_Kk {
 
                if (round > 15) {
                   isSelfException = true;
-                  throw new Exception("Die Umsatzseite konnte auch nach 15 Versuchen nicht aufgerufen werden. Informieren Sie bitte den Entwickler im Forum");
+                  throw new Exception("Die Umsatzseite konnte auch nach 15 Versuchen nicht aufgerufen werden. " + EntwicklerHinweis.TEXT);
                }
             } while (linkPresent);
 

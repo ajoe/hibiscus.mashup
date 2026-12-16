@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.barclays;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -107,7 +108,7 @@ public class WebAuth_Kk {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -218,7 +219,7 @@ public class WebAuth_Kk {
          try {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//input[@id='UserName-field' or @id='Password-field']"));
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } catch (TimeoutException | NoSuchElementException ignored) {
             return seleniumWebDriver;
          }
@@ -294,7 +295,7 @@ public class WebAuth_Kk {
          } catch (TimeoutException | NoSuchElementException notFounderr) {
             Logger.trace("[WebSync:Barclays] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPage);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          } catch (Exception error) {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }

@@ -13,6 +13,7 @@ package de.derrichter.hibiscus.mashup.crossover.websync.institute.suresse;
 
 import de.derrichter.finance.websync.institute.suresse.JsonAuth;
 import de.derrichter.finance.websync.institute.suresse.JsonPull;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
@@ -154,8 +155,8 @@ public class Collector extends KontoSyncHandler {
                   JsonAuth.closeSession(mashupWebClient, null);
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe." + error.getMessage());
-                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + error.getMessage());
+                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT);
                   logoutHasErrors = true;
                }
             }

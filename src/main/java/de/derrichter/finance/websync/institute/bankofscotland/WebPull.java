@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.bankofscotland;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -124,7 +125,7 @@ public class WebPull {
          } catch (TimeoutException | NoSuchElementException notFounderr) {
             isSelfException = true;
             Logger.trace("[WebSync:BankOfScotland] " + getLogMethod + "xPathExpression " + transLinkPath + " ergab kein Ergebnis");
-            throw new Exception("Button zur Umsatzanzeige nicht gefunden.  (Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)");
+            throw new Exception("Button zur Umsatzanzeige nicht gefunden.  (" + EntwicklerHinweis.TEXT + ")");
          }
 
          try {

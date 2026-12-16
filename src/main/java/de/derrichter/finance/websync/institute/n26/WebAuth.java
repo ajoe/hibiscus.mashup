@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.n26;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
@@ -93,7 +94,7 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -240,7 +241,7 @@ public class WebAuth {
                      + seleniumWebDriver.getPageSource()
                );
                isSelfException = true;
-               throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. Bitte informieren Sie im Forum den Entwickler");
+               throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. " + EntwicklerHinweis.TEXT);
             } catch (TimeoutException | NoSuchElementException noBankingApp) {
                isAppConfirm = true;
             }
@@ -260,7 +261,7 @@ public class WebAuth {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//button[contains(.,'Einloggen')]"));
             isSelfException = true;
             throw new Exception(
-               "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Bitte prüfen Sie dies zuerst manuell Online, ansonsten informieren Sie bitte den Entwickler im Forum"
+               "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Bitte prüfen Sie dies zuerst manuell Online. " + EntwicklerHinweis.TEXT
             );
          } catch (TimeoutException | NoSuchElementException ignored2) {
             return seleniumWebDriver;
@@ -314,7 +315,7 @@ public class WebAuth {
             isSelfException = true;
             Logger.trace("[WebSync:N26] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPage);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
       } catch (Exception error) {
          if (isSelfException) {

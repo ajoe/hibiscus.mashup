@@ -15,6 +15,7 @@ import de.derrichter.finance.websync.connector.BrowserOptions;
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.institute.barclays.WebAuth_Kk;
 import de.derrichter.finance.websync.institute.barclays.WebPull_Kk;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
@@ -176,8 +177,8 @@ public class Collector_Kk extends KontoSyncHandler {
                   WebAuth_Kk.logoutWithSelenium(seleniumWebDriver, null);
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe." + error.getMessage());
-                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + error.getMessage());
+                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT);
                   logoutHasErrors = true;
                }
             } else if (successfulLogin) {

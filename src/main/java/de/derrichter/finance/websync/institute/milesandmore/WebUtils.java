@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.milesandmore;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
@@ -321,7 +322,7 @@ public class WebUtils {
                }
 
                isSelfException = true;
-               throw new Exception("Die Loginseite wird wieder angezeigt. Informieren Sie bitte den Entwickler im Forum");
+               throw new Exception("Die Loginseite wird wieder angezeigt. " + EntwicklerHinweis.TEXT);
             } else {
                WebDialogs.error(
                   "Fehlermeldung der "

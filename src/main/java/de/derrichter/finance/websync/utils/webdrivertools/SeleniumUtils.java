@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.utils.webdrivertools;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -1516,7 +1517,7 @@ public class SeleniumUtils {
          Thread.sleep(500L);
       } catch (Exception error) {
          throw new Exception(
-            "Fehler beim Setzen der Formular-Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+            "Fehler beim Setzen der Formular-Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                + ExceptionUtils.getStackTrace(error)
          );
       }

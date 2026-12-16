@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.dkbvisa;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
@@ -98,7 +99,7 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -573,7 +574,7 @@ public class WebAuth {
                      );
                   }
 
-                  throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. Bitte informieren Sie im Forum den Entwickler");
+                  throw new Exception("Angebotenes Sicherheitsverfahren nicht erkannt oder bekannt. " + EntwicklerHinweis.TEXT);
                }
             }
          }
@@ -632,7 +633,7 @@ public class WebAuth {
          try {
             WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//*[@id='username' or @name='username']"));
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } catch (TimeoutException | NoSuchElementException ignored13) {
             return seleniumWebDriver;
          }
@@ -695,7 +696,7 @@ public class WebAuth {
          } catch (TimeoutException | NoSuchElementException notFounderr) {
             Logger.trace("[WebSync:DKB-Visa] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPage);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          } catch (Exception error) {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }

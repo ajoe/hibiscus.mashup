@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.americanexpress;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StatementWorker;
@@ -714,7 +715,7 @@ public class WebPull {
                throw new Exception(
                   "Suchfeld '"
                      + patternFieldPath
-                     + "'konnte nicht gefunden werden. Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.\n"
+                     + "'konnte nicht gefunden werden. " + EntwicklerHinweis.TEXT + "\n"
                      + ExceptionUtils.getStackTrace(noSearch)
                );
             }
@@ -904,7 +905,7 @@ public class WebPull {
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(
-                  "Fehler beim setzen der Abrufzeitraum-Werte oder des Anfordern-Button (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  "Fehler beim setzen der Abrufzeitraum-Werte oder des Anfordern-Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                      + ExceptionUtils.getStackTrace(error)
                      + "\nAuf dieser Seite befindliche Inputs zur Analyse:"
                      + SeleniumUtils.getFormatedListOfAllWebElements(seleniumWebDriver, "//input")

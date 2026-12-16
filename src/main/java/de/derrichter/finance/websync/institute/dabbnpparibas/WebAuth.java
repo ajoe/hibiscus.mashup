@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.dabbnpparibas;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.willuhn.logging.Logger;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.WebClient;
@@ -70,7 +71,7 @@ public class WebAuth {
             submitLogin = (HtmlAnchor)formLogin.getFirstByXPath("//a[@id='login_bt']");
          } catch (Exception error) {
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -117,7 +118,7 @@ public class WebAuth {
             && postLoginXML.contains("name=\"b3login\"")
             && postLoginXML.contains("id=\"b3loginform\"")) {
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } else {
             return postLoginPage;
          }
@@ -167,7 +168,7 @@ public class WebAuth {
             && !postLogoutPageXML.contains("Vielen Dank für Ihren Besuch")) {
             Logger.trace("[WebSync:DAB] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
 
          Logger.info("[WebSync:DAB] " + getLogMethod + "Logout bei der '" + "DAB BNP Paribas S.A." + "' war erfolgreich");

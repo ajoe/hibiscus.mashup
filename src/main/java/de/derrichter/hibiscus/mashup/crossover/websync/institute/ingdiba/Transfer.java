@@ -15,6 +15,7 @@ import de.derrichter.finance.websync.connector.BrowserOptions;
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.institute.ingdiba.WebAuth;
 import de.derrichter.finance.websync.institute.ingdiba.WebPush;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
@@ -208,8 +209,8 @@ public class Transfer extends KontoSyncHandler {
                   WebAuth.logoutWithSelenium(seleniumWebDriver, "");
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe. [" + error.getMessage() + "]");
-                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + " [" + error.getMessage() + "]");
+                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT);
                   logoutHasErrors = true;
                }
             } else if (successfulLogin) {

@@ -16,6 +16,7 @@ import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.institute.lbb.WebAuth;
 import de.derrichter.finance.websync.institute.lbb.WebPull;
 import de.derrichter.finance.websync.institute.lbb.WebUtils;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
@@ -202,11 +203,11 @@ public class Collector extends KontoSyncHandler {
                   WebAuth.logoutWithSelenium(seleniumWebDriver, thisBankArt);
                   monitor.log(WebUtils.getShortName(thisBankArt) + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe. [" + error.getMessage() + "]");
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + " [" + error.getMessage() + "]");
                   monitor.log(
                      "Warnung: "
                         + WebUtils.getShortName(thisBankArt)
-                        + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe."
+                        + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT
                   );
                   logoutHasErrors = true;
                }

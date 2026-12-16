@@ -19,13 +19,13 @@ import java.util.Map;
 public final class DiagnoseBericht {
    /**
     * Hinweis, den die Sync-Jobs an jede Fehlermeldung hängen (ersetzt im Fork den Verweis auf das alte
-    * Support-Forum und den Download auf derrichter.de). Meldungen der Institute nennen weiterhin „das Forum“.
+    * Support-Forum und den Download auf derrichter.de). Seit 1.0.14 verweisen auch die Meldungen der
+    * Institute über {@link de.derrichter.finance.websync.utils.EntwicklerHinweis} auf dieses Projekt.
     */
    public static final String HINWEIS_BEI_FEHLER =
       "\n\nTipp: Sollten Sie mit dieser Fehlermeldung nichts anfangen können, bitte helfen Sie uns:"
          + "\n- Installieren Sie die neueste Version von Hibiscus Mashup: https://github.com/ajoe/hibiscus.mashup/releases"
          + "\n- Schauen Sie unter https://github.com/ajoe/hibiscus.mashup/issues, ob der Fehler schon bekannt ist."
-         + " Hinweise auf „das Forum“ in Fehlermeldungen meinen jetzt diese Seite."
          + "\n- Sonst legen Sie dort ein Issue „Fehler beim Abruf“ an und fügen den Diagnose-Bericht ein"
          + " (Menü Mashup -> Diagnose-Bericht kopieren)."
          + "\nBitte keine Bildschirmfotos, Support-Pakete oder Protokolle mit Namen, IBAN oder Beträgen veröffentlichen."

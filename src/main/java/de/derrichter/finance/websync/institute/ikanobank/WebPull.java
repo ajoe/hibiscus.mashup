@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.ikanobank;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
@@ -96,7 +97,7 @@ public class WebPull {
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(
-                  "Fehler beim setzen der Abrufzeitraum-Werte (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  "Fehler beim setzen der Abrufzeitraum-Werte (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                      + ExceptionUtils.getStackTrace(error)
                );
             }

@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.utils.webdrivertools;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
@@ -272,7 +273,7 @@ public class HTMLUnitUtils {
             FileWriter fw = new FileWriter(ausgabedatei);
             BufferedWriter bw = new BufferedWriter(fw);
             bw.write(
-               "<html><h1>Beim Erstellen der aktuellen Ansicht ist ein Fehler aufgetreten. Sehen Sie im Log nach und informieren bitte den Entwickler im Forum. Danke</h1></html>"
+               "<html><h1>Beim Erstellen der aktuellen Ansicht ist ein Fehler aufgetreten. Sehen Sie im Log nach. " + EntwicklerHinweis.TEXT + "</h1></html>"
             );
             bw.close();
          } catch (Exception ioe) {
@@ -333,7 +334,7 @@ public class HTMLUnitUtils {
             FileWriter fw = new FileWriter(ausgabedatei);
             BufferedWriter bw = new BufferedWriter(fw);
             bw.write(
-               "<html><h1>Beim Erstellen der aktuellen Ansicht ist ein Fehler aufgetreten. Sehen Sie im Log nach und informieren bitte den Entwickler im Forum. Danke</h1></html>"
+               "<html><h1>Beim Erstellen der aktuellen Ansicht ist ein Fehler aufgetreten. Sehen Sie im Log nach. " + EntwicklerHinweis.TEXT + "</h1></html>"
             );
             bw.close();
          } catch (Exception ioe) {
@@ -393,7 +394,7 @@ public class HTMLUnitUtils {
             FileWriter fw = new FileWriter(ausgabedatei);
             BufferedWriter bw = new BufferedWriter(fw);
             bw.write(
-               "<html><h1>Beim Erstellen der aktuellen Ansicht ist ein Fehler aufgetreten. Sehen Sie im Log nach und informieren bitte den Entwickler im Forum. Danke</h1></html>"
+               "<html><h1>Beim Erstellen der aktuellen Ansicht ist ein Fehler aufgetreten. Sehen Sie im Log nach. " + EntwicklerHinweis.TEXT + "</h1></html>"
             );
             bw.close();
          } catch (Exception ioe) {

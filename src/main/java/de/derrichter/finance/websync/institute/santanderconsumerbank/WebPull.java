@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.santanderconsumerbank;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.FileSysUtils;
@@ -522,7 +523,7 @@ public class WebPull {
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(
-                  "Fehler beim setzen der Abrufzeitraum-Werte oder des Anfordern-Button (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  "Fehler beim setzen der Abrufzeitraum-Werte oder des Anfordern-Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                      + ExceptionUtils.getStackTrace(error)
                );
             }
@@ -1087,7 +1088,7 @@ public class WebPull {
 
                      if (contentDumpIdxEnd <= -1) {
                         isSelfException = true;
-                        throw new Exception("Dump-Ende konnte nicht gefunden werden! (" + contentDumpIdxEnd + "); Bitte dem Entwickler im Forum melden");
+                        throw new Exception("Dump-Ende konnte nicht gefunden werden! (" + contentDumpIdxEnd + "); " + EntwicklerHinweis.TEXT);
                      }
 
                      contentDumpIdxEnd = pdfContentDump.indexOf("ET", contentDumpIdxEnd);
@@ -1233,7 +1234,7 @@ public class WebPull {
                            String zinsBetragBlock = blocks[find].substring(zinsBetragIdxStart, zinsBetragIdxEnd);
                            if (StringCharUtils.isNullOrEmptyOrNothing(zinsBetragBlock)) {
                               isSelfException = true;
-                              throw new Exception("Dump-Snippet 'Zinsen' konnte nicht ausgelesen werden! (NULL); Bitte dem Entwickler im Forum melden");
+                              throw new Exception("Dump-Snippet 'Zinsen' konnte nicht ausgelesen werden! (NULL); " + EntwicklerHinweis.TEXT);
                            }
 
                            zinsBetragBlock = StringCharUtils.shrinkString(zinsBetragBlock);
@@ -1272,7 +1273,7 @@ public class WebPull {
                         if (StringCharUtils.isNullOrEmptyOrNothing(valutaBlock)) {
                            isSelfException = true;
                            throw new Exception(
-                              "Dump-Snippet 'Buchungsdatum(Valuta)' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden"
+                              "Dump-Snippet 'Buchungsdatum(Valuta)' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
                            );
                         }
 
@@ -1311,7 +1312,7 @@ public class WebPull {
                         if (StringCharUtils.isNullOrEmptyOrNothing(purp1Text)) {
                            isSelfException = true;
                            throw new Exception(
-                              "Dump-Snippet 'Einreicher/Unternehmen/Verwendungszweck1' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden"
+                              "Dump-Snippet 'Einreicher/Unternehmen/Verwendungszweck1' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
                            );
                         }
 
@@ -1339,7 +1340,7 @@ public class WebPull {
                            if (StringCharUtils.isNullOrEmptyOrNothing(purp2Text)) {
                               isSelfException = true;
                               throw new Exception(
-                                 "Dump-Snippet 'Ort/Verwendungszweck2' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden"
+                                 "Dump-Snippet 'Ort/Verwendungszweck2' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
                               );
                            }
 
@@ -1359,7 +1360,7 @@ public class WebPull {
                               if (rowCount != 8) {
                                  isSelfException = true;
                                  throw new Exception(
-                                    "Aktueller Dump-Block scheint Auslandsumsatz zu sein hat aber falsche Anzahl Datenzeilen. Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.."
+                                    "Aktueller Dump-Block scheint Auslandsumsatz zu sein hat aber falsche Anzahl Datenzeilen. " + EntwicklerHinweis.TEXT
                                  );
                               }
 
@@ -1380,7 +1381,7 @@ public class WebPull {
 
                            if (StringCharUtils.isNullOrEmptyOrNothing(betragAusText)) {
                               isSelfException = true;
-                              throw new Exception("Dump-Snippet 'Ausl. Betrag' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden");
+                              throw new Exception("Dump-Snippet 'Ausl. Betrag' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT);
                            }
 
                            betragAusText = StringCharUtils.shrinkString(betragAusText);
@@ -1389,7 +1390,7 @@ public class WebPull {
                            );
                            if (StringCharUtils.isNullOrEmptyOrNothing(kursAusText)) {
                               isSelfException = true;
-                              throw new Exception("Dump-Snippet 'Kurs' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden");
+                              throw new Exception("Dump-Snippet 'Kurs' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT);
                            }
 
                            kursAusText = StringCharUtils.shrinkString(kursAusText);
@@ -1403,7 +1404,7 @@ public class WebPull {
                         if (StringCharUtils.isNullOrEmptyOrNothing(dateBlock)) {
                            isSelfException = true;
                            throw new Exception(
-                              "Dump-Snippet 'Buchungsdatum(Valuta)' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden"
+                              "Dump-Snippet 'Buchungsdatum(Valuta)' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
                            );
                         }
 
@@ -1433,7 +1434,7 @@ public class WebPull {
                         String betragBlock = blocks[find].substring(nextStep, betragblockIdxEnd);
                         if (StringCharUtils.isNullOrEmptyOrNothing(betragBlock)) {
                            isSelfException = true;
-                           throw new Exception("Dump-Snippet 'Einreicher' konnte nicht gefunden werden! (NULL); Bitte dem Entwickler im Forum melden");
+                           throw new Exception("Dump-Snippet 'Einreicher' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT);
                         }
 
                         betragBlock = StringCharUtils.shrinkString(betragBlock);

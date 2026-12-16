@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.paypal;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
@@ -313,7 +314,7 @@ public class ApiPull {
                         + l
                         + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                         + transactionID.get(l)
-                        + "); Bitte dem Entwickler im Forum melden"
+                        + "); " + EntwicklerHinweis.TEXT
                   );
                }
 
@@ -361,7 +362,7 @@ public class ApiPull {
                         + l
                         + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                         + transactionID.get(l)
-                        + "); Bitte dem Entwickler im Forum melden"
+                        + "); " + EntwicklerHinweis.TEXT
                   );
                }
 
@@ -400,7 +401,7 @@ public class ApiPull {
                            + l
                            + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                            + transactionID.get(l)
-                           + "); Bitte dem Entwickler im Forum melden"
+                           + "); " + EntwicklerHinweis.TEXT
                      );
                   }
 
@@ -421,7 +422,7 @@ public class ApiPull {
                            + l
                            + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                            + transactionID.get(l)
-                           + "); Bitte dem Entwickler im Forum melden"
+                           + "); " + EntwicklerHinweis.TEXT
                      );
                   }
 
@@ -442,7 +443,7 @@ public class ApiPull {
                               + l
                               + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                               + transactionID.get(l)
-                              + "); Bitte dem Entwickler im Forum melden"
+                              + "); " + EntwicklerHinweis.TEXT
                         );
                      }
 
@@ -457,7 +458,7 @@ public class ApiPull {
                               + l
                               + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                               + transactionID.get(l)
-                              + "); Bitte dem Entwickler im Forum melden"
+                              + "); " + EntwicklerHinweis.TEXT
                         );
                      }
 
@@ -472,7 +473,7 @@ public class ApiPull {
                               + l
                               + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                               + transactionID.get(l)
-                              + "); Bitte dem Entwickler im Forum melden"
+                              + "); " + EntwicklerHinweis.TEXT
                         );
                      }
 
@@ -487,7 +488,7 @@ public class ApiPull {
                               + l
                               + "=' in der Ergebnisliste nicht gefunden (idx -1 @ "
                               + transactionID.get(l)
-                              + "); Bitte dem Entwickler im Forum melden"
+                              + "); " + EntwicklerHinweis.TEXT
                         );
                      }
 

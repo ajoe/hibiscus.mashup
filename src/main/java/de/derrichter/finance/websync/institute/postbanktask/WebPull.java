@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.postbanktask;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -882,7 +883,7 @@ public class WebPull {
             }
 
             if (!foundAmount) {
-               throw new Exception("Guthaben von der Postbank AG nicht gefunden! (Bitte dem Entwickler im Forum melden)");
+               throw new Exception("Guthaben von der Postbank AG nicht gefunden! (" + EntwicklerHinweis.TEXT + ")");
             }
 
             if (unterkonto.equals("Tagesgeld") || unterkonto.equals("Spar") || unterkonto.equals("Anlage")) {

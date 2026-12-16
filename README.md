@@ -587,6 +587,29 @@ Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+**Einheitlicher Hinweis in den Institute-Meldungen (1.0.14)** – neue Klasse `finance/websync/utils/EntwicklerHinweis`,
+sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
+* Die Meldungen der Institute baten in fünf Wortvarianten darum, „den Entwickler im Forum zu informieren“ –
+  214 Stellen in 82 Dateien, verteilt über `finance/websync/institute/` und
+  `hibiscus/mashup/crossover/websync/`. Das Support-Forum des Originals ist eingestellt, gemeldet wird in den
+  Issues dieses Projekts. Alle diese Stellen nennen jetzt einheitlich den Text der neuen Konstanten
+  `EntwicklerHinweis.TEXT`: „Bitte informieren Sie die Entwickler im Github-Projekt 'hibiscus.mashup'. Danke für
+  Ihre Mithilfe.“ – der Satz steht damit genau einmal im Projekt.
+* Übertragbar auf anderen Quelltext: am schnellsten finden sich die Stellen über die früheren Formulierungen
+  („den Entwickler im Forum“, „dem Entwickler im Forum melden“, „informieren Sie im Forum den Entwickler“); dort
+  den Satz durch `EntwicklerHinweis.TEXT` ersetzen (Import `de.derrichter.finance.websync.utils.EntwicklerHinweis`)
+  und die neue Klasse mit übernehmen. Der bisherige Nachsatz „Danke für Ihre Mithilfe.“ entfällt, weil er jetzt
+  im neuen Satz steckt.
+* Zusammengehörige Stellen, die bei einer Übertragung **gleichlautend** bleiben müssen: In
+  `hibiscus/mashup/crossover/websync/institute/americanexpress/Collector` wird eine Anmelde-Meldung mit
+  `error.getMessage().replace(…)` umgeschrieben – Suchtext und Ersatztext enthalten beide
+  `EntwicklerHinweis.TEXT`. Nur eine der beiden Seiten zu ändern, lässt den `replace` ins Leere laufen.
+* Bewusst **nicht** geändert: Hinweise, die nur allgemein „ansonsten im Forum melden“ sagen (neun Stellen, u. a.
+  `americanexpress/WebPull`, `dkbvisa/WebPull`), der Hinweis zum Support-Paket in `hibiscus/mashup/utils/SysUtils`
+  („niemals öffentlich im Forum, sondern immer nur persönlich an den Entwickler“) und die internen Log-Zeilen
+  („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
+  weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
+
 ## Fehler melden
 
 Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage
@@ -705,9 +728,6 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33). Der „Über“-Dialog verlinkt
   ebenfalls die GitHub-Seite des Forks und nennt, bis zu welcher Version Sebastian Richter die
   Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
-* Rund 220 Fehlermeldungen der Institute enthalten noch „Bitte den Entwickler im Forum informieren“; sie
-  bleiben unverändert (kein Massenumbau). Der Tipp darunter erklärt seit 1.0.12, dass damit die Issues auf
-  GitHub gemeint sind.
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
 * Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat

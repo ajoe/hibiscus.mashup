@@ -17,6 +17,7 @@ import de.derrichter.finance.websync.institute.bwbank.InstitutOptions_PAYBACKVis
 import de.derrichter.finance.websync.institute.bwbank.WebAuth;
 import de.derrichter.finance.websync.institute.bwbank.WebPull;
 import de.derrichter.finance.websync.institute.bwbank.WebUtils;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
@@ -194,11 +195,11 @@ public class Collector extends KontoSyncHandler {
                   WebAuth.logoutWithSelenium(seleniumWebDriver, thisKontonummer);
                   monitor.log(WebUtils.getShortName(thisKontonummer) + "-Logout war erfolgreich");
                } catch (Exception error) {
-                  Logger.error("Logout fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe." + error.getMessage());
+                  Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + error.getMessage());
                   monitor.log(
                      "Warnung: "
                         + WebUtils.getShortName(thisKontonummer)
-                        + "-Logout war fehlerhaft; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe."
+                        + "-Logout war fehlerhaft; " + EntwicklerHinweis.TEXT
                   );
                   logoutHasErrors = true;
                }

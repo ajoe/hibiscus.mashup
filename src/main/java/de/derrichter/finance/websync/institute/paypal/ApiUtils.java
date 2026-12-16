@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.paypal;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
@@ -244,7 +245,7 @@ public class ApiUtils {
          } else if (code.equals("81002")) {
             translated = "Die aufgerufene Methode ist nicht bekannt.\n\n(Diese Fehlermeldung erscheint auch wenn das WebLogin-Passwort statt richtigerweise das API-Passwort verwendet wurde!)";
          } else {
-            translated = " - keine Übersetzung vorhanden -\n(bitte den ganzen Fehler dem Entwickler im Forum melden)";
+            translated = " - keine Übersetzung vorhanden -\n" + EntwicklerHinweis.TEXT;
          }
 
          return translated;

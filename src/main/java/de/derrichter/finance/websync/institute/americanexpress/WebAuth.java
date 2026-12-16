@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.americanexpress;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
@@ -94,7 +95,7 @@ public class WebAuth {
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(
-                  "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                      + ExceptionUtils.getStackTrace(error)
                );
             }
@@ -165,7 +166,7 @@ public class WebAuth {
                   if (round != 1) {
                      isSelfException = true;
                      throw new Exception(
-                        "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Bitte prüfen Sie dies manuell Online oder aktivieren Sie den Camouflage-Modus. Ansonsten bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe."
+                        "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Bitte prüfen Sie dies manuell Online oder aktivieren Sie den Camouflage-Modus. Ansonsten: " + EntwicklerHinweis.TEXT
                      );
                   }
 
@@ -176,7 +177,7 @@ public class WebAuth {
                } catch (TimeoutException | NoSuchElementException notFounderr) {
                   isSelfException = true;
                   throw new Exception(
-                     "Der Login hat wohl nicht funktioniert wird aber auch nicht mehr gefunden?!. Bitte prüfen Sie dies manuell Online. Ansonsten bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe."
+                     "Der Login hat wohl nicht funktioniert wird aber auch nicht mehr gefunden?!. Bitte prüfen Sie dies manuell Online. Ansonsten: " + EntwicklerHinweis.TEXT
                   );
                }
             }
@@ -242,7 +243,7 @@ public class WebAuth {
             );
          } catch (TimeoutException | NoSuchElementException notFounderr) {
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          } catch (Exception error) {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }

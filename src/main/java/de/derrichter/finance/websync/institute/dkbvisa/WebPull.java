@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.institute.dkbvisa;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.FileSysUtils;
@@ -390,7 +391,7 @@ public class WebPull {
 
          if (!foundAmount) {
             isSelfException = true;
-            throw new Exception("Guthaben von der Deutsche Kreditbank AG (VISA) nicht gefunden! (Bitte dem Entwickler im Forum melden)");
+            throw new Exception("Guthaben von der Deutsche Kreditbank AG (VISA) nicht gefunden! (" + EntwicklerHinweis.TEXT + ")");
          }
 
          availableAmount = amount + cardLimitAmount;

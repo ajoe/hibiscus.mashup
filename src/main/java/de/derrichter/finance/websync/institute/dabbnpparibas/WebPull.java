@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.dabbnpparibas;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.StringCharUtils;
@@ -93,7 +94,7 @@ public class WebPull {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim setzen der Kontoauswahl in der Umsatzübersicht (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim setzen der Kontoauswahl in der Umsatzübersicht (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -138,7 +139,7 @@ public class WebPull {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim setzen der Abrufzeitraum-Werte oder des Suchen-Button (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim setzen der Abrufzeitraum-Werte oder des Suchen-Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }

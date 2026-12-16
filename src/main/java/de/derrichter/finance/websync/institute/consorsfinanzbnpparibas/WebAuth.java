@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.consorsfinanzbnpparibas;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.willuhn.logging.Logger;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.WebClient;
@@ -74,7 +75,7 @@ public class WebAuth {
             submitLogin = (DomElement)pageLogin.getFirstByXPath("//button[contains(.,'Anmelden')]");
          } catch (Exception error) {
             throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -110,7 +111,7 @@ public class WebAuth {
 
          if (postLoginXML.contains("loginForm:handle") && postLoginXML.contains("loginForm:password")) {
             isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } else {
             return postLoginPage;
          }
@@ -160,7 +161,7 @@ public class WebAuth {
             && !postLogoutPageXML.contains("Herzlich willkommen!")) {
             Logger.trace("[WebSync:ConsorsFinanz] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
 
          Logger.info("[WebSync:ConsorsFinanz] " + getLogMethod + "Logout bei der '" + "Consors Finanz BNP Paribas S.A." + "' war erfolgreich");

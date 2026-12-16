@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.bankofscotland;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -74,7 +75,7 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Login-Feld inputUser (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Login-Feld inputUser (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -129,7 +130,7 @@ public class WebAuth {
                } catch (Exception error) {
                   isSelfException = true;
                   throw new Exception(
-                     "Fehler beim Setzen des Login-Feld inputPasswort (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                     "Fehler beim Setzen des Login-Feld inputPasswort (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                         + ExceptionUtils.getStackTrace(error)
                   );
                }
@@ -175,7 +176,7 @@ public class WebAuth {
                      WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//form[@action='/eBankingClient/pages/login/login.jsf']"));
                      isSelfException = true;
                      throw new Exception(
-                        "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum"
+                        "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT
                      );
                   } catch (TimeoutException | NoSuchElementException ignored4) {
                      return seleniumWebDriver;
@@ -226,7 +227,7 @@ public class WebAuth {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim Setzen des Inputs der Sicherheitsfrage (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Inputs der Sicherheitsfrage (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -240,7 +241,7 @@ public class WebAuth {
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(
-                  "Fehler beim Lesen der Sicherheitsfrage (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+                  "Fehler beim Lesen der Sicherheitsfrage (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                      + ExceptionUtils.getStackTrace(error)
                );
             }
@@ -274,7 +275,7 @@ public class WebAuth {
             Thread.sleep(1000L);
          } catch (Exception error) {
             throw new Exception(
-               "Fehler beim setzen der Sicherheitsfrage im Feld (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim setzen der Sicherheitsfrage im Feld (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -286,7 +287,7 @@ public class WebAuth {
             Logger.debug("[WebSync:BankOfScotland] " + getLogMethod + "submitSecAnswer: " + submitSecAnswer);
          } catch (Exception error) {
             throw new Exception(
-               "Fehler beim Setzen des Formulars für Sicherheitsabfrage oder des Button (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim Setzen des Formulars für Sicherheitsabfrage oder des Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
@@ -341,7 +342,7 @@ public class WebAuth {
          }
 
          isSelfException = true;
-         throw new Exception("Die Security-Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. Informieren Sie bitte den Entwickler im Forum");
+         throw new Exception("Die Security-Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
       } catch (Exception error) {
          if (isSelfException) {
             throw new Exception(error.getMessage());
@@ -417,7 +418,7 @@ public class WebAuth {
          if (!postLogoutPageXML.contains("Erfolgreich abgemeldet") && !postLogoutPageXML.contains("abgemeldet</h1>")) {
             Logger.trace("[WebSync:BankOfScotland] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
             isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.");
+            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
          }
 
          Logger.info("[WebSync:BankOfScotland] " + getLogMethod + "Logout bei der '" + "Bank of Scotland" + "' war erfolgreich");

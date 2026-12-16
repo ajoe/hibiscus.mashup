@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.suresse;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
@@ -185,7 +186,7 @@ public class JsonUtils {
          } else if (code.equals("81002")) {
             translated = "Die aufgerufene Methode ist nicht bekannt.\n\n(Diese Fehlermeldung erscheint auch wenn das WebLogin-Passwort statt richtigerweise das Json-Passwort verwendet wurde!)";
          } else {
-            translated = " - keine Übersetzung vorhanden -\n(bitte den ganzen Fehler dem Entwickler im Forum melden)";
+            translated = " - keine Übersetzung vorhanden -\n" + EntwicklerHinweis.TEXT;
          }
 
          return translated;

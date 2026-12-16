@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.barclays;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
@@ -49,7 +50,7 @@ public class WebPull_Tg {
          try {
             if (!postLoginPage.asXml().contains("_toktok_=")) {
                throw new Exception(
-                  "Die aktuelle Seite enthält keinen Token der aktuellen Sitzung. Bitte nochmals versuchen oder den Entwickler im Forum informieren"
+                  "Die aktuelle Seite enthält keinen Token der aktuellen Sitzung. Bitte nochmals versuchen. " + EntwicklerHinweis.TEXT
                );
             }
 
@@ -119,7 +120,7 @@ public class WebPull_Tg {
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(
-               "Fehler beim setzen der Abrufzeitraum-Werte oder des Suchen-Button (siehe Log - Bitte den Entwickler im Forum informieren. Danke für Ihre Mithilfe.)\nLog-Eintrag: "
+               "Fehler beim setzen der Abrufzeitraum-Werte oder des Suchen-Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
                   + ExceptionUtils.getStackTrace(error)
             );
          }
