@@ -396,8 +396,13 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   `givenSaldo == storedTransSaldo` (Zurücksetzen von „Buchungen erwartet“, war immer falsch). Vergleiche zwischen
   `double` und `Double` waren schon richtig. Außerdem ein Hinweis-Kommentar: `givenSaldoGet` ist immer `true`, alle
   Zweige mit `!givenSaldoGet` laufen nie (Code unverändert).
-* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. BLZ-Erkennung bei Santander, Endlosschleife beim
-  Postbank-Weiter-Knopf): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
+* Santander Consumer Bank (`santanderconsumerbank/Collector.isSupported` und `.run`, `Transfer.isSupported`,
+  `HibiscusMashup.shutDown`): `konto.getBLZ().equals(InstitutOptions.BLZ)` verglich einen String mit einer Liste
+  und war immer falsch; jetzt `InstitutOptions.BLZ.contains(konto.getBLZ())` wie bei der Postbank. Konten wurden
+  bisher nur über die BIC `SCFBDE33XXX` erkannt (die beide BLZ haben); neu erkannt werden Konten ohne oder mit
+  abweichender BIC.
+* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Endlosschleife beim Postbank-Weiter-Knopf, unmöglicher
+  Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
 ## Stand der Institute
@@ -417,7 +422,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7) |
-| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp |
+| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
 | Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Openbank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
