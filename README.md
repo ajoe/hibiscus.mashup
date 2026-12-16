@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.12) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.13) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.12.zip` unter
+**Download:** `hibiscus.mashup-1.0.13.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -125,7 +125,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.12.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.13.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -663,6 +663,12 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   Fehler; Menüpunkt *Mashup → Diagnose-Bericht kopieren* ohne Fehler, Umsatzabruf PayPal fehlerfrei, keine
   Warnungen des Plugins im Protokoll. Nicht geprüft: der neue Hinweis bei Abruffehlern (erscheint nur bei einem
   Fehler), die Browser-Institute und die easybank-Anpassung.
+* **Nicht in Jameica geprüft (16.12.2026):** 1.0.13 – Build mit allen Prüfwerkzeugen (259 Unit-Tests,
+  Bibliotheksprüfung, SpotBugs, PMD, CPD, ArchUnit) und beide Läufe auf GitHub Actions sind grün, das ZIP wurde
+  aber nicht eingespielt und kein Bankabruf gestartet. Damit sind die neuen Menüpunkte *Fehler melden* und
+  *Support (Forum)*, die Meldung überflüssiger Add-ons beim Start, die Selenium-Herkunft im Diagnose-Bericht,
+  `docs/FAQ.md` im ZIP und der Windows-7-Hinweis (Issue #20) ungetestet; easybank (Issue #19) bleibt ohne eigenen
+  Zugang ohnehin ungeprüft. Zuletzt in Jameica geprüft: 1.0.12 mit PayPal.
 * **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
   „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
   **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
