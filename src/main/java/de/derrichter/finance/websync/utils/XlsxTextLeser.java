@@ -63,18 +63,8 @@ public class XlsxTextLeser {
    /** Eingebaute Zellformate; der Listenindex ist die Formatnummer aus der Datei (0 = "General"). */
    private static final List<String> EINGEBAUTE_FORMATE = HSSFDataFormat.getBuiltinFormats();
 
-   private static final XMLInputFactory FABRIK = neueFabrik();
-
    private XlsxTextLeser() {
       /* nur statische Methoden */
-   }
-
-   private static XMLInputFactory neueFabrik() {
-      XMLInputFactory fabrik = XMLInputFactory.newFactory();
-      // Die Auswertungen kommen von fremden Rechnern: keine DTD und keine äußeren Dateien.
-      fabrik.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
-      fabrik.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
-      return fabrik;
    }
 
    /**
@@ -471,7 +461,7 @@ public class XlsxTextLeser {
       try {
          nummer = (int) Double.parseDouble(wert.trim());
       } catch (NumberFormatException e) {
-         throw new IllegalStateException("In der Auswertung steht anstelle einer Textnummer: " + wert);
+         throw new IllegalStateException("In der Auswertung steht anstelle einer Textnummer: " + wert, e);
       }
 
       if (nummer < 0 || nummer >= wortliste.size()) {
@@ -488,7 +478,7 @@ public class XlsxTextLeser {
          zahl = Double.parseDouble(wert.trim());
       } catch (NumberFormatException e) {
          // Apache POI wirft an dieser Stelle ebenfalls – die Auswertung ist nicht lesbar.
-         throw new IllegalStateException("In der Auswertung steht keine Zahl: " + wert);
+         throw new IllegalStateException("In der Auswertung steht keine Zahl: " + wert, e);
       }
 
       int nummer = formate.nummer(stil);
@@ -535,14 +525,19 @@ public class XlsxTextLeser {
    }
 
    private static XMLStreamReader oeffne(ZipFile zip, ZipEntry eintrag) throws IOException, XMLStreamException {
+      // Die Auswertungen kommen von fremden Rechnern: keine DTD und keine äußeren Dateien. Die Fabrik wird hier
+      // angelegt (nicht in einem Feld), damit die XXE-Prüfung von FindSecBugs die Einstellungen sieht.
+      XMLInputFactory fabrik = XMLInputFactory.newFactory();
+      fabrik.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+      fabrik.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
       InputStream in = zip.getInputStream(eintrag);
       try {
-         return FABRIK.createXMLStreamReader(in);
+         return fabrik.createXMLStreamReader(in);
       } catch (XMLStreamException e) {
          try {
             in.close();
          } catch (IOException abschliessen) {
-            /* egal */
+            e.addSuppressed(abschliessen);
          }
          throw e;
       }
