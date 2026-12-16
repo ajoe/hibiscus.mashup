@@ -15,6 +15,7 @@ import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
+import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.ExcelTextUtils; // Fork 1.0.9: Excel-Lesen in ExcelTextUtils zentralisiert
 import de.derrichter.finance.websync.utils.FileSysUtils;
@@ -137,7 +138,15 @@ public class SeleniumUtils {
       takeRuntimeCodeToFile(seleniumWebDriver, sourceCodeFilePath);
       takeErrorScreenshotInTemp(seleniumWebDriver, fileName);
       FileUtils.copyFileToDirectory(new File(screenshotFilePath), new File(SysUtils.SUPPORT_TEMP_PATH));
-      FileUtils.copyFileToDirectory(new File(System.getProperty("chromedriver.logfile.path")), new File(SysUtils.SUPPORT_TEMP_PATH));
+      // Fork 1.0.14: Die System-Property "chromedriver.logfile.path" wurde im
+      // gesamten Projekt nie gesetzt; new File(null) warf daher einen
+      // NullPointerException (Meldung "null") und der Chromedriver-Log fehlte im
+      // Support-Paket. Nun die Datei, die BrowserFactory tatsächlich anlegt
+      // (WorkDir/chromedriver.log); wird kopiert nur, wenn sie existiert.
+      File chromedriverLogFile = new File(Application.getConfig().getWorkDir(), "chromedriver.log");
+      if (chromedriverLogFile.exists()) {
+         FileUtils.copyFileToDirectory(chromedriverLogFile, new File(SysUtils.SUPPORT_TEMP_PATH));
+      }
       FileSysUtils.forceDeleteTarget(new File(screenshotFilePath));
    }
 
