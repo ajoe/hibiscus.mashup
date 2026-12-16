@@ -386,8 +386,12 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * `manager/WebPassportUtils.string2BigDecimal`: Ergebnis von `setScale(2, HALF_EVEN)` wird übernommen; ungenutzt.
 * Log-Zeilen in `HtmlUnitWebClientInit` (Proxy), `SeleniumUtils` (Shadow-DOM-Pfad) und `StringCharUtils.createMD5Hash`
   geben Arrays mit `Arrays.toString` aus statt ihrer Speicheradresse.
+* `paypal/ApiPull.getTransData` (`&INVNUM=`): `rechnungsnummer = shrinkString(…).replace(…)` – das Ergebnis der
+  Bereinigung wurde verworfen. Ein `;` in der Rechnungsnummer verschob die Spalten der internen CSV (im Kommentar
+  stand dann ein anderes Feld statt der PayPal-Notiz). Die Rechnungsnummer selbst wird nicht übernommen;
+  Verwendungszweck und Hibiscus-Prüfsumme bleiben gleich.
 * Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Saldo-Vergleich mit `==` in `DataWorker`, BLZ-Erkennung
-  bei Santander, Rechnungsnummer bei PayPal): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
+  bei Santander, Endlosschleife beim Postbank-Weiter-Knopf): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
 ## Stand der Institute

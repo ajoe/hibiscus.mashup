@@ -195,7 +195,6 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 
 | Stelle | Fehler | Warum nicht behoben | Test / Markierung |
 |---|---|---|---|
-| `paypal/ApiPull.getTransData` (Rechnungsnummer, `&INVNUM=`) | Ergebnis von `shrinkString(…).replace(…)` wird verworfen; Anführungszeichen und `;` bleiben in der Rechnungsnummer | sonst ändern sich Verwendungszweck und Hibiscus-Prüfsumme vorhandener Umsätze (doppelte Umsätze) | `@SuppressWarnings("ReturnValueIgnored")` |
 | `crossover/interact/DataWorker.syncDataAndAccount` | `Double`-Salden mit `==`/`!=` verglichen (Objekt- statt Wertvergleich); Bedingungen fallen dadurch fast immer gleich aus | ändert die Saldo-Logik aller Institute | `@SuppressWarnings("BoxedPrimitiveEquality")` |
 | `santanderconsumerbank/Collector.isSupported`, `.run`, `Transfer.isSupported`, `HibiscusMashup.shutDown` | `konto.getBLZ().equals(InstitutOptions.BLZ)` vergleicht einen String mit einer Liste → immer `false`; Konten werden nur über die BIC erkannt | Korrektur (`BLZ.contains(…)`) würde zusätzlich Konten mit BLZ 50033300 übernehmen | SpotBugs-Baseline (`EC_UNRELATED_TYPES`) |
 | `passports/pintanweb/server/PassportImpl.getHandle` | Cast von `PassportHandleImpl` auf Hibiscus' `PassportHandle` ist unmöglich → `ClassCastException`, falls Hibiscus die Methode aufruft | richtige Umsetzung unklar; offenbar nie aufgerufen | SpotBugs-Baseline (`BC_IMPOSSIBLE_CAST`) |
@@ -205,4 +204,4 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 
 Behoben in 1.0.10 (früher hier aufgeführt): `paypal/ApiUtils.getErrorString` (ungültiger regulärer
 Ausdruck), `SysUtils.parse` (28 statt 27 Zeichen), `FileSysUtils.getTheNewestFiles` (letzter Platz
-`null`) – siehe ChangeLog.
+`null`), `paypal/ApiPull.getTransData` (Rechnungsnummer wurde nicht bereinigt) – siehe ChangeLog.
