@@ -330,16 +330,20 @@
       <artifactId>commons-text</artifactId>
       <version>1.15.0</version>
     </dependency>
+    <!-- Fork 1.0.9: commons-codec (1.23.0) kommt nur transitiv über HtmlUnit; der Code importiert
+         org.apache.commons.codec nicht direkt. Die mitgelieferte Kopie bleibt, damit die
+         Bibliotheksprüfung die Klasse aus dem Plugin auflöst (nicht aus der Basis). -->
     <dependency>
       <groupId>commons-codec</groupId>
       <artifactId>commons-codec</artifactId>
       <version>1.23.0</version>
     </dependency>
-    <dependency>
-      <groupId>org.apache.httpcomponents</groupId>
-      <artifactId>httpclient</artifactId>
-      <version>4.5.14</version>
-    </dependency>
+    <!-- Fork 1.0.9: org.apache.httpcomponents:httpclient wurde als fester Pin entfernt. Der Code
+         importiert org.apache.http nicht direkt (HtmlUnitWebClientInit nennt nur einen Logger-Namen).
+         HtmlUnit 5.9.0 bringt httpclient über httpmime transitiv mit – und zwar dieselbe Version
+         4.5.14, die der Pin festlegte. Der Pin war also rein defensiv; ohne ihn bleibt das
+         auflösbare Ergebnis unverändert (ohne lokalen Build nicht verifiziert, mit dem Maven-
+         Wrapper zu prüfen). -->
     <!-- commons-io und commons-compress auf die Versionen angehoben, die POI 5.3 voraussetzt -->
     <dependency>
       <groupId>commons-io</groupId>

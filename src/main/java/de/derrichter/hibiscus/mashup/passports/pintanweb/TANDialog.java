@@ -9,6 +9,8 @@
  * kommerziell, Urheberschaft siehe oben (Freigabe des Autors vom 04.12.2026, ergänzend zu CC BY-NC-ND 4.0).
  * Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
  */
+// Fork 1.0.9: Unbenutzte Klasse – wird im Fork nirgends aufgerufen. Der PIN/TAN-Dialog läuft über
+// die Jameica-Dialoge; die Klasse ist vermutlich überflüssig und kann entfernt werden.
 package de.derrichter.hibiscus.mashup.passports.pintanweb;
 
 import de.derrichter.hibiscus.mashup.manager.WebPassportUtils;
