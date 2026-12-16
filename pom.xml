@@ -936,6 +936,8 @@
               <compilerArgs combine.children="append">
                 <arg>-XDcompilePolicy=simple</arg>
                 <arg>--should-stop=ifError=FLOW</arg>
+                <!-- verlangt Error Prone unter JDK 21 (sonst Abbruch beim Kompilieren); unter JDK 25 nicht nötig, aber unschädlich -->
+                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
                 <!-- DoubleBraceInitialization: Muster des Originals in allen InstitutOptions-Klassen
                      (statische Listen/Maps); kein Speicherleck, Umbau wäre reine Kosmetik -->
                 <arg>-Xplugin:ErrorProne ${errorprone.warnungsschalter} -Xep:DoubleBraceInitialization:OFF</arg>
