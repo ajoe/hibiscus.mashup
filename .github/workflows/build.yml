@@ -13,6 +13,9 @@
 # Das fertige ZIP (aus dem Lauf „aktuell“) steht danach als Artefakt am Workflow-Lauf (kein Release).
 # Fork 1.0.10: gebaut wird mit dem Maven Wrapper (./mvnw, Maven 3.10.3); die Berichte der
 # Qualitätswerkzeuge (SpotBugs, PMD, CPD, JaCoCo) hängen ebenfalls am Lauf (qualitaet/README.md).
+# Fork 1.0.11: eigener Cache für Maven (statt setup-java "cache: maven"), damit nicht jeder Lauf nach einer
+# Änderung am pom.xml alles neu von Maven Central lädt – dort brachen Läufe mit HTTP 429 bzw. beim Laden
+# von Maven selbst ab.
 name: Build
 
 on:
@@ -47,7 +50,25 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: maven
+
+      # Maven selbst (vom Wrapper geladen): ändert sich nur mit maven-wrapper.properties
+      - name: Cache für Maven (Wrapper)
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      # Abhängigkeiten und Maven-Plugins: bei geändertem pom.xml wird der letzte Stand derselben Basis
+      # (bzw. irgendeiner Basis) geladen und nur das Neue nachgeholt. Je Basis ein eigener Schlüssel, weil
+      # Error Prone nur im Lauf mit Java 21 gebraucht wird.
+      - name: Cache für Maven (Abhängigkeiten)
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-repo-${{ runner.os }}-${{ matrix.basis }}-${{ hashFiles('pom.xml') }}
+          restore-keys: |
+            maven-repo-${{ runner.os }}-${{ matrix.basis }}-
+            maven-repo-${{ runner.os }}-
 
       - name: Jameica und Hibiscus laden (${{ matrix.basis }}, von willuhn.de, mit SHA-256-Prüfung)
         shell: bash

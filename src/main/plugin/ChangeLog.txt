@@ -1,6 +1,9 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.11 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
+  - Für Entwickler: GitHub Actions hält Maven und die Abhängigkeiten in einem eigenen Cache mit Rückgriff auf den letzten Stand (actions/cache statt setup-java "cache: maven"). Bisher lud jeder Lauf nach einer Änderung am pom.xml alles neu von Maven Central, und der erste Lauf auf main lud auch Maven selbst; dabei brachen Läufe mit HTTP 429 bzw. beim Herunterladen ab
+
 1.0.10 (Fork hibiscus.mashup-finance.websync, 16.12.2026)
   - PayPal und Suresse: Fehlermeldungen der Webseite (s.prop14) werden wieder ausgewertet; replaceAll("\\", "") war ein ungültiger regulärer Ausdruck und warf statt der Meldung eine PatternSyntaxException (ApiUtils.getErrorString, suresse/JsonUtils.getErrorString, jetzt replace)
   - HtmlUnit-Abruf (z. B. PayPal) mit eingestelltem Proxy: brach mit einer NullPointerException ab, weil die Proxy-Konfiguration nie angelegt wurde (HtmlUnitWebClientInit.connConfig, ProxyConfig wird jetzt vorab erzeugt; ungetestet mangels Proxy)
