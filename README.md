@@ -79,7 +79,7 @@ hibiscus.mashup/
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (inkl. Selenium Manager),
 │                                 HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
-│                                 -compress, json, jsoup, opencsv u. a. (ca. 55 JARs)
+│                                 -compress, json, jsoup, opencsv u. a. (ca. 43 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
 ├── img/                       ← Icons und Institutslogos beider Plugins
@@ -231,6 +231,12 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Ab 1.0.3 nicht mehr enthalten, weil nicht benötigt: Byte Buddy (nur für Seleniums `Augmenter`
   und `WebDriverDecorator`; der Netzwerk-Mitschnitt nutzt `HasCdp` direkt) und `commons-math3`
   (nur für die Formelberechnung in POI; das Plugin liest nur Zellwerte). Ausschlüsse in `pom.xml`.
+* Ab 1.0.8 nicht mehr enthalten, weil nicht benötigt: die 11 OpenTelemetry-Artefakte von
+  `selenium-remote-driver` (rund 1 MB). Die einzigen OpenTelemetry-Aufrufe von Selenium sitzen im
+  `enableTracing`-Zweig der `RemoteWebDriver(URL,…)`-Konstruktoren (Property
+  `webdriver.remote.enableTracing`); das Plugin baut nur lokale `ChromeDriver`/`EdgeDriver` mit
+  fertigem `CommandExecutor` und erreicht diesen Zweig nie. Die 8 Tracing-Klassen von Selenium
+  bleiben im Jar; `io/opentelemetry/` ist in der Bibliotheksprüfung als entbehrlich dokumentiert.
 * Ab 1.0.6 aus der Basis genommen statt mitgeliefert: Guava (Hibiscus, `guava-31.1-jre`, samt
   `failureaccess`) und `commons-logging` (Jameica, 1.2). Alle Jars landen in **einem** gemeinsamen
   Classloader in der Reihenfolge Jameica → Hibiscus → Plugin, die erste gefundene Klasse gewinnt.

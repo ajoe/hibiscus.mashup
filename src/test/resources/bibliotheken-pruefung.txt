@@ -47,9 +47,7 @@ optional org/apache/maven/                xmlbeans: Maven-Plugin des Schema-Comp
 optional com/sun/org/apache/xml/internal/resolver/   xmlbeans: XML-Katalog des Schema-Compilers
 # Selenium
 optional net/bytebuddy/                   Selenium: nur Augmenter/WebDriverDecorator, ausgeschlossen seit 1.0.3
-optional io/opentelemetry/api/incubator/  Selenium/OpenTelemetry: experimentelle API, nicht genutzt
-optional io/opentelemetry/sdk/autoconfigure/declarativeconfig/   OpenTelemetry: Konfiguration per Datei, nicht genutzt
-optional com/google/auto/value/           OpenTelemetry: AutoValue-Annotationen (nur beim Kompilieren)
+optional io/opentelemetry/                Selenium: die 11 OpenTelemetry-Artefakte sind seit 1.0.8 ausgeschlossen; die 8 Tracing-Klassen von selenium-remote-driver bleiben im Jar, werden aber nur im enableTracing-Zweig von RemoteWebDriver(URL,...) geladen, den das Plugin mit lokalen Chrome-/Edge-Treibern nie erreicht
 # Übrige
 optional org/htmlunit/jetty/jmx/          HtmlUnit-WebSocket: JMX-Überwachung
 optional org/htmlunit/jetty/xml/          HtmlUnit-WebSocket: Jetty-XML-Konfiguration

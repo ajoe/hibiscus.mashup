@@ -186,6 +186,56 @@
           <groupId>net.bytebuddy</groupId>
           <artifactId>byte-buddy</artifactId>
         </exclusion>
+        <!-- Fork 1.0.8: OpenTelemetry von selenium-remote-driver ausgeschlossen (11 Jars, rund 1 MB).
+             Die einzigen OpenTelemetry-Aufrufe von Selenium sitzen im enableTracing-Zweig der
+             RemoteWebDriver(URL,...)-Konstruktoren (Property webdriver.remote.enableTracing);
+             das Plugin baut nur lokale ChromeDriver/EdgeDriver mit fertigem CommandExecutor und
+             erreicht diesen Zweig nie. Die 8 Tracing-Klassen bleiben im Selenium-Jar; die
+             Bibliotheksprüfung dokumentiert io/opentelemetry/ als entbehrlich. -->
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-api</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-common</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-context</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-exporter-logging</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk-common</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk-extension-autoconfigure</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk-extension-autoconfigure-spi</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk-logs</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk-metrics</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-sdk-trace</artifactId>
+        </exclusion>
       </exclusions>
     </dependency>
     <dependency>
