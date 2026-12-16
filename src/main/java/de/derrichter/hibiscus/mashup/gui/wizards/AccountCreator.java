@@ -16,6 +16,8 @@ import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.gui.action.BrowseURL;
 // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
 import de.derrichter.finance.websync.utils.IbanTeile;
+// Fork 1.0.9: Prüfungen aus commons-validator (203 kB) jetzt in NummernPruefung
+import de.derrichter.finance.websync.utils.NummernPruefung;
 import de.speedbanking.iban.Iban;
 import de.speedbanking.iban.InvalidIbanException;
 import de.willuhn.jameica.gui.GUI;
@@ -31,9 +33,6 @@ import java.net.URISyntaxException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.validator.routines.CreditCardValidator;
-import org.apache.commons.validator.routines.LongValidator;
-import org.apache.commons.validator.routines.checkdigit.IBANCheckDigit;
 import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
@@ -1207,8 +1206,8 @@ public class AccountCreator extends Dialog {
          if (this.toCheckGetSetIBAN) {
             String txtIBANvalue = this.txtIBAN.getText().replaceAll("\\s+", "");
             if (!StringCharUtils.isNullOrEmptyOrNothing(txtIBANvalue) && !txtIBANvalue.contains("optional")) {
-               IBANCheckDigit ibanChecker = new IBANCheckDigit();
-               Boolean ibanIsValid = ibanChecker.isValid(txtIBANvalue);
+               // Fork 1.0.9: IBANCheckDigit aus commons-validator (203 kB) durch NummernPruefung ersetzt
+               boolean ibanIsValid = NummernPruefung.istGueltigeIban(txtIBANvalue);
                if (!ibanIsValid) {
                   this.txtIBAN.setFocus();
                   throw new Exception("Geben Sie bitte eine gültige IBAN an oder leeren Sie das Eingabefeld");
@@ -1266,8 +1265,8 @@ public class AccountCreator extends Dialog {
                throw new Exception("Die angegebene Kontonummer ist zu lang");
             }
 
-            LongValidator kontonummerChecker = new LongValidator();
-            Boolean kontonummerIsValid = kontonummerChecker.isValid(txtKontoNRvalue);
+            // Fork 1.0.9: LongValidator aus commons-validator (203 kB) durch NummernPruefung ersetzt
+            boolean kontonummerIsValid = NummernPruefung.istGueltigeZahl(txtKontoNRvalue);
             if (!kontonummerIsValid) {
                this.txtKontonummer.setFocus();
                throw new Exception("Geben Sie bitte eine gültige Kontonummer an");
@@ -1291,8 +1290,8 @@ public class AccountCreator extends Dialog {
 
          if (this.toCheckGetSetCreditcardNr) {
             String txtCreditcardNrvalue = this.txtKreditkartennummer.getText().replaceAll("\\s+", "");
-            CreditCardValidator creditcardChecker = new CreditCardValidator(7L);
-            Boolean creditcardIsValid = creditcardChecker.isValid(txtCreditcardNrvalue);
+            // Fork 1.0.9: CreditCardValidator aus commons-validator (203 kB) durch NummernPruefung ersetzt
+            boolean creditcardIsValid = NummernPruefung.istGueltigeKreditkartennummer(txtCreditcardNrvalue);
             if (!creditcardIsValid) {
                Logger.warn("Kreditkartennummer konnte nicht validiert werden! Checke auf richtige Nummer ...");
                if ((txtCreditcardNrvalue.length() < 14 || txtCreditcardNrvalue.length() > 16)
@@ -1313,19 +1312,19 @@ public class AccountCreator extends Dialog {
                      throw new Exception("Die angegebene Kreditkartennummer ist zu lang");
                   }
                } else {
-                  LongValidator creditcardChecker1 = new LongValidator();
+                  // Fork 1.0.9: LongValidator aus commons-validator (203 kB) durch NummernPruefung ersetzt
                   if (txtCreditcardNrvalue.contains("********")) {
-                     boolean part1check = creditcardChecker1.isValid(txtCreditcardNrvalue.substring(0, 4));
-                     boolean part2check = creditcardChecker1.isValid(txtCreditcardNrvalue.substring(12));
+                     boolean part1check = NummernPruefung.istGueltigeZahl(txtCreditcardNrvalue.substring(0, 4));
+                     boolean part2check = NummernPruefung.istGueltigeZahl(txtCreditcardNrvalue.substring(12));
                      if (part1check && part2check) {
                         creditcardIsValid = true;
                      } else {
                         creditcardIsValid = false;
                      }
                   } else if (txtCreditcardNrvalue.length() == 17) {
-                     creditcardIsValid = creditcardChecker1.isValid(txtCreditcardNrvalue.substring(0, 15));
+                     creditcardIsValid = NummernPruefung.istGueltigeZahl(txtCreditcardNrvalue.substring(0, 15));
                   } else {
-                     creditcardIsValid = creditcardChecker1.isValid(txtCreditcardNrvalue);
+                     creditcardIsValid = NummernPruefung.istGueltigeZahl(txtCreditcardNrvalue);
                   }
                }
             }

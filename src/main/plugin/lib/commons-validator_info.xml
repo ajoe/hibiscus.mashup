@@ -1,6 +1,0 @@
-<info>
-	<name>Prüftools / Commons Validator</name>
-	<description>A common issue when receiving data either electronically or from user input is verifying the integrity of the data</description>
-	<url>https://commons.apache.org/proper/commons-validator/</url>
-	<license>Apache License 2.0 - http://www.apache.org/licenses/</license>
-</info>

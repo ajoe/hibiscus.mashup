@@ -49,12 +49,9 @@ optional com/sun/org/apache/xml/internal/resolver/   xmlbeans: XML-Katalog des S
 optional net/bytebuddy/                   Selenium: nur Augmenter/WebDriverDecorator, ausgeschlossen seit 1.0.3
 optional io/opentelemetry/                Selenium: die 11 OpenTelemetry-Artefakte sind seit 1.0.8 ausgeschlossen; die 8 Tracing-Klassen von selenium-remote-driver bleiben im Jar, werden aber nur im enableTracing-Zweig von RemoteWebDriver(URL,...) geladen, den das Plugin mit lokalen Chrome-/Edge-Treibern nie erreicht
 # Übrige
-optional org/htmlunit/jetty/jmx/          HtmlUnit-WebSocket: JMX-Überwachung
-optional org/htmlunit/jetty/xml/          HtmlUnit-WebSocket: Jetty-XML-Konfiguration
-optional com/google/re2j/                 jsoup: alternative Regex-Engine, nur wenn vorhanden
+optional org/htmlunit/jetty/              HtmlUnit-WebSocket: htmlunit-websocket-client samt Jetty ist seit 1.0.9 ausgeschlossen; gebraucht wird das nur, wenn der Script einer Webseite eine WebSocket-Verbindung öffnet
 optional com/github/luben/zstd/           commons-compress: Zstandard, nur bei .zst-Archiven
 optional org/tukaani/xz/                  commons-compress: XZ/LZMA, nur bei .xz-Archiven
 optional org/brotli/dec/                  commons-compress: Brotli, nur bei .br-Archiven
 optional org/objectweb/asm/               commons-compress: Pack200 (ab Jameica 2.14 dort vorhanden)
 optional org/apache/commons/beanutils/    opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen
-optional org/apache/commons/digester/     commons-validator: XML-Regeldateien, die genutzten Routinen brauchen sie nicht
