@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.8) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.9) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.8.zip` unter
+**Download:** `hibiscus.mashup-1.0.9.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -121,7 +121,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.8.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.9.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -436,6 +436,31 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
 * Passend dazu die Regeln in `src/test/resources/bibliotheken-pruefung.txt`: eine Regel
   `optional org/htmlunit/jetty/` statt zwei (`jmx`, `xml`) und ohne `com/google/re2j/` und
   `org/apache/commons/digester/`, weil diese jars nicht mehr im Plugin liegen.
+
+**Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
+Build-Konfiguration:
+* **22 ungenutzte Bilder** nach `original/nicht-genutzt/` verschoben (nicht gelöscht). Der Build
+  kopiert `src/main/plugin` vollständig, `original/` ist nicht im Build. Die 22 sind: 11
+  Institut-Logos als echte Alt-Varianten der genutzten Logos (`dkb` gegenüber `dkbvisa`,
+  `mercedesbenzbank` gegenüber `mercedescard`, `payback` gegenüber `paybackvisa` und weitere),
+  5 Finance.Websync-Symbole und 6 Mashup-/Test-Reste. Die beiden Ausnahmen
+  (`financewebsync-icon-64x64.png` und `program-test.png`) werden nur im Referenzmaterial unter
+  `original/` genannt und sind im Live-Build nicht referenziert.
+* **Die drei verwaisten Checksum-Dateien** in `src/main/plugin/lib/json-java/`
+  (`json-20190722.jar.{md5,sha1,asc}.txt`) wurden entfernt (der Nutzer braucht sie nicht mehr;
+  sie gehören zum alten Vor-Maven-Stand, das jar war nie im Repo – `org.json` kommt über Maven
+  `org.json:json:20261213`; die `.asc.txt` ist ohne den Schlüssel des Originalautors nicht neu
+  erzeugbar). `LICENSE.txt` und `README.md` (Quelltext der Originalbibliothek) bleiben erhalten.
+* **Die sieben ungenutzten Klassen** (`server/AbstractUpdate`, `PassportRegistry`,
+  `WebPassportList`, `TANDialog`, `DialogFactory`, `GenericObjectHashMap`, `GenericObjectSQL`)
+  sind mit `// Fork 1.0.9` als vermutlich überflüssig und entfernbar markiert (nicht gelöscht;
+  jede hat den Standard-Urheberkopf und wird im Fork nirgends aufgerufen).
+* **pom.xml:** der feste `httpclient`-4.5.14-Pin wurde entfernt (der Code importiert
+  `org.apache.http` nicht direkt – nur ein Logger-Name in `HtmlUnitWebClientInit` –, die Version
+  kommt aus der HtmlUnit-Auflösung) und `commons-codec` 1.23.0 mit einem Erklärkommentar
+  versehen (kommt nur transitiv über HtmlUnit, die mitgelieferte Kopie bleibt). Die
+  httpclient-Änderung ist ohne lokalen Build nicht verifizierbar und vor dem nächsten Build mit
+  dem Maven-Wrapper zu prüfen.
 
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
