@@ -35,6 +35,10 @@
       <source>docs/Freigabe-Sebastian-Richter-2026-12-04.md</source>
       <outputDirectory>/</outputDirectory>
     </file>
+    <file>
+      <source>docs/FAQ.md</source>
+      <outputDirectory>/</outputDirectory>
+    </file>
   </files>
 
   <fileSets>

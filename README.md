@@ -22,6 +22,10 @@ und als normales Plugin-ZIP ausgeliefert.
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
 
+**Häufige Fragen:** Eine aktualisierte, gekürzte Übernahme der Website-FAQ des Originals – was für den
+Fork noch gilt, was entfällt oder ersetzt ist, Hinweise zu PayPal und zum Support über GitHub-Issues –
+steht in [`docs/FAQ.md`](docs/FAQ.md) und liegt dem Plugin-ZIP bei.
+
 ## Lizenz und Bedingungen
 
 Ursprünglich CC BY-NC-ND 4.0. Am 04.12.2026 hat Sebastian Richter das Projekt eingestellt und
