@@ -42,9 +42,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebPull {
-   // Fork 1.0.10: die Log-Zeile "CSV-Zeile (...)" gibt nur die Adresse des Arrays aus. Absichtlich nicht
-   // korrigiert: sonst stünden Umsatzdaten (Betrag, Text) auf INFO-Level im Log (AGENTS.md: keine persönlichen Daten).
-   @SuppressWarnings("ArrayToString")
    public static ArrayList getTransData(
       WebDriver seleniumWebDriver,
       String kontonummer,
@@ -880,10 +877,12 @@ public class WebPull {
                               + oldestBillDate.getTime()
                         );
                         Logger.info(
+                           // Fork 1.0.10: Zeilennummer statt des Arrays (gab nur dessen Speicheradresse aus); der Inhalt
+                           // gehört als Umsatzdaten nicht auf INFO-Level ins Log
                            WebUtils.getLogIdent(bankArt)
-                              + "CSV-Zeile ("
-                              + matrixArrayDataCurrent[currentnext]
-                              + ") ist in PDF-Rechnung enthalten ... daher kein Auslesen... mache aber mal weiter..."
+                              + "CSV-Zeile Nr. "
+                              + currentnext
+                              + " ist in PDF-Rechnung enthalten ... daher kein Auslesen... mache aber mal weiter..."
                         );
                      } else if (!matrixArrayDataCurrent[currentnext][1].equals("HIER EINTRAGEN WAS AUSGELASSEN WERDEN SOLLTE")) {
                         Logger.trace(

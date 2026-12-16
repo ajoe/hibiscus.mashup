@@ -385,7 +385,9 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   `WebPassportPinTanWeb.close` → `super.close`); jetzt leer.
 * `manager/WebPassportUtils.string2BigDecimal`: Ergebnis von `setScale(2, HALF_EVEN)` wird übernommen; ungenutzt.
 * Log-Zeilen in `HtmlUnitWebClientInit` (Proxy), `SeleniumUtils` (Shadow-DOM-Pfad) und `StringCharUtils.createMD5Hash`
-  geben Arrays mit `Arrays.toString` aus statt ihrer Speicheradresse.
+  geben Arrays mit `Arrays.toString` aus statt ihrer Speicheradresse. In `advanziabank/WebPull.getTransData`
+  („CSV-Zeile … ist in PDF-Rechnung enthalten“, INFO) steht stattdessen die Zeilennummer, weil der Inhalt
+  Umsatzdaten sind.
 * `paypal/ApiPull.getTransData` (`&INVNUM=`): `rechnungsnummer = shrinkString(…).replace(…)` – das Ergebnis der
   Bereinigung wurde verworfen. Ein `;` in der Rechnungsnummer verschob die Spalten der internen CSV (im Kommentar
   stand dann ein anderes Feld statt der PayPal-Notiz). Die Rechnungsnummer selbst wird nicht übernommen;
