@@ -185,7 +185,8 @@ Wird eine Basis-Mindestversion geändert, die Prüfung auch gegen diese Version 
 * ChangeLog-Eintrag „x.y.z (… noch nicht veröffentlicht)“ bis zum Release.
 * **Commit, Push, Release und Beiträge in Issues/Foren nur nach ausdrücklicher Zustimmung des
   Maintainers.** Ein Release besteht aus Tag, GitHub-Release mit ZIP und SHA-256 sowie der
-  Aktualisierung des Plugin-Repositorys (README „Eigenes Plugin-Repository“).
+  Aktualisierung des Plugin-Repositorys (README „Eigenes Plugin-Repository“). Schritt für Schritt:
+  [`docs/Release-Anleitung.md`](docs/Release-Anleitung.md).
 
 ## 6. Bekannte Fehler aus dem Original (absichtlich nicht korrigiert)
 
