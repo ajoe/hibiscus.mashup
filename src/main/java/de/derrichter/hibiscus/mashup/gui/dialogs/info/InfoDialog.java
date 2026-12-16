@@ -76,8 +76,9 @@ public class InfoDialog extends AbstractDialog<Object> {
       Container container = new LabelGroup(parent, i18n.tr("Versionsinformationen"), true);
       FormTextPart text = new FormTextPart();
       // Fork 1.0.12: Absatz zur Weiterentwicklung auf GitHub (Urhebervermerk unverändert)
+      // Fork 1.0.13: Hinweis, bis zu welcher Version Sebastian Richter die Original-Plugins entwickelt hat
       text.setText(
-         "<form><p><b>Hibiscus Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/>[<a href=\"mailto:scripting@derrichter.de\">scripting@derrichter.de</a>]<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a><br/><br/></p><p>Weiterentwicklung (Fork): <a href=\""
+         "<form><p><b>Hibiscus Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/>[<a href=\"mailto:scripting@derrichter.de\">scripting@derrichter.de</a>]<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a> – Sebastian Richter entwickelte die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83<br/><br/></p><p>Weiterentwicklung (Fork): <a href=\""
             + GitHubProjektUrlOpen.URL
             + "\">github.com/ajoe/hibiscus.mashup</a><br/>Fehler bitte dort als Issue melden (Menü Mashup -> Diagnose-Bericht kopieren).</p><p>Software-Version: "
             + plugin.getManifest().getVersion()

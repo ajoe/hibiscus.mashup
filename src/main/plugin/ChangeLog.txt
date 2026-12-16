@@ -1,6 +1,10 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.13 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
+  - Neue Menüpunkte Mashup -> „Fehler melden“ (https://github.com/ajoe/hibiscus.mashup/issues – Issues des Forks, mit Vorlagen) und „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33 – homebanking-hilfe-Forum, dort auch Fragen zu Hibiscus und diesem Plugin)
+  - „Über“-Dialog: Hinweis ergänzt, dass Sebastian Richter die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83 entwickelt hat (der GitHub-Link im Dialog kam mit 1.0.12)
+
 1.0.12 (Fork hibiscus.mashup-finance.websync, 16.12.2026)
   - Neu: Menü Mashup -> "Diagnose-Bericht kopieren (für Fehlermeldungen)". Legt einen Text für GitHub-Issues in die Zwischenablage: Versionen (Plugin, Jameica, Hibiscus, Java, Betriebssystem, Selenium), Browser-Einstellung, je Mashup-Konto BLZ, Kontoart und Tag des letzten Saldos, dazu die letzten 20 Warnungen und Fehler des Plugins aus jameica.log mit gekürztem Stacktrace. In den Log-Zeilen werden IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der Benutzername des Rechners ersetzt; gesendet wird nichts (neue Klassen in hibiscus/mashup/diagnose und gui/action/DiagnoseKopieren, übernommener Code unverändert)
   - Fehlermeldungen beim Abruf und bei SEPA-Überweisungen: Der angehängte Tipp verweist jetzt auf Releases und Issues auf GitHub und den Diagnose-Bericht statt auf das alte Support-Forum, das "Rundum-Sorglos-Paket" von derrichter.de und einen nicht mehr vorhandenen Menüpunkt "Online-Supportforum"; er rät davon ab, Bildschirmfotos oder Protokolle mit persönlichen Daten zu veröffentlichen (WebSynchronizeJobKontoauszug, WebSynchronizeJobSepaUeberweisung)

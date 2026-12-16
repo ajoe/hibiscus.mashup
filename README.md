@@ -649,7 +649,11 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 * Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de. Daneben gibt es
-  (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet.
+  (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet,
+  und (ab 1.0.13) „Fehler melden“ (Issue-Liste https://github.com/ajoe/hibiscus.mashup/issues) sowie
+  „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33). Der „Über“-Dialog verlinkt
+  ebenfalls die GitHub-Seite des Forks und nennt, bis zu welcher Version Sebastian Richter die
+  Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
 * Rund 220 Fehlermeldungen der Institute enthalten noch „Bitte den Entwickler im Forum informieren“; sie
   bleiben unverändert (kein Massenumbau). Der Tipp darunter erklärt seit 1.0.12, dass damit die Issues auf
   GitHub gemeint sind.
