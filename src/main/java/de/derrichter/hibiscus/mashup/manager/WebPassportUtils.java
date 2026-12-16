@@ -459,7 +459,7 @@ public final class WebPassportUtils {
 
    public static BigDecimal string2BigDecimal(String st) {
       BigDecimal result = new BigDecimal(st);
-      result.setScale(2, RoundingMode.HALF_EVEN);
+      result = result.setScale(2, RoundingMode.HALF_EVEN); // Fork 1.0.10: Ergebnis von setScale wurde verworfen (BigDecimal ist unveränderlich)
       return result;
    }
 

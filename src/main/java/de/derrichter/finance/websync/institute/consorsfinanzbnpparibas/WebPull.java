@@ -24,6 +24,8 @@ import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlPage;
 
 public class WebPull {
+   // Fork 1.0.10: dataCountObjects.size() ohne Verwendung ist wirkungslos (Rest eines leeren Blocks), harmlos
+   @SuppressWarnings("ReturnValueIgnored")
    public static ArrayList getTransData(
       WebClient syncWebClient,
       String kontonummer,

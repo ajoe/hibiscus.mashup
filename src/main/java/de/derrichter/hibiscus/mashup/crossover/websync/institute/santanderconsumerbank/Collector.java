@@ -75,7 +75,8 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public boolean isSupported(Konto konto) throws ApplicationException, RemoteException {
-      return SysUtils.hasRightKontoType(konto) ? konto.getBLZ().equals(InstitutOptions.BLZ) || konto.getBic().toUpperCase().equals("SCFBDE33XXX") : false;
+      // Fork 1.0.10: BLZ-Liste mit contains statt equals (String mit Liste verglichen war immer false), wie bei Postbank
+      return SysUtils.hasRightKontoType(konto) ? InstitutOptions.BLZ.contains(konto.getBLZ()) || konto.getBic().toUpperCase().equals("SCFBDE33XXX") : false;
    }
 
    @Override
@@ -220,7 +221,8 @@ public class Collector extends KontoSyncHandler {
                }
 
                if (!checkkonto.hasFlag(1)
-                  && (checkkonto.getBLZ().equals(InstitutOptions.BLZ) || checkkonto.getBic().toUpperCase().equals("SCFBDE33XXX"))
+                  // Fork 1.0.10: BLZ-Liste mit contains statt equals (String mit Liste verglichen war immer false), wie bei Postbank
+                  && (InstitutOptions.BLZ.contains(checkkonto.getBLZ()) || checkkonto.getBic().toUpperCase().equals("SCFBDE33XXX"))
                   && checkkonto.getKundennummer().equals(anmeldekennung)) {
                   SynchronizeOptions options = new SynchronizeOptions(checkkonto);
                   ctx_saldo = options.getSyncSaldo();

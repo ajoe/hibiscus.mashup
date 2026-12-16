@@ -124,7 +124,7 @@ public class ApiUtils {
          Logger.debug("[WebSync:PayPal] " + getLogMethod + "shortErrorIDXend: " + shortErrorIDXend);
          String shortErrorText = contentStringToParse.substring(shortErrorIDXstart, shortErrorIDXend);
          String shortErrorTextString = StringCharUtils.HEXtoChar(shortErrorText);
-         shortErrorTextString = shortErrorTextString.replaceAll("\\", "");
+         shortErrorTextString = shortErrorTextString.replace("\\", ""); // Fork 1.0.10: replaceAll("\\", "") war ein ungültiger regulärer Ausdruck (PatternSyntaxException)
          shortErrorTextString = StringEscapeUtils.unescapeHtml4(shortErrorTextString);
          Logger.debug("[WebSync:PayPal] " + getLogMethod + "shortErrorTextString (formatiert): " + shortErrorTextString);
          return shortErrorTextString;

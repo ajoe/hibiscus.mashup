@@ -13,7 +13,6 @@ package de.derrichter.finance.websync.utils;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -71,17 +70,66 @@ class ZipUndDateiUtilsTest {
    }
 
    /**
-    * Bekannter Fehler aus dem Original (nicht korrigiert, siehe AGENTS.md): Gibt es höchstens so viele
-    * Dateien wie angefordert, bleibt der letzte Platz leer (null). Betrifft das Sammeln der
-    * Log-Archive für die Support-Datei (SysUtils, 7 *.gz-Dateien).
+    * Fehler des Originals, behoben in 1.0.10: Gab es höchstens so viele Dateien wie angefordert, blieb
+    * der letzte Platz leer (null) – beim Sammeln der Log-Archive für die Support-Datei (SysUtils,
+    * 7 *.gz-Dateien) drohte dann eine NullPointerException.
     */
    @Test
-   void neuesteDateienBeiZuWenigDateienEnthaeltNull() throws Exception {
+   void neuesteDateienBeiGleichVielenDateien() throws Exception {
       Files.writeString(tmp.resolve("a.csv"), "1");
       Files.writeString(tmp.resolve("b.csv"), "2");
       File[] ergebnis = FileSysUtils.getTheNewestFiles(tmp.toString(), "csv", 2);
       assertEquals(2, ergebnis.length);
       assertNotNull(ergebnis[0]);
-      assertNull(ergebnis[1]);
+      assertNotNull(ergebnis[1]);
+   }
+
+   @Test
+   void neuesteDateienBeiZuWenigDateienOhneLeerePlaetze() throws Exception {
+      Files.writeString(tmp.resolve("a.gz"), "1");
+      Files.writeString(tmp.resolve("b.gz"), "2");
+      Files.writeString(tmp.resolve("c.gz"), "3");
+      File[] ergebnis = FileSysUtils.getTheNewestFiles(tmp.toString(), "gz", 7);
+      assertEquals(3, ergebnis.length);
+      for (File f : ergebnis) {
+         assertNotNull(f);
+      }
+   }
+
+   /** Fork 1.0.10: Prüfsumme einer Datei als Hex-Text (wie sha256sum). */
+   @Test
+   void dateiPruefsumme() throws Exception {
+      Path datei = tmp.resolve("leer.txt");
+      Files.writeString(datei, "");
+      assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+         FileSysUtils.getFileChecksum(java.security.MessageDigest.getInstance("SHA-256"), datei.toFile()));
+      Files.writeString(datei, "abc");
+      assertEquals("900150983cd24fb0d6963f7d28e17f72",
+         FileSysUtils.getFileChecksum(java.security.MessageDigest.getInstance("MD5"), datei.toFile()));
+   }
+
+   /** Fork 1.0.10: Ordner samt Unterordnern kopieren. */
+   @Test
+   void ordnerKopieren() throws Exception {
+      Path quelle = tmp.resolve("quelle");
+      Files.createDirectories(quelle.resolve("unter"));
+      Files.writeString(quelle.resolve("a.txt"), "A");
+      Files.writeString(quelle.resolve("unter/b.txt"), "B");
+      Path ziel = tmp.resolve("ziel");
+      FileSysUtils.copyDirectory(quelle.toFile(), ziel.toFile());
+      assertEquals("A", Files.readString(ziel.resolve("a.txt")));
+      assertEquals("B", Files.readString(ziel.resolve("unter/b.txt")));
+   }
+
+   /** Fork 1.0.10: zuletzt geänderte Datei eines Ordners (Unterordner zählen nicht). */
+   @Test
+   void zuletztGeaenderteDatei() throws Exception {
+      Files.writeString(tmp.resolve("alt.pdf"), "1");
+      Files.writeString(tmp.resolve("neu.pdf"), "2");
+      Files.createDirectories(tmp.resolve("ordner"));
+      Files.setLastModifiedTime(tmp.resolve("alt.pdf"), FileTime.fromMillis(1_000_000_000_000L));
+      Files.setLastModifiedTime(tmp.resolve("neu.pdf"), FileTime.fromMillis(1_100_000_000_000L));
+      Files.setLastModifiedTime(tmp.resolve("ordner"), FileTime.fromMillis(1_200_000_000_000L));
+      assertEquals("neu.pdf", FileSysUtils.lastFileModified(tmp.toString()).getName());
    }
 }

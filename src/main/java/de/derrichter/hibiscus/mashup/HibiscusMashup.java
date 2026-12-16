@@ -254,7 +254,8 @@ public class HibiscusMashup extends AbstractPlugin {
                      && konto.getKontonummer().toUpperCase().equals("0001999333")
                   || (konto.getBLZ().equals("12030000") || konto.getBic().toUpperCase().equals("BYLADEM1001"))
                      && konto.getKontonummer().toUpperCase().equals("0029995552")
-                  || konto.getBLZ().equals(InstitutOptions.BLZ)
+                  // Fork 1.0.10: BLZ-Liste mit contains statt equals (String mit Liste verglichen war immer false), wie bei Postbank (Santander)
+                  || InstitutOptions.BLZ.contains(konto.getBLZ())
                   || konto.getBic().toUpperCase().equals("SCFBDE33XXX")) {
                   Logger.info("Konto '" + konto.getLongName() + " wird zurückgesetzt (Flag 'In Sitzung bereits synchronisiert' auf 'false')");
                   konto.setMeta("hasAlreadySynced", "FALSE");

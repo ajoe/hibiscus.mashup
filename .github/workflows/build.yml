@@ -4,11 +4,15 @@
 # Pakete von willuhn.de, prüft deren SHA-256 und baut dagegen:
 #   mvn verify = Kompilieren, Unit-Tests, Plugin-ZIP, Bibliotheksprüfung
 # Zwei Läufe:
-#   aktuell        – die aktuelle Version von der Download-Seite (fällt bei neuen Versionen früh auf)
-#   mindestversion – die älteste unterstützte Basis laut plugin.xml (Jameica 2.12.0, Hibiscus 2.12.x).
+#   aktuell        – die aktuelle Version von der Download-Seite (fällt bei neuen Versionen früh auf),
+#                    mit Java 21, damit auch Error Prone läuft (Fork 1.0.10)
+#   mindestversion – die älteste unterstützte Basis laut plugin.xml (Jameica 2.12.0, Hibiscus 2.12.x),
+#                    mit Java 17 (Mindestversion; die Bibliotheksprüfung sieht dann die Klassen von Java 17).
 #                    Hibiscus 2.12.0 bietet willuhn.de nicht mehr an, ältestes Paket ist 2.12.1.
 #                    Bei einer neuen Mindestversion in plugin.xml hier mit anpassen.
 # Das fertige ZIP (aus dem Lauf „aktuell“) steht danach als Artefakt am Workflow-Lauf (kein Release).
+# Fork 1.0.10: gebaut wird mit dem Maven Wrapper (./mvnw, Maven 3.10.3); die Berichte der
+# Qualitätswerkzeuge (SpotBugs, PMD, CPD, JaCoCo) hängen ebenfalls am Lauf (qualitaet/README.md).
 name: Build
 
 on:
@@ -29,9 +33,11 @@ jobs:
       matrix:
         include:
           - basis: aktuell
+            java: '21'
             jameica: ''
             hibiscus: ''
           - basis: mindestversion
+            java: '17'
             jameica: jameica/releases/2.12/jameica/jameica-win64-2.12.0.zip
             hibiscus: hibiscus/releases/2.12/hibiscus-2.12.1.zip
     steps:
@@ -40,7 +46,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: ${{ matrix.java }}
           cache: maven
 
       - name: Jameica und Hibiscus laden (${{ matrix.basis }}, von willuhn.de, mit SHA-256-Prüfung)
@@ -84,8 +90,9 @@ jobs:
             echo "- $HIBISCUS"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Bauen, testen, Bibliotheken prüfen
-        run: mvn -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
+      - name: Bauen, testen, Bibliotheken und Codequalität prüfen
+        # sh statt ./mvnw: läuft auch, wenn das Ausführungsrecht von mvnw im Git fehlt (Commit unter Windows)
+        run: sh ./mvnw -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
 
       - name: Plugin-ZIP als Artefakt
         if: matrix.basis == 'aktuell'
@@ -94,6 +101,19 @@ jobs:
           name: hibiscus.mashup-zip
           path: target/hibiscus.mashup-*.zip
           if-no-files-found: error
+
+      - name: Berichte der Qualitätswerkzeuge
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: qualitaet-${{ matrix.basis }}
+          path: |
+            target/spotbugs.html
+            target/spotbugsXml.xml
+            target/pmd.xml
+            target/cpd.xml
+            target/site/jacoco/
+          if-no-files-found: ignore
 
       - name: Testergebnisse bei Fehlern
         if: failure()

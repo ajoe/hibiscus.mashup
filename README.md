@@ -58,7 +58,9 @@ Unterschiede von Hand in den umgebauten Fork-Code übertragen (Markierung `// Fo
 
 ## Bauen
 
-Voraussetzungen: JDK 17 oder neuer, Maven 3.9, eine lokale Jameica-Installation mit Hibiscus.
+Voraussetzungen: JDK 17 oder neuer (JDK 21 oder neuer, damit auch Error Prone prüft), Maven 3.9 oder
+neuer – oder der mitgelieferte Maven Wrapper (`mvnw.cmd` bzw. `./mvnw`, lädt Maven 3.10.3) –, eine lokale
+Jameica-Installation mit Hibiscus.
 
 Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der
 lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
@@ -69,7 +71,10 @@ mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/
 ```
 
 `mvn verify` baut zusätzlich die Unit-Tests und prüft die Bibliotheken gegen die angegebene
-Jameica-/Hibiscus-Installation (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4).
+Jameica-/Hibiscus-Installation (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4). Seit 1.0.10 laufen
+dabei auch die Qualitätswerkzeuge (Maven Enforcer, Error Prone, SpotBugs mit FindSecBugs, PMD, CPD,
+ArchUnit, JaCoCo); vorhandene Funde stehen in Ausgangslisten, nur neue brechen ab – siehe
+[qualitaet/README.md](qualitaet/README.md).
 
 Ergebnis: `target/hibiscus.mashup-<version>.zip`
 
@@ -471,6 +476,44 @@ Build-Konfiguration:
   „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
   Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
 
+**Fehler aus der statischen Analyse (1.0.10)**, gefunden mit Error Prone und SpotBugs, mit `// Fork 1.0.10` markiert.
+Übertragbar auf anderen Quelltext jeweils an der genannten Methode:
+* `paypal/ApiUtils.getErrorString` und `suresse/JsonUtils.getErrorString`: `replaceAll("\\", "")` → `replace("\\", "")`.
+  Der reguläre Ausdruck war ungültig; statt der Fehlermeldung der Bankseite kam eine `PatternSyntaxException`.
+* `connector/HtmlUnitWebClientInit.connConfig`: `ProxyConfig proxyConfigSet` wird mit `new ProxyConfig()` statt
+  `null` angelegt. Sobald ein Proxy (System oder Jameica) eingestellt war, brach jeder HtmlUnit-Abruf mit einer
+  `NullPointerException` ab (ungetestet mangels Proxy).
+* `utils/FileSysUtils.getTheNewestFiles`: Ergebnis so groß wie die Zahl der gefundenen Dateien, Schleife bis
+  `files.length` statt `files.length - 1`. Vorher blieb ein Platz `null` (Log-Archive für die Support-Datei).
+* `utils/SysUtils.parse`: Zeilenumbruch ab Position 27 statt 28 (`pos > 27`); ungenutzt.
+* `sql/GenericObjectHashMap.getAttributeNames`: `keySet().toArray(new String[0])` statt `(String[])keySet().toArray()`
+  (immer `ClassCastException`).
+* `passport/AbstractWebPassport.close`: rief sich selbst auf (`StackOverflowError` über
+  `WebPassportPinTanWeb.close` → `super.close`); jetzt leer.
+* `manager/WebPassportUtils.string2BigDecimal`: Ergebnis von `setScale(2, HALF_EVEN)` wird übernommen; ungenutzt.
+* Log-Zeilen in `HtmlUnitWebClientInit` (Proxy), `SeleniumUtils` (Shadow-DOM-Pfad) und `StringCharUtils.createMD5Hash`
+  geben Arrays mit `Arrays.toString` aus statt ihrer Speicheradresse. In `advanziabank/WebPull.getTransData`
+  („CSV-Zeile … ist in PDF-Rechnung enthalten“, INFO) steht stattdessen die Zeilennummer, weil der Inhalt
+  Umsatzdaten sind.
+* `paypal/ApiPull.getTransData` (`&INVNUM=`): `rechnungsnummer = shrinkString(…).replace(…)` – das Ergebnis der
+  Bereinigung wurde verworfen. Ein `;` in der Rechnungsnummer verschob die Spalten der internen CSV (im Kommentar
+  stand dann ein anderes Feld statt der PayPal-Notiz). Die Rechnungsnummer selbst wird nicht übernommen;
+  Verwendungszweck und Hibiscus-Prüfsumme bleiben gleich.
+* `crossover/interact/DataWorker.syncDataAndAccount` (gilt für alle Institute): zwei Vergleiche von `Double`-Salden
+  mit `==`/`!=` prüften auf dasselbe Objekt statt auf denselben Wert; jetzt über `doubleValue()`:
+  `checkSaldo_KS_SS != givenSaldo` (Prüfung „Auszugssaldo nicht aktuell“, war immer wahr) und
+  `givenSaldo == storedTransSaldo` (Zurücksetzen von „Buchungen erwartet“, war immer falsch). Vergleiche zwischen
+  `double` und `Double` waren schon richtig. Außerdem ein Hinweis-Kommentar: `givenSaldoGet` ist immer `true`, alle
+  Zweige mit `!givenSaldoGet` laufen nie (Code unverändert).
+* Santander Consumer Bank (`santanderconsumerbank/Collector.isSupported` und `.run`, `Transfer.isSupported`,
+  `HibiscusMashup.shutDown`): `konto.getBLZ().equals(InstitutOptions.BLZ)` verglich einen String mit einer Liste
+  und war immer falsch; jetzt `InstitutOptions.BLZ.contains(konto.getBLZ())` wie bei der Postbank. Konten wurden
+  bisher nur über die BIC `SCFBDE33XXX` erkannt (die beide BLZ haben); neu erkannt werden Konten ohne oder mit
+  abweichender BIC.
+* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Endlosschleife beim Postbank-Weiter-Knopf, unmöglicher
+  Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
+  mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
+
 ## Stand der Institute
 
 Der Fork kann nur mit eigenen Zugängen getestet werden; vorhanden ist nur PayPal. Rückmeldungen zu
@@ -488,7 +531,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7) |
-| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp |
+| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |

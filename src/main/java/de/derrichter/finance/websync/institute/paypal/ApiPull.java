@@ -796,7 +796,9 @@ public class ApiPull {
                            if (detailDataMessage.indexOf("&INVNUM=") >= 0) {
                               int rechnungsnummerStart = detailDataMessage.indexOf("&INVNUM=") + 8;
                               int rechnungsnummerEnd = detailDataMessage.indexOf("&", rechnungsnummerStart);
-                              StringCharUtils.shrinkString(rechnungsnummer = detailDataMessage.substring(rechnungsnummerStart, rechnungsnummerEnd))
+                              // Fork 1.0.10: Ergebnis der Bereinigung wurde verworfen; ein ";" in der Rechnungsnummer verschob die
+                              // späteren Spalten der internen CSV (Notiz → Kommentar). Die Rechnungsnummer selbst wird nicht übernommen.
+                              rechnungsnummer = StringCharUtils.shrinkString(detailDataMessage.substring(rechnungsnummerStart, rechnungsnummerEnd))
                                  .replace("\"", "")
                                  .replace("'", "")
                                  .replace(";", ",");

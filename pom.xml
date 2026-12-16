@@ -22,7 +22,7 @@
 
   <groupId>de.derrichter.hibiscus</groupId>
   <artifactId>hibiscus.mashup</artifactId>
-  <version>1.0.9</version>
+  <version>1.0.10</version>
   <packaging>jar</packaging>
 
   <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
@@ -55,6 +55,23 @@
     <!-- Fork 1.0.9: auf true setzen (-Dselenium.manager.binaries.mitliefern=true), um die
          Programmteile des Selenium Managers wieder ins jar zu paketen (siehe antrun-Schritt) -->
     <selenium.manager.binaries.mitliefern>false</selenium.manager.binaries.mitliefern>
+
+    <!-- Fork 1.0.10: Qualitätswerkzeuge (siehe AGENTS.md, Abschnitt „Qualitätswerkzeuge“) -->
+    <errorprone.version>2.54.0</errorprone.version>
+    <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
+    <findsecbugs.version>1.14.0</findsecbugs.version>
+    <pmd.plugin.version>3.28.0</pmd.plugin.version>
+    <pmd.version>7.30.0</pmd.version>
+    <jacoco.version>0.8.16</jacoco.version>
+    <archunit.version>1.5.1</archunit.version>
+    <!-- leer lassen: JaCoCo setzt argLine für die Tests (siehe maven-surefire-plugin) -->
+    <argLine/>
+    <!-- Ausgangslisten (Baselines) der Analyse; neu erzeugen: siehe qualitaet/README.md (Profil baseline-neu) -->
+    <spotbugs.filter>${project.basedir}/qualitaet/spotbugs-ausschluss.xml,${project.basedir}/qualitaet/spotbugs-baseline.xml</spotbugs.filter>
+    <pmd.baseline>${project.basedir}/qualitaet/pmd-baseline.properties</pmd.baseline>
+    <cpd.baseline>${project.basedir}/qualitaet/cpd-baseline.txt</cpd.baseline>
+    <!-- Zeilenabdeckung der Unit-Tests am 16.12.2026: 2,45 % (934 von 38 073 Zeilen) -->
+    <jacoco.mindestabdeckung>0.024</jacoco.mindestabdeckung>
   </properties>
 
   <dependencies>
@@ -404,12 +421,85 @@
       <version>6.1.3</version>
       <scope>test</scope>
     </dependency>
+    <!-- Fork 1.0.10: Architekturregeln (src/test/java/de/derrichter/build/ArchitekturTest.java) -->
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit</artifactId>
+      <version>${archunit.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
     <finalName>${plugin.name}</finalName>
 
+    <!-- Fork 1.0.10: feste Versionen auch für die Standard-Plugins von Maven, damit der Build
+         nicht von der Maven-Version abhängt (vom maven-enforcer-plugin geprüft) -->
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>3.22.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
     <plugins>
+      <!-- Fork 1.0.10: Grundregeln für den Build (Phase validate, also vor allem anderen) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.7.0</version>
+        <executions>
+          <execution>
+            <id>build-regeln</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <!-- Maven Wrapper (mvnw) legt 3.10.3 fest; ältere Maven-Versionen sind nicht getestet -->
+                <requireMavenVersion>
+                  <version>[3.9,)</version>
+                </requireMavenVersion>
+                <!-- Java 17 ist die Mindestversion von Jameica 2.12, HtmlUnit 5 und POI 6 -->
+                <requireJavaVersion>
+                  <version>[17,)</version>
+                </requireJavaVersion>
+                <!-- jedes Plugin mit fester Version (sonst hängt das Ergebnis von der Maven-Version ab) -->
+                <requirePluginVersions>
+                  <message>Bitte für jedes Plugin eine feste Version angeben.</message>
+                  <banSnapshots>true</banSnapshots>
+                </requirePluginVersions>
+                <!-- keine SNAPSHOT-, LATEST- oder Bereichs-Versionen -->
+                <banDynamicVersions/>
+                <!-- dieselbe Bibliothek nicht zweimal im pom.xml -->
+                <banDuplicatePomDependencyVersions/>
+                <!-- Jameica lädt alle Jars in einen gemeinsamen Classloader: keine Bibliothek darf
+                     älter ausgeliefert werden, als eine andere sie verlangt -->
+                <requireUpperBoundDeps/>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -450,7 +540,8 @@
         <version>3.7.0</version>
         <configuration>
           <!-- Datum- und Zahlenformate der Tests nicht vom Rechner abhängig machen -->
-          <argLine>-Duser.language=de -Duser.country=DE -Duser.timezone=Europe/Berlin -Dfile.encoding=UTF-8</argLine>
+          <!-- Fork 1.0.10: @{argLine} übernimmt den Agenten von JaCoCo (Testabdeckung) -->
+          <argLine>@{argLine} -Duser.language=de -Duser.country=DE -Duser.timezone=Europe/Berlin -Dfile.encoding=UTF-8</argLine>
         </configuration>
       </plugin>
       <plugin>
@@ -668,6 +759,141 @@
         </executions>
       </plugin>
 
+      <!-- Fork 1.0.10: Testabdeckung mit JaCoCo. Bericht: target/site/jacoco/index.html.
+           Der Build bricht ab, wenn die Zeilenabdeckung unter den Stand vom 16.12.2026 fällt
+           (jacoco.mindestabdeckung; bei mehr Tests anheben, nie senken). -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>jacoco-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>jacoco-bericht</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>jacoco-mindestabdeckung</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.mindestabdeckung}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Fork 1.0.10: SpotBugs (mit FindSecBugs) sucht im Bytecode nach Fehlern und Sicherheitsproblemen.
+           Bericht: target/spotbugsXml.xml und target/spotbugs.html.
+           qualitaet/spotbugs-ausschluss.xml: Prüfungen, die für das Plugin grundsätzlich nicht passen.
+           qualitaet/spotbugs-baseline.xml: Funde vom 16.12.2026 im rekonstruierten Code (Klasse + Methode
+           + Fehlerart, ohne Zeilennummern); sie brechen den Build nicht ab, jeder neue Fund schon.
+           Baseline neu erzeugen: siehe qualitaet/README.md. -->
+      <plugin>
+        <groupId>com.github.spotbugs</groupId>
+        <artifactId>spotbugs-maven-plugin</artifactId>
+        <version>${spotbugs.plugin.version}</version>
+        <configuration>
+          <effort>Max</effort>
+          <threshold>Medium</threshold>
+          <xmlOutput>true</xmlOutput>
+          <htmlOutput>true</htmlOutput>
+          <excludeFilterFile>${spotbugs.filter}</excludeFilterFile>
+          <plugins>
+            <plugin>
+              <groupId>com.h3xstream.findsecbugs</groupId>
+              <artifactId>findsecbugs-plugin</artifactId>
+              <version>${findsecbugs.version}</version>
+            </plugin>
+          </plugins>
+        </configuration>
+        <executions>
+          <execution>
+            <id>spotbugs-pruefen</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Fork 1.0.10: PMD (Regeln für Fehlerquellen, nicht für Stil) und CPD (kopierter Code).
+           Berichte: target/pmd.xml, target/cpd.xml. Regeln: qualitaet/pmd-regeln.xml.
+           qualitaet/pmd-baseline.properties (Klasse=Regeln) und qualitaet/cpd-baseline.txt (Gruppen
+           von Klassen mit gleichem Code) halten den Stand vom 16.12.2026 fest; neue Funde brechen ab. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-pmd-plugin</artifactId>
+        <version>${pmd.plugin.version}</version>
+        <configuration>
+          <rulesets>
+            <ruleset>${project.basedir}/qualitaet/pmd-regeln.xml</ruleset>
+          </rulesets>
+          <targetJdk>17</targetJdk>
+          <minimumTokens>100</minimumTokens>
+          <linkXRef>false</linkXRef>
+          <format>xml</format>
+          <printFailingErrors>true</printFailingErrors>
+          <analysisCache>true</analysisCache>
+        </configuration>
+        <executions>
+          <execution>
+            <id>pmd-pruefen</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <excludeFromFailureFile>${pmd.baseline}</excludeFromFailureFile>
+            </configuration>
+          </execution>
+          <execution>
+            <id>cpd-pruefen</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>cpd-check</goal>
+            </goals>
+            <configuration>
+              <excludeFromFailureFile>${cpd.baseline}</excludeFromFailureFile>
+            </configuration>
+          </execution>
+        </executions>
+        <dependencies>
+          <dependency>
+            <groupId>net.sourceforge.pmd</groupId>
+            <artifactId>pmd-java</artifactId>
+            <version>${pmd.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>net.sourceforge.pmd</groupId>
+            <artifactId>pmd-core</artifactId>
+            <version>${pmd.version}</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+
       <!-- Code-Bereinigung (nicht Teil des Builds): mvn rewrite:run, Rezept in rewrite.yml -->
       <plugin>
         <groupId>org.openrewrite.maven</groupId>
@@ -688,4 +914,74 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Fork 1.0.10: Error Prone prüft den Quelltext beim Kompilieren auf typische Fehler.
+         Error Prone 2.54 läuft erst ab JDK 21; das Profil schaltet sich deshalb nur dort ein
+         (kompiliert wird weiter mit release 17). Unter JDK 17 wird ohne Error Prone gebaut.
+         Fehler (ERROR) brechen den Build ab, Warnungen sind abgeschaltet (der rekonstruierte
+         Quelltext hätte Hunderte; sichtbar mit -Derrorprone.warnungen). Abgeschaltete
+         Prüfungen stehen mit Begründung unten. Ausschalten: -P!errorprone.
+         Die nötigen JVM-Optionen stehen in .mvn/jvm.config. -->
+    <profile>
+      <id>errorprone</id>
+      <activation>
+        <jdk>[21,)</jdk>
+      </activation>
+      <properties>
+        <errorprone.warnungsschalter>-XepDisableAllWarnings</errorprone.warnungsschalter>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <compilerArgs combine.children="append">
+                <arg>-XDcompilePolicy=simple</arg>
+                <arg>--should-stop=ifError=FLOW</arg>
+                <!-- verlangt Error Prone unter JDK 21 (sonst Abbruch beim Kompilieren); unter JDK 25 nicht nötig, aber unschädlich -->
+                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                <!-- DoubleBraceInitialization: Muster des Originals in allen InstitutOptions-Klassen
+                     (statische Listen/Maps); kein Speicherleck, Umbau wäre reine Kosmetik -->
+                <arg>-Xplugin:ErrorProne ${errorprone.warnungsschalter} -Xep:DoubleBraceInitialization:OFF</arg>
+              </compilerArgs>
+              <annotationProcessorPaths>
+                <path>
+                  <groupId>com.google.errorprone</groupId>
+                  <artifactId>error_prone_core</artifactId>
+                  <version>${errorprone.version}</version>
+                </path>
+              </annotationProcessorPaths>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <!-- Fork 1.0.10: Berichte ohne SpotBugs-Baseline und ohne Abbruch erzeugen, um die Ausgangslisten
+         neu zu schreiben: mvn verify -Pbaseline-neu, danach java qualitaet/BaselineErzeugen.java
+         (PMD und CPD schreiben ihre Berichte ohnehin vollständig, die Baseline wirkt dort nur auf den Abbruch). -->
+    <profile>
+      <id>baseline-neu</id>
+      <properties>
+        <spotbugs.filter>${project.basedir}/qualitaet/spotbugs-ausschluss.xml</spotbugs.filter>
+        <spotbugs.failOnError>false</spotbugs.failOnError>
+        <pmd.failOnViolation>false</pmd.failOnViolation>
+        <cpd.failOnViolation>false</cpd.failOnViolation>
+        <jacoco.haltOnFailure>false</jacoco.haltOnFailure>
+      </properties>
+    </profile>
+    <!-- Fork 1.0.10: mvn compile -Derrorprone.warnungen zeigt auch die Warnungen von Error Prone -->
+    <profile>
+      <id>errorprone-warnungen</id>
+      <activation>
+        <property>
+          <name>errorprone.warnungen</name>
+        </property>
+      </activation>
+      <properties>
+        <errorprone.warnungsschalter/>
+      </properties>
+    </profile>
+  </profiles>
 </project>

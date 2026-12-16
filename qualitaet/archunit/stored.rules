@@ -1,0 +1,4 @@
+#
+#Wed Dec 16 04:31:57 CET 2026
+no\ classes\ should\ access\ standard\ streams=d1a76a05-dacd-40e5-b0c3-ec64228a0412
+no\ classes\ should\ call\ method\ Thread.sleep(long),\ because\ Bankseiten\ laden\ unterschiedlich\ schnell;\ WebDriverWait\ wartet\ nur\ so\ lange\ wie\ n\u00F6tig=b22f375b-9a9a-4a78-b44a-e2d7a15c846d

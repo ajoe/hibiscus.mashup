@@ -1,0 +1,33 @@
+# Fork 1.0.10: einheitliche Grundeinstellungen für alle Editoren (https://editorconfig.org).
+# Beschreibt den vorhandenen Stil – bitte keinen vorhandenen Code danach umformatieren
+# (siehe AGENTS.md, Abschnitt 1: der Quelltext soll auf den Originalquelltext übertragbar bleiben).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Java-Quelltext (aus dem Bytecode mit Vineflower rekonstruiert): 3 Leerzeichen
+[*.java]
+indent_size = 3
+
+# Windows-Skripte des Maven Wrappers
+[*.{cmd,bat}]
+end_of_line = crlf
+
+# Zeilenumbrüche mit zwei Leerzeichen am Zeilenende sind in Markdown gewollt
+[*.md]
+trim_trailing_whitespace = false
+
+# Binärdateien und mitgelieferte Fremddateien nicht anfassen
+[{*.jar,*.zip,*.png,*.gif,*.ico,*.jpg,*.ttf,*.otf,*.crx}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset

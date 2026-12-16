@@ -60,7 +60,7 @@ public class ExcelTextUtils {
          if (gespeichert != null) {
             return Boolean.parseBoolean(gespeichert);
          }
-      } catch (Exception e) {
+      } catch (Exception e) { // NOPMD - ohne gestartetes Jameica wirft Settings je nach Lage verschiedene Laufzeitfehler
          // Ohne gestartetes Jameica gibt es keine Einstellungen – zum Beispiel in Unit-Tests. Dann gilt
          // allein die Systemeigenschaft, die den Weg auch ohne Jameica einschaltet.
          Logger.debug("[WebSync:ExcelTextUtils] keine Einstellungen lesbar, nutze Systemeigenschaft "

@@ -60,7 +60,8 @@ public class Transfer extends KontoSyncHandler {
 
    @Override
    public boolean isSupported(Konto konto) throws ApplicationException, RemoteException {
-      return SysUtils.hasRightKontoType(konto) ? konto.getBLZ().equals(InstitutOptions.BLZ) || konto.getBic().toUpperCase().equals("SCFBDE33XXX") : false;
+      // Fork 1.0.10: BLZ-Liste mit contains statt equals (String mit Liste verglichen war immer false), wie bei Postbank
+      return SysUtils.hasRightKontoType(konto) ? InstitutOptions.BLZ.contains(konto.getBLZ()) || konto.getBic().toUpperCase().equals("SCFBDE33XXX") : false;
    }
 
    @Override

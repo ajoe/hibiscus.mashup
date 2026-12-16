@@ -763,7 +763,7 @@ public class SeleniumUtils {
 
                for (int shadow = 0; shadow < shadowCount; shadow++) {
                   shadowHostPath[shadow] = cookieCssPath.split(",")[shadow];
-                  Logger.trace(logIdent + getLogMethod + "shadowHostPath: " + shadowHostPath);
+                  Logger.trace(logIdent + getLogMethod + "shadowHostPath: " + java.util.Arrays.toString(shadowHostPath)); // Fork 1.0.10: Array statt seiner Adresse ins Log
                   if (shadow == 0) {
                      wait3.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(shadowHostPath[shadow])));
                      shadowHost[shadow] = seleniumWebDriver.findElement(By.cssSelector(shadowHostPath[shadow]));

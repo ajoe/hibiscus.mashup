@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -58,12 +57,10 @@ class ApiUtilsTest {
    }
 
    /**
-    * Bekannter Fehler (aus dem Original übernommen): {@code replaceAll("\\", "")} ist als regulärer
-    * Ausdruck ungültig, daher scheitert getErrorString immer, sobald die Seite "s.prop14=" enthält.
-    * Richtig wäre {@code replace("\\", "")}. Der Test wird eingeschaltet, wenn der Fehler behoben ist.
+    * Fehler des Originals, behoben in 1.0.10: {@code replaceAll("\\", "")} war als regulärer Ausdruck
+    * ungültig, daher scheiterte getErrorString immer, sobald die Seite "s.prop14=" enthielt.
     */
    @Test
-   @Disabled("Bekannter Fehler in ApiUtils.getErrorString: replaceAll(\"\\\\\", \"\") ist kein gültiger regulärer Ausdruck")
    void getErrorString() throws Exception {
       assertEquals("Login fehlgeschlagen", ApiUtils.getErrorString("s.prop14=\"Login\\x20fehlgeschlagen\";"));
    }
