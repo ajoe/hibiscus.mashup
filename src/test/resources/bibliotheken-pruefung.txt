@@ -53,5 +53,9 @@ optional org/htmlunit/jetty/              HtmlUnit-WebSocket: htmlunit-websocket
 optional com/github/luben/zstd/           commons-compress: Zstandard, nur bei .zst-Archiven
 optional org/tukaani/xz/                  commons-compress: XZ/LZMA, nur bei .xz-Archiven
 optional org/brotli/dec/                  commons-compress: Brotli, nur bei .br-Archiven
+# Hinweis (1.0.9-Build): Die Prüfung meldet für diese Regel „Ausnahme hier nicht gebraucht",
+# weil Jameica/Hibiscus ab 2.14 ASM selbst mitbringen. Mit der Mindestversion 2.12.0 ist die
+# Regel weiter nötig (dort fehlt ASM; die Pack200-Klassen von commons-compress referenzieren es).
+# Erst entfernen, wenn der Hinweis mit allen unterstützten Basen erscheint (Mindestversion ab 2.14).
 optional org/objectweb/asm/               commons-compress: Pack200 (ab Jameica 2.14 dort vorhanden)
 optional org/apache/commons/beanutils/    opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen
