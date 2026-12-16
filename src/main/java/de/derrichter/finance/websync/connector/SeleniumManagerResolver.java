@@ -83,6 +83,7 @@ public final class SeleniumManagerResolver {
     * Legt das Programm für das aktuelle Betriebssystem in den Selenium-Cache, wenn es dort fehlt.
     * Lässt in jeder Problemsituation (kein Netz, falsche Prüfsumme, unbeschreibbarer Ordner) unverändert
     * Selenium selbst weitersuchen – nur im Protokoll steht, was zu tun wäre.
+    * Unter Windows 7 oder älter wird nichts geladen: Der Selenium Manager startet dort nicht (Issue #20).
     */
    public static synchronized void bereitstellen() {
       try {
@@ -102,6 +103,12 @@ public final class SeleniumManagerResolver {
          if (plattform == null) {
             Logger.warn(LOG_PREFIX + "für " + System.getProperty("os.name") + " (" + System.getProperty("os.arch")
                + ") gibt es keinen Selenium Manager – die Treibersuche bleibt Selenium überlassen");
+            return;
+         }
+
+         if (plattform == Plattform.WINDOWS && istWindows7OderAelter(System.getProperty("os.version"))) {
+            Logger.warn(LOG_PREFIX + "Windows 7 oder älter – der Selenium Manager startet dort nicht, ein Download bringt nichts");
+            WebProgressMonitor.log(WINDOWS7_HINWEIS);
             return;
          }
 
@@ -314,6 +321,31 @@ public final class SeleniumManagerResolver {
       }
 
       return System.getProperty("user.home") + pfad.substring(1);
+   }
+
+   /**
+    * Erklärung für Rechner mit Windows 7 oder älter: Dort startet der Selenium Manager nicht
+    * (Programmabbruch 0xC0000005, von Java als -1073741819 gemeldet); Google Chrome und Microsoft
+    * Edge laufen dort ebenfalls nicht mehr in aktuellen Versionen (Issue #20).
+    */
+   static final String WINDOWS7_HINWEIS = "Dieser Rechner läuft mit Windows 7 oder älter: Der Selenium Manager startet dort nicht "
+      + "(Programmabbruch mit Fehlercode -1073741819), und Google Chrome (seit Version 110) bzw. Microsoft Edge laufen unter "
+      + "Windows 7 nicht mehr. Browser-Abrufe sind auf diesem Betriebssystem daher nicht möglich – bitte ein aktuelleres Windows verwenden.";
+
+   /** Der Hinweis oben mit vorangestelltem Zeilenumbruch, bei Windows 7 oder älter; sonst der leere String. */
+   static String windows7Hinweis() {
+      // über Plattform geprüft: "darwin" enthält sonst ebenfalls "win", und Linux-Kernel melden "6.1.x"
+      if (Plattform.ermittle(System.getProperty("os.name"), System.getProperty("os.arch")) != Plattform.WINDOWS) {
+         return "";
+      }
+
+      return istWindows7OderAelter(System.getProperty("os.version")) ? "\n" + WINDOWS7_HINWEIS : "";
+   }
+
+   /** Ob die Betriebssystem-Version unterhalb von Windows 8 liegt (Windows 7 = "6.1", Vista = "6.0"); os.name nicht geprüft. */
+   static boolean istWindows7OderAelter(String osVersion) {
+      String version = StringUtils.trimToEmpty(osVersion);
+      return version.startsWith("6.0") || version.startsWith("6.1");
    }
 
    /** Die vier Betriebssysteme, für die Selenium ein Programm ausliefert. */

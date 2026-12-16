@@ -173,6 +173,11 @@ können. Bis 1.0.6 waren die Versionen identisch.
 * Der Treiber (`chromedriver` bzw. `msedgedriver`) wird von **Selenium Manager** passend zur
   installierten Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Eine eigene
   Download- und Prüfsummenlogik (früher über `scripting-updates.derrichter.de`) gibt es nicht mehr.
+* **Windows 7 und älter wird nicht unterstützt:** Der Selenium Manager startet dort nicht
+  (Programmabbruch mit Exit-Code -1073741819), und Google Chrome (seit Version 110) bzw. Microsoft Edge
+  gibt es für Windows 7 ebenfalls nicht mehr in aktuellen Versionen. Das Plugin erkennt Windows 7, lädt
+  den Selenium Manager dann nicht herunter und erklärt die Lage in Protokoll, Fortschrittsanzeige und
+  Fehlermeldung (seit 1.0.13, Issue #20). Browser-Abrufe (z. B. N26) setzen ein neueres Windows voraus.
 * **Seit 1.0.9** ist das *Programm* des Selenium Managers nicht mehr im Plugin-ZIP enthalten – es
   kommt beim ersten Browser-Abruf. Grund: das jar `selenium-manager-<Version>.jar` liefert das
   Programm viermal aus – für Windows, macOS, Linux x86_64 und Linux arm64 – gepackt 10,9 MB, also rund

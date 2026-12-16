@@ -5,7 +5,7 @@
  * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
  * Neu im Fork: Tests für das Nachladen des Selenium Managers (ohne Netzwerk): Betriebssystem-Zuordnung,
- * Cache-Ordner, Prüfsummenvergleich und das Entpacken eines erfundenen Archivs.
+ * Cache-Ordner, Prüfsummenvergleich, das Entpacken eines erfundenen Archivs und den Windows-7-Hinweis.
  * Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe
  * LICENSE.md und URHEBER.md).
  */
@@ -44,6 +44,46 @@ class SeleniumManagerResolverTest {
       assertEquals(Plattform.LINUX_ARM64, Plattform.ermittle("Linux", "armv7l"));
       assertNull(Plattform.ermittle("SunOS", "amd64"));
       assertNull(Plattform.ermittle(null, null));
+   }
+
+   @Test
+   void windows7WirdErkanntUndErklaert() {
+      assertTrue(SeleniumManagerResolver.istWindows7OderAelter("6.1"));
+      assertTrue(SeleniumManagerResolver.istWindows7OderAelter("6.1 (Build 7601)"));
+      assertTrue(SeleniumManagerResolver.istWindows7OderAelter("6.0"));
+      assertFalse(SeleniumManagerResolver.istWindows7OderAelter("6.2"));
+      assertFalse(SeleniumManagerResolver.istWindows7OderAelter("10.0"));
+      assertFalse(SeleniumManagerResolver.istWindows7OderAelter(null));
+      assertFalse(SeleniumManagerResolver.istWindows7OderAelter(""));
+
+      String vorherName = System.getProperty("os.name");
+      String vorherVersion = System.getProperty("os.version");
+      try {
+         System.setProperty("os.name", "Windows 7");
+         System.setProperty("os.version", "6.1");
+         assertTrue(SeleniumManagerResolver.windows7Hinweis().contains("Windows 7"));
+         assertTrue(SeleniumManagerResolver.windows7Hinweis().startsWith("\n"));
+
+         System.setProperty("os.version", "10.0");
+         assertEquals("", SeleniumManagerResolver.windows7Hinweis());
+
+         // Linux-Kernel melden Versionen wie "6.1.0-18-amd64" - kein Windows, kein Hinweis
+         System.setProperty("os.name", "Linux");
+         System.setProperty("os.version", "6.1.0-18-amd64");
+         assertEquals("", SeleniumManagerResolver.windows7Hinweis());
+      } finally {
+         if (vorherName == null) {
+            System.clearProperty("os.name");
+         } else {
+            System.setProperty("os.name", vorherName);
+         }
+
+         if (vorherVersion == null) {
+            System.clearProperty("os.version");
+         } else {
+            System.setProperty("os.version", vorherVersion);
+         }
+      }
    }
 
    @Test

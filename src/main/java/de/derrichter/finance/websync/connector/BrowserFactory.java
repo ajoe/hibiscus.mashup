@@ -156,6 +156,8 @@ public final class BrowserFactory {
             + "Fehlt das Treiber-Programm (Selenium Manager), steht weiter oben im Protokoll, was geladen werden sollte;\n"
             + "siehe auch die Hinweise im README zu selenium.manager.url und SE_MANAGER_PATH.\n"
             + String.join("\n", failures)
+            // Fork 1.0.13: unter Windows 7 erklärt die Meldung den echten Grund (Issue #20)
+            + SeleniumManagerResolver.windows7Hinweis()
       );
    }
 

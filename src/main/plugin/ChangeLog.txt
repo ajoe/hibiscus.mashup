@@ -2,6 +2,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.13 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
+  - Browser-Abrufe (N26 u. a.) unter Windows 7: statt der kryptischen Meldung "Es konnte kein Browser gestartet werden …" erklären Protokoll, Fortschrittsanzeige und Fehlermeldung jetzt die Ursache. Der Selenium Manager (sucht und lädt den Treiber) bricht auf Windows 7 mit einem Programmfehler ab (Code -1073741819); Google Chrome und Microsoft Edge gibt es dort ebenfalls nicht mehr in aktuellen Versionen. Das Plugin erkennt Windows 7 (os.version 6.0/6.1) und lädt den Selenium Manager dann gar nicht erst herunter (Issue #20; Fix ungetestet, da kein Windows-7-Rechner verfügbar)
   - Neue Menüpunkte Mashup -> „Fehler melden“ (https://github.com/ajoe/hibiscus.mashup/issues – Issues des Forks, mit Vorlagen) und „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33 – homebanking-hilfe-Forum, dort auch Fragen zu Hibiscus und diesem Plugin)
   - „Über“-Dialog: Hinweis ergänzt, dass Sebastian Richter die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83 entwickelt hat (der GitHub-Link im Dialog kam mit 1.0.12)
 
