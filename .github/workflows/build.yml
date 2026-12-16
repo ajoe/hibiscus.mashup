@@ -16,6 +16,9 @@
 # Fork 1.0.11: eigener Cache für Maven (statt setup-java "cache: maven"), damit nicht jeder Lauf nach einer
 # Änderung am pom.xml alles neu von Maven Central lädt – dort brachen Läufe mit HTTP 429 bzw. beim Laden
 # von Maven selbst ab.
+# Fork 1.0.12: die Basis-Pakete von willuhn.de (Jameica und Hibiscus) werden ebenfalls gecacht: die ZIPs
+# samt entpackter Fassung im actions/cache, benannt nach den Dateinamen der Pakete. Die SHA-256-Dateien
+# lädt der Lauf jedes Mal frisch und prüft die ZIPs – auch die aus dem Cache – dagegen.
 name: Build
 
 on:
@@ -70,7 +73,14 @@ jobs:
             maven-repo-${{ runner.os }}-${{ matrix.basis }}-
             maven-repo-${{ runner.os }}-
 
-      - name: Jameica und Hibiscus laden (${{ matrix.basis }}, von willuhn.de, mit SHA-256-Prüfung)
+      # Fork 1.0.12: Basis-Pakete von willuhn.de cachen. Zuerst die Dateinamen ermitteln (bei der
+      # aktuellen Version von der Download-Seite lesen), dann cachen – der Cache ist nach den
+      # Dateinamen benannt, bei einer neuen Version ein neuer Key, dann wird komplett neu geladen.
+      # Keine restore-keys: sonst könnten alte Dateien früherer Versionen im Ordner stehen bleiben
+      # und beim Entpacken alt-neue Klassen mischen. Die SHA-256-Dateien lädt der nächste Schritt
+      # jedes Mal frisch und prüft die ZIPs – auch die aus dem Cache – dagegen.
+      - name: Basis ermitteln (von willuhn.de)
+        id: basis
         shell: bash
         env:
           JAMEICA_PFAD: ${{ matrix.jameica }}
@@ -78,9 +88,6 @@ jobs:
         run: |
           set -euo pipefail
           BASE=https://www.willuhn.de/products
-          mkdir -p "$RUNNER_TEMP/basis"
-          cd "$RUNNER_TEMP/basis"
-
           if [ -z "$JAMEICA_PFAD" ]; then
             # aktuelle Version: Dateinamen aus den Download-Seiten lesen
             J=$(curl -fsSL "$BASE/jameica/download.php" | grep -oE 'jameica-win64-[0-9.]+\.zip' | head -1)
@@ -88,21 +95,50 @@ jobs:
             JAMEICA_PFAD="jameica/releases/current/jameica/$J"
             HIBISCUS_PFAD="hibiscus/releases/current/$H"
           fi
+          echo "JAMEICA_PFAD=$JAMEICA_PFAD" >> "$GITHUB_ENV"
+          echo "HIBISCUS_PFAD=$HIBISCUS_PFAD" >> "$GITHUB_ENV"
+          echo "jameica=$(basename "$JAMEICA_PFAD")" >> "$GITHUB_OUTPUT"
+          echo "hibiscus=$(basename "$HIBISCUS_PFAD")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache für die Basis (Jameica/Hibiscus von willuhn.de)
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/basis
+          key: basis-${{ runner.os }}-${{ matrix.basis }}-${{ steps.basis.outputs.jameica }}-${{ steps.basis.outputs.hibiscus }}
+
+      - name: Jameica und Hibiscus prüfen und entpacken (von willuhn.de, mit SHA-256-Prüfung)
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=https://www.willuhn.de/products
+          mkdir -p "$RUNNER_TEMP/basis"
+          cd "$RUNNER_TEMP/basis"
+
           JAMEICA=$(basename "$JAMEICA_PFAD")
           HIBISCUS=$(basename "$HIBISCUS_PFAD")
           echo "Jameica:  $JAMEICA"
           echo "Hibiscus: $HIBISCUS"
 
-          curl -fsSL -o "$JAMEICA"          "$BASE/$JAMEICA_PFAD"
+          # ZIPs nur laden, wenn der Cache sie nicht enthält
+          if [ ! -f "$JAMEICA" ]; then
+            curl -fsSL -o "$JAMEICA" "$BASE/$JAMEICA_PFAD"
+          fi
+          if [ ! -f "$HIBISCUS" ]; then
+            curl -fsSL -o "$HIBISCUS" "$BASE/$HIBISCUS_PFAD"
+          fi
+          # Prüfsummendateien immer frisch laden (kleine Dateien) und gegen die ZIPs prüfen,
+          # auch wenn die ZIPs aus dem Cache kommen
           curl -fsSL -o "$JAMEICA.SHA-256"  "$BASE/$JAMEICA_PFAD.SHA-256"
-          curl -fsSL -o "$HIBISCUS"         "$BASE/$HIBISCUS_PFAD"
           curl -fsSL -o "$HIBISCUS.SHA-256" "$BASE/$HIBISCUS_PFAD.SHA-256"
           # Prüfsummendateien haben das Format "<hash> *<datei>"
           sed -i 's/ \*/  /' "$JAMEICA.SHA-256" "$HIBISCUS.SHA-256"
           sha256sum -c "$JAMEICA.SHA-256" "$HIBISCUS.SHA-256"
 
-          unzip -q "$JAMEICA"
-          unzip -q "$HIBISCUS"
+          # Nur entpacken, wenn die Ordner fehlen (im Cache sind sie schon enthalten)
+          if [ ! -d jameica ] || [ ! -d hibiscus ]; then
+            unzip -q "$JAMEICA"
+            unzip -q "$HIBISCUS"
+          fi
           echo "JAMEICA_HOME=$RUNNER_TEMP/basis/jameica" >> "$GITHUB_ENV"
           echo "HIBISCUS_HOME=$RUNNER_TEMP/basis/hibiscus" >> "$GITHUB_ENV"
           {

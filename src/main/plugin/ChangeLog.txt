@@ -4,6 +4,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
 1.0.12 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
   - Für Entwickler: Der HTML-Bericht von SpotBugs liegt unter target/reports/spotbugs.html (nicht target/spotbugs.html); GitHub Actions hängt ihn jetzt mit an (bisher nur die XML-Fassung), Pfad in qualitaet/README.md und im pom.xml-Kommentar berichtigt
   - Für Entwickler: Übersichtsseite target/berichte.html mit Verweisen auf alle Berichte der Qualitätswerkzeuge (Vorlage qualitaet/berichte.html); die lesbaren HTML-Berichte von PMD und CPD (target/reports/pmd.html, cpd.html) sind jetzt dokumentiert und liegen mit im Artefakt qualitaet-<basis> in GitHub Actions
+  - Für Entwickler: GitHub Actions cacht jetzt auch die Basis-Pakete von willuhn.de (Jameica und Hibiscus, je ein Lauf): die ZIPs samt entpackter Fassung liegen im actions/cache, benannt nach den Dateinamen der Pakete. Bei gleicher Version entfällt der Download; die SHA-256-Prüfsummendateien werden weiterhin in jedem Lauf frisch geladen und die ZIPs – auch die aus dem Cache – dagegen geprüft. Bei einer neuen Version wird komplett neu geladen (kein Rückgriff auf den alten Cache, damit keine alten Dateien im Ordner stehen bleiben)
 
 1.0.11 (Fork hibiscus.mashup-finance.websync, 16.12.2026)
   - Enthält alle Änderungen des Abschnitts 1.0.10 (unten): 1.0.10 wurde nicht als Release veröffentlicht, die Änderungen erscheinen erst mit 1.0.11 (im Code bleiben sie mit "// Fork 1.0.10" markiert)
