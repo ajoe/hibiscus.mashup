@@ -10,11 +10,15 @@ ab. Jeder neue Fund bricht ab.** Behobene Funde verschwinden aus der Liste.
 | Maven Enforcer | Maven < 3.9, Java < 17, Plugins ohne feste Version, SNAPSHOT-/Bereichsversionen, doppelte Abhängigkeiten, ältere Bibliothek als verlangt | `validate` | `pom.xml` | Konsole |
 | Error Prone | typische Programmierfehler beim Kompilieren (ungültige reguläre Ausdrücke, verworfene Rückgabewerte, Endlosrekursion …) | `compile`, nur ab JDK 21 | `pom.xml` (Profil `errorprone`); Ausnahmen als `@SuppressWarnings` mit `// Fork`-Kommentar am Code | Konsole |
 | SpotBugs + FindSecBugs | Fehler und Sicherheitsprobleme im Bytecode | `verify` | `spotbugs-ausschluss.xml` (passt grundsätzlich nicht), `spotbugs-baseline.xml` | `target/reports/spotbugs.html`, `target/spotbugsXml.xml` |
-| PMD | Fehlerquellen im Quelltext (keine Stilregeln) | `verify` | `pmd-regeln.xml`, `pmd-baseline.properties` | `target/pmd.xml` |
-| CPD | kopierter Code (ab 100 Tokens) | `verify` | `cpd-baseline.txt` | `target/cpd.xml` |
+| PMD | Fehlerquellen im Quelltext (keine Stilregeln) | `verify` | `pmd-regeln.xml`, `pmd-baseline.properties` | `target/reports/pmd.html`, `target/pmd.xml` |
+| CPD | kopierter Code (ab 100 Tokens) | `verify` | `cpd-baseline.txt` | `target/reports/cpd.html`, `target/cpd.xml` |
 | ArchUnit | Architekturregeln (Finance.Websync ↔ Mashup, Institute unabhängig, kein `System.exit`, keine neuen `Thread.sleep`/Konsolenausgaben) | `test` | `src/test/java/de/derrichter/build/ArchitekturTest.java`, eingefroren in `archunit/` | Konsole |
 | Urhebervermerk | Java-Datei ohne Kopf mit Sebastian Richter (bzw. „Fremdbestandteil“) | `test` | `src/test/java/de/derrichter/build/UrhebervermerkTest.java` | Konsole |
 | JaCoCo | Zeilenabdeckung der Unit-Tests | `verify` | `jacoco.mindestabdeckung` im `pom.xml` (2,4 %) | `target/site/jacoco/index.html` |
+
+Alle Berichte verlinkt die Übersichtsseite **`target/berichte.html`** (Vorlage `berichte.html` in diesem
+Ordner, kopiert in `prepare-package`). In GitHub Actions liegt sie mit den Berichten im Artefakt
+`qualitaet-aktuell` bzw. `qualitaet-mindestversion` des Laufs.
 
 ## Was tun, wenn der Build wegen eines neuen Fundes abbricht?
 

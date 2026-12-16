@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+
+  Neu im Fork: Übersicht über die Berichte der Qualitätswerkzeuge. Der Build kopiert diese Datei
+  nach target/berichte.html (Phase prepare-package, maven-antrun-plugin); die Verweise gelten
+  relativ zu target/. Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell
+  (siehe LICENSE.md und URHEBER.md).
+-->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Berichte der Qualitätswerkzeuge – Hibiscus Mashup ${project.version}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; color: #1f2328; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  .unter { color: #59636e; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+  th, td { text-align: left; vertical-align: top; padding: .5rem .75rem; border-bottom: 1px solid #d1d9e0; }
+  th { background: #f6f8fa; }
+  a { color: #0969da; }
+  code { background: #f6f8fa; padding: .1rem .3rem; border-radius: 4px; font-size: .9em; }
+  .hinweis { color: #59636e; font-size: .9em; }
+</style>
+</head>
+<body>
+<h1>Berichte der Qualitätswerkzeuge</h1>
+<p class="unter">Hibiscus Mashup (inkl. Finance.Websync) ${project.version} – erzeugt von <code>mvn verify</code></p>
+
+<p>Funde, die am 16.12.2026 schon im rekonstruierten Code waren, stehen in Baselines unter
+<code>qualitaet/</code> und brechen den Build nicht ab; jeder neue Fund bricht ab.
+Endet der Build mit <code>BUILD SUCCESS</code>, gibt es keine neuen Funde.
+Vorgehen bei Funden: <code>qualitaet/README.md</code>.</p>
+
+<table>
+  <tr><th>Werkzeug</th><th>Bericht</th><th>Was er zeigt</th></tr>
+  <tr>
+    <td>SpotBugs + FindSecBugs</td>
+    <td><a href="reports/spotbugs.html">spotbugs.html</a><br><span class="hinweis">XML: <a href="spotbugsXml.xml">spotbugsXml.xml</a></span></td>
+    <td>Fehler und Sicherheitsprobleme im Bytecode. Zeigt <strong>nur neue</strong> Funde – die Baseline
+      ist schon herausgefiltert; im Normalfall also 0.</td>
+  </tr>
+  <tr>
+    <td>PMD</td>
+    <td><a href="reports/pmd.html">pmd.html</a><br><span class="hinweis">XML: <a href="pmd.xml">pmd.xml</a></span></td>
+    <td>Fehlerquellen im Quelltext (keine Stilregeln). Zeigt <strong>alle</strong> Funde, auch die alten aus
+      der Baseline – welche davon neu sind, nennt nur die Build-Ausgabe.</td>
+  </tr>
+  <tr>
+    <td>CPD</td>
+    <td><a href="reports/cpd.html">cpd.html</a><br><span class="hinweis">XML: <a href="cpd.xml">cpd.xml</a></span></td>
+    <td>Kopierter Code ab 100 Tokens. Zeigt <strong>alle</strong> Stellen, auch die alten aus der Baseline.</td>
+  </tr>
+  <tr>
+    <td>JaCoCo</td>
+    <td><a href="site/jacoco/index.html">jacoco/index.html</a></td>
+    <td>Abdeckung durch die Unit-Tests, je Paket und Klasse bis auf die Zeile. Mindestwert:
+      <code>jacoco.mindestabdeckung</code> im <code>pom.xml</code>.</td>
+  </tr>
+  <tr>
+    <td>Unit-Tests (mit ArchUnit und Urhebervermerk)</td>
+    <td><a href="surefire-reports/">surefire-reports/</a></td>
+    <td>Ergebnis je Testklasse (Text und XML). Nur lokal; in GitHub Actions als eigenes Artefakt
+      <code>surefire-reports-…</code>, wenn ein Test fehlschlägt.</td>
+  </tr>
+</table>
+
+<p class="hinweis">Ohne eigenen Bericht (nur Build-Ausgabe, bricht bei einem Fund mit Meldung ab):
+Maven Enforcer, Error Prone (ab JDK 21). In GitHub Actions liegen diese Seite und die Berichte im
+Artefakt <code>qualitaet-aktuell</code> bzw. <code>qualitaet-mindestversion</code> des Laufs.</p>
+</body>
+</html>

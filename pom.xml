@@ -617,6 +617,24 @@
         <artifactId>maven-antrun-plugin</artifactId>
         <version>3.1.0</version>
         <executions>
+          <!-- Fork 1.0.12: Übersichtsseite target/berichte.html mit Verweisen auf alle Berichte der
+               Qualitätswerkzeuge (Vorlage qualitaet/berichte.html, ${project.version} wird ersetzt) -->
+          <execution>
+            <id>berichte-uebersicht</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target name="berichte-uebersicht">
+                <copy file="${project.basedir}/qualitaet/berichte.html" tofile="${project.build.directory}/berichte.html" overwrite="true" encoding="UTF-8" outputencoding="UTF-8">
+                  <filterchain>
+                    <expandproperties/>
+                  </filterchain>
+                </copy>
+              </target>
+            </configuration>
+          </execution>
           <execution>
             <id>manager-programmteile-entfernen</id>
             <phase>prepare-package</phase>
@@ -840,7 +858,7 @@
       </plugin>
 
       <!-- Fork 1.0.10: PMD (Regeln für Fehlerquellen, nicht für Stil) und CPD (kopierter Code).
-           Berichte: target/pmd.xml, target/cpd.xml. Regeln: qualitaet/pmd-regeln.xml.
+           Berichte: target/reports/pmd.html und cpd.html (lesbar), target/pmd.xml und cpd.xml. Regeln: qualitaet/pmd-regeln.xml.
            qualitaet/pmd-baseline.properties (Klasse=Regeln) und qualitaet/cpd-baseline.txt (Gruppen
            von Klassen mit gleichem Code) halten den Stand vom 16.12.2026 fest; neue Funde brechen ab. -->
       <plugin>

@@ -129,7 +129,8 @@ jobs:
         with:
           name: qualitaet-${{ matrix.basis }}
           path: |
-            target/reports/spotbugs.html
+            target/berichte.html
+            target/reports/
             target/spotbugsXml.xml
             target/pmd.xml
             target/cpd.xml
