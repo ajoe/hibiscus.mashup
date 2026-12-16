@@ -66,8 +66,9 @@ public class EinstellungenExtension implements Extension {
                + "sich nichts. Der Weg ist eine Vorschau: Erst wenn er sich mit echten Auswertungen bestätigt "
                + "hat, können die Bibliotheken poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi entfallen "
                + "(zusammen 10 MB, das Plugin-ZIP wird rund 9 MB kleiner). Bis dahin werden sie noch mit "
-               + "ausgeliefert. Bitte Ergebnis im Forum melden; durch Deaktivieren gilt wieder das bisherige "
-               + "Verhalten.",
+               + "ausgeliefert. Bitte Ergebnis im Github-Issue #22 melden"
+               + " (https://github.com/ajoe/hibiscus.mashup/issues/22); durch Deaktivieren gilt "
+               + "wieder das bisherige Verhalten.",
             true
          );
 

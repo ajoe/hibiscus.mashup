@@ -396,8 +396,9 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   lesen (experimentell)“, gespeichert als `xlsx.eigener.leser=true` in
   `<Benutzerordner>/cfg/de.derrichter.finance.websync.utils.ExcelTextUtils.properties`; alternativ beim Start
   von Jameica mit `-Dxlsx.eigener.leser=true` (eine gespeicherte Einstellung überwiegt). Standard ist aus,
-  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank). Die
-  `.xls`-Auswertung der Bank of Scotland liest weiterhin POI.
+  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank; der Text im
+  Einstellungs-Verweis bittet um das Ergebnis in Issue [#22](https://github.com/ajoe/hibiscus.mashup/issues/22)).
+  Die `.xls`-Auswertung der Bank of Scotland liest weiterhin POI.
 * Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
   25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
   Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
