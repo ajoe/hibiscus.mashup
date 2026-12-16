@@ -722,7 +722,9 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 * **Nicht getestet** mit Instituten, die einen Browser brauchen. Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
-* Der Menüpunkt „Ursprüngliche Projektseite (FAQ)“ verweist weiter auf derrichter.de. Daneben gibt es
+* Der Menüpunkt „FAQ - Häufige Fragen und Antworten“ (bis 1.0.13 „Ursprüngliche Projektseite (FAQ)“) öffnet seit
+  1.0.14 die Fork-FAQ <https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md> statt der
+  Website-FAQ auf derrichter.de. Daneben gibt es
   (ab 1.0.8) den Menüpunkt „Projektseite auf GitHub“, der https://github.com/ajoe/hibiscus.mashup/ öffnet,
   und (ab 1.0.13) „Fehler melden“ (Issue-Liste https://github.com/ajoe/hibiscus.mashup/issues) sowie
   „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33). Der „Über“-Dialog verlinkt

@@ -25,8 +25,9 @@ Die folgende Tabelle dokumentiert den Ursprung der Inhalte nach dem Muster von
 | FAQ der Website (allgemeine Einträge, Handhabung, PayPal, Fehlermeldungen) | <https://hibiscus-mashup.derrichter.de/> | Sebastian Richter (ursprünglicher Hauptentwickler, siehe [URHEBER.md](../URHEBER.md)) | laufend; Abrufstand 16.12.2026 | 16.12.2026 |
 | Freigabe zur Weiterentwicklung im Fork (CC BY-NC-ND 4.0, nicht kommerziell, mit Urhebernennung) | Forenbeitrag derrichter.de | Sebastian Richter | 04.12.2026 | [Freigabe-Sebastian-Richter-2026-12-04.md](Freigabe-Sebastian-Richter-2026-12-04.md) |
 
-Die Website-FAQ ist weiterhin erreichbar; der Menüpunkt „Ursprüngliche Projektseite (FAQ)" im
-Mashup-Menü von Jameica zeigt dorthin. **Ersetzt:** Der Support über das frühere Community-Forum
+Die Website-FAQ ist weiterhin über derrichter.de erreichbar; der Menüpunkt „FAQ - Häufige Fragen und Antworten"
+(bis 1.0.13 „Ursprüngliche Projektseite (FAQ)") im Mashup-Menü von Jameica zeigt seit 1.0.14 auf
+diese Fork-FAQ (<https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md>). **Ersetzt:** Der Support über das frühere Community-Forum
 (`scripting-forum.derrichter.de`) ist eingestellt. Der Fork bietet stattdessen die
 GitHub-Issues des Forks (Menüpunkt „Fehler melden", ab 1.0.13) und das externe
 homebanking-hilfe-Forum (Menüpunkt „Support (Forum)", ab 1.0.13); Details im

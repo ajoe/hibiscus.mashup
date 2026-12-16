@@ -38,7 +38,8 @@
 			<item id="mashup.menu.diagnose" name="&amp;Diagnose-Bericht kopieren (für Fehlermeldungen)" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.DiagnoseKopieren"/>
 			<item id="mashup.menu.issues" name="&amp;Fehler melden" icon="network-transmit-receive.png" action="de.derrichter.hibiscus.mashup.gui.action.GitHubIssuesUrlOpen"/>
 			<item id="mashup.menu.support" name="&amp;Support (Forum)" icon="network-transmit-receive.png" action="de.derrichter.hibiscus.mashup.gui.action.SupportForumUrlOpen"/>
-			<item id="mashup.menu.homepage" name="&amp;Ursprüngliche Projektseite (FAQ)" icon="mashup-icon-16x16.png" action="de.derrichter.hibiscus.mashup.gui.action.FaqHompageUrlOpen"/>
+			<!-- Fork 1.0.14: führt nicht mehr zur Website-FAQ des Originals, sondern zur Fork-FAQ auf GitHub -->
+			<item id="mashup.menu.homepage" name="&amp;FAQ - Häufige Fragen und Antworten" icon="mashup-icon-16x16.png" action="de.derrichter.hibiscus.mashup.gui.action.FaqHompageUrlOpen"/>
 			<item name="-" />
 			<item id="mashup.menu.license" name="&amp;Lizenzinformationen" icon="emblem-documents.png" action="de.derrichter.hibiscus.mashup.gui.action.License" />
 			<item id="mashup.menu.about" name="&amp;Über" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.Info" />

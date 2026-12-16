@@ -23,7 +23,8 @@ public class FaqHompageUrlOpen implements Action {
    public void handleAction(Object context) throws ApplicationException {
       GUI.getDisplay().asyncExec(() -> {
          try {
-            new Program().handleAction("https://hibiscus-mashup.derrichter.de/index.php/faq");
+            // Fork 1.0.14: verweist auf die Fork-FAQ auf GitHub statt auf die Website-FAQ des Originals
+            new Program().handleAction("https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md");
          } catch (ApplicationException ae) {
             Application.getMessagingFactory().sendMessage(new StatusBarMessage(ae.getLocalizedMessage(), 1));
          }
