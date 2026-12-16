@@ -350,6 +350,32 @@ Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscu
   anderen Quelltext: an der Stelle, an der der Browser seine Startargumente bekommt, `--headless`
   abhängig von einer globalen Einstellung weglassen.
 
+**Eigener .xlsx-Leser als Vorschau (1.0.9)**:
+* Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest
+  das erste Blatt einer `.xlsx` deshalb mit Mitteln des JDK (`java.util.zip` und StAX) – ohne poi-ooxml. Der
+  Text jeder Zelle entspricht `Cell.toString()` von Apache POI: Formeltext statt Ergebnis, `TRUE`/`FALSE`,
+  Fehlertext wie `#DIV/0!`, leere Zelle leer, ein Datum nur bei Datumsformat *und* gültigem Excel-Datum,
+  sonst der reine Zahlenwert. Für die Datums- und Zahlenformate benutzt die Klasse den poi-Kern
+  (`DateUtil`, `DataFormatter`, `HSSFDataFormat`, `ErrorEval`), der wegen `.xls` (Bank of Scotland) ohnehin
+  mitgeliefert wird. Entbehrlich wären poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi – zusammen 10,1 MB
+  roh, 8,8 MB im gepackten ZIP.
+* Einschaltbar unter *Datei → Einstellungen → Mashup* mit „Auswertung ohne die großen Excel-Bibliotheken
+  lesen (experimentell)“, gespeichert als `xlsx.eigener.leser=true` in
+  `<Benutzerordner>/cfg/de.derrichter.finance.websync.utils.ExcelTextUtils.properties`; alternativ beim Start
+  von Jameica mit `-Dxlsx.eigener.leser=true` (eine gespeicherte Einstellung überwiegt). Standard ist aus,
+  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank). Die
+  `.xls`-Auswertung der Bank of Scotland liest weiterhin POI.
+* Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
+  25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
+  Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
+  Instituts-Ausgabe, jetzt auch mit eingeschaltetem eigenem Leser).
+* Bewusste, im Code kommentierte Abweichungen von POI: eine Formel ohne eigenen Formeltext liefert den in der
+  Datei gespeicherten Wert (POI würde sie umrechnen) und meldet das im Log, und ein Datum nach ISO 8601
+  (`t="d"`) liefert dessen Text statt der Ausnahme, die POI an dieser Stelle wirft.
+* Übertragbar auf anderen Quelltext: Wo ein Institut ein Arbeitsblatt in Text umwandelt, den zentralen
+  Helfer `ExcelTextUtils.getSheetAsText(File, Format, boolean)` aufrufen (Stufe 0) und dort `.xlsx`
+  wahlweise von `XlsxTextLeser` lesen lassen.
+
 **Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
   Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
@@ -436,4 +462,6 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 37 MB groß (war bis 1.0.8 rund 48 MB: die
   Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, werden jetzt erst beim
   ersten Browser-Abruf geholt – siehe „Browser und Treiber“). Dazu kommen POI mit OOXML-Teil
-  (≈ 13 MB für die Excel-Auszüge von Akbank, Barclays und Bank of Scotland) und HtmlUnit.
+  (≈ 13 MB für die Excel-Auszüge von Akbank, Barclays und Bank of Scotland) und HtmlUnit. Der OOXML-Teil davon
+  (poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi, zusammen 10,1 MB) ist seit 1.0.9 abschaltbar – siehe
+  „Eigener .xlsx-Leser als Vorschau“ weiter oben; aus dem ZIP genommen wird er, wenn der Weg bestätigt ist.
