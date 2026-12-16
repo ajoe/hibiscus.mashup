@@ -567,7 +567,9 @@ Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
   Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
-**Anpassung an die neue easybank-Seite (1.0.12)**, ungetestet mangels easybank-Konto, mit `// Fork 1.0.12` markiert:
+**Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
+fehlt weiterhin; **am 16.12.2026 von einem Nutzer mit 1.0.13 bestätigt**: der Abruf der Kreditkarte läuft wieder
+problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * **easybank (Kreditkarte, ehemals Barclays)**, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19):
   Die Bank hat die Seiten nach dem Rebranding zu easybank neu gestaltet; Anmelden und TAN-Eingabe waren nicht
   mehr möglich. Zwei Stellen in `institute/barclays/`:
@@ -657,7 +659,8 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
-| Barclays (Tagesgeld, Kreditkarte) | 🔧 angepasst, ungetestet | Tagesgeld: Nightly-Änderungen (1.0.5); Kreditkarte: Excel-Import über POI 6 (1.0.7); Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
+| easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
+| Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
@@ -690,8 +693,15 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
   Bibliotheksprüfung, SpotBugs, PMD, CPD, ArchUnit) und beide Läufe auf GitHub Actions sind grün, das ZIP wurde
   aber nicht eingespielt und kein Bankabruf gestartet. Damit sind die neuen Menüpunkte *Fehler melden* und
   *Support (Forum)*, die Meldung überflüssiger Add-ons beim Start, die Selenium-Herkunft im Diagnose-Bericht,
-  `docs/FAQ.md` im ZIP und der Windows-7-Hinweis (Issue #20) ungetestet; easybank (Issue #19) bleibt ohne eigenen
-  Zugang ohnehin ungeprüft. Zuletzt in Jameica geprüft: 1.0.12 mit PayPal.
+  `docs/FAQ.md` im ZIP und der Windows-7-Hinweis (Issue #20) ungetestet; easybank (Issue #19) hat der Nutzer
+  bestätigt, siehe der nächste Punkt. Zuletzt in Jameica geprüft: 1.0.12 mit PayPal.
+* **Von einem Nutzer bestätigt (16.12.2026):** easybank / Barclays-Kreditkarte mit 1.0.13 – „es läuft jetzt
+  problemlos durch“ ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)). Die in 1.0.12 angepasste Anmeldung
+  (Warten auf ein bedienbares Benutzername-Feld) und die TAN-Eingabe (Feld zur Laufzeit gesucht) funktionieren
+  also an der neu gestalteten Seite. Genannt sind Linux, Jameica 2.12.0, Hibiscus 2.12.4 und OpenJDK 25 – eine
+  Umgebung, in der das Plugin hier nicht selbst getestet wird. Ob der Nutzer die
+  überflüssigen Add-ons `hibiscus.scripting.*` vorher deinstalliert hatte, ist nicht gemeldet – der Abruf hat in
+  jedem Fall funktioniert. Nicht bestätigt: Barclays Tagesgeld.
 * **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
   „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
   **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
