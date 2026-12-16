@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.10) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.11) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.10.zip` unter
+**Download:** `hibiscus.mashup-1.0.11.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -121,7 +121,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.10.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.11.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -522,7 +522,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 
 | Institut | Stand | Hinweis |
 |---|---|---|
-| PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.8 (16.12.2026, Jameica/Hibiscus 2.14.0) |
+| PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.11 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
 | DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
@@ -551,6 +551,10 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 * **Getestet (16.12.2026, Jameica 2.14.0 / Hibiscus 2.14.0 / Java 21):** 1.0.8 startet nach dem
   Update von Jameica und Hibiscus ohne Fehler; Umsatzabruf PayPal fehlerfrei. Build, Unit-Tests und
   Bibliotheksprüfung laufen auch lokal gegen 2.14.0. Browser-Institute unter 2.14 noch ungetestet.
+* **Getestet (16.12.2026, Jameica 2.14.0 / Hibiscus 2.14.0 / Java 21):** 1.0.11 mit den Korrekturen aus
+  1.0.10 (u. a. Saldo-Abgleich in `DataWorker`, PayPal-Rechnungsnummer): Umsatzabruf PayPal fehlerfrei, Saldo
+  übernommen, keine Warnungen im Protokoll. Der Abruf brachte keine neuen Umsätze – der Saldo-Abgleich mit neuen
+  Umsätzen ist damit noch nicht geprüft.
 * **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
   „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
   **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
