@@ -72,7 +72,7 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 
    Nach einem Test außerdem „Stand der Institute“ im README und in `ENTWICKLUNG.md` (z. B. PayPal „zuletzt mit X.Y.Z“)
    und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `ENTWICKLUNG.md` unter
-   „Offene Punkte und Testvermerke“ – mit dem, was *nicht* geprüft wurde.
+   „Testvermerke“ (nach Version geordnet) – mit dem, was *nicht* geprüft wurde.
 3. Committen und pushen:
 
    ```powershell

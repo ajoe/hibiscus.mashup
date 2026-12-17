@@ -7,11 +7,12 @@
 >
 > Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
 
-Diese Datei richtet sich an Entwickler. Installation, Voraussetzungen, Fehlermeldungen und der Stand der
-Institute stehen für Nutzer im [README](README.md). Weitere Unterlagen:
+Diese Datei richtet sich an Entwickler. Für Nutzer: [README](README.md) (Installation, Voraussetzungen,
+Fehler melden, Stand der Institute) und [FAQ](docs/FAQ.md) (Einzelheiten). Weitere Unterlagen:
 
-* [`AGENTS.md`](AGENTS.md) – Arbeitsregeln (kleine, markierte Änderungen am übernommenen Code, Lizenz und
-  Kopfzeilen, Bauen und Testen, Bibliotheksprüfung, Releases, bekannte Fehler des Originals)
+* [`AGENTS.md`](AGENTS.md) – **Arbeitsregeln, vor der ersten Änderung lesen:** kleine, markierte Änderungen am
+  übernommenen Code, Lizenz und Kopfzeilen, Bauen und Testen, Bibliotheksprüfung, Releases, bekannte Fehler
+  des Originals
 * [`docs/Release-Anleitung.md`](docs/Release-Anleitung.md) – ein Release Schritt für Schritt
 * [`qualitaet/README.md`](qualitaet/README.md) – Qualitätswerkzeuge, Berichte und Baselines
 * [`src/main/plugin/ChangeLog.txt`](src/main/plugin/ChangeLog.txt) – Änderungen je Version
@@ -32,33 +33,76 @@ Der Quelltext ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0) – Kom
 Variablennamen des Originals fehlen. Die Original-Metadaten (beide `plugin.xml`, ChangeLogs,
 Lizenztexte) liegen unverändert in [`original/`](original/).
 
-Änderungen gegenüber dem Dekompilat sind im Code mit `// Fork:` markiert bzw. unten aufgeführt.
+Änderungen gegenüber dem Dekompilat sind im Code mit `// Fork x.y.z: Grund` markiert (alle Stellen: `grep -rn "// Fork" src/main/java`) und unter
+[Änderungen gegenüber den Original-Plugins](#änderungen-gegenüber-den-original-plugins) beschrieben.
 
 Grundlage sind die **Stable-Versionen** (Mashup 0.9.48, Websync 0.9.83). Die danach nur als Nightly
-veröffentlichten Änderungen (Mashup 0.9.48-nightly, Websync 0.9.83-nigthly) sind seit **1.0.5**
+veröffentlichten Änderungen (Mashup 0.9.48-nightly, Websync 0.9.83-nightly) sind seit **1.0.5**
 übernommen. Ermittelt wurden sie so: Klassen beider Stände byteweise vergleichen (3 bzw. 16 geänderte
 Klassen), beide Stände mit Vineflower dekompilieren und die Quelltexte vergleichen, dann die
 Unterschiede von Hand in den umgebauten Fork-Code übertragen (Markierung `// Fork 1.0.5`).
 
+## Aufbau des Codes
+
+Zwei Paketbäume unter `src/main/java/de/derrichter/` – entsprechend den beiden früheren Plugins:
+
+| Paket | Inhalt |
+|---|---|
+| `finance/websync/institute/<bank>/` | die Arbeit an der Bankseite: `WebAuth` (Anmeldung, TAN), `WebPull` (Umsätze holen), `WebUtils` (Selektoren, Hilfen), `InstitutOptions` (BLZ, Adressen); bei manchen Banken `WebPush` (Überweisung) oder `ApiPull` |
+| `finance/websync/connector/` | Start von Browser und HtmlUnit: `BrowserFactory`, `BrowserOptions`, `SeleniumManagerResolver`, `HtmlUnitWebClientInit`, `NetworkCapture` |
+| `finance/websync/utils/` | gemeinsame Helfer (Text, Dateien, Excel, Zip); `webdrivertools/` mit `SeleniumUtils`, `HTMLUnitUtils`, `FriendlyCaptcha` |
+| `hibiscus/mashup/crossover/websync/institute/<bank>/` | die Anbindung an Hibiscus: je Institut ein `Collector` (Abruf; bei mehreren Produkten z. B. `Collector_Kk`, `Collector_Tg`) bzw. `Transfer` (Überweisung), abgeleitet von `crossover/interact/KontoSyncHandler` (`isSupported`, `run`, `insertProperties` für die Sync-Optionen des Kontos) |
+| `hibiscus/mashup/crossover/interact/` | `MashupChecker` (Liste aller Collector; der erste, dessen `isSupported` passt, ruft ab), `Auth`/`ApiAuth` (Zugangsdaten, ruft `WebAuth.loginWithSelenium` bzw. `loginWithHTMLUnit` per Reflection auf), `DataWorker` (Zeitraum, Umsätze und Saldo nach Hibiscus) |
+| `hibiscus/mashup/crossover/websync/` | das Sync-Backend für Hibiscus (`WebSynchronizeBackend`, Jobs für Kontoauszug und Überweisung) |
+| `hibiscus/mashup/gui/`, `tools/`, `diagnose/` | Oberfläche (Konto-Assistent, Einstellungen, Dialoge), Start-Aufgaben (`LegacyWebsyncRemover`, `LegacyAddonsMelder`, `Migration`), Diagnose-Bericht |
+
+Ein neues Institut braucht beides – die Klassen unter `finance/websync/institute/` und einen `Collector` –
+sowie Einträge in `MashupChecker`: die `InstitutOptions` in `getWebSyncInstituteParameter` (Institutsliste
+des Konto-Assistenten) und den `Collector` in der Liste der Abrufe. Unit-Tests liegen unter `src/test/java` (nur Logik ohne Bank und
+Browser, siehe AGENTS.md Abschnitt 3).
+
+## Ein Institut anpassen
+
+Der übliche Fall: Eine Bank hat ihre Seite geändert, ein Nutzer meldet einen Fehler. Es gibt keine Testzugänge;
+geprüft wird über die Rückmeldung des Nutzers.
+
+1. **Diagnose-Bericht** aus dem Issue lesen (Versionen, Browser, die letzten Warnungen und Fehler). Fehlt er,
+   danach fragen – nicht nach dem Support-Paket (enthält Namen, IBAN und Umsätze).
+2. **Stelle finden:** Die Protokollzeilen nennen Institut und Schritt (`[WebSync:<Bank>] [<Methode>] …`).
+   Öffentlich erreichbare Teile der Bankseite (Anmeldeseite, ausgelieferte JavaScript-Bündel) zeigen oft, was
+   sich geändert hat. Wenn der Nutzer mithelfen kann: Browser sichtbar starten lassen (*Datei → Einstellungen →
+   Mashup*) und beschreiben lassen, wo der Abruf stehen bleibt.
+3. **Ändern** nach AGENTS.md: so klein wie möglich, jede Stelle mit `// Fork x.y.z: Grund`; bei der Gelegenheit
+   feste Pausen vor dem Klick durch `WebDriverWait` ersetzen. Zusätzliche `Logger.info`-Zeilen an den
+   unsicheren Stellen helfen beim nächsten Bericht (ohne persönliche Daten).
+4. **Beschreiben:** ChangeLog (übertragbar auf anderen Quelltext: was, wo, warum), hier unter
+   [Institute](#institute), Tabelle [Stand der Institute](#stand-der-institute-im-einzelnen) und die Kurzfassung im README
+   (🔧 angepasst, ungetestet).
+5. **Bestätigen lassen:** Nach dem Release im Issue um eine Rückmeldung bitten (Vorlage „Abruf funktioniert“)
+   und danach den Stand auf 👍 setzen.
+
 ## Bauen
 
-Voraussetzungen: JDK 17 oder neuer (JDK 21 oder neuer, damit auch Error Prone prüft), Maven 3.9 oder
-neuer – oder der mitgelieferte Maven Wrapper (`mvnw.cmd` bzw. `./mvnw`, lädt Maven 3.10.3) –, eine lokale
-Jameica-Installation mit Hibiscus.
+Voraussetzungen: JDK 17 oder neuer (JDK 21 oder neuer, damit auch Error Prone prüft), eine lokale
+Jameica-Installation mit Hibiscus und Maven 3.9 oder neuer – oder der mitgelieferte Maven Wrapper
+(`./mvnw` bzw. `mvnw.cmd`, lädt Maven 3.10.3).
 
-Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der
-lokalen Installation gelesen. Die Pfade stehen in `.mvn/maven.config` (Vorlage:
-`.mvn/maven.config.example`) oder werden per `-D` übergeben:
+Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der lokalen Installation
+gelesen. Die Pfade stehen in `.mvn/maven.config` (nicht in Git; Vorlage `.mvn/maven.config.example`):
+`-Djameica.home=` ist der Programmordner von Jameica, `-Dhibiscus.home=` der Plugin-Ordner von Hibiscus –
+meist `<Jameica-Ordner>/plugins/hibiscus` (Linux `~/.jameica`, macOS `~/Library/jameica`, Windows
+`C:\Users\<Name>\.jameica`). Dann:
 
-```powershell
-mvn package "-Djameica.home=C:/Program Files/jameica" "-Dhibiscus.home=C:/Users/<name>/.jameica/plugins/hibiscus"
+```bash
+./mvnw -B verify          # Windows: mvnw.cmd -B verify
 ```
 
-`mvn verify` baut zusätzlich die Unit-Tests und prüft die Bibliotheken gegen die angegebene
-Jameica-/Hibiscus-Installation (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4). Seit 1.0.10 laufen
-dabei auch die Qualitätswerkzeuge (Maven Enforcer, Error Prone, SpotBugs mit FindSecBugs, PMD, CPD,
+`verify` kompiliert, führt die Unit-Tests aus, prüft die Bibliotheken gegen die angegebene
+Jameica-/Hibiscus-Installation und baut das ZIP (siehe [AGENTS.md](AGENTS.md), Abschnitt 3 und 4). Seit 1.0.10
+laufen dabei auch die Qualitätswerkzeuge (Maven Enforcer, Error Prone, SpotBugs mit FindSecBugs, PMD, CPD,
 ArchUnit, JaCoCo); vorhandene Funde stehen in Ausgangslisten, nur neue brechen ab – siehe
-[qualitaet/README.md](qualitaet/README.md).
+[qualitaet/README.md](qualitaet/README.md). Abkürzungen (`-DskipTests`, einzelne Werkzeuge abschalten,
+Besonderheiten von PowerShell und Git Bash) stehen in AGENTS.md, Abschnitt 3.
 
 Ergebnis: `target/hibiscus.mashup-<version>.zip`
 
@@ -67,20 +111,34 @@ hibiscus.mashup/
 ├── plugin.xml
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
-│                                 Programmteile für vier Betriebssysteme – siehe „Browser und
-│                                 Treiber“), HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
+│                                 Programmteile für vier Betriebssysteme – siehe „Selenium Manager
+│                                 im Build“), HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
 │                                 -compress, json, opencsv u. a. (37 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
 ├── img/                       ← Icons und Institutslogos beider Plugins
 ├── resources/                 ← Schriften, Chrome-Erweiterungen
+├── FAQ.md, LICENSE.md, URHEBER.md, Freigabe-Sebastian-Richter-2026-12-04.md
 ├── LICENSE.txt
 └── ChangeLog.txt
 ```
 
-Weitere Maven-Properties: `plugin.url` (Download-URL des ZIPs für das Repository),
-`plugin.homepage`, `plugin.buildnumber` und `selenium.manager.binaries.mitliefern`
-(`true` = Selenium Manager mitsamt den Programmteilen aller vier Betriebssysteme mitliefern).
+Weitere Maven-Properties: `plugin.url` (`<url>` in der `plugin.xml` des ZIPs), `plugin.homepage`,
+`plugin.buildnumber`, `selenium.manager.binaries.mitliefern` (`true` = Selenium Manager mitsamt den
+Programmteilen aller vier Betriebssysteme mitliefern) und `bibliotheken-pruefung.skip`.
+
+## Plugin lokal testen
+
+1. ZIP bauen (`./mvnw -B verify`, schneller mit `-DskipTests`).
+2. In Jameica unter *Datei → Einstellungen → Plugins* beim Eintrag **Hibiscus Mashup** „Manuell
+   aktualisieren…“ wählen und `target/hibiscus.mashup-<version>.zip` einspielen; Jameica neu starten.
+3. Protokoll: `<Jameica-Ordner>/jameica.log`. Mehr Einzelheiten mit dem Log-Level DEBUG oder TRACE in den
+   Jameica-Einstellungen (danach wieder auf INFO).
+4. Zur Fehlersuche an Browser-Instituten den Browser sichtbar starten (*Datei → Einstellungen → Mashup*).
+5. Den Menüpunkt *Mashup → Diagnose-Bericht kopieren* ausprobieren – so sieht auch der Bericht eines Nutzers aus.
+
+Ohne eigenen Bankzugang lässt sich so nur prüfen, dass das Plugin startet, die Menüpunkte gehen und PayPal
+abruft (eigener Zugang des Maintainers); siehe [Testvermerke](#testvermerke).
 
 ## Selenium Manager im Build
 
@@ -118,10 +176,10 @@ Version erscheint als WARN mit dem Hinweis, dass dieser Umstieg nicht getestet i
 ## Eigenes Plugin-Repository
 
 Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus – gehostet im
-verwaisten Branch `repository` (ohne gemeinsame Historie mit `main`). Die
-Workflow `.github/workflows/plugin-repository.yml` hält ihn aktuell: beim
+verwaisten Branch `repository` (ohne gemeinsame Historie mit `main`). Der
+Workflow `.github/workflows/plugin-repository.yml` hält ihn aktuell: Beim
 Veröffentlichen eines Releases (und manuell über *Actions → Plugin-Repository →
-Run workflow*) nimmt sie `src/repository/repository.xml` aus dem Standard-Branch
+Run workflow*) nimmt er `src/repository/repository.xml` aus dem Standard-Branch
 (`main` – der Release-TAG kann älter sein als die Vorlage), entnimmt die
 `plugin.xml` aus dem Release-ZIP und pusht beides zusammen mit dem ZIP auf den
 Branch `repository`:
@@ -146,7 +204,9 @@ des Workflows entstehen (zum Testen *Actions → Plugin-Repository → Run
 workflow*, oder ein Release veröffentlichen). Danach die Quelle in den
 Repository-Einstellungen (*Settings → Pages*) auf Branch `repository` stellen.
 
-Für dieses Repository ist beides erledigt (seit 17.12.2026): Quelle ist Branch `repository`, der Index liefert 1.0.15. Beachte beim nächsten Release: `release: published` startet den Workflow nur, wenn die Datei zu diesem Zeitpunkt schon auf `main` liegt – war sie erst nach dem Veröffentlichen da, den Lauf manuell anstoßen (`gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`).
+Für dieses Repository ist beides erledigt (seit 17.12.2026). Lief der Workflow bei einem Release nicht oder
+schlug er fehl, lässt er sich für ein vorhandenes Release nachholen:
+`gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`.
 
 ### Signatur des Plugin-Repositorys
 
@@ -206,10 +266,16 @@ prüft Signaturen nur bei der Installation aus einem Repository.
 Der allgemeine Aufbau – wie `repository.xml`, `plugin.xml` und das ZIP
 zusammenwirken und wie Jameica sie ausliest – steht im
 [Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=develop:repository); die
-Vorlage liegt unter `src/repository/repository.xml`. Wer das ZIP selbst
-ausliefert statt über GitHub-Releases, setzt beim Build `-Dplugin.url=…`.
+Vorlage liegt unter `src/repository/repository.xml`. `-Dplugin.url=…` beim Build setzt
+nur die `<url>` in der `plugin.xml` des ZIPs (Standard: Download im GitHub-Release); für das Repository auf
+Pages schreibt der Workflow sie ohnehin um.
 
 ## Änderungen gegenüber den Original-Plugins
+
+Nach Themen geordnet, innerhalb eines Themas nach Version. Jede Änderung ist so beschrieben, dass sie sich auf
+anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
+
+### Zusammenführung und Entferntes
 
 **Zusammenführung**
 * `plugin.xml`: nur noch `<import plugin="hibiscus">`; Version 1.0.0; Lizenzzeile ergänzt.
@@ -228,6 +294,41 @@ ausliefert statt über GitHub-Releases, setzt beim Build `-Dplugin.url=…`.
   bleibt.
 * Ungenutzte Klassen (`OnlineUtils`, `SecurityUtils`, `ObjectFactory`, `RequestMethod`,
   `ImageUtils`, alte Postbank-Seite `*_oldSite`, ungenutzte `InstitutOptions_*`).
+
+**Stufe 3 – Logger und Dialoge**
+* Rund 1 400 Aufrufe der Form `Method LogInfo = externalLogger.getMethod("info", …);
+  LogInfo.invoke(LogInfo, …)` sind jetzt direkte Aufrufe von `Logger`, `WebProgressMonitor` und
+  `WebDialogs`. Die Parameter `Class<?> externalLogger/-ProgressMonitor/-DialogInterface` sind aus
+  allen Methoden entfernt, `WebLogger` ist entfallen.
+* Die Fehlerbehandlung der Dialoge fängt jetzt die eigentliche Ausnahme statt
+  `InvocationTargetException` (sonst wäre ein Abbruch durch den Benutzer nicht mehr erkannt worden).
+* Nur der Login-Aufruf in `crossover/interact/Auth` bleibt reflektiv (wählt die Institutsklasse
+  zur Laufzeit) – mit angepassten Parameterlisten.
+
+**Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
+Build-Konfiguration:
+* **22 ungenutzte Bilder** nach `original/nicht-genutzt/` verschoben (nicht gelöscht). Der Build
+  kopiert `src/main/plugin` vollständig, `original/` ist nicht im Build. Die 22 sind: 11
+  Institut-Logos als echte Alt-Varianten der genutzten Logos (`dkb` gegenüber `dkbvisa`,
+  `mercedesbenzbank` gegenüber `mercedescard`, `payback` gegenüber `paybackvisa` und weitere),
+  5 Finance.Websync-Symbole und 6 Mashup-/Test-Reste. Die beiden Ausnahmen
+  (`financewebsync-icon-64x64.png` und `program-test.png`) werden nur im Referenzmaterial unter
+  `original/` genannt und sind im Live-Build nicht referenziert.
+* **Die drei verwaisten Checksum-Dateien** in `src/main/plugin/lib/json-java/`
+  (`json-20190722.jar.{md5,sha1,asc}.txt`) wurden entfernt (der Nutzer braucht sie nicht mehr;
+  sie gehören zum alten Vor-Maven-Stand, das jar war nie im Repo – `org.json` kommt über Maven
+  `org.json:json:20261213`; die `.asc.txt` ist ohne den Schlüssel des Originalautors nicht neu
+  erzeugbar). `LICENSE.txt` und `README.md` (Quelltext der Originalbibliothek) bleiben erhalten.
+* **Die sieben ungenutzten Klassen** (`server/AbstractUpdate`, `PassportRegistry`,
+  `WebPassportList`, `TANDialog`, `DialogFactory`, `GenericObjectHashMap`, `GenericObjectSQL`)
+  sind mit `// Fork 1.0.9` als vermutlich überflüssig und entfernbar markiert (nicht gelöscht;
+  jede hat den Standard-Urheberkopf und wird im Fork nirgends aufgerufen).
+* **pom.xml:** der feste `httpclient`-4.5.14-Pin wurde entfernt (der Code importiert
+  `org.apache.http` nicht direkt – nur ein Logger-Name in `HtmlUnitWebClientInit` –, die Version
+  kommt aus der HtmlUnit-Auflösung) und `commons-codec` 1.23.0 mit einem Erklärkommentar
+  versehen (kommt nur transitiv über HtmlUnit, die mitgelieferte Kopie bleibt).
+
+### Bibliotheken
 
 **Stufe 2 – Bibliotheken und Browser**
 * Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (bis 1.0.6
@@ -269,54 +370,7 @@ ausliefert statt über GitHub-Releases, setzt beim Build `-Dplugin.url=…`.
   (ersetzt den HAR-Mitschnitt von BrowserUp).
 * commons-lang 2 → commons-lang3.
 
-**Stufe 3 – Logger und Dialoge**
-* Rund 1 400 Aufrufe der Form `Method LogInfo = externalLogger.getMethod("info", …);
-  LogInfo.invoke(LogInfo, …)` sind jetzt direkte Aufrufe von `Logger`, `WebProgressMonitor` und
-  `WebDialogs`. Die Parameter `Class<?> externalLogger/-ProgressMonitor/-DialogInterface` sind aus
-  allen Methoden entfernt, `WebLogger` ist entfallen.
-* Die Fehlerbehandlung der Dialoge fängt jetzt die eigentliche Ausnahme statt
-  `InvocationTargetException` (sonst wäre ein Abbruch durch den Benutzer nicht mehr erkannt worden).
-* Nur der Login-Aufruf in `crossover/interact/Auth` bleibt reflektiv (wählt die Institutsklasse
-  zur Laufzeit) – mit angepassten Parameterlisten.
-
-**Code-Qualität**
-* OpenRewrite-Rezept `rewrite.yml` (ausführen mit `mvn rewrite:run`): u. a. String-Vergleiche
-  mit `==` korrigiert (z. B. Proxy-Erkennung `sysProxyInfoHTTP == "DIRECT"`), unnötige Casts,
-  Klammern und Variablen, ungenutzte Importe, Diamond-Operator, `@Override`.
-* Decompiler-Namen (`var123`, `catch (Exception var45)`) durch sprechende Namen ersetzt.
-* `int varNNN = false;` → `boolean`, fehlende Generics-Casts, Unboxing in `DataWorker`,
-  Superkonstruktor in `WebSyncJobGroup`.
-
-**Fehlerbehebung PayPal** (`institute/paypal/ApiPull`, `ApiUtils`)
-* Absturz `StringIndexOutOfBoundsException` beim letzten Feld der NVP-Antwort behoben.
-* `STARTDATE`/`ENDDATE` als echtes UTC im ISO-8601-Format (vorher Lokalzeit, 12-h-Uhr, ohne Füllnullen).
-* `L_SEVERITYCODE0` wird korrekt abgeschnitten.
-
-**Qualitätssicherung (1.0.8)**
-* Unit-Tests in `src/test/java` (JUnit 6) für Logik ohne Bank und Browser: Betrags- und
-  Textfunktionen, Sortierung der Umsätze, Zip/Dateien, N26-Buchungstypen (mit erfundener
-  Beispiel-CSV), Übersetzung der PayPal-Meldungen. Bekannte Fehler des Originals sind dort
-  dokumentiert, aber nicht korrigiert (Liste in [AGENTS.md](AGENTS.md)).
-* Bibliotheksprüfung in `mvn verify` (`de.derrichter.build.BibliothekenPruefung`): meldet Klassen,
-  die zur Laufzeit fehlen würden, Klassen, die doppelt in Plugin und Basis liegen, sowie Methoden
-  und Felder, die das Plugin in Jameica/Hibiscus aufruft, die es dort nicht gibt. Dabei fiel auf,
-  dass PDFBox erst ab Hibiscus 2.10.21 mitgeliefert wird. Die Mindestversion ist jetzt Hibiscus 2.12.0:
-  Das ist die zu Jameica 2.12 gehörende Hibiscus-Linie; ältere 2.10.x auf Jameica 2.12 sind ungetestet.
-* GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete und gegen
-  die Mindestversion (Jameica 2.12.0, Hibiscus 2.12.1);
-  Dependabot meldet neue Bibliotheksversionen; Issue-Vorlagen für Fehler und Erfolgsmeldungen.
-* GitHub Actions übermittelt den Abhängigkeitsgraphen seit 1.0.14 selbst (Schritt im Lauf „aktuell“, damit
-  Dependabot die Bibliotheken aus Maven Central inklusive ihrer Übergangsabhängigkeiten sieht). Grund: Githubs
-  eigene Funktion „Automatic dependency submission“ führte bei jedem Push ein nacktes `mvn validate` aus, das
-  die Jameica-/Hibiscus-Jars nicht findet (nicht in Maven Central, Pfade aus `.mvn/maven.config` nicht in Git)
-  und deshalb fehlschlug; sie ist in den Repository-Einstellungen ausgeschaltet.
-* Sechs veraltete Bibliotheksaufrufe ersetzt (`FileSysUtils`, `ZipFileUtils`, `// Fork 1.0.8`).
-* Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
-  implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).
-  Aufgefallen beim ersten Build gegen die aktuellen Pakete von willuhn.de.
-* Jameica 2.14: `Application.getBuildnumber()` ist veraltet und liefert immer 1, die Build-Nummer
-  von Hibiscus ist dort `null`. Die Zeile „System-Info“ im Synchronisierungsprotokoll
-  (`WebSynchronizeBackend`) nennt bei Jameica und Hibiscus deshalb nur noch Version und Build-Datum.
+**IBAN-Zerlegung mit iban-commons (1.0.8)**
 * IBAN-Zerlegung mit **iban-commons** statt OBanToo (Issue #14): Hibiscus hat OBanToo ab 2.14.0
   durch iban-commons ersetzt und liefert das OBanToo-Jar nur noch übergangsweise mit. Betroffen waren
   Konto-Assistent und Kontoanlage (BLZ und Kontonummer aus der eingegebenen IBAN) sowie der Umsatzabruf
@@ -329,42 +383,6 @@ ausliefert statt über GitHub-Releases, setzt beim Build `-Dplugin.url=…`.
   die Prüfung meldet das als Hinweis (in GitHub Actions als Warnung), mit Hibiscus 2.14 wird die Kopie aus
   Hibiscus verwendet. Weil Hibiscus 2.12.x es noch nicht mitbringt, bleibt es im Plugin, bis die
   Mindestversion Hibiscus 2.14 ist (dann `pom.xml` auf `provided`, Regel auf `basis`).
-
-**Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
-* Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas
-  Einstellungen (`gui/ext/EinstellungenExtension`, in `plugin.xml` als Erweiterung von
-  `de.willuhn.jameica.gui.internal.views.Settings`, gespeichert über `SettingsChangedMessage`) mit dem
-  Schalter „Browser sichtbar starten (zur Fehlersuche)“. Ist er gesetzt, lässt `BrowserFactory.start` bei
-  allen Instituten `--headless` weg und meldet das im Fortschrittsfenster und im Log. Übertragbar auf
-  anderen Quelltext: an der Stelle, an der der Browser seine Startargumente bekommt, `--headless`
-  abhängig von einer globalen Einstellung weglassen.
-
-**Eigener .xlsx-Leser als Vorschau (1.0.9)**:
-* Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest
-  das erste Blatt einer `.xlsx` deshalb mit Mitteln des JDK (`java.util.zip` und StAX) – ohne poi-ooxml. Der
-  Text jeder Zelle entspricht `Cell.toString()` von Apache POI: Formeltext statt Ergebnis, `TRUE`/`FALSE`,
-  Fehlertext wie `#DIV/0!`, leere Zelle leer, ein Datum nur bei Datumsformat *und* gültigem Excel-Datum,
-  sonst der reine Zahlenwert. Für die Datums- und Zahlenformate benutzt die Klasse den poi-Kern
-  (`DateUtil`, `DataFormatter`, `HSSFDataFormat`, `ErrorEval`), der wegen `.xls` (Bank of Scotland) ohnehin
-  mitgeliefert wird. Entbehrlich wären poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi – zusammen 10,1 MB
-  roh, 8,8 MB im gepackten ZIP.
-* Einschaltbar unter *Datei → Einstellungen → Mashup* mit „Auswertung ohne die großen Excel-Bibliotheken
-  lesen (experimentell)“, gespeichert als `xlsx.eigener.leser=true` in
-  `<Benutzerordner>/cfg/de.derrichter.finance.websync.utils.ExcelTextUtils.properties`; alternativ beim Start
-  von Jameica mit `-Dxlsx.eigener.leser=true` (eine gespeicherte Einstellung überwiegt). Standard ist aus,
-  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank; der Text im
-  Einstellungs-Verweis bittet um das Ergebnis in Issue [#22](https://github.com/ajoe/hibiscus.mashup/issues/22)).
-  Die `.xls`-Auswertung der Bank of Scotland liest weiterhin POI.
-* Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
-  25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
-  Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
-  Instituts-Ausgabe, jetzt auch mit eingeschaltetem eigenem Leser).
-* Bewusste, im Code kommentierte Abweichungen von POI: eine Formel ohne eigenen Formeltext liefert den in der
-  Datei gespeicherten Wert (POI würde sie umrechnen) und meldet das im Log, und ein Datum nach ISO 8601
-  (`t="d"`) liefert dessen Text statt der Ausnahme, die POI an dieser Stelle wirft.
-* Übertragbar auf anderen Quelltext: Wo ein Institut ein Arbeitsblatt in Text umwandelt, den zentralen
-  Helfer `ExcelTextUtils.getSheetAsText(File, Format, boolean)` aufrufen (Stufe 0) und dort `.xlsx`
-  wahlweise von `XlsxTextLeser` lesen lassen.
 
 **Kleinere Bibliotheken (1.0.9)** – Plugin-ZIP von 36,7 auf 32,2 MB (−2,9 MB), alle Änderungen mit
 `// Fork 1.0.9` markiert:
@@ -419,34 +437,92 @@ ausliefert statt über GitHub-Releases, setzt beim Build `-Dplugin.url=…`.
   `optional org/htmlunit/jetty/` statt zwei (`jmx`, `xml`) und ohne `com/google/re2j/` und
   `org/apache/commons/digester/`, weil diese jars nicht mehr im Plugin liegen.
 
-**Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
-Build-Konfiguration:
-* **22 ungenutzte Bilder** nach `original/nicht-genutzt/` verschoben (nicht gelöscht). Der Build
-  kopiert `src/main/plugin` vollständig, `original/` ist nicht im Build. Die 22 sind: 11
-  Institut-Logos als echte Alt-Varianten der genutzten Logos (`dkb` gegenüber `dkbvisa`,
-  `mercedesbenzbank` gegenüber `mercedescard`, `payback` gegenüber `paybackvisa` und weitere),
-  5 Finance.Websync-Symbole und 6 Mashup-/Test-Reste. Die beiden Ausnahmen
-  (`financewebsync-icon-64x64.png` und `program-test.png`) werden nur im Referenzmaterial unter
-  `original/` genannt und sind im Live-Build nicht referenziert.
-* **Die drei verwaisten Checksum-Dateien** in `src/main/plugin/lib/json-java/`
-  (`json-20190722.jar.{md5,sha1,asc}.txt`) wurden entfernt (der Nutzer braucht sie nicht mehr;
-  sie gehören zum alten Vor-Maven-Stand, das jar war nie im Repo – `org.json` kommt über Maven
-  `org.json:json:20261213`; die `.asc.txt` ist ohne den Schlüssel des Originalautors nicht neu
-  erzeugbar). `LICENSE.txt` und `README.md` (Quelltext der Originalbibliothek) bleiben erhalten.
-* **Die sieben ungenutzten Klassen** (`server/AbstractUpdate`, `PassportRegistry`,
-  `WebPassportList`, `TANDialog`, `DialogFactory`, `GenericObjectHashMap`, `GenericObjectSQL`)
-  sind mit `// Fork 1.0.9` als vermutlich überflüssig und entfernbar markiert (nicht gelöscht;
-  jede hat den Standard-Urheberkopf und wird im Fork nirgends aufgerufen).
-* **pom.xml:** der feste `httpclient`-4.5.14-Pin wurde entfernt (der Code importiert
-  `org.apache.http` nicht direkt – nur ein Logger-Name in `HtmlUnitWebClientInit` –, die Version
-  kommt aus der HtmlUnit-Auflösung) und `commons-codec` 1.23.0 mit einem Erklärkommentar
-  versehen (kommt nur transitiv über HtmlUnit, die mitgelieferte Kopie bleibt). Die
-  httpclient-Änderung ist ohne lokalen Build nicht verifizierbar und vor dem nächsten Build mit
-  dem Maven-Wrapper zu prüfen.
+### Werkzeuge, Tests und Build
+
+**Code-Qualität**
+* OpenRewrite-Rezept `rewrite.yml` (ausführen mit `mvn rewrite:run`): u. a. String-Vergleiche
+  mit `==` korrigiert (z. B. Proxy-Erkennung `sysProxyInfoHTTP == "DIRECT"`), unnötige Casts,
+  Klammern und Variablen, ungenutzte Importe, Diamond-Operator, `@Override`.
+* Decompiler-Namen (`var123`, `catch (Exception var45)`) durch sprechende Namen ersetzt.
+* `int varNNN = false;` → `boolean`, fehlende Generics-Casts, Unboxing in `DataWorker`,
+  Superkonstruktor in `WebSyncJobGroup`.
+
+**Qualitätssicherung (1.0.8)**
+* Unit-Tests in `src/test/java` (JUnit 6) für Logik ohne Bank und Browser: Betrags- und
+  Textfunktionen, Sortierung der Umsätze, Zip/Dateien, N26-Buchungstypen (mit erfundener
+  Beispiel-CSV), Übersetzung der PayPal-Meldungen. Bekannte Fehler des Originals sind dort
+  dokumentiert, aber nicht korrigiert (Liste in [AGENTS.md](AGENTS.md)).
+* Bibliotheksprüfung in `mvn verify` (`de.derrichter.build.BibliothekenPruefung`): meldet Klassen,
+  die zur Laufzeit fehlen würden, Klassen, die doppelt in Plugin und Basis liegen, sowie Methoden
+  und Felder, die das Plugin in Jameica/Hibiscus aufruft, die es dort nicht gibt. Dabei fiel auf,
+  dass PDFBox erst ab Hibiscus 2.10.21 mitgeliefert wird. Die Mindestversion ist jetzt Hibiscus 2.12.0:
+  Das ist die zu Jameica 2.12 gehörende Hibiscus-Linie; ältere 2.10.x auf Jameica 2.12 sind ungetestet.
+* GitHub Actions baut jeden Push gegen die aktuellen offiziellen Jameica-/Hibiscus-Pakete und gegen
+  die Mindestversion (Jameica 2.12.0, Hibiscus 2.12.1);
+  Dependabot meldet neue Bibliotheksversionen; Issue-Vorlagen für Fehler und Erfolgsmeldungen.
+* Sechs veraltete Bibliotheksaufrufe ersetzt (`FileSysUtils`, `ZipFileUtils`, `// Fork 1.0.8`).
+
+**Jameica und Hibiscus 2.14 (1.0.8)**
+* Hibiscus 2.14: `Configuration` hat dort die neue Methode `getIdentifier()`; `PinTanWebConfigImpl`
+  implementiert sie jetzt (Pfad der Konfigurationsdatei, wie Hibiscus' eigener PIN/TAN-Zugang).
+  Aufgefallen beim ersten Build gegen die aktuellen Pakete von willuhn.de.
+* Jameica 2.14: `Application.getBuildnumber()` ist veraltet und liefert immer 1, die Build-Nummer
+  von Hibiscus ist dort `null`. Die Zeile „System-Info“ im Synchronisierungsprotokoll
+  (`WebSynchronizeBackend`) nennt bei Jameica und Hibiscus deshalb nur noch Version und Build-Datum.
+
+**Abhängigkeitsgraph (1.0.14)**
+* GitHub Actions übermittelt den Abhängigkeitsgraphen seit 1.0.14 selbst (Schritt im Lauf „aktuell“, damit
+  Dependabot die Bibliotheken aus Maven Central inklusive ihrer Übergangsabhängigkeiten sieht). Grund: Githubs
+  eigene Funktion „Automatic dependency submission“ führte bei jedem Push ein nacktes `mvn validate` aus, das
+  die Jameica-/Hibiscus-Jars nicht findet (nicht in Maven Central, Pfade aus `.mvn/maven.config` nicht in Git)
+  und deshalb fehlschlug; sie ist in den Repository-Einstellungen ausgeschaltet.
+
+**Bibliotheksprüfung abschaltbar (1.0.15)**
+* `-Dbibliotheken-pruefung.skip=true` schaltet die Bibliotheksprüfung in `mvn verify` ab (Standard wie bisher
+  über `skipTests`). Nützlich gegen eine lokale Installation unter der Mindestversion, gegen die die Prüfung
+  nicht bestehen kann; die übrigen Qualitätswerkzeuge prüfen weiter. In GitHub Actions läuft sie immer.
+
+### Neue Funktionen
+
+**Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
+* Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas
+  Einstellungen (`gui/ext/EinstellungenExtension`, in `plugin.xml` als Erweiterung von
+  `de.willuhn.jameica.gui.internal.views.Settings`, gespeichert über `SettingsChangedMessage`) mit dem
+  Schalter „Browser sichtbar starten (zur Fehlersuche)“. Ist er gesetzt, lässt `BrowserFactory.start` bei
+  allen Instituten `--headless` weg und meldet das im Fortschrittsfenster und im Log. Übertragbar auf
+  anderen Quelltext: an der Stelle, an der der Browser seine Startargumente bekommt, `--headless`
+  abhängig von einer globalen Einstellung weglassen.
+
+**Eigener .xlsx-Leser als Vorschau (1.0.9)**:
+* Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest
+  das erste Blatt einer `.xlsx` deshalb mit Mitteln des JDK (`java.util.zip` und StAX) – ohne poi-ooxml. Der
+  Text jeder Zelle entspricht `Cell.toString()` von Apache POI: Formeltext statt Ergebnis, `TRUE`/`FALSE`,
+  Fehlertext wie `#DIV/0!`, leere Zelle leer, ein Datum nur bei Datumsformat *und* gültigem Excel-Datum,
+  sonst der reine Zahlenwert. Für die Datums- und Zahlenformate benutzt die Klasse den poi-Kern
+  (`DateUtil`, `DataFormatter`, `HSSFDataFormat`, `ErrorEval`), der wegen `.xls` (Bank of Scotland) ohnehin
+  mitgeliefert wird. Entbehrlich wären poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi – zusammen 10,1 MB
+  roh, 8,8 MB im gepackten ZIP.
+* Einschaltbar unter *Datei → Einstellungen → Mashup* mit „Auswertung ohne die großen Excel-Bibliotheken
+  lesen (experimentell)“, gespeichert als `xlsx.eigener.leser=true` in
+  `<Benutzerordner>/cfg/de.derrichter.finance.websync.utils.ExcelTextUtils.properties`; alternativ beim Start
+  von Jameica mit `-Dxlsx.eigener.leser=true` (eine gespeicherte Einstellung überwiegt). Standard ist aus,
+  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank; der Text im
+  Einstellungs-Verweis bittet um das Ergebnis in Issue [#22](https://github.com/ajoe/hibiscus.mashup/issues/22)).
+  Die `.xls`-Auswertung der Bank of Scotland liest weiterhin POI.
+* Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
+  25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
+  Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
+  Instituts-Ausgabe, jetzt auch mit eingeschaltetem eigenem Leser).
+* Bewusste, im Code kommentierte Abweichungen von POI: eine Formel ohne eigenen Formeltext liefert den in der
+  Datei gespeicherten Wert (POI würde sie umrechnen) und meldet das im Log, und ein Datum nach ISO 8601
+  (`t="d"`) liefert dessen Text statt der Ausnahme, die POI an dieser Stelle wirft.
+* Übertragbar auf anderen Quelltext: Wo ein Institut ein Arbeitsblatt in Text umwandelt, den zentralen
+  Helfer `ExcelTextUtils.getSheetAsText(File, Format, boolean)` aufrufen (Stufe 0) und dort `.xlsx`
+  wahlweise von `XlsxTextLeser` lesen lassen.
 
 **Diagnose-Bericht (1.0.12)** – neue Klassen in `hibiscus/mashup/diagnose/` und
 `gui/action/DiagnoseKopieren`, Menüpunkt in `plugin.xml`; der übernommene Code ist unverändert. Erzeugt
-einen anonymisierten Text für Fehlermeldungen (Inhalt siehe [README → Fehler melden](README.md#fehler-melden)) und legt ihn in die
+einen anonymisierten Text für Fehlermeldungen (Inhalt siehe [FAQ → Diagnose-Bericht und Support-Paket](docs/FAQ.md#diagnose-bericht-und-support-paket)) und legt ihn in die
 Zwischenablage. Maskierung und Log-Auszug sind mit erfundenen Daten getestet (`DiagnoseMaskierungTest`,
 `DiagnoseLogAuszugTest`).
 Dazu zwei kleine Änderungen am übernommenen Code (`// Fork 1.0.12`): Der Tipp, den
@@ -472,21 +548,35 @@ anderen Anbieter, enthalten keine Duplikate der Plugin-Klassen, und ihr Entferne
 Selenium-Klassen geladen werden (`CodeSource` von `org.openqa.selenium.BuildInfo`), mit dem
 Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
 
-**Anpassungen an geänderte Bank-Webseiten (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
-* **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
-  Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
-  Plugin 60 Sekunden gewartet hat. Neu werden Anmeldeformular, Knopf `data-testid="loginButton"`, Auswahl
-  „SMS-Versand“ bzw. Warten auf App-Freigabe und das Code-Feld `otp-1` (sendet nach 6 Ziffern selbst ab)
-  erkannt (`advanziabank/WebAuth`, `WebUtils`). Das von der neuen Seite zusätzlich eingeblendete
-  Einwilligungs-Overlay des Piwik PRO Consent Managers fehlte damals noch; behandelt wird es in 1.0.15
-  (Abschnitt „Einwilligungs-Overlay auf der Advanzia-Anmeldeseite (1.0.15)“).
-* **DKB-VISA**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1): Die Anmeldeseite prüft per Friendly
-  Captcha (automatische Rechenaufgabe im Browser). Das Plugin wartet jetzt bis zu 90 Sekunden, bis das Feld
-  `frc-captcha-response` eine Lösung enthält, bevor es „Anmelden“ klickt (neue Klasse
-  `utils/webdrivertools/FriendlyCaptcha`, Aufruf in `dkbvisa/WebAuth`).
-* **Volkswagen Bank**, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5): Die Zwischenseite
-  „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
-  Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
+**Einheitlicher Hinweis in den Institute-Meldungen (1.0.14)** – neue Klasse `finance/websync/utils/EntwicklerHinweis`,
+sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
+* Die Meldungen der Institute baten in fünf Wortvarianten darum, „den Entwickler im Forum zu informieren“ –
+  214 Stellen in 82 Dateien, verteilt über `finance/websync/institute/` und
+  `hibiscus/mashup/crossover/websync/`. Das Support-Forum des Originals ist eingestellt, gemeldet wird in den
+  Issues dieses Projekts. Alle diese Stellen nennen jetzt einheitlich den Text der neuen Konstanten
+  `EntwicklerHinweis.TEXT`: „Bitte informieren Sie die Entwickler im Github-Projekt 'hibiscus.mashup'. Danke für
+  Ihre Mithilfe.“ – der Satz steht damit genau einmal im Projekt.
+* Übertragbar auf anderen Quelltext: am schnellsten finden sich die Stellen über die früheren Formulierungen
+  („den Entwickler im Forum“, „dem Entwickler im Forum melden“, „informieren Sie im Forum den Entwickler“); dort
+  den Satz durch `EntwicklerHinweis.TEXT` ersetzen (Import `de.derrichter.finance.websync.utils.EntwicklerHinweis`)
+  und die neue Klasse mit übernehmen. Der bisherige Nachsatz „Danke für Ihre Mithilfe.“ entfällt, weil er jetzt
+  im neuen Satz steckt.
+* Zusammengehörige Stellen, die bei einer Übertragung **gleichlautend** bleiben müssen: In
+  `hibiscus/mashup/crossover/websync/institute/americanexpress/Collector` wird eine Anmelde-Meldung mit
+  `error.getMessage().replace(…)` umgeschrieben – Suchtext und Ersatztext enthalten beide
+  `EntwicklerHinweis.TEXT`. Nur eine der beiden Seiten zu ändern, lässt den `replace` ins Leere laufen.
+* Bewusst **nicht** geändert: Hinweise, die nur allgemein „ansonsten im Forum melden“ sagen (neun Stellen, u. a.
+  `americanexpress/WebPull`, `dkbvisa/WebPull`), der Hinweis zum Support-Paket in `hibiscus/mashup/utils/SysUtils`
+  („niemals öffentlich im Forum, sondern immer nur persönlich an den Entwickler“) und die internen Log-Zeilen
+  („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
+  weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
+
+### Fehlerbehebungen
+
+**Fehlerbehebung PayPal** (`institute/paypal/ApiPull`, `ApiUtils`)
+* Absturz `StringIndexOutOfBoundsException` beim letzten Feld der NVP-Antwort behoben.
+* `STARTDATE`/`ENDDATE` als echtes UTC im ISO-8601-Format (vorher Lokalzeit, 12-h-Uhr, ohne Füllnullen).
+* `L_SEVERITYCODE0` wird korrekt abgeschnitten.
 
 **Fehler aus der statischen Analyse (1.0.10)**, gefunden mit Error Prone und SpotBugs, mit `// Fork 1.0.10` markiert.
 Übertragbar auf anderen Quelltext jeweils an der genannten Methode:
@@ -526,50 +616,53 @@ Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
   Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
-**Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
-fehlt weiterhin; **am 16.12.2026 von einem Nutzer mit 1.0.13 bestätigt**: der Abruf der Kreditkarte läuft wieder
-problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
-* **easybank (Kreditkarte, ehemals Barclays)**, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19):
-  Die Bank hat die Seiten nach dem Rebranding zu easybank neu gestaltet; Anmelden und TAN-Eingabe waren nicht
-  mehr möglich. Zwei Stellen in `institute/barclays/`:
-  * *Anmeldung* (`WebAuth_Kk.loginWithSelenium`): Nach `location.reload(true)` zeichnet die Seite das Formular
-    neu, das Benutzername-Feld ist zu diesem Zeitpunkt nicht bedienbar – das vorherige Warten auf bloßes
-    Vorhandensein (`presenceOfElementLocated`) führte beim Ausfüllen zu einer
-    `ElementNotInteractableException`. Jetzt wird zuerst auf `elementToBeClickable` (Bedienbarkeit) gewartet
-    und die Feld-Referenz festgehalten; nach dem Neuladen wird gewartet, bis das alte Feld veraltet ist
-    (`stalenessOf` – die Seite hat inzwischen ein neues Feld), und dann erst auf `elementToBeClickable`,
-    bevor das Formular ausgefüllt wird.
-  * *TAN-Eingabe* (`WebAuth_Kk`, `WebPull_Kk.getTransData`): Die Bank erzeugt die ID des TAN-Eingabefelds zur
-    Laufzeit; die alte feste ID `OTPPassword-Full-field` gibt es nicht mehr (`NoSuchElementException`). Das
-    Plugin sucht das Feld jetzt zur Laufzeit: das erste Texteingabefeld der TAN-Maske, bevorzugt mit
-    `autocomplete="one-time-code"` (Anmeldung innerhalb `OTPContentContainer`, Abruf innerhalb
-    `TransactionViewOTP`). Der Absende-Knopf (`submitTanPath`) bleibt wie vorher.
-  Übertragbar auf anderen Quelltext: an der Anmelde-Stelle `presenceOfElementLocated` durch
-  `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
-  festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
+**Support-Paket (1.0.14)**, mit `// Fork 1.0.14` markiert (`utils/webdrivertools/SeleniumUtils.takeSeleniumSnapshot`):
+* Das Kopieren des Chromedriver-Logs ins Support-Paket schlug immer mit einer `NullPointerException` fehl
+  (Meldung „Selenium-Snapshot erstellen fehlerhaft: null“): Die System-Property `chromedriver.logfile.path`
+  wird nie gesetzt. Kopiert wird jetzt die Datei `chromedriver.log`, die der Browser-Start im
+  Jameica-Arbeitsordner anlegt (wie `BrowserFactory`), und nur wenn sie existiert. Betrifft alle Institute mit
+  Selenium-Snapshot.
 
-**Einheitlicher Hinweis in den Institute-Meldungen (1.0.14)** – neue Klasse `finance/websync/utils/EntwicklerHinweis`,
-sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
-* Die Meldungen der Institute baten in fünf Wortvarianten darum, „den Entwickler im Forum zu informieren“ –
-  214 Stellen in 82 Dateien, verteilt über `finance/websync/institute/` und
-  `hibiscus/mashup/crossover/websync/`. Das Support-Forum des Originals ist eingestellt, gemeldet wird in den
-  Issues dieses Projekts. Alle diese Stellen nennen jetzt einheitlich den Text der neuen Konstanten
-  `EntwicklerHinweis.TEXT`: „Bitte informieren Sie die Entwickler im Github-Projekt 'hibiscus.mashup'. Danke für
-  Ihre Mithilfe.“ – der Satz steht damit genau einmal im Projekt.
-* Übertragbar auf anderen Quelltext: am schnellsten finden sich die Stellen über die früheren Formulierungen
-  („den Entwickler im Forum“, „dem Entwickler im Forum melden“, „informieren Sie im Forum den Entwickler“); dort
-  den Satz durch `EntwicklerHinweis.TEXT` ersetzen (Import `de.derrichter.finance.websync.utils.EntwicklerHinweis`)
-  und die neue Klasse mit übernehmen. Der bisherige Nachsatz „Danke für Ihre Mithilfe.“ entfällt, weil er jetzt
-  im neuen Satz steckt.
-* Zusammengehörige Stellen, die bei einer Übertragung **gleichlautend** bleiben müssen: In
-  `hibiscus/mashup/crossover/websync/institute/americanexpress/Collector` wird eine Anmelde-Meldung mit
-  `error.getMessage().replace(…)` umgeschrieben – Suchtext und Ersatztext enthalten beide
-  `EntwicklerHinweis.TEXT`. Nur eine der beiden Seiten zu ändern, lässt den `replace` ins Leere laufen.
-* Bewusst **nicht** geändert: Hinweise, die nur allgemein „ansonsten im Forum melden“ sagen (neun Stellen, u. a.
-  `americanexpress/WebPull`, `dkbvisa/WebPull`), der Hinweis zum Support-Paket in `hibiscus/mashup/utils/SysUtils`
-  („niemals öffentlich im Forum, sondern immer nur persönlich an den Entwickler“) und die internen Log-Zeilen
-  („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
-  weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
+### Institute
+
+#### Advanzia Bank (auch gebührenfrei, free, Tagesgeld)
+
+**Neue Anmeldeseite (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
+* **Advanzia** (auch gebührenfrei, free, Advanzia-Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
+  Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
+  Plugin 60 Sekunden gewartet hat. Neu werden Anmeldeformular, Knopf `data-testid="loginButton"`, Auswahl
+  „SMS-Versand“ bzw. Warten auf App-Freigabe und das Code-Feld `otp-1` (sendet nach 6 Ziffern selbst ab)
+  erkannt (`advanziabank/WebAuth`, `WebUtils`). Das von der neuen Seite zusätzlich eingeblendete
+  Einwilligungs-Overlay des Piwik PRO Consent Managers fehlte damals noch; behandelt wird es in 1.0.15
+  (siehe unten, „Einwilligungs-Overlay auf der Advanzia-Anmeldeseite (1.0.15)“).
+
+**Einwilligungs-Overlay auf der Advanzia-Anmeldeseite (1.0.15)**, ungetestet mangels Advanzia-Konto, mit
+`// Fork 1.0.15` markiert:
+* **Advanzia** (auch gebührenfrei, free, Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
+  Die 1.0.8-Anpassung an die neue Anmeldeseite `id.advanzia.com` schloss nur das alte Usercentrics-Cookie-
+  Banner und verlängerte nur die Wartezeit. Die neue Seite blendet zur Laufzeit zusätzlich ein
+  Einwilligungs-Overlay des Piwik PRO Consent Managers ein (`ppms_cm_popup_overlay` und
+  `ppms_cm_consents_list`, je nach Fassung als ID oder als Klasse) und blockiert damit Klicks auf die Felder
+  für Benutzername und Passwort (`ElementClickInterceptedException`). Der neue Helfer
+  `schliesseEinwilligungsOverlay` (`advanziabank/WebUtils`) wartet vor dem ersten Klick bis zu 5 Sekunden auf
+  ein sichtbares Overlay – der Consent Manager wird per JavaScript nachgeladen. Dann klickt er bis zu
+  3 Sekunden lang auf „Alle zustimmen“ (`#ppms_cm_agree-to-all`) und wartet erneut bis zu 5 Sekunden, bis das
+  Overlay verschwunden ist; sonst blendet er alle Overlay-Elemente per JavaScript aus (`display:none`), auch
+  den mandantenspezifischen Popup-Container `ppms_cm_consent_popup_<Site-ID>`. Ist nach dem Warten kein
+  sichtbares Overlay da, passiert nichts. Aufruf in `advanziabank/WebAuth` vor
+  `inputUser.click()`. Mit dem Klick auf „Alle zustimmen“ erteilt das Plugin die Einwilligung in die
+  Analyse-Nutzung im Namen des Nutzers – wie bei den anderen Banken, die den Cookie-Hinweis ebenfalls
+  wegklicken (`utils/webdrivertools/SeleniumUtils.closeCookieLaw`); `#ppms_cm_reject-all` wäre die
+  datensparende Alternative. Übertragbar auf anderen Quelltext: die neue Methode und der Aufruf vor dem
+  ersten Klick auf das Benutzername-Feld.
+
+#### DKB-VISA
+
+**Friendly Captcha (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
+* **DKB-VISA**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1): Die Anmeldeseite prüft per Friendly
+  Captcha (automatische Rechenaufgabe im Browser). Das Plugin wartet jetzt bis zu 90 Sekunden, bis das Feld
+  `frc-captcha-response` eine Lösung enthält, bevor es „Anmelden“ klickt (neue Klasse
+  `utils/webdrivertools/FriendlyCaptcha`, Aufruf in `dkbvisa/WebAuth`).
 
 **Anti-Roboter-Prüfung bei DKB-VISA robuster gemacht (1.0.14)**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1),
 mit `// Fork 1.0.14` markiert, ungetestet mangels Konto:
@@ -603,26 +696,6 @@ mit `// Fork 1.0.14` markiert, ungetestet mangels Konto:
   mehr gefunden. Aktuelle Seite: …“ – niemand konnte in der Zeit bestätigen, das Verfahren war also ein
   anderes; bisher war dazu nur die Meldung über die angeblich noch angezeigte Loginseite zu lesen.
 
-**Einwilligungs-Overlay auf der Advanzia-Anmeldeseite (1.0.15)**, ungetestet mangels Advanzia-Konto, mit
-`// Fork 1.0.15` markiert:
-* **Advanzia** (auch gebührenfrei, free, Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
-  Die 1.0.8-Anpassung an die neue Anmeldeseite `id.advanzia.com` schloss nur das alte Usercentrics-Cookie-
-  Banner und verlängerte nur die Wartezeit. Die neue Seite blendet zur Laufzeit zusätzlich ein
-  Einwilligungs-Overlay des Piwik PRO Consent Managers ein (`ppms_cm_popup_overlay` und
-  `ppms_cm_consents_list`, je nach Fassung als ID oder als Klasse) und blockiert damit Klicks auf die Felder
-  für Benutzername und Passwort (`ElementClickInterceptedException`). Der neue Helfer
-  `schliesseEinwilligungsOverlay` (`advanziabank/WebUtils`) wartet vor dem ersten Klick bis zu 5 Sekunden auf
-  ein sichtbares Overlay – der Consent Manager wird per JavaScript nachgeladen. Dann klickt er bis zu
-  3 Sekunden lang auf „Alle zustimmen“ (`#ppms_cm_agree-to-all`) und wartet erneut bis zu 5 Sekunden, bis das
-  Overlay verschwunden ist; sonst blendet er alle Overlay-Elemente per JavaScript aus (`display:none`), auch
-  den mandantenspezifischen Popup-Container `ppms_cm_consent_popup_<Site-ID>`. Ist nach dem Warten kein
-  sichtbares Overlay da, passiert nichts. Aufruf in `advanziabank/WebAuth` vor
-  `inputUser.click()`. Mit dem Klick auf „Alle zustimmen“ erteilt das Plugin die Einwilligung in die
-  Analyse-Nutzung im Namen des Nutzers – wie bei den anderen Banken, die den Cookie-Hinweis ebenfalls
-  wegklicken (`utils/webdrivertools/SeleniumUtils.closeCookieLaw`); `#ppms_cm_reject-all` wäre die
-  datensparende Alternative. Übertragbar auf anderen Quelltext: die neue Methode und der Aufruf vor dem
-  ersten Klick auf das Benutzername-Feld.
-
 **Auswahl des Verfahrens bei DKB-VISA (1.0.15)**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1),
 ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginWithSelenium`):
 * Nach „Anmelden“ zeigt die DKB ein Popup „Authentifizierung“, in dem das Verfahren gewählt wird (Optionsfelder
@@ -642,6 +715,40 @@ ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginW
   und „DKB-App gewählt, Anzeige der Banking-App-Freigabe erschienen“ bzw. „… nach 10 Sekunden nicht erschienen“.
 * Übertragbar auf anderen Quelltext: die drei Selektoren in der Verfahrensauswahl ersetzen und nach dem Klick
   auf „Weiter“ auf den Selektor der App-Freigabe (`appDetectPath`) warten.
+
+#### easybank / Barclays (Kreditkarte)
+
+**Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
+fehlt weiterhin; **am 16.12.2026 von einem Nutzer mit 1.0.13 bestätigt**: der Abruf der Kreditkarte läuft wieder
+problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
+* **easybank (Kreditkarte, ehemals Barclays)**, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19):
+  Die Bank hat die Seiten nach dem Rebranding zu easybank neu gestaltet; Anmelden und TAN-Eingabe waren nicht
+  mehr möglich. Zwei Stellen in `institute/barclays/`:
+  * *Anmeldung* (`WebAuth_Kk.loginWithSelenium`): Nach `location.reload(true)` zeichnet die Seite das Formular
+    neu, das Benutzername-Feld ist zu diesem Zeitpunkt nicht bedienbar – das vorherige Warten auf bloßes
+    Vorhandensein (`presenceOfElementLocated`) führte beim Ausfüllen zu einer
+    `ElementNotInteractableException`. Jetzt wird zuerst auf `elementToBeClickable` (Bedienbarkeit) gewartet
+    und die Feld-Referenz festgehalten; nach dem Neuladen wird gewartet, bis das alte Feld veraltet ist
+    (`stalenessOf` – die Seite hat inzwischen ein neues Feld), und dann erst auf `elementToBeClickable`,
+    bevor das Formular ausgefüllt wird.
+  * *TAN-Eingabe* (`WebAuth_Kk`, `WebPull_Kk.getTransData`): Die Bank erzeugt die ID des TAN-Eingabefelds zur
+    Laufzeit; die alte feste ID `OTPPassword-Full-field` gibt es nicht mehr (`NoSuchElementException`). Das
+    Plugin sucht das Feld jetzt zur Laufzeit: das erste Texteingabefeld der TAN-Maske, bevorzugt mit
+    `autocomplete="one-time-code"` (Anmeldung innerhalb `OTPContentContainer`, Abruf innerhalb
+    `TransactionViewOTP`). Der Absende-Knopf (`submitTanPath`) bleibt wie vorher.
+  Übertragbar auf anderen Quelltext: an der Anmelde-Stelle `presenceOfElementLocated` durch
+  `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
+  festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
+
+#### Volkswagen Bank
+
+**Zwischenseite „Kreditkarte aktivieren“ (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
+* **Volkswagen Bank**, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5): Die Zwischenseite
+  „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
+  Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
+
+Die übrigen Anpassungen an Institute (N26 1.0.1 und 1.0.4, Volkswagen Bank 1.0.2, Nightly-Änderungen 1.0.5,
+Openbank 1.0.9, Santander 1.0.10) stehen unter [Testvermerke](#testvermerke) bzw. in den Abschnitten oben.
 
 ## Hintergrund zu einzelnen FAQ-Antworten
 
@@ -667,9 +774,7 @@ Code-Stellen hinter den Antworten in [docs/FAQ.md](docs/FAQ.md), damit die FAQ o
   Webseite, wenn ein Wert fehlt), das API-Passwort verwaltet `crossover/interact/ApiAuth` (Hibiscus-Wallet
   bzw. PIN-Cache, Reset nach einem Fehler), die Meldungen übersetzt `ApiUtils`.
 
-## Offene Punkte und Testvermerke
-
-### Stand der Institute im Einzelnen
+## Stand der Institute im Einzelnen
 
 Die Kurzfassung steht im [README → Stand der Institute](README.md#stand-der-institute); beide Tabellen
 zusammen pflegen.
@@ -693,7 +798,9 @@ zusammen pflegen.
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
 
-### Testvermerke und offene Punkte
+## Testvermerke
+
+Nach Version geordnet.
 
 * **Getestet (15.12.2026, Jameica 2.12 / Hibiscus 2.12.4 / Java 21):** Umstieg von
   `hibiscus.mashup` 0.9.48 + `finance.websync` 0.9.83 über den Ordner `updates/`: zwei Starts,
@@ -703,6 +810,33 @@ zusammen pflegen.
 * **Getestet (15.12.2026):** Umsatzabruf PayPal (NVP-API über HtmlUnit, ohne Browser) – fehlerfrei,
   auch nachdem alle Add-ons `hibiscus.scripting.*` deinstalliert waren (HtmlUnit kommt aus `lib/`).
   Ein weiteres Update derselben Version 1.0.0 über „Manuell aktualisieren…“ hat funktioniert.
+* **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
+  „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
+  **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
+* **Volkswagen Bank (1.0.2):** `banking.vwfs.de/PBODE-FE-UI` leitet seit August 2026 auf die Werbeseite
+  `www.vwfs.de` um. 1.0.2 nutzt `https://banking.volkswagenbank.de/#/login` und `…/#/accountoverview`
+  (Formularfelder dort unverändert, am 15.12.2026 geprüft). **Ungetestet** (kein VW-Bank-Zugang);
+  ein Forennutzer meldet Erfolg mit derselben Änderung. Ob Audi/Skoda/Seat Bank dieselbe Adresse
+  nutzen, ist offen. Das Demokonto (`banking.vwfs.de/demokonto`) gibt es nicht mehr.
+* **N26 (1.0.4):** Englische Buchungstypen werden übersetzt (`Presentment` → Kartenzahlung,
+  `Direct Debit` → Lastschrift, `Credit/Debit Transfer` → Gutschrift bzw. Überweisung). Vorher stand
+  bei Kartenzahlungen „Presentment“ in Art und Verwendungszweck. Weil Hibiscus doppelte Umsätze über
+  eine beim Anlegen gespeicherte Prüfsumme aus u. a. Art und Verwendungszweck erkennt, passt der
+  N26-Abruf vorhandene Umsätze des Kontos einmalig an (Art, Verwendungszweck, Prüfsumme –
+  `N26Altbuchungen`). **Ungetestet** mit echtem N26-Konto; vorher Backup anlegen.
+* **Nightly-Änderungen (1.0.5):** DKB-VISA, Hanseatic Bank, Miles & More, Bank of Scotland und
+  Barclays Tagesgeld sowie die allgemeinen Selenium-Verbesserungen sind aus den Nightlies übernommen,
+  aber **ungetestet** (kein Zugang). Nicht übernommen: Firefox für DKB-VISA (Firefox ist im Fork
+  entfernt), BrowserUp 3 bei Santander (dort CDP), archivierte Institute.
+* **Bibliotheken aus der Basis (1.0.6):** Guava aus Hibiscus und commons-logging aus Jameica.
+  Lokal getestet mit genau diesen Jars statt der eigenen: HtmlUnit-Abruf, Selenium mit headless
+  Chrome, `WebDriverWait`/`ExpectedConditions` samt `and`/`or` (nutzen Guavas `Function` und `Joiner`).
+  Falls Hibiscus Guava einmal nicht mehr mitliefert, muss es wieder ins Plugin.
+* **Neue Bibliotheksversionen (1.0.7):** Kompiliert ohne Codeänderung außer `ZipFileUtils`. Lokal
+  getestet mit Guava/commons-logging aus der Basis: HtmlUnit-Abruf, Selenium 4.55 mit headless Chrome,
+  `WebDriverWait`/`ExpectedConditions`. **In Jameica getestet (15.12.2026, Jameica 2.12.0 / Java 21):**
+  Update 1.0.6 → 1.0.7, Java-Prüfung (min. 17), PayPal-Abruf über HtmlUnit 5.9 – fehlerfrei. **Ungetestet:** Bankseiten der Browser-Institute mit
+  Selenium 4.55 und HtmlUnit 5.9, Excel-Import über POI 6 (Bank of Scotland, Barclays-Kreditkarte).
 * **Getestet (16.12.2026, Jameica 2.14.0 / Hibiscus 2.14.0 / Java 21):** 1.0.8 startet nach dem
   Update von Jameica und Hibiscus ohne Fehler; Umsatzabruf PayPal fehlerfrei. Build, Unit-Tests und
   Bibliotheksprüfung laufen auch lokal gegen 2.14.0. Browser-Institute unter 2.14 noch ungetestet.
@@ -727,36 +861,21 @@ zusammen pflegen.
   Umgebung, in der das Plugin hier nicht selbst getestet wird. Ob der Nutzer die
   überflüssigen Add-ons `hibiscus.scripting.*` vorher deinstalliert hatte, ist nicht gemeldet – der Abruf hat in
   jedem Fall funktioniert. Nicht bestätigt: Barclays Tagesgeld.
-* **N26 (1.0.1):** Der Abruf brach seit August 2025 ab, weil N26 den Button „CSV herunterladen“ in
-  „Herunterladen“ umbenannt hat. 1.0.1 sucht den Button über `data-testid='download-csv-submit-button'`.
-  **Von einem Forennutzer bestätigt (15.12.2026):** Abruf funktioniert wieder.
-* **Nightly-Änderungen (1.0.5):** DKB-VISA, Hanseatic Bank, Miles & More, Bank of Scotland und
-  Barclays Tagesgeld sowie die allgemeinen Selenium-Verbesserungen sind aus den Nightlies übernommen,
-  aber **ungetestet** (kein Zugang). Nicht übernommen: Firefox für DKB-VISA (Firefox ist im Fork
-  entfernt), BrowserUp 3 bei Santander (dort CDP), archivierte Institute.
-* **Bibliotheken aus der Basis (1.0.6):** Guava aus Hibiscus und commons-logging aus Jameica.
-  Lokal getestet mit genau diesen Jars statt der eigenen: HtmlUnit-Abruf, Selenium mit headless
-  Chrome, `WebDriverWait`/`ExpectedConditions` samt `and`/`or` (nutzen Guavas `Function` und `Joiner`).
-  Falls Hibiscus Guava einmal nicht mehr mitliefert, muss es wieder ins Plugin.
-* **Neue Bibliotheksversionen (1.0.7):** Kompiliert ohne Codeänderung außer `ZipFileUtils`. Lokal
-  getestet mit Guava/commons-logging aus der Basis: HtmlUnit-Abruf, Selenium 4.55 mit headless Chrome,
-  `WebDriverWait`/`ExpectedConditions`. **In Jameica getestet (15.12.2026, Jameica 2.12.0 / Java 21):**
-  Update 1.0.6 → 1.0.7, Java-Prüfung (min. 17), PayPal-Abruf über HtmlUnit 5.9 – fehlerfrei. **Ungetestet:** Bankseiten der Browser-Institute mit
-  Selenium 4.55 und HtmlUnit 5.9, Excel-Import über POI 6 (Bank of Scotland, Barclays-Kreditkarte).
-* **N26 (1.0.4):** Englische Buchungstypen werden übersetzt (`Presentment` → Kartenzahlung,
-  `Direct Debit` → Lastschrift, `Credit/Debit Transfer` → Gutschrift bzw. Überweisung). Vorher stand
-  bei Kartenzahlungen „Presentment“ in Art und Verwendungszweck. Weil Hibiscus doppelte Umsätze über
-  eine beim Anlegen gespeicherte Prüfsumme aus u. a. Art und Verwendungszweck erkennt, passt der
-  N26-Abruf vorhandene Umsätze des Kontos einmalig an (Art, Verwendungszweck, Prüfsumme –
-  `N26Altbuchungen`). **Ungetestet** mit echtem N26-Konto; vorher Backup anlegen.
-* **Volkswagen Bank (1.0.2):** `banking.vwfs.de/PBODE-FE-UI` leitet seit August 2026 auf die Werbeseite
-  `www.vwfs.de` um. 1.0.2 nutzt `https://banking.volkswagenbank.de/#/login` und `…/#/accountoverview`
-  (Formularfelder dort unverändert, am 15.12.2026 geprüft). **Ungetestet** (kein VW-Bank-Zugang);
-  ein Forennutzer meldet Erfolg mit derselben Änderung. Ob Audi/Skoda/Seat Bank dieselbe Adresse
-  nutzen, ist offen. Das Demokonto (`banking.vwfs.de/demokonto`) gibt es nicht mehr.
-* **Nicht getestet** mit Instituten, die einen Browser brauchen. Besonders zu prüfen: Start über `BrowserFactory`
+* **1.0.14 und 1.0.15 (17.12.2026):** Build mit allen Qualitätswerkzeugen lokal und in GitHub Actions gegen die
+  aktuelle Basis und die Mindestversion grün. Nicht geprüft: DKB-VISA und Advanzia (kein Zugang; die Änderungen
+  beruhen auf den Protokollen aus Issue [#1](https://github.com/ajoe/hibiscus.mashup/issues/1) bzw.
+  [#2](https://github.com/ajoe/hibiscus.mashup/issues/2) und den öffentlich erreichbaren Seiten).
+* **Installation aus dem Plugin-Repository (17.12.2026):** 1.0.15 lässt sich in Jameica aus
+  `https://ajoe.github.io/hibiscus.mashup/` installieren, seit das ZIP auf GitHub Pages liegt (Workflow aus 1.0.16).
+
+### Noch offen
+
+* **Browser-Institute:** Bestätigt ist bisher nur easybank (1.0.13, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
+
+### Sonstiges
+
 * Der Menüpunkt „FAQ - Häufige Fragen und Antworten“ (bis 1.0.13 „Ursprüngliche Projektseite (FAQ)“) öffnet seit
   1.0.14 die Fork-FAQ <https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md> statt der
   Website-FAQ auf derrichter.de. Daneben gibt es
@@ -765,7 +884,7 @@ zusammen pflegen.
   „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33). Der „Über“-Dialog verlinkt
   ebenfalls die GitHub-Seite des Forks und nennt, bis zu welcher Version Sebastian Richter die
   Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
-* Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
+* Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe „Bibliotheken“); neue Versionen meldet Dependabot.
 * Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
   (siehe „Signatur des Plugin-Repositorys“). Die Prüfregeln sind im Bytecode der aktuellen Jameica nachgelesen,
   nicht gegen die Mindestversion 2.12.0 getestet.
