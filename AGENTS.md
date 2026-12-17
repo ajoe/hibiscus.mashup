@@ -21,10 +21,12 @@ Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
 * **Jede Änderung im `src/main/plugin/ChangeLog.txt` und, wenn sie für Nutzer sichtbar ist oder
   Bibliotheken betrifft, in `ENTWICKLUNG.md`** („Änderungen gegenüber den Original-Plugins“) beschreiben –
   so, dass sie sich ohne den Fork-Code auf anderen Quelltext übertragen lässt (was, wo, warum).
-* **Zwei Dokumente:** Das `README.md` richtet sich an Nutzer (Installation, Umstieg, Voraussetzungen,
-  Fehler melden, Stand der Institute, Lizenz) und bleibt knapp. Alles für Entwickler – Bauen, Herkunft
-  des Quelltexts, Plugin-Repository-Technik, Änderungsliste, Testvermerke – steht in `ENTWICKLUNG.md`.
-  Ändert sich etwas, das Nutzer tun oder wissen müssen, auch das README anpassen.
+* **Drei Dokumente:** Das `README.md` ist die knappe Startseite für Nutzer (Installation, Voraussetzungen,
+  Umstieg, Fehler melden, Stand der Institute, Lizenz – nur das Nötigste, keine Versionsgeschichte).
+  Einzelheiten für Nutzer (Sonderfälle beim Umstieg, alte Add-ons, Selenium Manager, Inhalt des
+  Diagnose-Berichts) stehen in `docs/FAQ.md`. Alles für Entwickler – Bauen, Herkunft des Quelltexts,
+  Plugin-Repository-Technik, Änderungsliste, Stand der Institute im Einzelnen, Testvermerke – steht in
+  `ENTWICKLUNG.md`. Ändert sich etwas, das Nutzer tun oder wissen müssen, auch README bzw. FAQ anpassen.
 * Struktur, die es nur wegen des gemeinsamen Builds gibt (Maven, `pom.xml`, `plugin.xml`,
   Ressourcen-Ordner), bleibt bei einer Umstellung erhalten; übertragen werden die Java-Änderungen.
 * Die Bereinigung mit OpenRewrite (`rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
@@ -147,7 +149,7 @@ Berichte und das Vorgehen bei Funden: [`qualitaet/README.md`](qualitaet/README.m
 
 * Es gibt **keine Testzugänge** zu den Banken. Nur PayPal (NVP-API) kann der Maintainer selbst
   testen. Alle anderen Institute gelten nach einer Änderung als **ungetestet**, bis ein Nutzer
-  den Abruf bestätigt (README „Stand der Institute“ pflegen, Issue-Vorlage „Abruf funktioniert“).
+  den Abruf bestätigt (README „Stand der Institute“ und die Tabelle in `ENTWICKLUNG.md` pflegen, Issue-Vorlage „Abruf funktioniert“).
 * Das Plugin wird vom Maintainer in seiner Jameica-Installation getestet. Zugangsdaten,
   Master-Passwort und TANs gibt ausschließlich der Nutzer selbst ein.
 * In Logs, Issues und Tests keine persönlichen Daten (Namen, IBAN, Kartennummern, Beträge,

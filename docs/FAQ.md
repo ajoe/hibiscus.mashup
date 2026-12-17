@@ -3,9 +3,10 @@
 Diese Datei ist eine **gekürzte, aktualisierte Übernahme** der FAQ der ursprünglichen
 Projektseite [hibiscus-mashup.derrichter.de](https://hibiscus-mashup.derrichter.de/)
 (FAQ-Bereich, aufgerufen am 16.12.2026). Sie ist bewusst **nicht** eine 1:1-Kopie: Einträge,
-die für den Fork nicht mehr gelten, sind als „entfällt" oder „ersetzt" markiert; Details zu
-Installation, Umstieg, Institute und Lizenz stehen im [README](../README.md), Bauen und die Technik des
-Plugin-Repositorys in [ENTWICKLUNG.md](../ENTWICKLUNG.md); beides wird hier nicht dupliziert.
+die für den Fork nicht mehr gelten, sind als „entfällt" oder „ersetzt" markiert. Das [README](../README.md)
+enthält die Kurzfassung (Installation, Voraussetzungen, Umstieg, Fehler melden, Stand der Institute, Lizenz);
+die Einzelheiten dazu stehen hier. Bauen und die Technik des Plugin-Repositorys stehen in
+[ENTWICKLUNG.md](../ENTWICKLUNG.md).
 
 > **Hinweis zu dieser Datei:** Die Inhalte beruhen auf den FAQ-Beiträgen des Originalprojekts
 > und sind teils **paraphrasiert bzw. adapted** (u. a. weil sich durch den Fork Voraussetzungen,
@@ -66,6 +67,29 @@ neueste Version unter Releases, eine Suche in den Issues und der **Diagnose-Beri
 (`DiagnoseBericht.HINWEIS_BEI_FEHLER`, Menü „Diagnose-Bericht kopieren"). Fehlermeldungen der
 Institute, die noch „das Forum" nennen, meinen damit die GitHub-Seite des Forks.
 
+### Diagnose-Bericht und Support-Paket
+
+Wie ein Fehler gemeldet wird, steht im [README → Fehler melden](../README.md#fehler-melden).
+Der Bericht enthält die Versionen von Plugin, Jameica, Hibiscus, Java, Betriebssystem und Selenium – bei
+Selenium auch (seit 1.0.13), aus welcher Datei die Klassen geladen werden (`~/.jameica/plugins/…`), und
+die noch gefundenen Add-ons `hibiscus.scripting.*` –, die Browser-Einstellung, je Mashup-Konto nur BLZ,
+Kontoart und den Tag des letzten Saldos sowie die letzten 20 Warnungen und Fehler des Plugins aus
+`jameica.log` (mit gekürztem Stacktrace). In den Log-Zeilen sind IBAN, E-Mail-Adressen, Beträge, Nummern
+ab 6 Ziffern und der Benutzername des Rechners ersetzt. Namen in Fehlermeldungen kann das Plugin nicht
+erkennen – deshalb der Blick vor dem Absenden.
+
+Ist die Selenium-Zeile älter als die im Plugin (`lib/selenium-…-4.55.0.jar` seit 1.0.7), lädt ein altes
+Add-on – dazu steht seit 1.0.13 im Protokoll beim Start eine Warnung; Abhilfe unter „Alte Add-ons `hibiscus.scripting.*`“.
+
+**Support-Paket bitte nicht verschicken.** Ist in den Sync-Optionen eines Kontos „Erstelle ein
+Support-Paket bei einem Websync-Fehler“ eingeschaltet (und das Log-Level auf TRACE), legt das Plugin bei
+einem Fehler ein ZIP auf dem Desktop ab. Es enthält ein Bildschirmfoto bzw. den Inhalt der Bankseite und
+das vollständige Log – also Namen, IBAN und Umsätze; ersetzt werden nur Benutzername und Passwort der
+Bank. Die Meldung im Plugin nennt „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
+im Fork nicht. Das Paket ist trotzdem nützlich: selbst hineinschauen (Bildschirmfoto: An welcher Stelle
+blieb der Abruf stehen?) und das Ergebnis mit eigenen Worten ins Issue schreiben. Danach das Log-Level
+wieder auf INFO stellen.
+
 ## Allgemeine Informationen
 
 ### Systemvoraussetzungen und notwendige Komponenten
@@ -80,8 +104,9 @@ grundsätzliche Funktion ist als Haupt-Plugin **Hibiscus** für Jameica erforder
 
 **Aktuell (Fork):** Alle Java-Bibliotheken sind im Plugin enthalten oder kommen aus Jameica bzw.
 Hibiscus – **zusätzliche Plugins sind nicht mehr nötig** (die alten Add-ons
-`hibiscus.scripting.*` entfallen; ab 1.0.7 sollten sie deinstalliert werden). Die maßgebliche
-Tabelle steht im [README → Voraussetzungen für den Bank-Abruf](../README.md#voraussetzungen-für-den-bank-abruf):
+`hibiscus.scripting.*` entfallen; ab 1.0.7 sollten sie deinstalliert werden). Die Kurzfassung
+steht im [README → Voraussetzungen für den Bank-Abruf](../README.md#voraussetzungen-für-den-bank-abruf), im
+Einzelnen:
 
 | Komponente | nötig? | wofür |
 |---|---|---|
@@ -100,11 +125,114 @@ zusätzlichen Plugins mehr.
 
 Der Umstieg von den getrennten Original-Plugins (Hibiscus Mashup + Finance.Websync) auf den
 gemeinsamen Fork läuft **ohne Migration der Daten** – Jameica und Hibiscus halten die Konten und
-Umsätze. Der genaue Ablauf steht im [README → Umstieg für bestehende Nutzer (Migration)](../README.md#umstieg-für-bestehende-nutzer-migration).
+Umsätze. Die Kurzfassung steht im [README → Umstieg für bestehende Nutzer (Migration)](../README.md#umstieg-für-bestehende-nutzer-migration),
+im Einzelnen:
+
+| Daten | Ort | Beim Umstieg |
+|---|---|---|
+| Non-HBCI-Konten, Umsätze, Salden | Hibiscus-Datenbank (`<Benutzerordner>/hibiscus/h2db`) | bleiben; die Konten verweisen per Klassenname auf `de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend` – der Name ist unverändert |
+| Kontooptionen (Benutzername, Kreditkarten-Nr., Camouflage-Modus …) | Meta-Werte am Konto in der Hibiscus-Datenbank | bleiben |
+| Mashup-Einstellungen | `<Benutzerordner>/cfg/de.derrichter.hibiscus.mashup.*.properties` | bleiben (Dateiname = Klassenname, unverändert) |
+| Mashup-Datenbank | `<Benutzerordner>/hibiscus.mashup/h2db/mashup` | bleibt; enthält ohnehin nur die Versionstabelle |
+| Mashup-Arbeitsordner (`passports/`) | `<Benutzerordner>/hibiscus.mashup/` | bleibt (Arbeitsordner = Plugin-Name, unverändert) |
+| Plugin-Ordner `plugins/hibiscus.mashup`, `plugins/finance.websync` | nur Programmdateien | werden ersetzt bzw. entfernt |
+
+Deshalb heißt das neue Plugin weiterhin **`hibiscus.mashup`** und behält alle Paket- und Klassennamen.
+Jameica behandelt es wie ein Update von 0.9.48 auf 1.0.x. **Ein Umbenennen von Plugin oder Paketen
+würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
+
+Ablauf:
+
+1. *Empfohlen:* unter *Datei → Backups verwalten* ein Backup anlegen.
+2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
+   ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
+   * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.15.zip` (bzw. die aktuelle Version) wählen, **oder**
+   * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
+     **oder**
+   * das Update aus dem [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen) beziehen
+     (*Plugins online suchen*).
+
+   Jameica spielt das ZIP beim nächsten Start ein und ersetzt dabei den alten Plugin-Ordner.
+3. **Jameica neu starten.** Jameica ersetzt `hibiscus.mashup`. Mashup findet das alte Plugin
+   `finance.websync`, setzt in dessen Ordner den Jameica-Löschmarker `.deletemarker` und meldet:
+   *„… wurde automatisch zum Entfernen vorgemerkt … Bitte starten Sie Jameica neu.“* In dieser Sitzung bleibt Mashup absichtlich
+   inaktiv, damit nicht zwei Klassenstände gleichzeitig laufen.
+4. **Jameica ein zweites Mal neu starten.** Jameica löscht den Ordner `plugins/finance.websync`
+   beim Start, danach läuft Mashup normal mit allen bisherigen Konten.
+
+Das alte Plugin muss also **nicht von Hand gelöscht werden**. Ausnahme: Liegt `finance.websync` im
+schreibgeschützten Programmordner von Jameica (System-Plugin-Ordner), kann der Marker nicht gesetzt
+werden; dann nennt die Meldung den Ordner, und er muss mit Administrator-Rechten gelöscht werden.
+Ein „Deaktivieren“ ohne Löschen kennt Jameica nicht – nur Deinstallieren bzw. den Löschmarker.
+
+Wer `finance.websync` vorher selbst deinstalliert (*Datei → Einstellungen → Plugins*), spart den
+zweiten Neustart. Das geht erst **nach** dem Installieren des neuen Mashup, weil die alte Version
+0.9.48 `finance.websync` zwingend voraussetzt.
+
 
 Die Website-FAQ verwies damals auf das „Rundum-Sorglos-Paket" – **ersetzt:** Das Paket gibt es
 für den Fork nicht mehr; Bezugsquelle ist das **eigene Plugin-Repository** des Forks (siehe
 [README → Installation über das Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)).
+
+### Alte Add-ons `hibiscus.scripting.*`
+
+Die alten Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten ab 1.0.7
+deinstalliert werden (*Datei → Einstellungen → Plugins*): Sie enthalten ältere Versionen derselben
+Bibliotheken, die im gemeinsamen Jameica-Classloader sonst vor denen dieses Plugins gefunden werden
+können. Bis 1.0.6 waren die Versionen identisch. **Seit 1.0.13** meldet das Plugin beim Start im
+Protokoll (`~/.jameica/jameica.log`), welche dieser Add-ons noch gefunden wurden – mit `WARN`, wenn
+`hibiscus.scripting.selenium`, `.htmlunit` oder `.poi` dabei sind. Der Diagnose-Bericht (ab 1.0.12) zeigt
+sie seit 1.0.13 in der Zeile „Frühere Add-ons“ und sagt bei Selenium, aus welcher Datei die Klassen
+tatsächlich kommen.
+
+Für eine Fehlermeldung genügt ein Blick in die Plugin-Ordner (`~/.jameica/plugins`, bei Windows
+`C:\Users\<Name>\.jameica\plugins`):
+
+```bash
+ls ~/.jameica/plugins/                                        # was ist überhaupt installiert?
+grep -o 'version="[^"]*"' ~/.jameica/plugins/*/plugin.xml      # Versionen aller Plugins und Add-ons
+ls ~/.jameica/plugins/hibiscus.mashup/lib | grep -i selenium   # 4.55.0 → Fork 1.0.7 oder neuer
+```
+
+Fehlt in der letzten Zeile ein Selenium-Jar, wird das Plugin aus dem Original (0.9.x) stammen. Steht dort
+ein Add-on-Ordner mit älterer Version, sollte er deinstalliert und Jameica neu gestartet werden.
+
+### Browser, Treiber und Selenium Manager
+
+* Der Treiber (`chromedriver` bzw. `msedgedriver`) wird von **Selenium Manager** passend zur
+  installierten Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Eine eigene
+  Download- und Prüfsummenlogik (früher über `scripting-updates.derrichter.de`) gibt es nicht mehr.
+* **Windows 7 und älter wird nicht unterstützt:** Der Selenium Manager startet dort nicht
+  (Programmabbruch mit Exit-Code -1073741819), und Google Chrome (seit Version 110) bzw. Microsoft Edge
+  gibt es für Windows 7 ebenfalls nicht mehr in aktuellen Versionen. Das Plugin erkennt Windows 7, lädt
+  den Selenium Manager dann nicht herunter und erklärt die Lage in Protokoll, Fortschrittsanzeige und
+  Fehlermeldung (seit 1.0.13, Issue #20). Browser-Abrufe (z. B. N26) setzen ein neueres Windows voraus.
+* Beim ersten Browser-Abruf lädt das Plugin den **Selenium Manager** (ein kleines Programm, das den Treiber
+  sucht) einmal je Selenium-Version von Maven Central nach `~/.cache/selenium/manager/<Selenium-Version>/`.
+* Voraussetzung dafür ist nur ein Zugang zu `repo1.maven.org` und der dortigen Datei
+  `selenium-manager/<Version>/selenium-manager-<Version>.jar` nebst `.sha256` (die Prüfsumme wird
+  kontrolliert). Der in den Jameica-Einstellungen hinterlegte Proxy wird benutzt.
+* Klappt das Nachladen nicht (kein Zugang zu Maven Central, Spiegel, eigene Vorgaben), hilft eines von drei Dingen:
+  * `selenium.manager.url=https://<spiegel>/` in
+    `<Benutzerordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties` – der
+    Spiegel muss die Dateien wie Maven Central enthalten (`<Version>/selenium-manager-<Version>.jar`
+    und dieselbe Datei mit Endung `.sha256`);
+  * `SE_MANAGER_PATH=<pfad>` als Umgebungsvariable: Selenium benutzt das dort angegebene Programm
+    direkt, das Plugin lädt dann nichts herunter;
+  * die Datei von Hand in `~/.cache/selenium/manager/<Selenium-Version>/` ablegen (Windows:
+    `selenium-manager.exe`, sonst `selenium-manager`) – z. B. aus einem eigenen Build (siehe
+    [ENTWICKLUNG.md](../ENTWICKLUNG.md#selenium-manager-im-build)).
+* Ein Fehlversuch behindert den Abruf nicht: Das Plugin schreibt nur einen Hinweis ins Protokoll
+  (`[WebSync:SeleniumManager]`) und überlässt Selenium das Suchen – wie vor 1.0.9.
+* Reihenfolge: zuerst Chrome, bei Fehlschlag Edge. Festlegen lässt sich das in
+  `<Benutzerordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties`
+  mit `browser=auto` (Standard), `browser=chrome` oder `browser=edge`.
+* Standardmäßig läuft der Browser unsichtbar (`--headless=new`). Zur Fehlersuche lässt er sich unter
+  *Datei → Einstellungen → Mashup* mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten
+  sichtbar starten (ab 1.0.8, gespeichert als `visible=true` in derselben `.properties`-Datei).
+* Downloads der Banken landen in `<temp>/chromedriver-downloads`, das Treiber-Log in
+  `<Benutzerordner>/chromedriver.log` (Jameica-Arbeitsordner).
 
 ### Neues non-HBCI-Konto anlegen
 

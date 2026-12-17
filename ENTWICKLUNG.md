@@ -16,7 +16,17 @@ Institute stehen für Nutzer im [README](README.md). Weitere Unterlagen:
 * [`qualitaet/README.md`](qualitaet/README.md) – Qualitätswerkzeuge, Berichte und Baselines
 * [`src/main/plugin/ChangeLog.txt`](src/main/plugin/ChangeLog.txt) – Änderungen je Version
 
+Der Urhebervermerk muss in **jeder** Quelldatei erhalten bleiben (ist in allen Dateien unter `src/` eingetragen)
+und darf in Forks nicht entfernt werden – Kopf für neue Dateien siehe AGENTS.md, Abschnitt 2.
+
 ## Herkunft des Quelltexts
+
+Zusammengeführt sind diese beiden bisher getrennt installierten Plugins:
+
+| bisher | Version | Inhalt |
+|---|---|---|
+| `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
+| `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
 Der Quelltext ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0) – Kommentare und lokale
 Variablennamen des Originals fehlen. Die Original-Metadaten (beide `plugin.xml`, ChangeLogs,
@@ -90,9 +100,14 @@ unverändert; die vier Programmteile liegen bei jedem Build unter `target/manage
 Der Netzwerk-Mitschnitt (früher BrowserUp-Proxy, nur Santander) läuft über das Chrome-DevTools-Protokoll des
 Browsers selbst.
 
-## Umstieg von 0.9.48 – Protokoll
+## Umstieg von 0.9.48 – Technik
 
-Den Ablauf für Anwender beschreibt das README ([Umstieg für bestehende Nutzer](README.md#umstieg-für-bestehende-nutzer-migration)).
+Den Ablauf für Anwender beschreibt das README ([Umstieg für bestehende Nutzer](README.md#umstieg-für-bestehende-nutzer-migration)),
+Einzelheiten die [FAQ](docs/FAQ.md#umstieg-von-den-originalen-einzel-plugins). Das neue Plugin heißt weiterhin
+**`hibiscus.mashup`** und behält alle Paket- und Klassennamen: Konten, Einstellungen und Arbeitsordner verweisen
+per Klassen- bzw. Plugin-Namen darauf, Jameica behandelt den Umstieg deshalb wie ein Update von 0.9.48 auf 1.0.x.
+**Ein Umbenennen von Plugin oder Paketen würde diese Verknüpfungen brechen** und eine echte Datenmigration
+erfordern.
 
 Die bisherigen Versionen stehen im Jameica-Log (`tools/UpdateNotice`): die von `finance.websync`
 beim Start, an dem das alte Plugin gefunden wird, die von `hibiscus.mashup` beim ersten
@@ -577,6 +592,32 @@ ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginW
   auf „Weiter“ auf den Selektor der App-Freigabe (`appDetectPath`) warten.
 
 ## Offene Punkte und Testvermerke
+
+### Stand der Institute im Einzelnen
+
+Die Kurzfassung steht im [README → Stand der Institute](README.md#stand-der-institute); beide Tabellen
+zusammen pflegen.
+
+| Institut | Stand | Hinweis |
+|---|---|---|
+| PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
+| N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
+| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
+| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto) |
+| Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
+| easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
+| Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
+| DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
+
+✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
+
+### Testvermerke und offene Punkte
 
 * **Getestet (15.12.2026, Jameica 2.12 / Hibiscus 2.12.4 / Java 21):** Umstieg von
   `hibiscus.mashup` 0.9.48 + `finance.websync` 0.9.83 über den Ordner `updates/`: zwei Starts,

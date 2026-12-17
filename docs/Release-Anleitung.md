@@ -66,12 +66,11 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 1. `src/main/plugin/ChangeLog.txt`: „noch nicht veröffentlicht“ durch das Datum ersetzen, z. B.
    `X.Y.Z (Fork hibiscus.mashup-finance.websync, 16.12.2026)`. Wurde getestet, eine Zeile ergänzen, z. B.
    „Getestet mit Jameica 2.14.0 und Hibiscus 2.14.0 (Java 21): PayPal-Abruf ohne Fehler“.
-2. `README.md` – drei Versionsverweise auf die neue Version:
+2. `README.md` – zwei Versionsverweise auf die neue Version:
    * „(Version 1.0.x, aktuell X.Y.Z)“ in der Einleitung,
-   * „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“ ganz oben,
-   * „dann `hibiscus.mashup-X.Y.Z.zip` (bzw. die aktuelle Version) wählen“ im Abschnitt zum Umstieg.
+   * „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“.
 
-   Nach einem Test außerdem die Tabelle „Stand der Institute“ im README (z. B. PayPal „zuletzt mit X.Y.Z“)
+   Nach einem Test außerdem „Stand der Institute“ im README und in `ENTWICKLUNG.md` (z. B. PayPal „zuletzt mit X.Y.Z“)
    und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `ENTWICKLUNG.md` unter
    „Offene Punkte und Testvermerke“ – mit dem, was *nicht* geprüft wurde.
 3. Committen und pushen:
