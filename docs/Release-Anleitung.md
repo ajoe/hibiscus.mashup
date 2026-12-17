@@ -184,9 +184,12 @@ Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus (verwaister B
 `repository`, Aufbau: README „Eigenes Plugin-Repository“). Den Lauf
 `.github/workflows/plugin-repository.yml` startet das Release selbst, sobald es
 veröffentlicht wird (`release: published`); er nimmt die `plugin.xml` aus dem
-Release-ZIP und pusht sie mit `src/repository/repository.xml` auf den Branch
-`repository`. Der Index bleibt ohne `.sha1`-Dateien und ohne Zertifikat (siehe
-README).
+Release-ZIP, legt das ZIP daneben, schreibt die `<url>` der `plugin.xml` auf dieses
+ZIP auf Pages um und pusht alles mit `src/repository/repository.xml` als einzigen
+Commit (`--force`) auf den Branch `repository`. Das ZIP muss auf Pages liegen, weil
+Jameica keiner Weiterleitung auf einen anderen Host folgt – der Download aus einem
+GitHub-Release wird immer auf `release-assets.githubusercontent.com` weitergeleitet.
+Der Index bleibt ohne `.sha1`-Dateien und ohne Zertifikat (siehe README).
 
 Nach dem Veröffentlichen prüfen:
 
@@ -203,11 +206,16 @@ liegt auf `main`). Die zweite Zeile liefert die `repository.xml` auf dem Branch
 <https://ajoe.github.io/hibiscus.mashup/> sind erst nach dem ersten Pages-Build
 (einmalige Quelle „Branch `repository`“ in den *Settings → Pages*) erreichbar.
 
-Das ZIP selbst liegt nicht auf Pages: die `plugin.xml` auf dem Branch zeigt mit
-ihrem `<url>` auf das ZIP im GitHub-Release. Soll das ZIP woanders liegen, beim
-Bauen `-Dplugin.url=…` setzen und den Workflow mit dem Tag des neuen Releases
-erneut ausführen (`gh workflow run … -f tag=vX.Y.Z`); der nächste Lauf übernimmt
-die geänderte `plugin.xml` aus dem ZIP.
+Zusätzlich prüfen, dass das ZIP auf Pages **ohne Weiterleitung** kommt (Status 200, nicht 301/302) und
+dieselbe Prüfsumme hat wie im Release-Text (Pages braucht nach dem Push etwa eine Minute):
+
+```bash
+curl -sI https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | head -1
+curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | shasum -a 256
+```
+
+Die `<url>` in der `plugin.xml` **im ZIP** zeigt weiterhin auf das GitHub-Release (`plugin.url` im `pom.xml`);
+für das Repository wird sie vom Workflow umgeschrieben.
 
 ## Sonderfälle
 

@@ -14,8 +14,12 @@
                       `plugin.xml` daran an. Kein `certificate`-Attribut, weil
                       die ZIP-Dateien unsigniert sind (siehe README).
     - <plugin>      : ein Eintrag pro Plugin. `url` ist das VERZEICHNIS (mit
-                      Slash am Ende), aus dem Jameica `plugin.xml` lädt; darin
-                      weist die <url> auf die eigentliche ZIP im GitHub-Release.
+                      Slash am Ende), aus dem Jameica `plugin.xml` lädt. Der
+                      Workflow legt das ZIP in dasselbe Verzeichnis und schreibt
+                      die <url> der plugin.xml darauf um (Fork 1.0.16): Jameica
+                      folgt keiner Weiterleitung auf einen anderen Host, und der
+                      Download aus einem GitHub-Release wird immer auf
+                      release-assets.githubusercontent.com weitergeleitet.
 
   WICHTIG: Es darf KEINE .sha1-Datei neben der ZIP liegen und kein
   Zertifikat angegeben sein. Sonst verlangt Jameica eine verifizierte
@@ -25,8 +29,8 @@
   Möchten Sie es dennoch installieren?“ – das ist gewollt.
 
   Die plugin.xml im Unterordner `hibiscus.mashup/` wird NICHT hier abgelegt,
-  sondern vom Workflow aus dem Release-ZIP entnommen (dort steht die
-  versionspezifische <url> zur ZIP). Diese Vorlage enthält nur das Verzeichnis-
+  sondern vom Workflow aus dem Release-ZIP entnommen und ihre <url> auf das
+  ZIP neben ihr umgeschrieben. Diese Vorlage enthält nur das Verzeichnis-
   index.
 -->
 <repository name="Hibiscus Mashup">

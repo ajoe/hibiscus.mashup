@@ -244,17 +244,22 @@ Workflow `.github/workflows/plugin-repository.yml` hält ihn aktuell: beim
 Veröffentlichen eines Releases (und manuell über *Actions → Plugin-Repository →
 Run workflow*) nimmt sie `src/repository/repository.xml` aus dem Standard-Branch
 (`main` – der Release-TAG kann älter sein als die Vorlage), entnimmt die
-`plugin.xml` aus dem Release-ZIP und pusht beides auf den Branch `repository`.
-
-Das Repository ist ein reiner Index – das ZIP liegt nicht auf Pages:
+`plugin.xml` aus dem Release-ZIP und pusht beides zusammen mit dem ZIP auf den
+Branch `repository`:
 
 ```
 https://ajoe.github.io/hibiscus.mashup/repository.xml
 https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/plugin.xml
+https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip
 ```
 
-Die `plugin.xml` auf Pages zeigt mit ihrer `<url>` auf das ZIP im
-GitHub-Release; von dort lädt es Jameica. **Keine** `.sha1`-Dateien und **kein**
+Die `<url>` der `plugin.xml` auf Pages schreibt der Workflow auf das ZIP daneben um; von dort lädt es
+Jameica. Das ZIP muss auf Pages liegen: Jameica folgt beim Herunterladen keiner Weiterleitung auf einen
+anderen Host, und der Download aus einem GitHub-Release wird immer auf `release-assets.githubusercontent.com`
+weitergeleitet (Fehler „got cross-origin HTTP redirect, not permitted for security reasons“, so bei 1.0.15
+geschehen; behoben mit dem Workflow aus 1.0.16). Der Branch besteht immer aus genau einem verwaisten Commit
+mit dem aktuellen ZIP und wird bei jedem Lauf ersetzt (`push --force`), damit seine Historie nicht mit jedem
+Release um ein ZIP wächst; ältere Fassungen gibt es in den GitHub-Releases. **Keine** `.sha1`-Dateien und **kein**
 Zertifikat: sonst verlangt Jameica eine verifizierte Repository-Signatur und
 die Installation schlägt fehl. Ohne `.sha1` fragt Jameica beim interactiven
 Installieren „… wurde vom Herausgeber nicht signiert. Möchten Sie es dennoch
