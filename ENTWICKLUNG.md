@@ -643,6 +643,30 @@ ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginW
 * Übertragbar auf anderen Quelltext: die drei Selektoren in der Verfahrensauswahl ersetzen und nach dem Klick
   auf „Weiter“ auf den Selektor der App-Freigabe (`appDetectPath`) warten.
 
+## Hintergrund zu einzelnen FAQ-Antworten
+
+Code-Stellen hinter den Antworten in [docs/FAQ.md](docs/FAQ.md), damit die FAQ ohne Klassennamen auskommt:
+
+* **Hilfe:** Issue-Vorlagen `.github/ISSUE_TEMPLATE/fehler.yml` („Fehler beim Abruf“) und
+  `abruf-funktioniert.yml`; der Hinweis bei einem Fehler im Abruf ist `DiagnoseBericht.HINWEIS_BEI_FEHLER`.
+* **Umstieg:** Die Konten verweisen per Klassenname auf
+  `de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend`; Einstellungsdateien heißen nach den
+  Klassen, der Arbeitsordner nach dem Plugin. `finance.websync` wird über Jameicas Löschmarker
+  `.deletemarker` in dessen Plugin-Ordner entfernt.
+* **Komplettabruf:** `DataWorker.isToDoFullSync` – ohne Saldo-Datum oder ohne Umsätze. Den Beginn des
+  Abrufs berechnet `DataWorker.getSimpleFromDate`: Saldo-Datum minus 14 Tage, höchstens bis zur Grenze, die
+  das Institut übergibt (PayPal-API: 94 348 800 000 ms ≈ 1092 Tage). Die Kontext-Flags
+  `ctx.konto.saldo.force` / `ctx.konto.umsatz.force` liest der Sync-Job nur, gesetzt werden sie im Plugin nie;
+  einen Menüpunkt zum Zurücksetzen gibt es deshalb nicht. Institutseigene Schritte wie „Filter zurücksetzen“
+  beim Santander-Abruf sind keine Bedienelemente.
+* **PayPal:** `hibiscus/mashup/crossover/websync/institute/paypal/ApiCollector.java` (API) und
+  `Collector.java` (Webseite) wählen sich über die Konto-Option „API-Synchronisation aktivieren (kein
+  ScreenScrapping)“ (Standard `false`; `ApiCollector.isSupported` setzt sie beim ersten Aufruf auf `true`).
+  Beide Optionen und das Intervall „API-Abrufintervall (Std)“ stammen aus dem Original. Den Abruf macht
+  `finance/websync/institute/paypal/ApiPull.getTransData` (NVP, Intervall in Stunden, ohne Rückfall auf die
+  Webseite, wenn ein Wert fehlt), das API-Passwort verwaltet `crossover/interact/ApiAuth` (Hibiscus-Wallet
+  bzw. PIN-Cache, Reset nach einem Fehler), die Meldungen übersetzt `ApiUtils`.
+
 ## Offene Punkte und Testvermerke
 
 ### Stand der Institute im Einzelnen
