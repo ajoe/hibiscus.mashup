@@ -67,7 +67,7 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
    „Getestet mit Jameica 2.14.0 und Hibiscus 2.14.0 (Java 21): PayPal-Abruf ohne Fehler“.
 2. `README.md` – drei Versionsverweise auf die neue Version:
    * „(Version 1.0.x, aktuell X.Y.Z)“ in der Einleitung,
-   * „**Download:** `hibiscus.mashup-X.Y.Z.zip`“,
+   * „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“ ganz oben,
    * „dann `hibiscus.mashup-X.Y.Z.zip` (bzw. die aktuelle Version) wählen“ im Abschnitt zum Umstieg.
 
    Nach einem Test außerdem die Tabelle „Stand der Institute“ (z. B. PayPal „zuletzt mit X.Y.Z“) und einen

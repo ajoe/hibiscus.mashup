@@ -7,6 +7,39 @@
 >
 > Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
 
+## Installation über das Plugin-Repository (empfohlen)
+
+Am einfachsten wird das Plugin direkt in Jameica aus dem Plugin-Repository dieses Projekts installiert.
+Neue Versionen bietet Jameica dann ebenfalls dort an.
+
+1. *Empfohlen:* vorher ein Backup anlegen (*Datei → Backups verwalten*).
+2. In Jameica *Datei → Einstellungen → Plugins* öffnen, auf **„Repositories bearbeiten…“** klicken und diese
+   Adresse hinzufügen:
+
+   ```
+   https://ajoe.github.io/hibiscus.mashup/
+   ```
+
+3. Über **„Plugins online suchen…“** das Repository „Hibiscus Mashup“ wählen und **Hibiscus Mashup**
+   installieren bzw. aktualisieren.
+4. Jameica fragt, ob das Plugin trotz fehlender Signatur installiert werden soll. Das ist so beabsichtigt
+   (das ZIP ist nicht signiert, die Prüfsumme steht bei jedem [Release](https://github.com/ajoe/hibiscus.mashup/releases)) –
+   mit „Ja“ bestätigen.
+5. Jameica neu starten.
+
+Wer vom alten Hibiscus Mashup 0.9.48 kommt, beachtet bitte auch
+[Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration): Nach dem ersten Start wird das
+alte Plugin `finance.websync` entfernt, dafür ist ein zweiter Neustart nötig. Die früheren Add-ons
+`hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten deinstalliert werden. Technische Details zum
+Repository stehen unter [Eigenes Plugin-Repository](#eigenes-plugin-repository).
+
+**Ohne Repository:** `hibiscus.mashup-1.0.15.zip` unter
+[Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
+Plugins* beim Eintrag **Hibiscus Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
+Erstinstallation „Neues Plugin installieren…“).
+
+## Über dieses Projekt
+
 Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 
 | bisher | Version | Inhalt |
@@ -16,11 +49,6 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 
 zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.15) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
-
-**Download:** `hibiscus.mashup-1.0.15.zip` unter
-[Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
-installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
-[Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
 
 **Häufige Fragen:** Eine aktualisierte, gekürzte Übernahme der Website-FAQ des Originals – was für den
 Fork noch gilt, was entfällt oder ersetzt ist, Hinweise zu PayPal und zum Support über GitHub-Issues –
@@ -128,7 +156,8 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
      **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.15.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
-   * das Update aus einem Repository beziehen (*Plugins online suchen*).
+   * das Update aus dem [Plugin-Repository](#installation-über-das-plugin-repository-empfohlen) beziehen
+     (*Plugins online suchen*).
 
    Jameica spielt das ZIP beim nächsten Start ein und ersetzt dabei den alten Plugin-Ordner.
 3. **Jameica neu starten.** Jameica ersetzt `hibiscus.mashup`. Mashup findet das alte Plugin
