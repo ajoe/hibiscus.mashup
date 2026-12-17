@@ -235,9 +235,13 @@ Auslesen der PayPal-Webseite ist noch im Plugin enthalten, aber ungetestet.
 1. API-Zugang bei PayPal beantragen
    (<https://www.paypal.com/businessmanage/credentials/apiAccess>) und dort „NVP/SOAP-API-Integration
    (klassisch)“ wählen. PayPal zeigt dann API-Benutzername, API-Passwort und API-Signatur an.
+   Eine schon beantragte Signatur lässt sich später unter
+   <https://www.paypal.com/businessprofile/mytools/apiaccess/firstparty/signature> wieder anzeigen
+   (bei allen drei Feldern „Anzeigen“ klicken).
 2. In Hibiscus in den Sync-Optionen des PayPal-Kontos eintragen:
    * „API-Synchronisation aktivieren (kein ScreenScrapping)“: `true`
-   * „API-Benutzername“ und „API-Unterschrift“ (die Signatur)
+   * „API-Benutzername“ und „API-Unterschrift“ (die Signatur) – der API-Benutzername ist nicht die
+     E-Mail-Adresse des PayPal-Kontos, sondern der von PayPal erzeugte Name; er enthält `_api`
    * „API-Abrufintervall (Std)“: Länge eines Abschnitts in **Stunden**, z. B. `24`
 3. Beim Abruf fragt das Plugin nach dem API-Passwort. Ist in Hibiscus das Speichern von PINs eingeschaltet,
    merkt es sich das Passwort; nach einem fehlgeschlagenen Abruf fragt es erneut.
@@ -249,6 +253,11 @@ oder „Das API-Abrufintervall wurde nicht gesetzt“ ab; einen Rückfall auf di
 höchstens **100 Transaktionen**. Enthält ein Abschnitt mehr, meldet PayPal
 `Fehler-Code: 11002: The number of results were truncated...`, und der Abruf bricht ab (es werden keine
 Umsätze teilweise übernommen). Abhilfe: das Intervall verkleinern, z. B. von `24` auf `12` Stunden.
+
+Anhaltspunkte aus der alten Projektseite: rund `4032` Stunden (etwa ein halbes Jahr) für Privatleute mit
+wenigen Umsätzen, `168` Stunden (eine Woche) für kleine Unternehmen, unter `24` Stunden für große. Je kleiner
+das Intervall, desto mehr Anfragen braucht ein Abruf und desto länger dauert er – vor allem der erste
+Komplettabruf.
 
 ## Anhang: Was aus der FAQ der alten Projektseite wurde
 
