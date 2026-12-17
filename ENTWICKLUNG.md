@@ -890,6 +890,8 @@ Nach Version geordnet.
   die aktuelle Basis und die Mindestversion grün. Nicht geprüft: Advanzia (kein Zugang; die Änderung beruht auf dem
   Protokoll aus Issue [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)). Kein Test von 1.0.16 in Jameica vor
   dem Release.
+* **Installation aus dem Plugin-Repository (18.12.2026):** 1.0.16 lässt sich in Jameica aus dem signierten
+  Repository `https://ajoe.github.io/hibiscus.mashup/` installieren.
 
 ### Noch offen
 
