@@ -799,7 +799,7 @@ zusammen pflegen.
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
-| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
+| DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
@@ -880,12 +880,16 @@ Nach Version geordnet.
   aktuelle Basis und die Mindestversion grün. Nicht geprüft: DKB-VISA und Advanzia (kein Zugang; die Änderungen
   beruhen auf den Protokollen aus Issue [#1](https://github.com/ajoe/hibiscus.mashup/issues/1) bzw.
   [#2](https://github.com/ajoe/hibiscus.mashup/issues/2) und den öffentlich erreichbaren Seiten).
+* **Von einem Nutzer bestätigt (17.12.2026):** DKB-VISA mit 1.0.15 – Abruf funktioniert
+  ([#1](https://github.com/ajoe/hibiscus.mashup/issues/1)). Damit sind das Warten auf die Anti-Roboter-Prüfung
+  (Friendly Captcha, 1.0.14) und die Auswahl „DKB-App“ im Popup „Authentifizierung“ (1.0.15) bestätigt. Umgebung
+  nicht genannt. Advanzia bleibt ungeprüft.
 * **Installation aus dem Plugin-Repository (17.12.2026):** 1.0.15 lässt sich in Jameica aus
   `https://ajoe.github.io/hibiscus.mashup/` installieren, seit das ZIP auf GitHub Pages liegt (Workflow aus 1.0.16).
 
 ### Noch offen
 
-* **Browser-Institute:** Bestätigt ist bisher nur easybank (1.0.13, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
+* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13) und DKB-VISA (1.0.15, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 
@@ -901,8 +905,8 @@ Nach Version geordnet.
   Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe „Bibliotheken“); neue Versionen meldet Dependabot.
 * Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
-  (siehe „Signatur des Plugin-Repositorys“). Die Prüfregeln sind im Bytecode der aktuellen Jameica nachgelesen,
-  nicht gegen die Mindestversion 2.12.0 getestet.
+  (siehe „Signatur des Plugin-Repositorys“). Die Installation aus dem signierten Repository ist in Jameica
+  bestätigt (17.12.2026); nicht gegen die Mindestversion 2.12.0 getestet.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,

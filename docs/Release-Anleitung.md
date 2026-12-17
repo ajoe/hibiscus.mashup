@@ -1,15 +1,26 @@
 # Anleitung: ein neues Release veröffentlichen
 
-So wurde 1.0.11 veröffentlicht (im Wesentlichen wie 1.0.9). Die Platzhalter `X.Y.Z` (neue Version) und `<sha>`
-(Commit des Releases) jeweils ersetzen. Grundregeln stehen in [AGENTS.md](../AGENTS.md), Abschnitt 5:
-**Commit, Push und Release nur mit ausdrücklicher Zustimmung des Maintainers.**
+So wurde zuletzt 1.0.15 veröffentlicht; seit 1.0.16 kommt die Signatur im Plugin-Repository dazu. Die Platzhalter
+`X.Y.Z` (neue Version) und `<sha>` (voller Hash des Release-Commits) jeweils ersetzen. Grundregeln stehen in
+[AGENTS.md](../AGENTS.md), Abschnitt 5: **Commit, Push, Release und Beiträge in Issues nur mit ausdrücklicher
+Zustimmung des Maintainers.**
 
 Ein Release besteht aus
 
 1. dem Release-Commit auf `main` (ChangeLog-Datum, Versionsverweise im README, Testvermerk),
 2. dem Plugin-ZIP, gebaut aus genau diesem Commit, und seiner SHA-256-Prüfsumme,
 3. dem GitHub-Release `vX.Y.Z` mit ZIP, Release-Text und Prüfsumme (der Tag entsteht dabei),
-4. der Aktualisierung des Plugin-Repositorys (ENTWICKLUNG.md „Eigenes Plugin-Repository“).
+4. dem Plugin-Repository auf GitHub Pages, das der Workflow `plugin-repository.yml` beim Veröffentlichen
+   selbst aktualisiert und signiert ([ENTWICKLUNG.md → Eigenes Plugin-Repository](../ENTWICKLUNG.md#eigenes-plugin-repository)).
+
+**Befehle:** Die Blöcke sind für bash (macOS, Linux, Git Bash). In PowerShell gelten diese Entsprechungen:
+
+| bash | PowerShell |
+|---|---|
+| `./mvnw …` | `.\mvnw.cmd …` (Optionen mit `-D` in Anführungszeichen, siehe AGENTS.md Abschnitt 3) |
+| `shasum -a 256 <datei> \| cut -d' ' -f1 \| tr a-f A-F` | `Get-FileHash <datei> -Algorithm SHA256` |
+| `wc -c < <datei>` | `(Get-Item <datei>).Length` |
+| `mktemp -d` | `$env:TEMP\release-pruefung` |
 
 ## 0. Voraussetzungen
 
@@ -19,11 +30,8 @@ Ein Release besteht aus
   am besten die Jameica-/Hibiscus-Version, mit der auch getestet wird.
 * Ein sauberer Arbeitsstand auf dem neuesten `main`:
 
-  ```powershell
-  git fetch origin
-  git switch main
-  git pull --ff-only
-  git status
+  ```bash
+  git fetch origin && git switch main && git pull --ff-only && git status
   ```
 
 ## 1. Laufende Arbeit: Version und ChangeLog
@@ -32,18 +40,19 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 
 * `pom.xml`: `<version>X.Y.Z</version>`.
 * `src/main/plugin/ChangeLog.txt`: neuer Abschnitt ganz oben
-  `X.Y.Z (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)`.
+  `X.Y.Z (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)`.
 * Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
   für Nutzer Sichtbares und Bibliotheken auch in ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
-  (AGENTS.md, Abschnitt 1).
+  bzw. in der FAQ (AGENTS.md, Abschnitt 1). Wird ein Institut geändert: im README die Spalte „zuletzt geändert“
+  und den Stand (🔧 ungetestet), in ENTWICKLUNG.md die Tabelle „Stand der Institute im Einzelnen“.
 * Die Mindestversionen in `src/main/plugin-meta/plugin.xml` **nicht** nebenbei anheben (AGENTS.md, Abschnitt 5).
 
 ## 2. Vor dem Release prüfen
 
 * **CI auf `main` grün** – beide Läufe („aktuell“ mit Java 21, „mindestversion“ mit Java 17):
 
-  ```powershell
-  gh run list --repo ajoe/hibiscus.mashup --branch main --limit 3
+  ```bash
+  gh run list --repo ajoe/hibiscus.mashup --branch main --workflow build.yml --limit 3
   ```
 
   Bricht ein Lauf beim Herunterladen von Maven Central ab (HTTP 429, „Failed to fetch“), ist das kein
@@ -53,7 +62,8 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 * **Test in Jameica** (macht der Maintainer selbst, Zugangsdaten gibt nur er ein): ZIP aus dem aktuellen
   Stand bauen (Schritt 4) und über *Datei → Einstellungen → Plugins → Hibiscus Mashup →
   „Manuell aktualisieren…“* einspielen, Jameica neu starten, PayPal abrufen. Danach im `jameica.log`
-  (im Jameica-Arbeitsordner) nachsehen:
+  (im Jameica-Arbeitsordner: `~/.jameica`, macOS `~/Library/jameica`, Windows `C:\Users\<Name>\.jameica`)
+  nachsehen:
   * Zeile „Installierte und aktive Plugin-Versionen“ nennt die neue Version,
   * „Kontoauszug erfolgreich. Importiere Daten …“ und „END synchronization“,
   * keine Zeilen mit `[ERROR]` oder `Exception` und keine „Info-Warnung“ von `de.derrichter…`.
@@ -63,7 +73,7 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 
 ## 3. Release-Commit
 
-1. `src/main/plugin/ChangeLog.txt`: „noch nicht veröffentlicht“ durch das Datum ersetzen, z. B.
+1. `src/main/plugin/ChangeLog.txt`: „… noch nicht veröffentlicht“ durch das Datum ersetzen, z. B.
    `X.Y.Z (Fork hibiscus.mashup-finance.websync, 16.12.2026)`. Wurde getestet, eine Zeile ergänzen, z. B.
    „Getestet mit Jameica 2.14.0 und Hibiscus 2.14.0 (Java 21): PayPal-Abruf ohne Fehler“.
 2. `README.md` – zwei Versionsverweise auf die neue Version:
@@ -75,7 +85,7 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
    „Testvermerke“ (nach Version geordnet) – mit dem, was *nicht* geprüft wurde.
 3. Committen und pushen:
 
-   ```powershell
+   ```bash
    git commit -am "X.Y.Z: ChangeLog-Datum gesetzt, Versionsverweise im README auf X.Y.Z"
    git push origin main
    ```
@@ -86,31 +96,36 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 
 Aus genau dem Release-Commit, ohne lokale Änderungen:
 
-```powershell
-git status
-git rev-parse HEAD
-.\mvnw.cmd -B -ntp clean verify
+```bash
+git status --short && git rev-parse HEAD
+./mvnw -B -ntp clean verify
 ```
 
 `verify` baut das ZIP und lässt alle Prüfungen laufen (Unit-Tests, Bibliotheksprüfung, Error Prone,
-SpotBugs, PMD, CPD, ArchUnit, JaCoCo). Am Ende muss `BUILD SUCCESS` stehen. Ergebnis:
-`target/hibiscus.mashup-X.Y.Z.zip`.
+SpotBugs, PMD, CPD, ArchUnit, JaCoCo). Am Ende muss `BUILD SUCCESS` stehen; die Zahl der Unit-Tests steht in
+der Zeile `Tests run: N, Failures: 0, Errors: 0, Skipped: 0`. Ergebnis: `target/hibiscus.mashup-X.Y.Z.zip`.
 
 Prüfen:
 
 * `hibiscus.mashup/plugin.xml` im ZIP enthält `version="X.Y.Z"` und
   `<url>https://github.com/ajoe/hibiscus.mashup/releases/download/vX.Y.Z/hibiscus.mashup-X.Y.Z.zip</url>`
-  (die URL setzt `plugin.url` im `pom.xml` automatisch aus der Version).
-* Größe und Prüfsumme notieren:
+  (die URL setzt `plugin.url` im `pom.xml` automatisch aus der Version; für das Repository schreibt der
+  Workflow sie später auf Pages um):
 
-  ```powershell
-  Get-Item target\hibiscus.mashup-X.Y.Z.zip | Select-Object Name, Length
-  Get-FileHash target\hibiscus.mashup-X.Y.Z.zip -Algorithm SHA256
+  ```bash
+  unzip -p target/hibiscus.mashup-X.Y.Z.zip hibiscus.mashup/plugin.xml | grep -oE 'name="hibiscus.mashup" version="[^"]*"|<url>[^<]*</url>'
+  ```
+
+* Größe und Prüfsumme (in Großbuchstaben, wie im Release-Text) notieren:
+
+  ```bash
+  wc -c < target/hibiscus.mashup-X.Y.Z.zip
+  shasum -a 256 target/hibiscus.mashup-X.Y.Z.zip | cut -d' ' -f1 | tr a-f A-F
   ```
 
 ## 5. Release-Text
 
-Als Datei vorbereiten (z. B. außerhalb des Repositorys), Aufbau wie bei den bisherigen Releases:
+Als Datei vorbereiten (außerhalb des Repositorys), Aufbau wie bei den bisherigen Releases:
 
 ```markdown
 **Ein bis zwei Sätze, fett: das Wichtigste für Nutzer.**
@@ -128,13 +143,19 @@ Java 17). Was in Jameica getestet wurde – und was **nicht** (Institute ohne Te
 bitte als Issue.
 
 ## Installation
-- **Von 1.0.x:** *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf
-  **„Manuell aktualisieren…"** klicken → `hibiscus.mashup-X.Y.Z.zip` wählen → Jameica neu starten.
-  (Nicht „Neues Plugin installieren…" – das lehnt Jameica für ein installiertes Plugin ab.)
+- **Empfohlen – aus dem Plugin-Repository:** *Datei → Einstellungen → Plugins* → **„Plugins online
+  suchen…“** → Repository „Hibiscus Mashup“ (`https://ajoe.github.io/hibiscus.mashup/`) → **Hibiscus Mashup**
+  aktualisieren → Jameica neu starten. Beim ersten Mal zeigt Jameica das Zertifikat des Repositorys; den
+  Fingerabdruck mit der [FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#zertifikat-des-plugin-repositorys)
+  vergleichen.
+- **Ohne Repository:** beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…"** klicken →
+  `hibiscus.mashup-X.Y.Z.zip` von hier wählen → Jameica neu starten. (Nicht „Neues Plugin installieren…" –
+  das lehnt Jameica für ein installiertes Plugin ab.)
 - Vor dem Update ein Backup anlegen: *Datei → Backups verwalten*.
 - Die Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten weiterhin deinstalliert sein.
 
-Das ZIP ist NN MB groß. Aus dem Plugin-Repository installiert, prüft Jameica seine Signatur; das ZIP hier im Release ist nicht signiert.
+Das ZIP ist NN MB groß. Aus dem Plugin-Repository installiert, prüft Jameica seine Signatur; das ZIP hier im
+Release ist nicht signiert.
 
 ## Lizenz
 Weitergabe und Veränderung nur unentgeltlich und nicht kommerziell, gemäß Freigabe des Originalautors vom
@@ -151,8 +172,8 @@ Titel nach dem Muster „X.Y.Z – Stichworte zu den wichtigsten Änderungen“.
 
 Am besten zuerst als **Entwurf** – dabei entsteht noch kein Tag, und Text und ZIP lassen sich in Ruhe prüfen:
 
-```powershell
-gh release create vX.Y.Z target\hibiscus.mashup-X.Y.Z.zip --repo ajoe/hibiscus.mashup --draft --target <sha> --title "X.Y.Z – …" --notes-file <pfad\zum\release-text.md>
+```bash
+gh release create vX.Y.Z target/hibiscus.mashup-X.Y.Z.zip --repo ajoe/hibiscus.mashup --draft --target <sha> --title "X.Y.Z – …" --notes-file <pfad/zum/release-text.md>
 ```
 
 `--target` ist der volle Hash des Release-Commits (`git rev-parse HEAD`), damit der Tag genau dort
@@ -160,78 +181,78 @@ entsteht, auch wenn `main` inzwischen weiter ist.
 
 Veröffentlichen – auf GitHub unter *Releases → Entwurf → Publish release* oder:
 
-```powershell
+```bash
 gh release edit vX.Y.Z --repo ajoe/hibiscus.mashup --draft=false --latest
 ```
 
 Ohne Entwurf direkt veröffentlichen: denselben `gh release create`-Befehl ohne `--draft`, dafür mit `--latest`.
+Mit dem Veröffentlichen startet der Workflow für das Plugin-Repository (Schritt 8).
 
-## 7. Nach dem Veröffentlichen prüfen
+## 7. Release prüfen
 
-```powershell
+```bash
 gh release list --repo ajoe/hibiscus.mashup --limit 3
 git ls-remote --tags origin vX.Y.Z
-gh release download vX.Y.Z --repo ajoe/hibiscus.mashup --dir $env:TEMP\release-pruefung --clobber
-Get-FileHash $env:TEMP\release-pruefung\hibiscus.mashup-X.Y.Z.zip -Algorithm SHA256
+D=$(mktemp -d) && gh release download vX.Y.Z --repo ajoe/hibiscus.mashup --dir "$D" && shasum -a 256 "$D"/hibiscus.mashup-X.Y.Z.zip | cut -d' ' -f1 | tr a-f A-F
 ```
 
 * Das neue Release ist „Latest“, der Tag zeigt auf `<sha>`.
 * Die Prüfsumme des heruntergeladenen ZIPs ist dieselbe wie im Release-Text.
 
-## 8. Plugin-Repository
+## 8. Plugin-Repository prüfen
 
-Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus (verwaister Branch
-`repository`, Aufbau: ENTWICKLUNG.md „Eigenes Plugin-Repository“). Den Lauf
-`.github/workflows/plugin-repository.yml` startet das Release selbst, sobald es
-veröffentlicht wird (`release: published`); er nimmt die `plugin.xml` aus dem
-Release-ZIP, legt das ZIP daneben, schreibt die `<url>` der `plugin.xml` auf dieses
-ZIP auf Pages um und pusht alles mit `src/repository/repository.xml` als einzigen
-Commit (`--force`) auf den Branch `repository`. Das ZIP muss auf Pages liegen, weil
-Jameica keiner Weiterleitung auf einen anderen Host folgt – der Download aus einem
-GitHub-Release wird immer auf `release-assets.githubusercontent.com` weitergeleitet.
-Seit 1.0.16 signiert der Lauf das ZIP auf Pages (`hibiscus.mashup-X.Y.Z.zip.sha1`) mit dem Secret
-`PLUGIN_SIGNATUR_KEY` und legt das Zertifikat `hibiscus.mashup.pem` dazu (ENTWICKLUNG.md „Signatur des
-Plugin-Repositorys“). Fehlen Secret oder `src/repository/hibiscus.mashup.pem` auf `main`, bricht er ab.
+Der Workflow `.github/workflows/plugin-repository.yml` startet beim Veröffentlichen von selbst
+(`release: published`). Er nimmt `src/repository/repository.xml` und das Zertifikat `hibiscus.mashup.pem` von
+`main`, die `plugin.xml` aus dem Release-ZIP, legt das ZIP daneben, schreibt die `<url>` auf das ZIP auf Pages
+um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_KEY`) und ersetzt den Branch
+`repository` durch einen einzigen neuen Commit. Fehlen Secret oder Zertifikat, bricht er ab. Einzelheiten:
+[ENTWICKLUNG.md → Eigenes Plugin-Repository](../ENTWICKLUNG.md#eigenes-plugin-repository).
 
-Nach dem Veröffentlichen prüfen:
+1. **Lauf erfolgreich:**
 
-```powershell
-gh run list --repo ajoe/hibiscus.mashup --workflow plugin-repository.yml --limit 1
-gh api repos/ajoe/hibiscus.mashup/contents/repository.xml?ref=repository --jq .content
-```
+   ```bash
+   gh run list --repo ajoe/hibiscus.mashup --workflow plugin-repository.yml --limit 1
+   ```
 
-Die erste Zeile zeigt den zum Release gehängten Workflow-Lauf (er startet durch
-`release: published` automatisch; zum Testen ohne neues Release: `gh workflow run
-plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z` – der Workflow
-liegt auf `main`). Die zweite Zeile liefert die `repository.xml` auf dem Branch
-`repository` als Base64-Inhalt (nur als Sniff-Test). Die URLs unter
-<https://ajoe.github.io/hibiscus.mashup/> sind erst nach dem ersten Pages-Build
-(einmalige Quelle „Branch `repository`“ in den *Settings → Pages*) erreichbar.
+   Lief er nicht oder schlug er fehl: Ursache beheben und für das vorhandene Release nachholen –
+   `gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`.
 
-Zusätzlich prüfen, dass das ZIP auf Pages **ohne Weiterleitung** kommt (Status 200, nicht 301/302) und
-dieselbe Prüfsumme hat wie im Release-Text (Pages braucht nach dem Push etwa eine Minute):
+2. **`plugin.xml` auf Pages nennt die neue Version und zeigt auf das ZIP auf Pages** (Pages braucht nach dem
+   Push etwa eine Minute):
 
-```bash
-curl -sI https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | head -1
-curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | shasum -a 256
-```
+   ```bash
+   curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/plugin.xml | grep -oE 'name="hibiscus.mashup" version="[^"]*"|<url>[^<]*</url>'
+   ```
 
-Und dass die Signatur zum Zertifikat passt (Ausgabe „Verified OK“):
+   Erwartet: `version="X.Y.Z"` und `<url>https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip</url>`.
 
-```bash
-curl -sO https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip
-```
+3. **ZIP kommt ohne Weiterleitung** (Status 200, nicht 301/302) **und mit derselben Prüfsumme** wie im Release-Text:
 
-```bash
-curl -sO https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip.sha1
-```
+   ```bash
+   curl -sI https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | head -1
+   curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | shasum -a 256 | cut -d' ' -f1 | tr a-f A-F
+   ```
 
-```bash
-openssl dgst -sha1 -verify <(curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem | openssl x509 -noout -pubkey) -signature hibiscus.mashup-X.Y.Z.zip.sha1 hibiscus.mashup-X.Y.Z.zip
-```
+4. **Signatur passt zum Zertifikat** (Ausgabe „Verified OK“):
 
-Die `<url>` in der `plugin.xml` **im ZIP** zeigt weiterhin auf das GitHub-Release (`plugin.url` im `pom.xml`);
-für das Repository wird sie vom Workflow umgeschrieben.
+   ```bash
+   cd "$(mktemp -d)"
+   curl -sO https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip
+   curl -sO https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip.sha1
+   openssl dgst -sha1 -verify <(curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem | openssl x509 -noout -pubkey) -signature hibiscus.mashup-X.Y.Z.zip.sha1 hibiscus.mashup-X.Y.Z.zip
+   ```
+
+## 9. In Jameica prüfen und abschließen
+
+1. **Installation aus dem Repository** (Maintainer): In Jameica *Datei → Einstellungen → Plugins → „Plugins
+   online suchen…“* das Repository „Hibiscus Mashup“ öffnen. Die neue Version muss angeboten werden; die
+   Installation meldet „Digitale Signatur des Plugins … korrekt“ und fragt nicht nach einer fehlenden Signatur.
+   Jameica neu starten. Das Ergebnis als Satz im ChangeLog des nächsten Abschnitts bzw. unter „Testvermerke“
+   festhalten.
+2. **Issues** (nur mit Zustimmung des Maintainers): in den Issues, die das Release betrifft, kurz schreiben, was
+   geändert ist, und um eine Rückmeldung bitten (Vorlage „Abruf funktioniert“ bzw. „Fehler beim Abruf“ mit
+   Diagnose-Bericht). Keine persönlichen Daten zitieren.
+3. **Nächste Version:** mit der ersten Änderung danach Schritt 1 (Version im `pom.xml`, neuer ChangeLog-Abschnitt).
 
 ## Sonderfälle
 
@@ -243,5 +264,9 @@ für das Repository wird sie vom Workflow umgeschrieben.
 * **Fehler nach dem Veröffentlichen**: das Release nicht nachträglich mit einem anderen ZIP überschreiben
   (die Prüfsumme wäre dann falsch, Nutzer haben es womöglich schon geladen), sondern eine neue Version
   machen.
+* **Neues Zertifikat** (Schlüssel verloren, Zertifikat läuft ab – der Workflow warnt ein Jahr vorher):
+  neues Paar nach ENTWICKLUNG.md „Signatur des Plugin-Repositorys“ erzeugen, Secret ersetzen, PEM-Datei auf
+  `main` committen, Fingerabdruck und Gültigkeit in der FAQ („Zertifikat des Plugin-Repositorys“) ändern und im
+  Release-Text deutlich ankündigen: Alle Nutzer müssen dem neuen Zertifikat einmal vertrauen.
 * **Neue Mindestversion von Jameica/Hibiscus**: `plugin.xml`, die Matrix in `.github/workflows/build.yml`
-  und die Angaben in AGENTS.md und README zusammen ändern und im Release-Text deutlich nennen.
+  und die Angaben in AGENTS.md, README und FAQ zusammen ändern und im Release-Text deutlich nennen.
