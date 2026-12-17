@@ -1,9 +1,27 @@
 # Häufige Fragen (FAQ) zu Hibiscus Mashup (inkl. Finance.Websync)
 
-Hier stehen die Einzelheiten zur Kurzfassung im [README](../README.md): Hilfe und Fehlermeldungen,
-Voraussetzungen, Browser, Umstieg, Konten und PayPal. Die FAQ beruht auf der FAQ der ursprünglichen
-Projektseite und ist für den Fork aktualisiert (Herkunft und Lizenz: [Anhang](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)).
+Hier stehen die Einzelheiten zur Kurzfassung im [README](../README.md). Die FAQ beruht auf der FAQ der
+ursprünglichen Projektseite und ist für den Fork aktualisiert (Herkunft und Lizenz: [Anhang](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)).
 Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
+
+**Inhalt**
+
+* [Hilfe bekommen](#hilfe-bekommen) – wo Fehler melden, wo Fragen stellen
+* [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
+  das Support-Paket nicht verschickt werden soll
+* [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
+  * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – deinstallieren und prüfen
+* [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
+  Windows 7, Browser sichtbar starten
+* [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
+* [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
+  passiert, Ablauf, Sonderfälle
+* [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
+  * [Neues non-HBCI-Konto anlegen](#neues-non-hbci-konto-anlegen)
+  * [Welche Umsätze werden abgerufen?](#welche-umsätze-werden-abgerufen)
+  * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
+* [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
+* [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
 
 **Jameica-Ordner:** Wo hier `<Jameica-Ordner>` steht, ist der Arbeitsordner von Jameica gemeint – unter
 Linux `~/.jameica`, unter macOS `~/Library/jameica`, unter Windows `C:\Users\<Name>\.jameica`. Dort liegen
