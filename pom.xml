@@ -56,6 +56,14 @@
          Programmteile des Selenium Managers wieder ins jar zu paketen (siehe antrun-Schritt) -->
     <selenium.manager.binaries.mitliefern>false</selenium.manager.binaries.mitliefern>
 
+    <!-- Fork 1.0.15: Die Bibliotheksprüfung (exec-Ausführung „bibliotheken-pruefen“, siehe weiter
+         unten im build-Block) läuft in „mvn verify“. Mit -Dbibliotheken-pruefung.skip=true lässt
+         sie sich abschalten – z. B. gegen eine lokale Jameica-/Hibiscus-Installation unter der
+         Mindestversion (Jameica 2.12.0, Hibiscus 2.12.x), gegen die die Prüfung nicht bestehen
+         kann; in GitHub Actions bleibt sie aktiv. Standardmäßig über ${skipTests} (mit
+         -DskipTests wie bisher aus). -->
+    <bibliotheken-pruefung.skip>${skipTests}</bibliotheken-pruefung.skip>
+
     <!-- Fork 1.0.10: Qualitätswerkzeuge (siehe AGENTS.md, Abschnitt „Qualitätswerkzeuge“) -->
     <errorprone.version>2.54.0</errorprone.version>
     <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
@@ -750,7 +758,8 @@
 
       <!-- Fork 1.0.8: Bibliotheksprüfung nach dem Packen (mvn verify). Prüft, ob alle verwendeten Klassen,
            Methoden und Felder zur Laufzeit im Plugin, in Jameica/Hibiscus oder im JDK vorhanden sind.
-           Regeln: src/test/resources/bibliotheken-pruefung.txt. Überspringen mit -DskipTests. -->
+           Regeln: src/test/resources/bibliotheken-pruefung.txt. Überspringen mit -DskipTests oder
+           -Dbibliotheken-pruefung.skip=true (Fork 1.0.15; für eine lokale Basis unter der Mindestversion). -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
@@ -765,7 +774,7 @@
             <configuration>
               <mainClass>de.derrichter.build.BibliothekenPruefung</mainClass>
               <classpathScope>test</classpathScope>
-              <skip>${skipTests}</skip>
+              <skip>${bibliotheken-pruefung.skip}</skip>
               <arguments>
                 <argument>${project.build.directory}/lib</argument>
                 <argument>${project.build.outputDirectory}</argument>
