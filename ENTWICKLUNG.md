@@ -656,6 +656,21 @@ sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
   datensparende Alternative. Übertragbar auf anderen Quelltext: die neue Methode und der Aufruf vor dem
   ersten Klick auf das Benutzername-Feld.
 
+**Einwilligungs-Overlay: „Alle ablehnen“ und Prüfung aller Treffer (1.0.16)**, ungetestet mangels
+Advanzia-Konto, mit `// Fork 1.0.16` markiert:
+* **Advanzia** (auch gebührenfrei, free, Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
+  `schliesseEinwilligungsOverlay` klickt jetzt „Alle ablehnen“ (`#ppms_cm_reject-all`) statt „Alle zustimmen“;
+  das Plugin erteilt keine Einwilligung mehr im Namen des Nutzers. Fehlt der Knopf, wird das Overlay wie
+  bisher per JavaScript ausgeblendet, zugestimmt wird nie. Overlay und Knopf werden über *alle* Treffer des
+  zusammengesetzten CSS-Selektors gesucht (`sichtbaresElement`, über `findElements`):
+  `ExpectedConditions.visibilityOfElementLocated` und `invisibilityOfElementLocated` prüften nur den ersten
+  Treffer im Dokument und übersahen so ein sichtbares Overlay hinter einem unsichtbaren Element bzw.
+  meldeten es zu früh als geschlossen. Die Wartezeit ist ein Parameter; zusätzlich zum Aufruf vor dem
+  ersten Klick (5 Sekunden) schaut `advanziabank/WebAuth` nach „Anmelden“ noch einmal 2 Sekunden lang nach
+  (vor `checkTANRequest`), weil ein nur per JavaScript ausgeblendetes Overlay nach dem Seitenwechsel
+  wiederkommen kann. Test: `EinwilligungsOverlayTest` mit nachgebauter Seite. Übertragbar auf anderen
+  Quelltext: Knopf-Selektor tauschen, Sichtbarkeit über alle Treffer prüfen, zweiter Aufruf nach „Anmelden“.
+
 #### DKB-VISA
 
 **Friendly Captcha (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
@@ -785,7 +800,7 @@ zusammen pflegen.
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
 | DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
