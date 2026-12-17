@@ -128,6 +128,28 @@ Liegt dort ein Add-on-Ordner `hibiscus.scripting.*`, sollte er deinstalliert und
 * Downloads der Banken landen in `<Temp-Ordner>/chromedriver-downloads`, das Treiber-Protokoll in
   `<Jameica-Ordner>/chromedriver.log`.
 
+## Zertifikat des Plugin-Repositorys
+
+Seit 1.0.16 ist das Plugin im [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
+digital signiert. Beim ersten Öffnen des Repositorys (z. B. über „Plugins online suchen…“) zeigt Jameica das
+Zertifikat des Forks an und fragt, ob es ihm vertrauen soll. Es ist selbst ausgestellt, deshalb kennt Jameica
+es noch nicht. Bitte den angezeigten Fingerabdruck mit diesem vergleichen und nur dann vertrauen:
+
+* Ausgestellt für: `Hibiscus Mashup Fork Plugin-Signatur`, gültig vom 17.12.2026 bis 14.12.2036
+* SHA-256: `D1:F0:D2:40:2D:58:BD:33:F1:46:22:FB:64:C4:C5:6D:94:FC:BE:F6:11:9B:6E:F0:F7:3C:AE:48:DE:55:00:0B`
+* SHA-1: `6B:78:CB:3D:84:3E:AE:23:71:D0:D5:39:FD:8D:7E:47:6F:C5:C8:E0`
+
+Danach merkt sich Jameica das Zertifikat. Bei der Installation meldet es „Digitale Signatur des Plugins …
+korrekt“ und fragt nicht mehr nach einer fehlenden Signatur. Ein signiertes Plugin kann Jameica auch
+automatisch aktualisieren; ohne Signatur geht das nicht.
+
+* **Zertifikat abgelehnt:** Jameica zeigt das Repository dann ohne Plugins. Die vertrauten Zertifikate stehen
+  unter *Datei → Einstellungen → Zertifikate*.
+* **„Signatur des Plugins … ungültig. Installation abgebrochen“:** Das ZIP passt nicht zur Signatur. Bitte nicht
+  manuell installieren, sondern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues) melden.
+* **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
+  einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
+
 ## Umstieg von den originalen Einzel-Plugins
 
 Der Umstieg von den getrennten Original-Plugins (Hibiscus Mashup 0.9.48 und Finance.Websync) läuft **ohne

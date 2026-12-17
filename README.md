@@ -29,9 +29,9 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
 
 3. Über **„Plugins online suchen…“** das Repository „Hibiscus Mashup“ wählen und **Hibiscus Mashup**
    installieren bzw. aktualisieren.
-4. Jameica fragt, ob das Plugin trotz fehlender Signatur installiert werden soll. Das ist so beabsichtigt
-   (das ZIP ist nicht signiert, die Prüfsumme steht bei jedem [Release](https://github.com/ajoe/hibiscus.mashup/releases)) –
-   mit „Ja“ bestätigen.
+4. Jameica zeigt beim ersten Mal das Zertifikat des Repositorys und fragt, ob es ihm vertrauen soll. Den
+   Fingerabdruck mit dem in der [FAQ](docs/FAQ.md#zertifikat-des-plugin-repositorys) vergleichen und bestätigen.
+   Bei der Installation prüft Jameica dann die Signatur des Plugins.
 5. Jameica neu starten.
 
 Wer vom alten Hibiscus Mashup 0.9.48 umsteigt, beachtet bitte auch den
