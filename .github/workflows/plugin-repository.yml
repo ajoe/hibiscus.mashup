@@ -37,6 +37,10 @@ jobs:
       - name: Release-TAG ermitteln und ZIP herunterladen
         env:
           GH_TOKEN: ${{ github.token }}
+          # Fork 1.0.14: GH_REPO ist nötig, weil dieser Lauf ohne actions/checkout
+          # startet – ohne Git-Arbeitsverzeichnis kann `gh` das Repository nicht
+          # ableiten und bricht ab („failed to run git: fatal: not a git repository“).
+          GH_REPO: ${{ github.repository }}
           INPUT_TAG: ${{ inputs.tag }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
