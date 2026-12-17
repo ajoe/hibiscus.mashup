@@ -242,9 +242,9 @@ Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus – gehostet 
 verwaisten Branch `repository` (ohne gemeinsame Historie mit `main`). Die
 Workflow `.github/workflows/plugin-repository.yml` hält ihn aktuell: beim
 Veröffentlichen eines Releases (und manuell über *Actions → Plugin-Repository →
-Run workflow*) nimmt sie `src/repository/repository.xml` aus dem getaggten
-Commit, entnimmt die `plugin.xml` aus dem Release-ZIP und pusht beides auf den
-Branch `repository`.
+Run workflow*) nimmt sie `src/repository/repository.xml` aus dem Standard-Branch
+(`main` – der Release-TAG kann älter sein als die Vorlage), entnimmt die
+`plugin.xml` aus dem Release-ZIP und pusht beides auf den Branch `repository`.
 
 Das Repository ist ein reiner Index – das ZIP liegt nicht auf Pages:
 

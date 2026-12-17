@@ -61,12 +61,17 @@ jobs:
       - name: Repository-Dateien zusammenstellen
         env:
           GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           DIR="$RUNNER_TEMP/repository-inhalt"
           mkdir -p "$DIR/hibiscus.mashup"
-          # repository.xml: Vorlage aus dem getaggten Commit
-          gh api "repos/$GITHUB_REPOSITORY/contents/src/repository/repository.xml?ref=$TAG" \
+          # repository.xml: Vorlage aus dem Standard-Branch, NICHT aus dem Tag – ein
+          # Release-TAG kann älter sein als die Vorlage (so geschehen bei v1.0.14, dessen
+          # Tag die Datei noch nicht kannte: „gh: Not Found (HTTP 404)“). Die Vorlage ist
+          # Infrastructure, Teil des Plugins ist nur die plugin.xml aus dem ZIP.
+          REF="${DEFAULT_BRANCH:-main}"
+          gh api "repos/$GITHUB_REPOSITORY/contents/src/repository/repository.xml?ref=$REF" \
             -H 'Accept: application/vnd.github.raw' > "$DIR/repository.xml"
           # plugin.xml: Kopie aus dem Release-ZIP (enthält die <url> zum ZIP im Release)
           unzip -p "$ZIP" 'hibiscus.mashup/plugin.xml' > "$DIR/hibiscus.mashup/plugin.xml"
