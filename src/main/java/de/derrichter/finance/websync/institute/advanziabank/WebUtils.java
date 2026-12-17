@@ -22,6 +22,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException; // Fork 1.0.16
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -58,10 +59,14 @@ public class WebUtils {
    static final String PPMS_OVERLAY_PATH = "#ppms_cm_popup_overlay, .ppms_cm_popup_overlay, "
       + "#ppms_cm_consents_list, .ppms_cm_consents_list";
    static final String PPMS_DIALOG_PATH = "[id^='ppms_cm_consent_popup_']";
-   static final String PPMS_AGREE_KNOPF_PATH = "#ppms_cm_agree-to-all, button.ppms_cm_agree-to-all";
+   // Fork 1.0.16: „Alle ablehnen“ statt „Alle zustimmen“ – das Plugin erteilt keine Einwilligung in die
+   // Analyse-Nutzung mehr im Namen des Nutzers; zum Schließen des Overlays genügt die Ablehnung ebenso
+   static final String PPMS_ABLEHNEN_KNOPF_PATH = "#ppms_cm_reject-all, button.ppms_cm_reject-all";
 
    // Sekunden für „Overlay ist da“ bzw. „Overlay ist weg“ (der Consent Manager wird asynchron geladen)
    static final long PPMS_WART_SECONDS = 5L;
+   // Fork 1.0.16: kürzere Wartezeit für den zweiten Blick nach dem Klick auf „Anmelden“
+   static final long PPMS_WART_SECONDS_NACH_ANMELDUNG = 2L;
 
    // Fork 1.0.8: wartet nach dem Klick auf „Anmelden“, bis die neue Anmeldeseite den nächsten Schritt anzeigt
    static void warteNachNeuerAnmeldung(WebDriver seleniumWebDriver, String bankArt) throws Exception {
@@ -131,50 +136,56 @@ public class WebUtils {
    // Fork 1.0.15: Die neue Anmeldeseite (id.advanzia.com) blendet zur Laufzeit ein Einwilligungs-Overlay
    // des Piwik PRO Consent Managers ein (ppms_cm_popup_overlay und ppms_cm_consents_list, als ID oder Klasse)
    // und blockiert damit Klicks auf #username / #password (Issue #2, ElementClickInterceptedException). Der
-   // Helfer schließt es: Klick auf „Alle zustimmen“, wenn der Knopf klickbar ist, sonst Ausblenden aller
+   // Helfer schließt es: Klick auf „Alle ablehnen“, wenn der Knopf sichtbar ist, sonst Ausblenden aller
    // Overlay-Elemente per JavaScript. Ist nach dem Warten kein sichtbares Overlay da, passiert nichts.
-   static void schliesseEinwilligungsOverlay(WebDriver seleniumWebDriver, String bankArt) throws Exception {
+   // Fork 1.0.16: „Alle ablehnen“ statt „Alle zustimmen“; Overlay und Knopf werden über *alle* Treffer des
+   // Selektors gesucht (vorher nur der erste im Dokument), die Wartezeit ist ein Parameter.
+   static void schliesseEinwilligungsOverlay(WebDriver seleniumWebDriver, String bankArt, long wartSekunden) throws Exception {
       String getLogMethod = "[schliesseEinwilligungsOverlay] ";
       String getLogIdent = getLogIdent(bankArt);
 
       // Fork 1.0.15: Der Consent Manager wird von der Seite erst nach dem Aufbau per JavaScript
       // nachgeladen, ein sofortiger Blick würde das Overlay übersehen. Gewartet wird auf ein *sichtbares*
       // Overlay – nur ein sichtbares kann Klicks abfangen, und ein dauerhaft ausgeblendetes löst nichts aus.
+      // Fork 1.0.16: irgendein sichtbarer Treffer genügt; ExpectedConditions.visibilityOfElementLocated
+      // prüfte nur den ersten Treffer und übersah ein sichtbares Overlay hinter einem unsichtbaren Element.
       try {
-         new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(PPMS_WART_SECONDS))
-            .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(PPMS_OVERLAY_PATH)));
+         new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(wartSekunden))
+            .until(driver -> sichtbaresElement(driver, PPMS_OVERLAY_PATH) != null);
       } catch (TimeoutException keinOverlay) {
          return;
       }
       Logger.debug(getLogIdent + getLogMethod + "Einwilligungs-Overlay gefunden");
 
-      boolean zugestimmt = false;
+      boolean abgelehnt = false;
       try {
-         WebElement agreeKnopf = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(3L))
-            .until(ExpectedConditions.elementToBeClickable(By.cssSelector(PPMS_AGREE_KNOPF_PATH)));
-         agreeKnopf.click();
-         zugestimmt = true;
-         Logger.debug(getLogIdent + getLogMethod + "'Alle zustimmen' geklickt");
+         WebElement ablehnenKnopf = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(3L))
+            .until(driver -> sichtbaresElement(driver, PPMS_ABLEHNEN_KNOPF_PATH));
+         ablehnenKnopf.click();
+         abgelehnt = true;
+         Logger.debug(getLogIdent + getLogMethod + "'Alle ablehnen' geklickt");
       } catch (TimeoutException keinKnopf) {
-         Logger.debug(getLogIdent + getLogMethod + "kein 'Alle zustimmen'-Knopf gefunden, Overlay wird per JavaScript ausgeblendet");
+         Logger.debug(getLogIdent + getLogMethod + "kein 'Alle ablehnen'-Knopf gefunden, Overlay wird per JavaScript ausgeblendet");
       } catch (Exception keinKlick) {
-         Logger.debug(getLogIdent + getLogMethod + "'Alle zustimmen' ist nicht klickbar (" + keinKlick.getMessage() + "), Overlay wird per JavaScript ausgeblendet");
+         Logger.debug(getLogIdent + getLogMethod + "'Alle ablehnen' ist nicht klickbar (" + keinKlick.getMessage() + "), Overlay wird per JavaScript ausgeblendet");
       }
 
       // Fork 1.0.15: Piwik PRO entfernt das Overlay erst, nachdem es die Entscheidung gespeichert hat.
       // Vor dem Klick auf die Anmeldefelder auf das Verschwinden warten, sonst fängt es den Klick ab.
-      if (zugestimmt) {
+      // Fork 1.0.16: weg ist es erst, wenn *kein* Treffer mehr sichtbar ist (vorher nur der erste geprüft)
+      if (abgelehnt) {
          try {
             new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(PPMS_WART_SECONDS))
-               .until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(PPMS_OVERLAY_PATH)));
+               .until(driver -> sichtbaresElement(driver, PPMS_OVERLAY_PATH) == null);
             Logger.debug(getLogIdent + getLogMethod + "Einwilligungs-Overlay ist geschlossen");
             return;
          } catch (TimeoutException stehtNoch) {
-            Logger.info(getLogIdent + getLogMethod + "Overlay steht auch nach der Zustimmung noch, es wird per JavaScript ausgeblendet");
+            Logger.info(getLogIdent + getLogMethod + "Overlay steht auch nach der Ablehnung noch, es wird per JavaScript ausgeblendet");
          }
       }
 
-      // Overlay kann noch stehen (andere Formularfassung oder Knopf nicht klickbar): per JavaScript ausblenden
+      // Overlay kann noch stehen (andere Formularfassung oder Knopf nicht klickbar): per JavaScript ausblenden.
+      // Die Seite hat dann keine Entscheidung gespeichert; nach einem Seitenwechsel kann das Overlay wiederkommen.
       try {
          Object anzahl = ((JavascriptExecutor) seleniumWebDriver).executeScript(
             "var elemente = document.querySelectorAll(\"" + PPMS_OVERLAY_PATH + ", " + PPMS_DIALOG_PATH + "\");"
@@ -187,6 +198,21 @@ public class WebUtils {
       } catch (Exception keinAusblenden) {
          Logger.info(getLogIdent + getLogMethod + "Ausblenden des Einwilligungs-Overlays fehlgeschlagen (" + keinAusblenden.getMessage() + "), wird trotzdem fortgefahren");
       }
+   }
+
+   // Fork 1.0.16: erster sichtbarer und bedienbarer Treffer eines CSS-Selektors, sonst null. Elemente, die
+   // während der Prüfung aus der Seite verschwinden (StaleElementReferenceException), zählen als unsichtbar.
+   static WebElement sichtbaresElement(WebDriver seleniumWebDriver, String cssSelektor) {
+      for (WebElement element : seleniumWebDriver.findElements(By.cssSelector(cssSelektor))) {
+         try {
+            if (element.isDisplayed() && element.isEnabled()) {
+               return element;
+            }
+         } catch (StaleElementReferenceException verschwunden) {
+            Logger.trace("[WebSync:Advanzia] [sichtbaresElement] Treffer für '" + cssSelektor + "' nicht mehr in der Seite, nächster Treffer");
+         }
+      }
+      return null;
    }
 
    protected static void setSerchStrings() {

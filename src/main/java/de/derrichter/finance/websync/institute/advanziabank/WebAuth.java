@@ -127,7 +127,7 @@ public class WebAuth {
             Logger.debug(WebUtils.getLogIdent(bankArt) + getLogMethod + "inputPasswd: " + inputPasswd);
             // Fork 1.0.15: das Einwilligungs-Overlay des Piwik PRO Consent Managers (ppms_cm_*)
             // blockiert Klicks auf die Felder (Issue #2); vor dem ersten Klick schließen
-            WebUtils.schliesseEinwilligungsOverlay(seleniumWebDriver, bankArt);
+            WebUtils.schliesseEinwilligungsOverlay(seleniumWebDriver, bankArt, WebUtils.PPMS_WART_SECONDS); // Fork 1.0.16: Wartezeit als Parameter
             inputUser.click();
             inputUser.sendKeys(new CharSequence[]{responseLogin});
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
@@ -206,6 +206,10 @@ public class WebAuth {
          WebProgressMonitor.log("Erste Login-Phase abgeschlossen, prüfe auf Verfahren der Zwei-Faktor-Authentifizierung ...");
 
          try {
+            // Fork 1.0.16: Konnte das Einwilligungs-Overlay vor der Anmeldung nur per JavaScript ausgeblendet
+            // werden, ist keine Entscheidung gespeichert und es kann auf der Seite nach „Anmelden“ wiederkommen
+            // (Auswahl der Login-Methode, Code-Feld). Kurzer zweiter Blick vor den Klicks dort (Issue #2).
+            WebUtils.schliesseEinwilligungsOverlay(seleniumWebDriver, bankArt, WebUtils.PPMS_WART_SECONDS_NACH_ANMELDUNG);
             WebUtils.checkTANRequest(seleniumWebDriver, bankArt);
             WebUtils.waehleNeueLoginMethode(seleniumWebDriver, bankArt); // Fork 1.0.8
             WebUtils.checkForMTAN(seleniumWebDriver, bankArt);
