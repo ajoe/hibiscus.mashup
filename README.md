@@ -691,6 +691,26 @@ mit `// Fork 1.0.14` markiert, ungetestet mangels Konto:
   datensparende Alternative. Übertragbar auf anderen Quelltext: die neue Methode und der Aufruf vor dem
   ersten Klick auf das Benutzername-Feld.
 
+**Auswahl des Verfahrens bei DKB-VISA (1.0.15)**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1),
+ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginWithSelenium`):
+* Nach „Anmelden“ zeigt die DKB ein Popup „Authentifizierung“, in dem das Verfahren gewählt wird (Optionsfelder
+  `seal_one` = DKB-App, `chip_tan_manual`, `chip_tan_qr`, `sms`, Knopf „Weiter“). Erst nach „Weiter“ geht die
+  Anfrage an die App. Die Seite fügt das Popup **hinter** dem weiterhin vorhandenen Login-Formular ein. Der
+  Selektor für „Weiter“, `//button[contains(@class,'button--primary')]`, traf deshalb den ersten Primärknopf der
+  Seite – „Anmelden“ des verdeckten Formulars. Das Popup blieb stehen oder wurde geschlossen, die Anzeige der
+  App-Freigabe erschien nie, und der Abruf endete mit „Die Loginseite wird trotz keinem bekannten Fehler noch
+  immer angezeigt.“
+* Optionsfeld und Knopf werden jetzt nur innerhalb des Popups gesucht
+  (`//form[contains(@class,'selectMfaMethod')]//label[@for='seal_one']` bzw. `…//label[@for='chip_tan_manual']`,
+  Knopf `…//button[@type='submit']`). Geklickt wird das Label, weil das Optionsfeld im Designsystem der Bank
+  nicht sichtbar ist.
+* Nach „Weiter“ wartet das Plugin bis zu 10 Sekunden auf die Anzeige „Bitte bestätige die Anmeldung mit deiner
+  DKB-App.“, bevor die bisherige Warteschleife (alle 3 Sekunden, höchstens 60 Sekunden) beginnt.
+* Neue Protokollzeilen auf normaler Stufe: „Auswahl gefunden …“, „Banking-App ist als Verfahren gesetzt …“
+  und „DKB-App gewählt, Anzeige der Banking-App-Freigabe erschienen“ bzw. „… nach 10 Sekunden nicht erschienen“.
+* Übertragbar auf anderen Quelltext: die drei Selektoren in der Verfahrensauswahl ersetzen und nach dem Klick
+  auf „Weiter“ auf den Selektor der App-Freigabe (`appDetectPath`) warten.
+
 ## Fehler melden
 
 Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage
@@ -733,7 +753,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
-| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
+| DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |

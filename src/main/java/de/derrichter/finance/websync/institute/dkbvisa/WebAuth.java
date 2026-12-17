@@ -184,7 +184,7 @@ public class WebAuth {
 
             try {
                seleniumWebDriver.findElement(By.xpath(appDetectPath));
-               Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Banking-App ist als Verfahren gesetzt ...");
+               Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "Banking-App ist als Verfahren gesetzt ..."); // Fork 1.0.15: im Protokoll sichtbar (Issue #1)
                boolean callAltTan = false;
                if (optionalOptions.equals("true")) {
                   callAltTan = true;
@@ -255,15 +255,19 @@ public class WebAuth {
             if (!haveFound) {
                try {
                   wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//form[contains(@class,'selectMfaMethod')]")));
-                  Logger.debug(
+                  // Fork 1.0.15: im Protokoll sichtbar (Issue #1)
+                  Logger.info(
                      "[WebSync:DKB-Visa] " + getLogMethod + "Auswahl gefunden: Selektieren der Methode zur Zwei-Faktor-Authentifizierung..."
                   );
+                  // Fork 1.0.15: Die Auswahl ist ein Popup („Authentifizierung“), das die Seite hinter dem weiterhin vorhandenen
+                  // Login-Formular einfügt. Alle Selektoren deshalb auf das Popup-Formular beschränken; geklickt wird das Label
+                  // des Optionsfelds (<label for="…">), das Optionsfeld selbst ist im Designsystem der Bank nicht sichtbar (Issue #1)
                   if (optionalOptions.equals("true")) {
                      try {
                         SeleniumUtils.clickElementHandleErrors(
                            seleniumWebDriver,
                            "submitContinue",
-                           "//input[@id='chip_tan_manual']",
+                           "//form[contains(@class,'selectMfaMethod')]//label[@for='chip_tan_manual']", // Fork 1.0.15
                            WebUtils.LOADER_CATCHSTRING,
                            WebUtils.LOADER_EXCLUSIONS,
                            WebUtils.LOADER_PATH,
@@ -282,7 +286,7 @@ public class WebAuth {
                         SeleniumUtils.clickElementHandleErrors(
                            seleniumWebDriver,
                            "submitContinue",
-                           "//input[@id='seal_one']",
+                           "//form[contains(@class,'selectMfaMethod')]//label[@for='seal_one']", // Fork 1.0.15
                            WebUtils.LOADER_CATCHSTRING,
                            WebUtils.LOADER_EXCLUSIONS,
                            WebUtils.LOADER_PATH,
@@ -302,7 +306,9 @@ public class WebAuth {
                      SeleniumUtils.clickElementHandleErrors(
                         seleniumWebDriver,
                         "submitContinue",
-                        "//button[contains(@class,'button--primary')]",
+                        // Fork 1.0.15: „Weiter“ des Popups. Der bisherige Selektor //button[contains(@class,'button--primary')]
+                        // traf den ersten Primärknopf der Seite, also „Anmelden“ des verdeckten Login-Formulars (Issue #1)
+                        "//form[contains(@class,'selectMfaMethod')]//button[@type='submit']",
                         WebUtils.LOADER_CATCHSTRING,
                         WebUtils.LOADER_EXCLUSIONS,
                         WebUtils.LOADER_PATH,
@@ -323,6 +329,23 @@ public class WebAuth {
                   } catch (Exception error) {
                      isSelfException = true;
                      throw new Exception(error.getMessage());
+                  }
+
+                  // Fork 1.0.15: Nach „Weiter“ fordert die Seite die Freigabe an und zeigt erst danach „Bitte bestätige die
+                  // Anmeldung mit deiner DKB-App.“. Bis zu 10 Sekunden darauf warten, sonst endet die Warteschleife unten nach
+                  // drei Sekunden, bevor die Anzeige da ist (Issue #1)
+                  if (isAppConfirm) {
+                     try {
+                        wait10.until(ExpectedConditions.presenceOfElementLocated(By.xpath(appDetectPath)));
+                        Logger.info("[WebSync:DKB-Visa] " + getLogMethod + "DKB-App gewählt, Anzeige der Banking-App-Freigabe erschienen");
+                     } catch (TimeoutException noAppWaiting) {
+                        Logger.info(
+                           "[WebSync:DKB-Visa] "
+                              + getLogMethod
+                              + "DKB-App gewählt, Anzeige der Banking-App-Freigabe aber nach 10 Sekunden nicht erschienen. Aktuelle Seite: "
+                              + seleniumWebDriver.getCurrentUrl()
+                        );
+                     }
                   }
                } catch (TimeoutException | NoSuchElementException noChipTanManual) {
                   Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Zwei-Faktor-Authentifizierung mit TAN wird nicht (mehr?) angezeigt");
