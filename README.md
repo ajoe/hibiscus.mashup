@@ -10,7 +10,7 @@
 Hibiscus Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
 etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in Hibiscus. Dieser Fork vereint die
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
-(Version 1.0.x, aktuell 1.0.15); zusätzliche Add-ons sind nicht mehr nötig.
+(Version 1.0.x, aktuell 1.0.16); zusätzliche Add-ons sind nicht mehr nötig.
 
 Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICKLUNG.md](ENTWICKLUNG.md)
 
@@ -37,7 +37,7 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
 Wer vom alten Hibiscus Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
-**Ohne Repository:** `hibiscus.mashup-1.0.15.zip` unter
+**Ohne Repository:** `hibiscus.mashup-1.0.16.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
 Plugins* beim Eintrag **Hibiscus Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Neues Plugin installieren…“).

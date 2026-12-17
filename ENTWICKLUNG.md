@@ -886,6 +886,10 @@ Nach Version geordnet.
   nicht genannt. Advanzia bleibt ungeprüft.
 * **Installation aus dem Plugin-Repository (17.12.2026):** 1.0.15 lässt sich in Jameica aus
   `https://ajoe.github.io/hibiscus.mashup/` installieren, seit das ZIP auf GitHub Pages liegt (Workflow aus 1.0.16).
+* **1.0.16 (18.12.2026):** Build mit allen Qualitätswerkzeugen (270 Unit-Tests) lokal und in GitHub Actions gegen
+  die aktuelle Basis und die Mindestversion grün. Nicht geprüft: Advanzia (kein Zugang; die Änderung beruht auf dem
+  Protokoll aus Issue [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)). Kein Test von 1.0.16 in Jameica vor
+  dem Release.
 
 ### Noch offen
 
