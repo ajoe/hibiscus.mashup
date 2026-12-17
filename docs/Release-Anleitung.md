@@ -134,7 +134,7 @@ bitte als Issue.
 - Vor dem Update ein Backup anlegen: *Datei → Backups verwalten*.
 - Die Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten weiterhin deinstalliert sein.
 
-Das ZIP ist NN MB groß; es ist nicht signiert, Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
+Das ZIP ist NN MB groß. Aus dem Plugin-Repository installiert, prüft Jameica seine Signatur; das ZIP hier im Release ist nicht signiert.
 
 ## Lizenz
 Weitergabe und Veränderung nur unentgeltlich und nicht kommerziell, gemäß Freigabe des Originalautors vom
@@ -189,7 +189,9 @@ ZIP auf Pages um und pusht alles mit `src/repository/repository.xml` als einzige
 Commit (`--force`) auf den Branch `repository`. Das ZIP muss auf Pages liegen, weil
 Jameica keiner Weiterleitung auf einen anderen Host folgt – der Download aus einem
 GitHub-Release wird immer auf `release-assets.githubusercontent.com` weitergeleitet.
-Der Index bleibt ohne `.sha1`-Dateien und ohne Zertifikat (siehe ENTWICKLUNG.md).
+Seit 1.0.16 signiert der Lauf das ZIP auf Pages (`hibiscus.mashup-X.Y.Z.zip.sha1`) mit dem Secret
+`PLUGIN_SIGNATUR_KEY` und legt das Zertifikat `hibiscus.mashup.pem` dazu (ENTWICKLUNG.md „Signatur des
+Plugin-Repositorys“). Fehlen Secret oder `src/repository/hibiscus.mashup.pem` auf `main`, bricht er ab.
 
 Nach dem Veröffentlichen prüfen:
 
@@ -212,6 +214,20 @@ dieselbe Prüfsumme hat wie im Release-Text (Pages braucht nach dem Push etwa ei
 ```bash
 curl -sI https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | head -1
 curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip | shasum -a 256
+```
+
+Und dass die Signatur zum Zertifikat passt (Ausgabe „Verified OK“):
+
+```bash
+curl -sO https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip
+```
+
+```bash
+curl -sO https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip.sha1
+```
+
+```bash
+openssl dgst -sha1 -verify <(curl -s https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem | openssl x509 -noout -pubkey) -signature hibiscus.mashup-X.Y.Z.zip.sha1 hibiscus.mashup-X.Y.Z.zip
 ```
 
 Die `<url>` in der `plugin.xml` **im ZIP** zeigt weiterhin auf das GitHub-Release (`plugin.url` im `pom.xml`);

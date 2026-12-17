@@ -5,3 +5,6 @@ target/
 .classpath
 .project
 .settings/
+
+# Privater Signaturschlüssel des Plugin-Repositorys gehört nie ins Git (ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)
+*.key

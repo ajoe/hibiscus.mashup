@@ -138,11 +138,8 @@ anderen Host, und der Download aus einem GitHub-Release wird immer auf `release-
 weitergeleitet (Fehler „got cross-origin HTTP redirect, not permitted for security reasons“, so bei 1.0.15
 geschehen; behoben mit dem Workflow aus 1.0.16). Der Branch besteht immer aus genau einem verwaisten Commit
 mit dem aktuellen ZIP und wird bei jedem Lauf ersetzt (`push --force`), damit seine Historie nicht mit jedem
-Release um ein ZIP wächst; ältere Fassungen gibt es in den GitHub-Releases. **Keine** `.sha1`-Dateien und **kein**
-Zertifikat: sonst verlangt Jameica eine verifizierte Repository-Signatur und
-die Installation schlägt fehl. Ohne `.sha1` fragt Jameica beim interactiven
-Installieren „… wurde vom Herausgeber nicht signiert. Möchten Sie es dennoch
-installieren?“ – so ist es beabsichtigt.
+Release um ein ZIP wächst; ältere Fassungen gibt es in den GitHub-Releases. Seit 1.0.16 signiert der Workflow
+das ZIP auf Pages und legt das Zertifikat dazu (siehe „Signatur des Plugin-Repositorys“ unten).
 
 **Einmalige Einrichtung:** Der Branch `repository` muss zuerst durch einen Lauf
 des Workflows entstehen (zum Testen *Actions → Plugin-Repository → Run
@@ -150,6 +147,61 @@ workflow*, oder ein Release veröffentlichen). Danach die Quelle in den
 Repository-Einstellungen (*Settings → Pages*) auf Branch `repository` stellen.
 
 Für dieses Repository ist beides erledigt (seit 17.12.2026): Quelle ist Branch `repository`, der Index liefert 1.0.15. Beachte beim nächsten Release: `release: published` startet den Workflow nur, wenn die Datei zu diesem Zeitpunkt schon auf `main` liegt – war sie erst nach dem Veröffentlichen da, den Lauf manuell anstoßen (`gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`).
+
+### Signatur des Plugin-Repositorys
+
+Seit 1.0.16 ist das ZIP im Plugin-Repository signiert. Jameica prüft dabei (nachgelesen im Bytecode von
+Jameica, `de.willuhn.jameica.update.*` und `RepositoryService.checkSignature`):
+
+* **Zertifikat:** `<plugins certificate="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem">` in
+  `repository.xml`. Jameica lädt die PEM-Datei beim Öffnen des Repositorys und prüft sie mit dem eigenen
+  TrustManager. Ein selbst ausgestelltes Zertifikat zeigt Jameica beim ersten Mal an und fragt, ob es ihm
+  vertrauen soll; danach merkt es sich das. Lehnt der Nutzer ab, überspringt Jameica die Gruppe.
+* **Signatur:** `<Download-URL>.sha1`, also `hibiscus.mashup/hibiscus.mashup-X.Y.Z.zip.sha1` neben dem ZIP.
+  Trotz des Namens ist das **kein Hashwert**, sondern die binäre SHA1withRSA-Signatur des ZIPs
+  (`de.willuhn.security.Signature`, PKCS#1 v1.5 – dasselbe Format wie `openssl dgst -sha1 -sign`).
+* **Regeln** (`Repository.enforceSignaturePolicy`): Eine `.sha1` ohne Zertifikat lehnt Jameica ab. Ohne
+  `.sha1` fragt es beim Installieren „… wurde vom Herausgeber nicht signiert …“ und kann das Plugin **nicht
+  automatisch** installieren („unsigned plugins cannot be installed automatically“). Eine falsche Signatur
+  bricht die Installation ab („Signatur des Plugins … ungültig“).
+
+Der Workflow holt `src/repository/hibiscus.mashup.pem` aus dem Standard-Branch, prüft, dass das Attribut
+`certificate` darauf zeigt, und signiert im Schritt „ZIP signieren“ mit dem privaten Schlüssel aus dem Secret
+`PLUGIN_SIGNATUR_KEY`. Vorher prüft er, dass das Zertifikat RSA ist, nicht abgelaufen ist (Warnung, wenn es
+in weniger als einem Jahr abläuft) und zum Schlüssel passt; danach prüft er die Signatur gegen das Zertifikat.
+Fehlt das Secret oder die PEM-Datei, bricht der Lauf ab – es gibt keinen stillen Rückfall auf ein unsigniertes
+Repository. Der SHA-256-Fingerabdruck des Zertifikats steht in der Zusammenfassung des Laufs.
+
+**Einmalige Einrichtung** (der private Schlüssel kommt nie ins Git):
+
+```bash
+openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -nodes -keyout mashup-signatur.key -out src/repository/hibiscus.mashup.pem -subj "/CN=Hibiscus Mashup Fork Plugin-Signatur"
+```
+
+```bash
+gh secret set PLUGIN_SIGNATUR_KEY --repo ajoe/hibiscus.mashup < mashup-signatur.key
+```
+
+```bash
+openssl x509 -in src/repository/hibiscus.mashup.pem -noout -fingerprint -sha256
+```
+
+Danach `mashup-signatur.key` an einem sicheren Ort außerhalb des Repositorys aufbewahren (z. B. im
+Passwortmanager), die PEM-Datei auf `main` committen und den Fingerabdruck in `docs/FAQ.md`
+(„Zertifikat des Plugin-Repositorys“) eintragen. Geht der Schlüssel verloren oder läuft das Zertifikat ab,
+braucht es ein neues Paar; alle Nutzer müssen dann dem neuen Zertifikat einmal vertrauen (im FAQ ankündigen).
+
+Lokal prüfen, ob eine Signatur zu Jameica passt (mit dem `de_willuhn_util.jar` aus `<jameica>/lib/de_willuhn_util/`
+lässt sich alternativ `de.willuhn.security.Signature verify` nutzen, das aber einen JKS-Keystore verlangt):
+
+```bash
+openssl dgst -sha1 -verify <(openssl x509 -in hibiscus.mashup.pem -noout -pubkey) -signature hibiscus.mashup-X.Y.Z.zip.sha1 hibiscus.mashup-X.Y.Z.zip
+```
+
+Die ZIPs in den GitHub-Releases bleiben unsigniert (dort steht die SHA-256-Prüfsumme im Release-Text); Jameica
+prüft Signaturen nur bei der Installation aus einem Repository.
+
+### Aufbau
 
 Der allgemeine Aufbau – wie `repository.xml`, `plugin.xml` und das ZIP
 zusammenwirken und wie Jameica sie ausliest – steht im
@@ -690,7 +742,9 @@ zusammen pflegen.
   ebenfalls die GitHub-Seite des Forks und nennt, bis zu welcher Version Sebastian Richter die
   Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe oben).
-* Das Plugin-ZIP ist nicht signiert; Jameica prüft Signaturen nur bei Repositories mit Zertifikat.
+* Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
+  (siehe „Signatur des Plugin-Repositorys“). Die Prüfregeln sind im Bytecode der aktuellen Jameica nachgelesen,
+  nicht gegen die Mindestversion 2.12.0 getestet.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,

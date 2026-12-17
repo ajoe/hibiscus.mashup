@@ -4,7 +4,7 @@
 # Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
 #
 # Neu im Fork: Aktualisiert das eigene Plugin-Repository (GitHub Pages) nach jedem
-# veröffentlichten Release. Siehe ENTWICKLUNG.md „Eigenes Plugin-Repository" und
+# veröffentlichten Release und signiert das ZIP dort (ab 1.0.16, Secret PLUGIN_SIGNATUR_KEY). Siehe ENTWICKLUNG.md „Eigenes Plugin-Repository" und
 # docs/Release-Anleitung.md Abschnitt 8.
 
 name: Plugin-Repository
@@ -73,6 +73,13 @@ jobs:
           REF="${DEFAULT_BRANCH:-main}"
           gh api "repos/$GITHUB_REPOSITORY/contents/src/repository/repository.xml?ref=$REF" \
             -H 'Accept: application/vnd.github.raw' > "$DIR/repository.xml"
+          # Fork 1.0.16: Zertifikat des Repositorys (öffentlicher Teil des Signaturschlüssels), ebenfalls
+          # aus dem Standard-Branch. Jameica lädt es über das Attribut certificate="…" von <plugins>.
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/src/repository/hibiscus.mashup.pem?ref=$REF" \
+            -H 'Accept: application/vnd.github.raw' > "$DIR/hibiscus.mashup.pem"; then
+            echo "::error::src/repository/hibiscus.mashup.pem fehlt auf $REF (Einrichtung: ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)"
+            exit 1
+          fi
           # plugin.xml: Kopie aus dem Release-ZIP
           unzip -p "$ZIP" 'hibiscus.mashup/plugin.xml' > "$DIR/hibiscus.mashup/plugin.xml"
           test -s "$DIR/repository.xml"
@@ -87,14 +94,61 @@ jobs:
           ZIPNAME="$(basename "$ZIP")"
           cp "$ZIP" "$DIR/hibiscus.mashup/$ZIPNAME"
           sed -i -E "s#<url>[^<]*</url>#<url>${BASIS}${ZIPNAME}</url>#" "$DIR/hibiscus.mashup/plugin.xml"
-          # Prüfungen: XML wohlgeformt, <url> zeigt auf das ZIP auf Pages, keine .sha1-Datei
+          # Fork 1.0.16: certificate="…" muss auf die PEM-Datei im Wurzelverzeichnis der Pages zeigen.
+          WURZEL="${BASIS%hibiscus.mashup/}"
+          ZERT_URL="$(sed -n 's/.*certificate="\([^"]*\)".*/\1/p' "$DIR/repository.xml" | head -n 1)"
+          if [ "$ZERT_URL" != "${WURZEL}hibiscus.mashup.pem" ]; then
+            echo "::error::certificate in repository.xml ist '$ZERT_URL', erwartet ${WURZEL}hibiscus.mashup.pem"
+            exit 1
+          fi
+          # Prüfungen: XML wohlgeformt, <url> zeigt auf das ZIP auf Pages
           # xmllint ist auf ubuntu-latest nicht installiert (exit code 127), python3 schon
           python3 -c 'import sys, xml.dom.minidom as m; [m.parse(f) for f in sys.argv[1:]]' \
             "$DIR/repository.xml" "$DIR/hibiscus.mashup/plugin.xml"
           grep -q '<plugin url=' "$DIR/repository.xml"
           grep -qF "<url>${BASIS}${ZIPNAME}</url>" "$DIR/hibiscus.mashup/plugin.xml"
-          test -z "$(find "$DIR" -name '*.sha1')"
           echo "INHALT=$DIR" >> "$GITHUB_ENV"
+          echo "ZIPDATEI=$DIR/hibiscus.mashup/$ZIPNAME" >> "$GITHUB_ENV"
+
+      # Fork 1.0.16: Signatur für Jameica. Jameica lädt zur Download-URL aus der plugin.xml die Datei
+      # „<URL>.sha1“ – trotz des Namens kein Hashwert, sondern die binäre SHA1withRSA-Signatur des ZIPs
+      # (de.willuhn.security.Signature) – und prüft sie mit dem Zertifikat aus repository.xml. Ohne
+      # Signatur fragt Jameica beim Installieren nach und kann das Plugin nicht automatisch aktualisieren.
+      # Der private Schlüssel steht nur in diesem Schritt zur Verfügung und wird danach gelöscht.
+      - name: ZIP signieren
+        env:
+          SIGNATUR_KEY: ${{ secrets.PLUGIN_SIGNATUR_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SIGNATUR_KEY" ]; then
+            echo "::error::Secret PLUGIN_SIGNATUR_KEY fehlt (Einrichtung: ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)"
+            exit 1
+          fi
+          umask 077
+          KEY="$RUNNER_TEMP/signatur.key"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$SIGNATUR_KEY" > "$KEY"
+          ZERT="$INHALT/hibiscus.mashup.pem"
+          # Zertifikat: RSA (Jameica prüft mit SHA1withRSA), gültig, passt zum Schlüssel
+          openssl x509 -in "$ZERT" -noout -text | grep -q 'rsaEncryption' \
+            || { echo "::error::Zertifikat enthält keinen RSA-Schlüssel"; exit 1; }
+          openssl x509 -in "$ZERT" -noout -checkend 0 \
+            || { echo "::error::Zertifikat ist abgelaufen"; exit 1; }
+          openssl x509 -in "$ZERT" -noout -checkend 31536000 \
+            || echo "::warning::Zertifikat läuft in weniger als einem Jahr ab"
+          cmp -s <(openssl pkey -in "$KEY" -pubout) <(openssl x509 -in "$ZERT" -noout -pubkey) \
+            || { echo "::error::PLUGIN_SIGNATUR_KEY passt nicht zu src/repository/hibiscus.mashup.pem"; exit 1; }
+          # Signieren und mit dem Zertifikat gegenprüfen
+          openssl dgst -sha1 -sign "$KEY" -out "$ZIPDATEI.sha1" "$ZIPDATEI"
+          openssl dgst -sha1 -verify <(openssl x509 -in "$ZERT" -noout -pubkey) \
+            -signature "$ZIPDATEI.sha1" "$ZIPDATEI"
+          {
+            echo "### Signatur"
+            echo ""
+            echo "Signiert: \`$(basename "$ZIPDATEI")\`"
+            echo ""
+            echo "Zertifikat: \`$(openssl x509 -in "$ZERT" -noout -fingerprint -sha256)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Auf den Branch repository pushen
         env:
