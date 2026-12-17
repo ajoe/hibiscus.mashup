@@ -14,10 +14,10 @@ Dieses Projekt führt die beiden bisher getrennt installierten Plugins
 | `hibiscus.mashup` | 0.9.48 (Build 625) | Oberfläche, Konten-Assistent, Sync-Backend für Hibiscus |
 | `finance.websync` | 0.9.83 (Build 1177) | Web-Scraping-Bibliothek der einzelnen Institute |
 
-zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.14) zusammen. Es wird mit Maven gebaut
+zu **einem** Jameica-Plugin `hibiscus.mashup` (Version 1.0.x, aktuell 1.0.15) zusammen. Es wird mit Maven gebaut
 und als normales Plugin-ZIP ausgeliefert.
 
-**Download:** `hibiscus.mashup-1.0.14.zip` unter
+**Download:** `hibiscus.mashup-1.0.15.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases). Wer schon Hibiscus Mashup 0.9.48
 installiert hat, spielt das ZIP über **„Manuell aktualisieren…“** ein – siehe
 [Umstieg für bestehende Nutzer](#umstieg-für-bestehende-nutzer-migration).
@@ -125,7 +125,7 @@ würde diese Verknüpfungen brechen** und eine echte Datenmigration erfordern.
 2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für
    ein schon installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen:
    * *Datei → Einstellungen → Plugins*, das installierte **Hibiscus Mashup** auswählen und
-     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.14.zip` (bzw. die aktuelle Version) wählen, **oder**
+     **„Manuell aktualisieren…“** klicken, dann `hibiscus.mashup-1.0.15.zip` (bzw. die aktuelle Version) wählen, **oder**
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Benutzerordner>/updates/` kopieren,
      **oder**
    * das Update aus einem Repository beziehen (*Plugins online suchen*).
@@ -265,7 +265,7 @@ des Workflows entstehen (zum Testen *Actions → Plugin-Repository → Run
 workflow*, oder ein Release veröffentlichen). Danach die Quelle in den
 Repository-Einstellungen (*Settings → Pages*) auf Branch `repository` stellen.
 
-Für dieses Repository ist beides erledigt (seit 17.12.2026): Quelle ist Branch `repository`, der Index liefert 1.0.14. Beachte beim nächsten Release: `release: published` startet den Workflow nur, wenn die Datei zu diesem Zeitpunkt schon auf `main` liegt – war sie erst nach dem Veröffentlichen da, den Lauf manuell anstoßen (`gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`).
+Für dieses Repository ist beides erledigt (seit 17.12.2026): Quelle ist Branch `repository`, der Index liefert 1.0.15. Beachte beim nächsten Release: `release: published` startet den Workflow nur, wenn die Datei zu diesem Zeitpunkt schon auf `main` liegt – war sie erst nach dem Veröffentlichen da, den Lauf manuell anstoßen (`gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`).
 
 **In Jameica einbinden:** *Datei → Einstellungen → Plugins* → „Repositories
 bearbeiten…“ → die URL `https://ajoe.github.io/hibiscus.mashup/` eintragen.
