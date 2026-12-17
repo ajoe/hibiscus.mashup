@@ -4,7 +4,7 @@
 # Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
 #
 # Neu im Fork: Aktualisiert das eigene Plugin-Repository (GitHub Pages) nach jedem
-# veröffentlichten Release. Siehe README „Eigenes Plugin-Repository" und
+# veröffentlichten Release. Siehe ENTWICKLUNG.md „Eigenes Plugin-Repository" und
 # docs/Release-Anleitung.md Abschnitt 8.
 
 name: Plugin-Repository

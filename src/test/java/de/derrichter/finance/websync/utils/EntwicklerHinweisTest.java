@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class EntwicklerHinweisTest {
 
    /**
-    * Der Satz steht genauso im ChangeLog und im README (Abschnitt „Änderungen gegenüber den
+    * Der Satz steht genauso im ChangeLog und in ENTWICKLUNG.md (Abschnitt „Änderungen gegenüber den
     * Original-Plugins“). Wer ihn ändert, ändert hier mit – und denkt an die americanexpress-Stelle,
     * wo Suchtext und Ersatztext von {@code replace(…)} wörtlich gleich bleiben müssen.
     */

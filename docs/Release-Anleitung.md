@@ -9,7 +9,7 @@ Ein Release besteht aus
 1. dem Release-Commit auf `main` (ChangeLog-Datum, Versionsverweise im README, Testvermerk),
 2. dem Plugin-ZIP, gebaut aus genau diesem Commit, und seiner SHA-256-Prüfsumme,
 3. dem GitHub-Release `vX.Y.Z` mit ZIP, Release-Text und Prüfsumme (der Tag entsteht dabei),
-4. der Aktualisierung des Plugin-Repositorys, sobald es eines gibt (README „Eigenes Plugin-Repository“).
+4. der Aktualisierung des Plugin-Repositorys (ENTWICKLUNG.md „Eigenes Plugin-Repository“).
 
 ## 0. Voraussetzungen
 
@@ -34,7 +34,8 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 * `src/main/plugin/ChangeLog.txt`: neuer Abschnitt ganz oben
   `X.Y.Z (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)`.
 * Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
-  für Nutzer Sichtbares und Bibliotheken auch im README (AGENTS.md, Abschnitt 1).
+  für Nutzer Sichtbares und Bibliotheken auch in ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
+  (AGENTS.md, Abschnitt 1).
 * Die Mindestversionen in `src/main/plugin-meta/plugin.xml` **nicht** nebenbei anheben (AGENTS.md, Abschnitt 5).
 
 ## 2. Vor dem Release prüfen
@@ -70,9 +71,9 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
    * „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“ ganz oben,
    * „dann `hibiscus.mashup-X.Y.Z.zip` (bzw. die aktuelle Version) wählen“ im Abschnitt zum Umstieg.
 
-   Nach einem Test außerdem die Tabelle „Stand der Institute“ (z. B. PayPal „zuletzt mit X.Y.Z“) und einen
-   Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ unter „Offene Punkte“ – mit dem, was
-   *nicht* geprüft wurde.
+   Nach einem Test außerdem die Tabelle „Stand der Institute“ im README (z. B. PayPal „zuletzt mit X.Y.Z“)
+   und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `ENTWICKLUNG.md` unter
+   „Offene Punkte und Testvermerke“ – mit dem, was *nicht* geprüft wurde.
 3. Committen und pushen:
 
    ```powershell
@@ -181,7 +182,7 @@ Get-FileHash $env:TEMP\release-pruefung\hibiscus.mashup-X.Y.Z.zip -Algorithm SHA
 ## 8. Plugin-Repository
 
 Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus (verwaister Branch
-`repository`, Aufbau: README „Eigenes Plugin-Repository“). Den Lauf
+`repository`, Aufbau: ENTWICKLUNG.md „Eigenes Plugin-Repository“). Den Lauf
 `.github/workflows/plugin-repository.yml` startet das Release selbst, sobald es
 veröffentlicht wird (`release: published`); er nimmt die `plugin.xml` aus dem
 Release-ZIP, legt das ZIP daneben, schreibt die `<url>` der `plugin.xml` auf dieses
@@ -189,7 +190,7 @@ ZIP auf Pages um und pusht alles mit `src/repository/repository.xml` als einzige
 Commit (`--force`) auf den Branch `repository`. Das ZIP muss auf Pages liegen, weil
 Jameica keiner Weiterleitung auf einen anderen Host folgt – der Download aus einem
 GitHub-Release wird immer auf `release-assets.githubusercontent.com` weitergeleitet.
-Der Index bleibt ohne `.sha1`-Dateien und ohne Zertifikat (siehe README).
+Der Index bleibt ohne `.sha1`-Dateien und ohne Zertifikat (siehe ENTWICKLUNG.md).
 
 Nach dem Veröffentlichen prüfen:
 

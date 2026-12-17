@@ -28,7 +28,7 @@ und [`LICENSE.md`](LICENSE.md).
 * **Weiterentwicklung/Fork:** hibiscus.mashup-finance.websync
 * Inhalt: Zusammenführung beider Plugins zu einem Jameica-Plugin, Maven-Build, aus dem Bytecode
   rekonstruierter Quelltext (Vineflower 1.12.0), Fehlerbehebungen. Änderungen sind im Code mit
-  `// Fork:` markiert und in der [`README.md`](README.md) aufgelistet.
+  `// Fork:` markiert und in [`ENTWICKLUNG.md`](ENTWICKLUNG.md) aufgelistet.
 
 ## Urhebervermerk in den Dateien
 

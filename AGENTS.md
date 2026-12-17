@@ -7,7 +7,7 @@ korrekten Umlauten.
 ## 1. Der Originalquelltext kann noch kommen – alles muss übertragbar bleiben
 
 Der Quelltext unter `src/main/java` ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0,
-siehe README „Herkunft des Quelltexts“). Es ist möglich, dass der Originalautor den echten
+siehe `ENTWICKLUNG.md` „Herkunft des Quelltexts“). Es ist möglich, dass der Originalautor den echten
 Quelltext später bereitstellt. Dann wird das Projekt auf diesen Quelltext umgestellt und **alle
 Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
 
@@ -19,8 +19,12 @@ Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
 * **Neue Klassen** bekommen den „Neu im Fork“-Kopf (siehe Abschnitt 2) – sie lassen sich als
   Ganzes übernehmen.
 * **Jede Änderung im `src/main/plugin/ChangeLog.txt` und, wenn sie für Nutzer sichtbar ist oder
-  Bibliotheken betrifft, im README** („Änderungen gegenüber den Original-Plugins“) beschreiben –
+  Bibliotheken betrifft, in `ENTWICKLUNG.md`** („Änderungen gegenüber den Original-Plugins“) beschreiben –
   so, dass sie sich ohne den Fork-Code auf anderen Quelltext übertragen lässt (was, wo, warum).
+* **Zwei Dokumente:** Das `README.md` richtet sich an Nutzer (Installation, Umstieg, Voraussetzungen,
+  Fehler melden, Stand der Institute, Lizenz) und bleibt knapp. Alles für Entwickler – Bauen, Herkunft
+  des Quelltexts, Plugin-Repository-Technik, Änderungsliste, Testvermerke – steht in `ENTWICKLUNG.md`.
+  Ändert sich etwas, das Nutzer tun oder wissen müssen, auch das README anpassen.
 * Struktur, die es nur wegen des gemeinsamen Builds gibt (Maven, `pom.xml`, `plugin.xml`,
   Ressourcen-Ordner), bleibt bei einer Umstellung erhalten; übertragen werden die Java-Änderungen.
 * Die Bereinigung mit OpenRewrite (`rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
@@ -192,7 +196,7 @@ Wird eine Basis-Mindestversion geändert, die Prüfung auch gegen diese Version 
 * ChangeLog-Eintrag „x.y.z (… noch nicht veröffentlicht)“ bis zum Release.
 * **Commit, Push, Release und Beiträge in Issues/Foren nur nach ausdrücklicher Zustimmung des
   Maintainers.** Ein Release besteht aus Tag, GitHub-Release mit ZIP und SHA-256 sowie der
-  Aktualisierung des Plugin-Repositorys (README „Eigenes Plugin-Repository“). Schritt für Schritt:
+  Aktualisierung des Plugin-Repositorys (`ENTWICKLUNG.md` „Eigenes Plugin-Repository“). Schritt für Schritt:
   [`docs/Release-Anleitung.md`](docs/Release-Anleitung.md).
 
 ## 6. Bekannte Fehler aus dem Original (absichtlich nicht korrigiert)

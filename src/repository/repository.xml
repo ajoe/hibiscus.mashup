@@ -12,7 +12,7 @@
     - <plugins>     : eine Gruppe. Das `url`-Attribut ist ein Verzeichnis, das
                       die Code-Dateien (plugin.xml) enthält; Jameica hängt
                       `plugin.xml` daran an. Kein `certificate`-Attribut, weil
-                      die ZIP-Dateien unsigniert sind (siehe README).
+                      die ZIP-Dateien unsigniert sind (siehe ENTWICKLUNG.md).
     - <plugin>      : ein Eintrag pro Plugin. `url` ist das VERZEICHNIS (mit
                       Slash am Ende), aus dem Jameica `plugin.xml` lädt. Der
                       Workflow legt das ZIP in dasselbe Verzeichnis und schreibt

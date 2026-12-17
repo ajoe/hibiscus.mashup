@@ -62,7 +62,7 @@ Beteiligung, Unterstützung oder Empfehlung durch Sebastian Richter nahelegt.
 (`LICENSE.md`) und `URHEBER.md` mit und stellt abgeleitete Werke unter dieselben Bedingungen.
 
 (5) **Änderungen kenntlich machen.** Veränderte Dateien sollen erkennen lassen, dass sie verändert
-wurden (in diesem Projekt: Kommentar `// Fork:` und Änderungsliste in der README).
+wurden (in diesem Projekt: Kommentar `// Fork:` und Änderungsliste in `ENTWICKLUNG.md`).
 
 ## § 4 Keine Gewähr, kein Support
 

@@ -4,8 +4,8 @@ Diese Datei ist eine **gekürzte, aktualisierte Übernahme** der FAQ der ursprü
 Projektseite [hibiscus-mashup.derrichter.de](https://hibiscus-mashup.derrichter.de/)
 (FAQ-Bereich, aufgerufen am 16.12.2026). Sie ist bewusst **nicht** eine 1:1-Kopie: Einträge,
 die für den Fork nicht mehr gelten, sind als „entfällt" oder „ersetzt" markiert; Details zu
-Bauen, Umstieg, Institute, Repository und Lizenz stehen im [README](../README.md) und werden
-dort nicht dupliziert.
+Installation, Umstieg, Institute und Lizenz stehen im [README](../README.md), Bauen und die Technik des
+Plugin-Repositorys in [ENTWICKLUNG.md](../ENTWICKLUNG.md); beides wird hier nicht dupliziert.
 
 > **Hinweis zu dieser Datei:** Die Inhalte beruhen auf den FAQ-Beiträgen des Originalprojekts
 > und sind teils **paraphrasiert bzw. adapted** (u. a. weil sich durch den Fork Voraussetzungen,
@@ -104,7 +104,7 @@ Umsätze. Der genaue Ablauf steht im [README → Umstieg für bestehende Nutzer 
 
 Die Website-FAQ verwies damals auf das „Rundum-Sorglos-Paket" – **ersetzt:** Das Paket gibt es
 für den Fork nicht mehr; Bezugsquelle ist das **eigene Plugin-Repository** des Forks (siehe
-[README → Eigenes Plugin-Repository](../README.md#eigenes-plugin-repository)).
+[README → Installation über das Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)).
 
 ### Neues non-HBCI-Konto anlegen
 
@@ -156,7 +156,7 @@ ergänzt die Option **„API-Synchronisation aktivieren (kein ScreenScrapping)"*
 `hibiscus/mashup/crossover/websync/institute/paypal/Collector.java` und `ApiCollector.java`,
 Meta-Schlüssel `API-Synchronisation aktivieren (kein ScreenScrapping)`, Default `false`). Ist sie auf `true`, wird die klassische
 NVP/SOAP-API statt des Screen-Scrapings verwendet. Die allgemeinen Hinweise zu den PayPal-Zugängen
-stehen im [README](../README.md).
+stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md) (Abschnitt „Fehlerbehebung PayPal“).
 
 Die Website-FAQ beschrieb den Weg, die API zu beantragen und die Signatur zu hinterlegen:
 
@@ -184,7 +184,7 @@ starr auf „einen Tag pro Abruf" festgelegt ist. Zur Einordnung der API-Grenzen
 Die technischen Einzelheiten der API-Synchronisation (NVP/SOAP, Signaturen, Intervall-Logik) sind
 im Code (`hibiscus/mashup/crossover/websync/institute/paypal/ApiCollector.java` und
 `Collector.java`, `finance/websync/institute/paypal/ApiUtils.java` und `ApiPull.java`) und nicht
-vollständig in der Website-FAQ abgebildet; der Fork-README ist zur PayPal-Behandlung maßgeblich.
+vollständig in der Website-FAQ abgebildet; für die PayPal-Behandlung maßgeblich ist [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 
 ## Bekannte Fehlermeldungen (Website-FAQ, teils veraltet)
 
