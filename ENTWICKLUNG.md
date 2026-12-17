@@ -886,8 +886,8 @@ Nach Version geordnet.
   Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe „Bibliotheken“); neue Versionen meldet Dependabot.
 * Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
-  (siehe „Signatur des Plugin-Repositorys“). Die Prüfregeln sind im Bytecode der aktuellen Jameica nachgelesen,
-  nicht gegen die Mindestversion 2.12.0 getestet.
+  (siehe „Signatur des Plugin-Repositorys“). Die Installation aus dem signierten Repository ist in Jameica
+  bestätigt (17.12.2026); nicht gegen die Mindestversion 2.12.0 getestet.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,
