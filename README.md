@@ -545,7 +545,9 @@ Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
   Die Anmeldung liegt jetzt auf `id.advanzia.com` und hat keinen Usercentrics-Cookie-Banner mehr, auf den das
   Plugin 60 Sekunden gewartet hat. Neu werden Anmeldeformular, Knopf `data-testid="loginButton"`, Auswahl
   „SMS-Versand“ bzw. Warten auf App-Freigabe und das Code-Feld `otp-1` (sendet nach 6 Ziffern selbst ab)
-  erkannt (`advanziabank/WebAuth`, `WebUtils`).
+  erkannt (`advanziabank/WebAuth`, `WebUtils`). Das von der neuen Seite zusätzlich eingeblendete
+  Einwilligungs-Overlay des Piwik PRO Consent Managers fehlte damals noch; behandelt wird es in 1.0.15
+  (Abschnitt „Einwilligungs-Overlay auf der Advanzia-Anmeldeseite (1.0.15)“).
 * **DKB-VISA**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1): Die Anmeldeseite prüft per Friendly
   Captcha (automatische Rechenaufgabe im Browser). Das Plugin wartet jetzt bis zu 90 Sekunden, bis das Feld
   `frc-captcha-response` eine Lösung enthält, bevor es „Anmelden“ klickt (neue Klasse
@@ -669,6 +671,26 @@ mit `// Fork 1.0.14` markiert, ungetestet mangels Konto:
   mehr gefunden. Aktuelle Seite: …“ – niemand konnte in der Zeit bestätigen, das Verfahren war also ein
   anderes; bisher war dazu nur die Meldung über die angeblich noch angezeigte Loginseite zu lesen.
 
+**Einwilligungs-Overlay auf der Advanzia-Anmeldeseite (1.0.15)**, ungetestet mangels Advanzia-Konto, mit
+`// Fork 1.0.15` markiert:
+* **Advanzia** (auch gebührenfrei, free, Tagesgeld), [#2](https://github.com/ajoe/hibiscus.mashup/issues/2):
+  Die 1.0.8-Anpassung an die neue Anmeldeseite `id.advanzia.com` schloss nur das alte Usercentrics-Cookie-
+  Banner und verlängerte nur die Wartezeit. Die neue Seite blendet zur Laufzeit zusätzlich ein
+  Einwilligungs-Overlay des Piwik PRO Consent Managers ein (`ppms_cm_popup_overlay` und
+  `ppms_cm_consents_list`, je nach Fassung als ID oder als Klasse) und blockiert damit Klicks auf die Felder
+  für Benutzername und Passwort (`ElementClickInterceptedException`). Der neue Helfer
+  `schliesseEinwilligungsOverlay` (`advanziabank/WebUtils`) wartet vor dem ersten Klick bis zu 5 Sekunden auf
+  ein sichtbares Overlay – der Consent Manager wird per JavaScript nachgeladen. Dann klickt er bis zu
+  3 Sekunden lang auf „Alle zustimmen“ (`#ppms_cm_agree-to-all`) und wartet erneut bis zu 5 Sekunden, bis das
+  Overlay verschwunden ist; sonst blendet er alle Overlay-Elemente per JavaScript aus (`display:none`), auch
+  den mandantenspezifischen Popup-Container `ppms_cm_consent_popup_<Site-ID>`. Ist nach dem Warten kein
+  sichtbares Overlay da, passiert nichts. Aufruf in `advanziabank/WebAuth` vor
+  `inputUser.click()`. Mit dem Klick auf „Alle zustimmen“ erteilt das Plugin die Einwilligung in die
+  Analyse-Nutzung im Namen des Nutzers – wie bei den anderen Banken, die den Cookie-Hinweis ebenfalls
+  wegklicken (`utils/webdrivertools/SeleniumUtils.closeCookieLaw`); `#ppms_cm_reject-all` wäre die
+  datensparende Alternative. Übertragbar auf anderen Quelltext: die neue Methode und der Aufruf vor dem
+  ersten Klick auf das Benutzername-Feld.
+
 ## Fehler melden
 
 Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage
@@ -712,7 +734,7 @@ anderen Instituten bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/iss
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
 | DKB-VISA | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |

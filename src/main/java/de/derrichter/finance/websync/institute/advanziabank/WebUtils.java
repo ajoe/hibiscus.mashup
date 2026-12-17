@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -48,6 +49,19 @@ public class WebUtils {
    static final String NEU_OTP_FALSCH_PATH = "//*[contains(text(),'Ungültiger Einmal-Passcode')]";
    static final String NEU_OTP_GESPERRT_PATH = "//*[contains(text(),'maximale Anzahl von Versuchen')]";
    static final String NEU_APP_PATH = "//*[contains(text(),'Gerät überprüfen, um sich sicher anzumelden')]";
+
+   // Fork 1.0.15: Einwilligungs-Overlay des Piwik PRO Consent Managers auf der neuen Anmeldeseite (Issue #2).
+   // Piwik PRO setzt „popup_overlay“ und „consents_list“ je nach Fassung als ID oder als Klasse. Der
+   // Popup-Container trägt eine mandantenspezifische ID (ppms_cm_consent_popup_<Site-ID>). Er wird nur im
+   // JavaScript-Fallback einbezogen, damit er das Warten nicht auslöst – sonst würde schon das dauerhaft
+   // ausgeblendete <style>-Element dieses Containers als „Overlay ist da“ zählen.
+   static final String PPMS_OVERLAY_PATH = "#ppms_cm_popup_overlay, .ppms_cm_popup_overlay, "
+      + "#ppms_cm_consents_list, .ppms_cm_consents_list";
+   static final String PPMS_DIALOG_PATH = "[id^='ppms_cm_consent_popup_']";
+   static final String PPMS_AGREE_KNOPF_PATH = "#ppms_cm_agree-to-all, button.ppms_cm_agree-to-all";
+
+   // Sekunden für „Overlay ist da“ bzw. „Overlay ist weg“ (der Consent Manager wird asynchron geladen)
+   static final long PPMS_WART_SECONDS = 5L;
 
    // Fork 1.0.8: wartet nach dem Klick auf „Anmelden“, bis die neue Anmeldeseite den nächsten Schritt anzeigt
    static void warteNachNeuerAnmeldung(WebDriver seleniumWebDriver, String bankArt) throws Exception {
@@ -111,6 +125,67 @@ public class WebUtils {
          } catch (TimeoutException keineFreigabe) {
             throw new Exception("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.");
          }
+      }
+   }
+
+   // Fork 1.0.15: Die neue Anmeldeseite (id.advanzia.com) blendet zur Laufzeit ein Einwilligungs-Overlay
+   // des Piwik PRO Consent Managers ein (ppms_cm_popup_overlay und ppms_cm_consents_list, als ID oder Klasse)
+   // und blockiert damit Klicks auf #username / #password (Issue #2, ElementClickInterceptedException). Der
+   // Helfer schließt es: Klick auf „Alle zustimmen“, wenn der Knopf klickbar ist, sonst Ausblenden aller
+   // Overlay-Elemente per JavaScript. Ist nach dem Warten kein sichtbares Overlay da, passiert nichts.
+   static void schliesseEinwilligungsOverlay(WebDriver seleniumWebDriver, String bankArt) throws Exception {
+      String getLogMethod = "[schliesseEinwilligungsOverlay] ";
+      String getLogIdent = getLogIdent(bankArt);
+
+      // Fork 1.0.15: Der Consent Manager wird von der Seite erst nach dem Aufbau per JavaScript
+      // nachgeladen, ein sofortiger Blick würde das Overlay übersehen. Gewartet wird auf ein *sichtbares*
+      // Overlay – nur ein sichtbares kann Klicks abfangen, und ein dauerhaft ausgeblendetes löst nichts aus.
+      try {
+         new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(PPMS_WART_SECONDS))
+            .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(PPMS_OVERLAY_PATH)));
+      } catch (TimeoutException keinOverlay) {
+         return;
+      }
+      Logger.debug(getLogIdent + getLogMethod + "Einwilligungs-Overlay gefunden");
+
+      boolean zugestimmt = false;
+      try {
+         WebElement agreeKnopf = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(3L))
+            .until(ExpectedConditions.elementToBeClickable(By.cssSelector(PPMS_AGREE_KNOPF_PATH)));
+         agreeKnopf.click();
+         zugestimmt = true;
+         Logger.debug(getLogIdent + getLogMethod + "'Alle zustimmen' geklickt");
+      } catch (TimeoutException keinKnopf) {
+         Logger.debug(getLogIdent + getLogMethod + "kein 'Alle zustimmen'-Knopf gefunden, Overlay wird per JavaScript ausgeblendet");
+      } catch (Exception keinKlick) {
+         Logger.debug(getLogIdent + getLogMethod + "'Alle zustimmen' ist nicht klickbar (" + keinKlick.getMessage() + "), Overlay wird per JavaScript ausgeblendet");
+      }
+
+      // Fork 1.0.15: Piwik PRO entfernt das Overlay erst, nachdem es die Entscheidung gespeichert hat.
+      // Vor dem Klick auf die Anmeldefelder auf das Verschwinden warten, sonst fängt es den Klick ab.
+      if (zugestimmt) {
+         try {
+            new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(PPMS_WART_SECONDS))
+               .until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(PPMS_OVERLAY_PATH)));
+            Logger.debug(getLogIdent + getLogMethod + "Einwilligungs-Overlay ist geschlossen");
+            return;
+         } catch (TimeoutException stehtNoch) {
+            Logger.info(getLogIdent + getLogMethod + "Overlay steht auch nach der Zustimmung noch, es wird per JavaScript ausgeblendet");
+         }
+      }
+
+      // Overlay kann noch stehen (andere Formularfassung oder Knopf nicht klickbar): per JavaScript ausblenden
+      try {
+         Object anzahl = ((JavascriptExecutor) seleniumWebDriver).executeScript(
+            "var elemente = document.querySelectorAll(\"" + PPMS_OVERLAY_PATH + ", " + PPMS_DIALOG_PATH + "\");"
+            + "for (var i = 0; i < elemente.length; i++) {"
+            + "  elemente[i].style.setProperty('display', 'none', 'important');"
+            + "}"
+            + "return elemente.length;"
+         );
+         Logger.debug(getLogIdent + getLogMethod + "Einwilligungs-Overlay per JavaScript ausgeblendet (" + anzahl + " Element(e))");
+      } catch (Exception keinAusblenden) {
+         Logger.info(getLogIdent + getLogMethod + "Ausblenden des Einwilligungs-Overlays fehlgeschlagen (" + keinAusblenden.getMessage() + "), wird trotzdem fortgefahren");
       }
    }
 

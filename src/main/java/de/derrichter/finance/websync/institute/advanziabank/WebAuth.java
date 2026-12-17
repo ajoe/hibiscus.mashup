@@ -125,6 +125,9 @@ public class WebAuth {
             Logger.debug(WebUtils.getLogIdent(bankArt) + getLogMethod + "inputUser: " + inputUser);
             WebElement inputPasswd = seleniumWebDriver.findElement(By.id("password"));
             Logger.debug(WebUtils.getLogIdent(bankArt) + getLogMethod + "inputPasswd: " + inputPasswd);
+            // Fork 1.0.15: das Einwilligungs-Overlay des Piwik PRO Consent Managers (ppms_cm_*)
+            // blockiert Klicks auf die Felder (Issue #2); vor dem ersten Klick schließen
+            WebUtils.schliesseEinwilligungsOverlay(seleniumWebDriver, bankArt);
             inputUser.click();
             inputUser.sendKeys(new CharSequence[]{responseLogin});
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
