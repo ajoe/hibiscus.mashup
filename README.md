@@ -265,6 +265,8 @@ des Workflows entstehen (zum Testen *Actions → Plugin-Repository → Run
 workflow*, oder ein Release veröffentlichen). Danach die Quelle in den
 Repository-Einstellungen (*Settings → Pages*) auf Branch `repository` stellen.
 
+Für dieses Repository ist beides erledigt (seit 17.12.2026): Quelle ist Branch `repository`, der Index liefert 1.0.14. Beachte beim nächsten Release: `release: published` startet den Workflow nur, wenn die Datei zu diesem Zeitpunkt schon auf `main` liegt – war sie erst nach dem Veröffentlichen da, den Lauf manuell anstoßen (`gh workflow run plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z`).
+
 **In Jameica einbinden:** *Datei → Einstellungen → Plugins* → „Repositories
 bearbeiten…“ → die URL `https://ajoe.github.io/hibiscus.mashup/` eintragen.
 Jameica findet das Plugin dann beim Suchen nach Updates und bietet es an.
