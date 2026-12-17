@@ -1,0 +1,105 @@
+# Originalprojekt: The Hibiscus-Mashup Project
+# Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+# Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+# Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+#
+# Neu im Fork: Aktualisiert das eigene Plugin-Repository (GitHub Pages) nach jedem
+# veröffentlichten Release. Siehe README „Eigenes Plugin-Repository" und
+# docs/Release-Anleitung.md Abschnitt 8.
+
+name: Plugin-Repository
+
+# Läuft beim Veröffentlichen eines Releases (der Workflow kommt aus dem getaggten
+# Commit; Tag und Release-ZIP existieren zum Run-Zeitpunkt bereits) und manuell
+# (Actions → Plugin-Repository → Run workflow, zum Testen ohne neuen Release).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-TAG (z. B. v1.0.14). Leer lassen für den neuesten veröffentlichten Release."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+# Zwei Läufe (z. B. Draft-Publish und Nachzug) sollen sich nicht in die Quere kommen.
+concurrency:
+  group: plugin-repository
+  cancel-in-progress: false
+
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release-TAG ermitteln und ZIP herunterladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          TAG="$INPUT_TAG"
+          if [ -z "$TAG" ]; then
+            TAG="$RELEASE_TAG"
+          fi
+          if [ -z "$TAG" ]; then
+            TAG="$(gh release view --json tagName --jq '.tagName')"
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          gh release download "$TAG" --pattern '*.zip' --dir "$RUNNER_TEMP/release" --clobber
+          ZIP="$(find "$RUNNER_TEMP/release" -name '*.zip' -print -quit)"
+          test -n "$ZIP"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Repository-Dateien zusammenstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/repository-inhalt"
+          mkdir -p "$DIR/hibiscus.mashup"
+          # repository.xml: Vorlage aus dem getaggten Commit
+          gh api "repos/$GITHUB_REPOSITORY/contents/src/repository/repository.xml?ref=$TAG" \
+            -H 'Accept: application/vnd.github.raw' > "$DIR/repository.xml"
+          # plugin.xml: Kopie aus dem Release-ZIP (enthält die <url> zum ZIP im Release)
+          unzip -p "$ZIP" 'hibiscus.mashup/plugin.xml' > "$DIR/hibiscus.mashup/plugin.xml"
+          # Prüfungen: Dateien vorhanden, XML wohlgeformt, <url> zeigt auf das GitHub-Release
+          test -s "$DIR/repository.xml"
+          test -s "$DIR/hibiscus.mashup/plugin.xml"
+          xmllint --noout "$DIR/repository.xml" "$DIR/hibiscus.mashup/plugin.xml"
+          grep -q '<plugin url=' "$DIR/repository.xml"
+          grep -q 'releases/download' "$DIR/hibiscus.mashup/plugin.xml"
+          echo "INHALT=$DIR" >> "$GITHUB_ENV"
+
+      - name: Auf den Branch repository pushen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/repository"
+          git init -b repository "$DIR"
+          git -C "$DIR" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          # Vorhandenen Branch übernehmen, sonst verwaisten Branch (ohne Verbindung zu main) neu anlegen.
+          # Der Checkout passiert VOR dem Übernehmen der Dateien: ein vorhandener Branch enthält
+          # die alten Repository-Dateien und würde einen Checkout mit bereits liegenden
+          # (unverfolgten) Dateien verwerfen bzw. abbrechen lassen.
+          if git -C "$DIR" ls-remote --exit-code --heads origin repository >/dev/null 2>&1; then
+            git -C "$DIR" fetch --depth=1 origin repository
+            git -C "$DIR" checkout -B repository FETCH_HEAD
+          fi
+          # Die Zusammengestellten Dateien übernehmen (nach dem Checkout)
+          mkdir -p "$DIR/hibiscus.mashup"
+          cp "$INHALT/repository.xml" "$DIR/repository.xml"
+          cp "$INHALT/hibiscus.mashup/plugin.xml" "$DIR/hibiscus.mashup/plugin.xml"
+          git -C "$DIR" config user.name "github-actions[bot]"
+          git -C "$DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$DIR" add -A
+          if git -C "$DIR" diff --cached --quiet; then
+            echo "Repository-Dateien unverändert – nichts zu pushen."
+          else
+            git -C "$DIR" commit -m "Plugin-Repository: $TAG"
+            git -C "$DIR" push origin repository
+          fi

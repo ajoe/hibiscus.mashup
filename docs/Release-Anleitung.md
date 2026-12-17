@@ -180,10 +180,34 @@ Get-FileHash $env:TEMP\release-pruefung\hibiscus.mashup-X.Y.Z.zip -Algorithm SHA
 
 ## 8. Plugin-Repository
 
-Derzeit gibt es keines. Sobald es eingerichtet ist (Aufbau: README „Eigenes Plugin-Repository“): die
-`plugin.xml` aus dem neuen ZIP nach `<basis>/hibiscus.mashup/plugin.xml` kopieren; deren `<url>` zeigt
-schon auf das ZIP im GitHub-Release. Soll das ZIP woanders liegen, beim Bauen
-`-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscus.mashup.zip` setzen.
+Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus (verwaister Branch
+`repository`, Aufbau: README „Eigenes Plugin-Repository“). Den Lauf
+`.github/workflows/plugin-repository.yml` startet das Release selbst, sobald es
+veröffentlicht wird (`release: published`); er nimmt die `plugin.xml` aus dem
+Release-ZIP und pusht sie mit `src/repository/repository.xml` auf den Branch
+`repository`. Der Index bleibt ohne `.sha1`-Dateien und ohne Zertifikat (siehe
+README).
+
+Nach dem Veröffentlichen prüfen:
+
+```powershell
+gh run list --repo ajoe/hibiscus.mashup --workflow plugin-repository.yml --limit 1
+gh api repos/ajoe/hibiscus.mashup/contents/repository.xml?ref=repository --jq .content
+```
+
+Die erste Zeile zeigt den zum Release gehängten Workflow-Lauf (er startet durch
+`release: published` automatisch; zum Testen ohne neues Release: `gh workflow run
+plugin-repository.yml --repo ajoe/hibiscus.mashup -f tag=vX.Y.Z` – der Workflow
+liegt auf `main`). Die zweite Zeile liefert die `repository.xml` auf dem Branch
+`repository` als Base64-Inhalt (nur als Sniff-Test). Die URLs unter
+<https://ajoe.github.io/hibiscus.mashup/> sind erst nach dem ersten Pages-Build
+(einmalige Quelle „Branch `repository`“ in den *Settings → Pages*) erreichbar.
+
+Das ZIP selbst liegt nicht auf Pages: die `plugin.xml` auf dem Branch zeigt mit
+ihrem `<url>` auf das ZIP im GitHub-Release. Soll das ZIP woanders liegen, beim
+Bauen `-Dplugin.url=…` setzen und den Workflow mit dem Tag des neuen Releases
+erneut ausführen (`gh workflow run … -f tag=vX.Y.Z`); der nächste Lauf übernimmt
+die geänderte `plugin.xml` aus dem ZIP.
 
 ## Sonderfälle
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Vorlage für das eigene Plugin-Repository (GitHub Pages) von hibiscus.mashup.
+
+  Wird von .github/workflows/plugin-repository.yml nach jedem veröffentlichten
+  Release auf den (verwaisten) Branch `repository` gepusht; GitHub Pages dient
+  den Branch als Webseite. Jameica bindet das Repository ein, indem es diese
+  Datei unter https://ajoe.github.io/hibiscus.mashup/repository.xml lädt.
+
+  Aufbau (nach dem Jameica-Format, siehe de.willuhn.jameica.update.*):
+    - <repository>  : Wurzelelement, nur ein Name.
+    - <plugins>     : eine Gruppe. Das `url`-Attribut ist ein Verzeichnis, das
+                      die Code-Dateien (plugin.xml) enthält; Jameica hängt
+                      `plugin.xml` daran an. Kein `certificate`-Attribut, weil
+                      die ZIP-Dateien unsigniert sind (siehe README).
+    - <plugin>      : ein Eintrag pro Plugin. `url` ist das VERZEICHNIS (mit
+                      Slash am Ende), aus dem Jameica `plugin.xml` lädt; darin
+                      weist die <url> auf die eigentliche ZIP im GitHub-Release.
+
+  WICHTIG: Es darf KEINE .sha1-Datei neben der ZIP liegen und kein
+  Zertifikat angegeben sein. Sonst verlangt Jameica eine verifizierte
+  Repository-Signatur und die Installation schlägt fehl (siehe
+  Repository.enforceSignaturePolicy). Ohne .sha1 fragt Jameica beim
+  interactiven Installieren „… wurde vom Herausgeber nicht signiert.
+  Möchten Sie es dennoch installieren?“ – das ist gewollt.
+
+  Die plugin.xml im Unterordner `hibiscus.mashup/` wird NICHT hier abgelegt,
+  sondern vom Workflow aus dem Release-ZIP entnommen (dort steht die
+  versionspezifische <url> zur ZIP). Diese Vorlage enthält nur das Verzeichnis-
+  index.
+-->
+<repository name="Hibiscus Mashup">
+  <plugins name="Hibiscus Mashup" url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/">
+    <plugin url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/"/>
+  </plugins>
+</repository>

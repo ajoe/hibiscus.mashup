@@ -238,25 +238,42 @@ ein Add-on-Ordner mit älterer Version, sollte er deinstalliert und Jameica neu 
 
 ## Eigenes Plugin-Repository
 
-Laut [Jameica-Doku](https://www.willuhn.de/wiki/doku.php?id=develop:repository) reicht ein Webserver:
+Der Fork liefert sein Plugin-Repository über **GitHub Pages** aus – gehostet im
+verwaisten Branch `repository` (ohne gemeinsame Historie mit `main`). Die
+Workflow `.github/workflows/plugin-repository.yml` hält ihn aktuell: beim
+Veröffentlichen eines Releases (und manuell über *Actions → Plugin-Repository →
+Run workflow*) nimmt sie `src/repository/repository.xml` aus dem getaggten
+Commit, entnimmt die `plugin.xml` aus dem Release-ZIP und pusht beides auf den
+Branch `repository`.
+
+Das Repository ist ein reiner Index – das ZIP liegt nicht auf Pages:
 
 ```
-<basis>/repository.xml
-<basis>/hibiscus.mashup/plugin.xml          ← Kopie aus dem ZIP
-<basis>/hibiscus.mashup/hibiscus.mashup.zip ← URL muss in <url> der plugin.xml stehen
+https://ajoe.github.io/hibiscus.mashup/repository.xml
+https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/plugin.xml
 ```
 
-`repository.xml`:
+Die `plugin.xml` auf Pages zeigt mit ihrer `<url>` auf das ZIP im
+GitHub-Release; von dort lädt es Jameica. **Keine** `.sha1`-Dateien und **kein**
+Zertifikat: sonst verlangt Jameica eine verifizierte Repository-Signatur und
+die Installation schlägt fehl. Ohne `.sha1` fragt Jameica beim interactiven
+Installieren „… wurde vom Herausgeber nicht signiert. Möchten Sie es dennoch
+installieren?“ – so ist es beabsichtigt.
 
-```xml
-<repository name="Hibiscus Mashup (Fork)">
-  <plugins name="non-HBCI">
-    <plugin url="https://<server>/<basis>/hibiscus.mashup/" />
-  </plugins>
-</repository>
-```
+**Einmalige Einrichtung:** Der Branch `repository` muss zuerst durch einen Lauf
+des Workflows entstehen (zum Testen *Actions → Plugin-Repository → Run
+workflow*, oder ein Release veröffentlichen). Danach die Quelle in den
+Repository-Einstellungen (*Settings → Pages*) auf Branch `repository` stellen.
 
-Dafür beim Build `-Dplugin.url=https://<server>/<basis>/hibiscus.mashup/hibiscus.mashup.zip` setzen.
+**In Jameica einbinden:** *Datei → Einstellungen → Plugins* → „Repositories
+bearbeiten…“ → die URL `https://ajoe.github.io/hibiscus.mashup/` eintragen.
+Jameica findet das Plugin dann beim Suchen nach Updates und bietet es an.
+
+Der allgemeine Aufbau – wie `repository.xml`, `plugin.xml` und das ZIP
+zusammenwirken und wie Jameica sie ausliest – steht im
+[Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=develop:repository); die
+Vorlage liegt unter `src/repository/repository.xml`. Wer das ZIP selbst
+ausliefert statt über GitHub-Releases, setzt beim Build `-Dplugin.url=…`.
 
 ## Änderungen gegenüber den Original-Plugins
 
