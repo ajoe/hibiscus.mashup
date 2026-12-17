@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Vorlage für das eigene Plugin-Repository (GitHub Pages) von hibiscus.mashup.
+
+  Wird von .github/workflows/plugin-repository.yml nach jedem veröffentlichten
+  Release auf den (verwaisten) Branch `repository` gepusht; GitHub Pages dient
+  den Branch als Webseite. Jameica bindet das Repository ein, indem es diese
+  Datei unter https://ajoe.github.io/hibiscus.mashup/repository.xml lädt.
+
+  Aufbau (nach dem Jameica-Format, siehe de.willuhn.jameica.update.*):
+    - <repository>  : Wurzelelement, nur ein Name.
+    - <plugins>     : eine Gruppe. Das `url`-Attribut ist ein Verzeichnis, das
+                      die Code-Dateien (plugin.xml) enthält; Jameica hängt
+                      `plugin.xml` daran an. Das Zertifikat-Attribut (Fork 1.0.16)
+                      zeigt auf hibiscus.mashup.pem im Wurzelverzeichnis der Pages
+                      (Kopie von src/repository/hibiscus.mashup.pem). Jameica lädt
+                      es beim Öffnen des Repositorys; ist es noch unbekannt, fragt
+                      Jameica einmal, ob es ihm vertrauen soll.
+    - <plugin>      : ein Eintrag pro Plugin. `url` ist das VERZEICHNIS (mit
+                      Slash am Ende), aus dem Jameica `plugin.xml` lädt. Der
+                      Workflow legt das ZIP in dasselbe Verzeichnis und schreibt
+                      die <url> der plugin.xml darauf um (Fork 1.0.16): Jameica
+                      folgt keiner Weiterleitung auf einen anderen Host, und der
+                      Download aus einem GitHub-Release wird immer auf
+                      release-assets.githubusercontent.com weitergeleitet.
+
+  Signatur (Fork 1.0.16): Der Workflow legt neben das ZIP die Datei
+  „<ZIP>.sha1“. Trotz des Namens ist das kein Hashwert, sondern die binäre
+  SHA1withRSA-Signatur des ZIPs, erzeugt mit dem privaten Schlüssel aus dem
+  Secret PLUGIN_SIGNATUR_KEY. Jameica prüft sie mit dem Zertifikat (siehe
+  RepositoryService.checkSignature, Repository.enforceSignaturePolicy).
+  Eine .sha1-Datei ohne Zertifikat lehnt Jameica ab; ohne .sha1 fragt es
+  beim Installieren nach und kann nicht automatisch aktualisieren.
+
+  Die plugin.xml im Unterordner `hibiscus.mashup/` wird NICHT hier abgelegt,
+  sondern vom Workflow aus dem Release-ZIP entnommen und ihre <url> auf das
+  ZIP neben ihr umgeschrieben. Diese Vorlage enthält nur das Verzeichnis-
+  index.
+-->
+<repository name="Hibiscus Mashup">
+  <plugins name="Hibiscus Mashup" url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/" certificate="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem">
+    <plugin url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/"/>
+  </plugins>
+</repository>

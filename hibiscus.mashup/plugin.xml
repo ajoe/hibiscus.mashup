@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (beide Plugins in einem Plugin zusammengeführt)
+
+  Diese Datei wird beim Maven-Build gefiltert (1.0.16, https://github.com/ajoe/hibiscus.mashup/releases/download/v1.0.16/hibiscus.mashup-1.0.16.zip, ...).
+-->
+<plugin xmlns="https://www.willuhn.de/schema/jameica-plugin"
+	xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="https://www.willuhn.de/schema/jameica-plugin https://www.willuhn.de/schema/jameica-plugin-1.4.xsd"
+	name="hibiscus.mashup" version="1.0.16" class="de.derrichter.hibiscus.mashup.HibiscusMashup">
+
+	<description>non-HBCI Onlinebanking-Addon für Hibiscus (inkl. Finance.Websync)</description>
+	<url>https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/hibiscus.mashup-1.0.16.zip</url>
+	<homepage>https://github.com/ajoe/hibiscus.mashup</homepage>
+	<license>CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026 (Veränderung und unentgeltliche, nicht kommerzielle Weitergabe mit Urhebernennung erlaubt)</license>
+
+	<icon>mashup-icon-64x64.png</icon>
+
+	<!-- Finance.Websync, Selenium, HtmlUnit und POI sind in diesem Plugin enthalten (lib/).
+	     Die früheren Add-ons hibiscus.scripting.* werden nicht mehr benötigt. -->
+	<requires jameica="2.12.0+">
+		<import plugin="hibiscus" version="2.12.0+" required="true" />
+	</requires>
+
+	<classfinder>
+		<include>hibiscus\.mashup\.jar</include>
+		<include>.*\.class</include>
+	</classfinder>
+
+	<menu>
+		<item name="Mashup">
+			<item id="mashup.menu.newaccount" name="Neues non-HBCI Konto anlegen" icon="nonhbci-new.png" action="de.derrichter.hibiscus.mashup.gui.action.AccountAssistant" />
+			<item name="-" />
+			<item id="mashup.menu.github" name="Projektseite auf &amp;GitHub" icon="network-transmit-receive.png" action="de.derrichter.hibiscus.mashup.gui.action.GitHubProjektUrlOpen"/>
+			<item id="mashup.menu.diagnose" name="&amp;Diagnose-Bericht kopieren (für Fehlermeldungen)" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.DiagnoseKopieren"/>
+			<item id="mashup.menu.issues" name="&amp;Fehler melden" icon="network-transmit-receive.png" action="de.derrichter.hibiscus.mashup.gui.action.GitHubIssuesUrlOpen"/>
+			<item id="mashup.menu.support" name="&amp;Support (Forum)" icon="network-transmit-receive.png" action="de.derrichter.hibiscus.mashup.gui.action.SupportForumUrlOpen"/>
+			<!-- Fork 1.0.14: führt nicht mehr zur Website-FAQ des Originals, sondern zur Fork-FAQ auf GitHub -->
+			<item id="mashup.menu.homepage" name="&amp;FAQ - Häufige Fragen und Antworten" icon="mashup-icon-16x16.png" action="de.derrichter.hibiscus.mashup.gui.action.FaqHompageUrlOpen"/>
+			<item name="-" />
+			<item id="mashup.menu.license" name="&amp;Lizenzinformationen" icon="emblem-documents.png" action="de.derrichter.hibiscus.mashup.gui.action.License" />
+			<item id="mashup.menu.about" name="&amp;Über" icon="gtk-info.png" action="de.derrichter.hibiscus.mashup.gui.action.Info" />
+		</item>
+	</menu>
+
+	<services>
+		<service name="mashup_db" depends="" autostart="true" class="de.derrichter.hibiscus.mashup.rmi.MashupDBService" />
+	</services>
+
+	<!-- Reiter "Mashup" in Datei -> Einstellungen (Browser sichtbar starten, Issue #6) -->
+	<extensions>
+		<extension extends="de.willuhn.jameica.gui.internal.views.Settings" class="de.derrichter.hibiscus.mashup.gui.ext.EinstellungenExtension" />
+	</extensions>
+
+</plugin>
