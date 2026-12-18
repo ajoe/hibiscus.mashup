@@ -1,0 +1,121 @@
+# Originalprojekt: The Hibiscus-Mashup Project
+# Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+# Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+# Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+#
+# Neu im Fork (1.0.17): Testversion für einzelne Nutzer. Ein Tag „vX.Y.Z-testN“ auf einem beliebigen Branch
+# baut das Plugin mit allen Prüfungen und stellt das ZIP als Vorabversion (Pre-release) bereit. Das
+# Plugin-Repository bleibt unberührt, andere Nutzer bekommen die Testversion also nicht angeboten.
+# Der Text des Tags (git tag -a … -m "…") steht oben im Release-Text.
+# Anleitung: docs/Release-Anleitung.md, Abschnitt „Testversion für einzelne Nutzer“.
+name: Testversion
+
+# Bei einem Tag-Push kommt der Workflow aus dem getaggten Commit – die Änderung muss dafür nicht auf main sein.
+on:
+  push:
+    tags: ['v*-test*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version prüfen
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-test[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' passt nicht zum Muster vX.Y.Z-testN"
+            exit 1
+          fi
+          BASIS="${BASH_REMATCH[1]}"
+          POM="$(sed -n 's#^  <version>\(.*\)</version>.*#\1#p' pom.xml | head -n 1)"
+          if [ "$POM" != "$BASIS" ]; then
+            echo "::error::Tag '$TAG' gehört zu $BASIS, im pom.xml steht aber $POM"
+            exit 1
+          fi
+          if gh release view "v$BASIS" --json tagName >/dev/null 2>&1; then
+            echo "::error::$BASIS ist schon veröffentlicht. Zuerst die Version im pom.xml anheben."
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build
+    needs: version
+    # write verlangt der Job in build.yml (Abhängigkeits-Snapshot, hier übersprungen)
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  bereitstellen:
+    name: Vorabversion anlegen
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: hibiscus.mashup-zip
+          path: zip
+      - name: Vorabversion anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ZIP="zip/hibiscus.mashup-$VERSION.zip"
+          test -s "$ZIP"
+          unzip -p "$ZIP" hibiscus.mashup/plugin.xml | grep -qF "version=\"$VERSION\""
+          SHA="$(sha256sum "$ZIP" | cut -d' ' -f1 | tr a-f A-F)"
+          # Text des Tags (nur bei annotierten Tags); actions/checkout holt das Tag-Objekt nicht zuverlässig
+          OBJEKT="$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')"
+          HINWEIS=""
+          if [ "${OBJEKT%% *}" = "tag" ]; then
+            HINWEIS="$(gh api "repos/$GH_REPO/git/tags/${OBJEKT##* }" --jq '.message')"
+          fi
+          {
+            echo "**Testversion zum Ausprobieren – kein fertiges Release.** Sie wird nicht über das Plugin-Repository verteilt."
+            echo
+            if [ -n "$HINWEIS" ]; then
+              echo "## Worum es geht"
+              echo
+              printf '%s\n\n' "$HINWEIS"
+            fi
+            cat <<TEXT
+          ## Installation
+          1. Backup anlegen: *Datei → Backups verwalten*.
+          2. \`hibiscus.mashup-$VERSION.zip\` unten unter „Assets“ herunterladen, nicht entpacken.
+          3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…“** → ZIP wählen. Die Testversion ist nicht signiert.
+          4. Jameica neu starten. Im Synchronisations-Protokoll steht danach „Hibiscus Mashup ver. $VERSION“.
+
+          ## Rückmeldung
+          Bitte im zugehörigen Issue, auch wenn es klappt. Bei einem Fehler den Diagnose-Bericht anhängen (Menü *Mashup → Diagnose-Bericht kopieren*) und vorher Namen, IBAN, Beträge und Zugangsdaten entfernen.
+
+          ## Danach
+          Das fertige Release ${VERSION%%-*} lässt sich wie gewohnt über „Plugins online suchen…“ oder „Manuell aktualisieren…“ darüber installieren. Auf eine ältere Version geht es nicht per „Manuell aktualisieren…“ zurück, das lehnt Jameica ab.
+
+          ## Stand
+          Commit $GITHUB_SHA, Build und alle Prüfungen grün. Weitergabe nur unentgeltlich und nicht kommerziell, siehe [LICENSE.md](https://github.com/$GH_REPO/blob/main/LICENSE.md) und [URHEBER.md](https://github.com/$GH_REPO/blob/main/URHEBER.md).
+
+          SHA-256 \`hibiscus.mashup-$VERSION.zip\`: \`$SHA\`
+          TEXT
+          } > text.md
+          # Mit github.token angelegte Releases lösen keine weiteren Workflows aus; zusätzlich überspringt
+          # plugin-repository.yml Vorabversionen.
+          gh release create "$TAG" "$ZIP" --verify-tag --prerelease --latest=false \
+            --title "$VERSION – Testversion" --notes-file text.md
+          cat text.md >> "$GITHUB_STEP_SUMMARY"

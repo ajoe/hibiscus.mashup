@@ -7,6 +7,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 **Inhalt**
 
 * [Hilfe bekommen](#hilfe-bekommen) – wo Fehler melden, wo Fragen stellen
+* [Testversion ausprobieren](#testversion-ausprobieren) – eine Korrektur vor dem Release testen
 * [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
   das Support-Paket nicht verschickt werden soll
 * [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
@@ -44,6 +45,23 @@ es nicht mehr. Heute gilt:
 Fehlermeldungen des Plugins, die noch „das Forum“ nennen, meinen die GitHub-Seite des Forks. Seit 1.0.12
 verweist der Hinweis bei einem Fehler im Abruf auf die neueste Version unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases), die Suche in den Issues und den Diagnose-Bericht.
+
+## Testversion ausprobieren
+
+Manche Korrekturen lassen sich nur mit einem Zugang zur betreffenden Bank prüfen. Dafür gibt es Testversionen; der
+Link steht im jeweiligen Issue. Sie heißen z. B. `1.0.17-test1`, sind unter
+[Releases](https://github.com/ajoe/hibiscus.mashup/releases) als „Pre-release“ markiert und werden nicht über das
+Plugin-Repository angeboten.
+
+1. Backup anlegen (*Datei → Backups verwalten*).
+2. Das ZIP unter „Assets“ herunterladen, nicht entpacken.
+3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…“** klicken und das
+   ZIP wählen. Testversionen sind nicht signiert.
+4. Jameica neu starten, abrufen und das Ergebnis im Issue melden, auch wenn alles klappt. Bei einem Fehler bitte mit
+   [Diagnose-Bericht](#diagnose-bericht-und-support-paket).
+
+Das fertige Release wird später wie gewohnt darüber installiert. Zurück auf eine **ältere** Version geht es so nicht:
+Jameica meldet dann, das Plugin sei bereits in einer aktuelleren Version installiert.
 
 ## Diagnose-Bericht und Support-Paket
 

@@ -32,6 +32,9 @@ concurrency:
 
 jobs:
   veroeffentlichen:
+    # Fork 1.0.17: „published“ kommt auch bei Vorabversionen. Testversionen (testversion.yml) dürfen nicht ins
+    # Plugin-Repository, sonst bekämen alle Nutzer sie als Update angeboten.
+    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - name: Release-TAG ermitteln und ZIP herunterladen
@@ -51,6 +54,11 @@ jobs:
           fi
           if [ -z "$TAG" ]; then
             TAG="$(gh release view --json tagName --jq '.tagName')"
+          fi
+          # Fork 1.0.17: auch beim manuellen Start keine Vorabversion verteilen
+          if [ "$(gh release view "$TAG" --json isPrerelease --jq '.isPrerelease')" != "false" ]; then
+            echo "::error::$TAG ist eine Vorabversion und kommt nicht ins Plugin-Repository"
+            exit 1
           fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           gh release download "$TAG" --pattern '*.zip' --dir "$RUNNER_TEMP/release" --clobber

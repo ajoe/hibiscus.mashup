@@ -254,6 +254,34 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
    Diagnose-Bericht). Keine persönlichen Daten zitieren.
 3. **Nächste Version:** mit der ersten Änderung danach Schritt 1 (Version im `pom.xml`, neuer ChangeLog-Abschnitt).
 
+## Testversion für einzelne Nutzer
+
+Damit jemand eine Korrektur vor dem Release ausprobieren kann, z. B. mit einem Bankzugang, den der Maintainer nicht
+hat. Ein Tag `vX.Y.Z-testN` genügt; `X.Y.Z` ist die kommende Version aus dem `pom.xml`, `N` zählt ab 1. Der
+getaggte Commit muss nicht auf `main` liegen, aber `.github/workflows/testversion.yml` enthalten (ab 1.0.17).
+
+```bash
+git push origin HEAD
+git tag -a vX.Y.Z-test1 -m "Was sich ändert und was geprüft werden soll (#NN)."
+git push origin vX.Y.Z-test1
+```
+
+Der Text des Tags steht oben im Release-Text (Markdown möglich). Der Workflow „Testversion“ prüft den Tag gegen
+das `pom.xml`, baut gegen die aktuelle Basis und die Mindestversion mit allen Prüfungen und legt nur bei grünem Build
+eine Vorabversion (Pre-release) mit ZIP, Anleitung und SHA-256 an. Das `pom.xml` bleibt unverändert; nur im Build
+heißt die Version `X.Y.Z-testN`, damit Protokoll und Diagnose-Bericht des Testers sie nennen.
+
+Danach im Issue (nur mit Zustimmung des Maintainers) auf
+`https://github.com/ajoe/hibiscus.mashup/releases/tag/vX.Y.Z-testN` verweisen. Für Tester steht das Vorgehen auch in
+der [FAQ](FAQ.md#testversion-ausprobieren).
+
+* **Andere Nutzer bekommen sie nicht:** `plugin-repository.yml` überspringt Vorabversionen, und „Latest“ bleibt das
+  letzte Release. Eine Testversion deshalb nie von Hand als normales Release veröffentlichen.
+* **Nächster Versuch:** neuer Tag mit `test2`; einen vorhandenen Tag nicht verschieben. Jameica vergleicht nur die
+  Zahlen und erlaubt deshalb `test2` über `test1` und das fertige Release über jede Testversion. Zurück auf eine
+  ältere Version geht es mit „Manuell aktualisieren…“ nicht.
+* **Aufräumen** nach dem Release X.Y.Z: `gh release delete vX.Y.Z-testN --repo ajoe/hibiscus.mashup --cleanup-tag`.
+
 ## Sonderfälle
 
 * **Eine vorbereitete Version wird nicht veröffentlicht** (so geschehen mit 1.0.10, deren Änderungen mit

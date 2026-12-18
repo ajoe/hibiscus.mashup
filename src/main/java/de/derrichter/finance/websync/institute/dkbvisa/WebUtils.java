@@ -14,7 +14,11 @@ package de.derrichter.finance.websync.institute.dkbvisa;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
+import de.willuhn.logging.Logger; // Fork 1.0.17
+import org.openqa.selenium.By; // Fork 1.0.17
+import org.openqa.selenium.JavascriptExecutor; // Fork 1.0.17
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException; // Fork 1.0.17
 
 public class WebUtils {
    static String LOADER_CATCHSTRING = "DummyCatchString";
@@ -22,8 +26,41 @@ public class WebUtils {
    // Fork 1.0.5: aus Nightly 0.9.83 übernommen
    static String LOADER_PATH = "//div[contains(@class,'skeleton-handler') or (contains(@class,'loading') and @stlye='')]";
    static String LOADER_TEXT = "DummyLoaderText";
+   // Fork 1.0.17: Klickt im Usercentrics-Overlay (offenes Shadow-DOM) „Ablehnen“, falls es gerade angezeigt wird (Issue #26)
+   static final String JS_COOKIES_ABLEHNEN = "var overlay = document.querySelector('#usercentrics-cmp-ui');"
+      + "var knopf = overlay && overlay.shadowRoot ? overlay.shadowRoot.querySelector('#deny') : null;"
+      + "if (!knopf) { return false; }"
+      + "knopf.click();"
+      + "return true;";
    protected static String[] xpathSearchString = new String[6];
    protected static String[] xpathSearchStringExclusion = new String[1];
+
+   /**
+    * Fork 1.0.17: Lehnt das Cookie-Overlay ab, falls es gerade angezeigt wird. Wartet nicht und wirft keinen Fehler,
+    * kann deshalb beliebig oft aufgerufen werden (Issue #26).
+    *
+    * @return true, wenn das Overlay da war und „Ablehnen“ geklickt wurde
+    */
+   static boolean lehneCookieOverlayAb(WebDriver seleniumWebDriver) {
+      try {
+         if (Boolean.TRUE.equals(((JavascriptExecutor) seleniumWebDriver).executeScript(JS_COOKIES_ABLEHNEN))) {
+            Logger.info("[WebSync:DKB-Visa] [WebLogin] Cookie-Overlay erschienen und abgelehnt");
+            return true;
+         }
+      } catch (WebDriverException nichtLesbar) {
+         Logger.debug("[WebSync:DKB-Visa] [WebLogin] Cookie-Overlay nicht prüfbar: " + nichtLesbar.getMessage().split("\n")[0]);
+      }
+      return false;
+   }
+
+   /**
+    * Fork 1.0.17: Prüft, ob ein Eingabefeld den Text vollständig aufgenommen hat. Das Cookie-Overlay zieht beim Erscheinen
+    * den Fokus auf sich, die restlichen Zeichen gingen dann verloren (Issue #26).
+    */
+   static boolean istVollstaendigAusgefuellt(WebDriver seleniumWebDriver, String feldName, String eingabe) {
+      String wert = seleniumWebDriver.findElement(By.xpath("//input[@id='" + feldName + "' or @name='" + feldName + "']")).getDomProperty("value");
+      return wert != null && wert.trim().length() >= eingabe.trim().length();
+   }
 
    protected static void setSerchStrings() {
       xpathSearchString[0] = "(//span[@class='error']//.)[1]";

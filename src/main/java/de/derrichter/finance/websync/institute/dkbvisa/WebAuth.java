@@ -20,6 +20,7 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.FriendlyCaptcha; // Fork 1.0.8
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicBoolean; // Fork 1.0.17
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor; // Fork 1.0.14: sichtbare Meldungen der Seite lesen
@@ -83,6 +84,15 @@ public class WebAuth {
             WebUtils.LOADER_TEXT
          );
 
+         // Fork 1.0.17: Das Cookie-Overlay erscheint auch erst beim Ausfüllen oder während der Anti-Roboter-Prüfung. Deshalb
+         // vor jedem Klick und in jeder Warterunde ablehnen, nicht erst nach der Prüfung (Issue #26)
+         AtomicBoolean cookiesAbgelehnt = new AtomicBoolean(false);
+         Runnable cookieOverlayAblehnen = () -> {
+            if (WebUtils.lehneCookieOverlayAb(seleniumWebDriver)) {
+               cookiesAbgelehnt.set(true);
+            }
+         };
+
          try {
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
             Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "loginpage: Suche Login-Elemente...");
@@ -91,9 +101,11 @@ public class WebAuth {
             Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "inputUsername: " + inputUsername);
             WebElement inputPasswd = seleniumWebDriver.findElement(By.xpath("//input[@id='password' or @name='password']"));
             Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "inputPassword: " + inputPasswd);
+            cookieOverlayAblehnen.run(); // Fork 1.0.17
             seleniumWebDriver.findElement(By.xpath("//label[@for='username']")).click();
             inputUsername.sendKeys(new CharSequence[]{responseLogin});
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
+            cookieOverlayAblehnen.run(); // Fork 1.0.17
             seleniumWebDriver.findElement(By.xpath("//label[@for='password']")).click();
             inputPasswd.sendKeys(new CharSequence[]{responsePassword});
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
@@ -109,7 +121,7 @@ public class WebAuth {
          // sonst meldet die Seite „Bitte verifiziere, dass du ein Mensch bist“ (Issue #1)
          try {
             // Fork 1.0.14: Das Lösen der Prüfung dauert je nach Rechner und Verbindung bis zu einer Minute
-            FriendlyCaptcha.warteAufLoesung(seleniumWebDriver, "[WebSync:DKB-Visa] ", FriendlyCaptcha.STANDARD_WARTEZEIT);
+            FriendlyCaptcha.warteAufLoesung(seleniumWebDriver, "[WebSync:DKB-Visa] ", FriendlyCaptcha.STANDARD_WARTEZEIT, cookieOverlayAblehnen); // Fork 1.0.17
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception(error.getMessage());
@@ -121,20 +133,30 @@ public class WebAuth {
          // im Protokoll; schiefgehen darf das Schließen aber nicht - den Klick auf den Anmelden-Knopf
          // absichert clickElementHandleErrors selbst, deshalb bleibt ein Fehler hier folgenlos.
          try {
-            SeleniumUtils.closeCookieLaw(
-               seleniumWebDriver,
-               "[WebSync:DKB-Visa] ",
-               "Deutsche Kreditbank AG (VISA)",
-               "institutlogo-dkbvisa.png",
-               "#usercentrics-cmp-ui,#deny",
-               "*",
-               WebUtils.LOADER_CATCHSTRING,
-               WebUtils.LOADER_EXCLUSIONS,
-               WebUtils.LOADER_PATH,
-               WebUtils.LOADER_TEXT
-            );
+            if (!cookiesAbgelehnt.get()) { // Fork 1.0.17: nur, wenn es nicht schon oben abgelehnt wurde
+               SeleniumUtils.closeCookieLaw(
+                  seleniumWebDriver,
+                  "[WebSync:DKB-Visa] ",
+                  "Deutsche Kreditbank AG (VISA)",
+                  "institutlogo-dkbvisa.png",
+                  "#usercentrics-cmp-ui,#deny",
+                  "*",
+                  WebUtils.LOADER_CATCHSTRING,
+                  WebUtils.LOADER_EXCLUSIONS,
+                  WebUtils.LOADER_PATH,
+                  WebUtils.LOADER_TEXT
+               );
+            }
          } catch (Exception overlayFehler) {
             Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "Cookie-Overlay nicht geschlossen, mache trotzdem weiter: " + overlayFehler.getMessage());
+         }
+
+         // Fork 1.0.17: Erschien das Overlay beim Tippen, können Zeichen fehlen. Dann nicht absenden, damit kein
+         // Fehlversuch mit unvollständigem Passwort bei der Bank gezählt wird (Issue #26)
+         if (!WebUtils.istVollstaendigAusgefuellt(seleniumWebDriver, "username", responseLogin)
+            || !WebUtils.istVollstaendigAusgefuellt(seleniumWebDriver, "password", responsePassword)) {
+            isSelfException = true;
+            throw new Exception("Die Anmeldefelder wurden nicht vollständig ausgefüllt, die Anmeldung wurde deshalb nicht abgeschickt. Bitte erneut versuchen.");
          }
 
          try {

@@ -157,6 +157,15 @@ public final class FriendlyCaptcha {
     * @throws Exception wenn die Prüfung in der Zeit nicht fertig wird oder die Seite sie als Fehler meldet
     */
    public static void warteAufLoesung(WebDriver seleniumWebDriver, String logIdent, Duration maxWarten) throws Exception {
+      warteAufLoesung(seleniumWebDriver, logIdent, maxWarten, () -> { });
+   }
+
+   /**
+    * Wie {@link #warteAufLoesung(WebDriver, String, Duration)}, ruft aber in jeder Warterunde zusätzlich
+    * {@code jeRunde} auf, z. B. um ein Cookie-Overlay zu schließen, das erst während der Prüfung erscheint
+    * (Fork 1.0.17, Issue #26).
+    */
+   public static void warteAufLoesung(WebDriver seleniumWebDriver, String logIdent, Duration maxWarten, Runnable jeRunde) throws Exception {
       String getLogMethod = "[FriendlyCaptcha] ";
       List<WebElement> felder = seleniumWebDriver.findElements(ANTWORT_FELD);
       if (felder.isEmpty()) {
@@ -176,6 +185,7 @@ public final class FriendlyCaptcha {
       boolean selbstAngestossen = false;
 
       while (true) {
+         jeRunde.run(); // Fork 1.0.17
          felder = seleniumWebDriver.findElements(ANTWORT_FELD);
          if (felder.isEmpty()) {
             Logger.debug(logIdent + getLogMethod + "Antwortfeld nicht mehr vorhanden, mache weiter ...");

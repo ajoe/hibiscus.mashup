@@ -477,6 +477,16 @@ Build-Konfiguration:
   die Jameica-/Hibiscus-Jars nicht findet (nicht in Maven Central, Pfade aus `.mvn/maven.config` nicht in Git)
   und deshalb fehlschlug; sie ist in den Repository-Einstellungen ausgeschaltet.
 
+**Testversionen (1.0.17)**
+* Ein Tag `vX.Y.Z-testN` startet `.github/workflows/testversion.yml`: Build über `build.yml` (jetzt auch per
+  `workflow_call` mit der Eingabe `version`), dann eine Vorabversion mit ZIP auf GitHub. Vorgehen:
+  [Release-Anleitung](docs/Release-Anleitung.md#testversion-für-einzelne-nutzer).
+* `plugin-repository.yml` überspringt Vorabversionen. Bisher hätte auch eine von Hand veröffentlichte Vorabversion das
+  Plugin-Repository ersetzt, denn `release: published` unterscheidet nicht.
+* Jameica vergleicht bei `Version.compareTo` nur die Zahlen (`1.0.17-test1` = `1.0.17`), bei `equals` auch die Endung.
+  Deshalb bietet die Online-Suche das fertige Release auch Testern an, ein Rückschritt auf eine ältere Version wird
+  dagegen abgelehnt (`Manifest.canDeploy`).
+
 **Bibliotheksprüfung abschaltbar (1.0.15)**
 * `-Dbibliotheken-pruefung.skip=true` schaltet die Bibliotheksprüfung in `mvn verify` ab (Standard wie bisher
   über `skipTests`). Nützlich gegen eine lokale Installation unter der Mindestversion, gegen die die Prüfung
@@ -731,6 +741,20 @@ ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginW
 * Übertragbar auf anderen Quelltext: die drei Selektoren in der Verfahrensauswahl ersetzen und nach dem Klick
   auf „Weiter“ auf den Selektor der App-Freigabe (`appDetectPath`) warten.
 
+**Cookie-Overlay während der Anmeldung (1.0.17)**, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26),
+ungetestet mangels Konto, mit `// Fork 1.0.17` markiert:
+* Im gemeldeten Fall erschien das Usercentrics-Overlay nach dem Ausfüllen der Felder und blieb offen, bis die
+  Anti-Roboter-Prüfung nach 180 Sekunden abgebrochen wurde: `closeCookieLaw` (1.0.14) kam erst **nach** der Prüfung
+  an die Reihe. Jetzt lehnt `dkbvisa/WebUtils.lehneCookieOverlayAb` das Overlay vor den Klicks auf beide Felder und in
+  jeder Warterunde ab (kurzes Skript ohne Wartezeit: `#deny` im offenen Shadow-DOM von `#usercentrics-cmp-ui`).
+  Dafür hat `FriendlyCaptcha.warteAufLoesung` eine Variante mit einem `Runnable` je Warterunde.
+* Das Overlay zieht den Fokus auf sich, beim Tippen können also Zeichen verloren gehen. Vor „Anmelden“ prüft das
+  Plugin deshalb die Länge beider Feldinhalte und bricht sonst ab, statt einen Fehlversuch auszulösen.
+* Geprüft am 18.12.2026 an der öffentlichen Anmeldeseite (ohne Eingaben): Markup, Verdecken des Formulars,
+  Fokus und das Schließen per Skript. **Nicht belegt** ist, dass das Overlay die Prüfung aufhält; das Protokoll
+  aus dem Issue (60 Warterunden in 111 statt 30 Sekunden) spricht auch für einen stark ausgelasteten Rechner.
+* Übertragbar auf anderen Quelltext: das Skript `JS_COOKIES_ABLEHNEN` vor jedem Feld und in der Warteschleife ausführen.
+
 #### easybank / Barclays (Kreditkarte)
 
 **Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
@@ -799,7 +823,7 @@ zusammen pflegen.
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
-| DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt |
+| DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay schon während der Prüfung ablehnen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), ungetestet |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |

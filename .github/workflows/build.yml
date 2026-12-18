@@ -32,6 +32,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Fork 1.0.17: Aufruf aus testversion.yml; „version“ (z. B. 1.0.17-test1) ersetzt die Version im pom.xml
+  workflow_call:
+    inputs:
+      version:
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -156,6 +162,16 @@ jobs:
             echo "- $HIBISCUS"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Fork 1.0.17: nur für Testversionen. Steht nach den Cache-Schritten, damit deren Schlüssel (hashFiles) gleich bleiben
+      - name: Version der Testversion setzen
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          perl -0pi -e 's#^  <version>.*?</version>#  <version>$ENV{VERSION}</version>#m' pom.xml
+          grep -q "^  <version>$VERSION</version>" pom.xml
+
       - name: Bauen, testen, Bibliotheken und Codequalität prüfen
         # sh statt ./mvnw: läuft auch, wenn das Ausführungsrecht von mvnw im Git fehlt (Commit unter Windows)
         run: sh ./mvnw -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
@@ -175,7 +191,7 @@ jobs:
       # gemeldet werden die Bibliotheken aus Maven Central – die, die auch Dependabots Versionsvorschläge
       # betreffen.
       - name: Abhängigkeits-Snapshot übermitteln
-        if: matrix.basis == 'aktuell'
+        if: matrix.basis == 'aktuell' && !inputs.version # Fork 1.0.17: nicht für Testversionen
         uses: advanced-security/maven-dependency-submission-action@v6.0.1
         with:
           maven-args: "-B -ntp -Djameica.home=${{ env.JAMEICA_HOME }} -Dhibiscus.home=${{ env.HIBISCUS_HOME }}"
