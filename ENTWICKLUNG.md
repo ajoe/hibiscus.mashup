@@ -751,8 +751,18 @@ ungetestet mangels Konto, mit `// Fork 1.0.17` markiert:
 * Das Overlay zieht den Fokus auf sich, beim Tippen können also Zeichen verloren gehen. Vor „Anmelden“ prüft das
   Plugin deshalb die Länge beider Feldinhalte und bricht sonst ab, statt einen Fehlversuch auszulösen.
 * Geprüft am 18.12.2026 an der öffentlichen Anmeldeseite (ohne Eingaben): Markup, Verdecken des Formulars,
-  Fokus und das Schließen per Skript. **Nicht belegt** ist, dass das Overlay die Prüfung aufhält; das Protokoll
-  aus dem Issue (60 Warterunden in 111 statt 30 Sekunden) spricht auch für einen stark ausgelasteten Rechner.
+  Fokus und das Schließen per Skript.
+* Rückmeldung zu 1.0.17-test1 (19.12.2026): Das Overlay war vor der Prüfung abgelehnt, sie blieb trotzdem 180 Sekunden
+  auf `solving`. Das Overlay ist also **nicht** die Ursache. Offen ist, ob der (laut Nutzer stets stark ausgelastete,
+  12 Jahre alte) Rechner zu langsam ist oder Friendly Captcha einem ferngesteuerten Browser eine schwerere Aufgabe stellt;
+  60 Warterunden dauerten dort 45 bis 57 statt gut 30 Sekunden. Im normalen Chrome desselben Rechners läuft der Balken.
+* Daraufhin: `dkbvisa/WebUtils.fuelleFeldAus` leert ein unvollständiges Feld und füllt es neu aus (höchstens drei
+  Versuche); `FriendlyCaptcha.zeitlimit` lässt einer laufenden Prüfung (`solving`, `verifying`) bis zu 600 Sekunden;
+  die Zeile „noch keine Antwort nach …“ nennt die Antwortzeit des Browsers.
+* Gemessen am 19.12.2026 (Apple M2 Pro, Chrome 159, headless, eigene Testseite: WebAssembly in vier Workern in einem
+  fremden iframe): Startoptionen des Plugins und Netzwerk-Protokoll (nachgestellt über das DevTools-Protokoll, ohne
+  chromedriver) bremsen die Rechnung nicht, alle Varianten rund 1,0 s. Für Windows und alte Rechner ist das kein Beweis.
+* Bewusst nicht gemacht: den Browser gegenüber der Anti-Roboter-Prüfung tarnen.
 * Übertragbar auf anderen Quelltext: das Skript `JS_COOKIES_ABLEHNEN` vor jedem Feld und in der Warteschleife ausführen.
 
 #### easybank / Barclays (Kreditkarte)
@@ -823,7 +833,7 @@ zusammen pflegen.
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
-| DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay schon während der Prüfung ablehnen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), ungetestet |
+| DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen, laufender Prüfung mehr Zeit lassen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), ungetestet; bei einem Nutzer wird die Prüfung nicht fertig |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |

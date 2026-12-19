@@ -101,13 +101,9 @@ public class WebAuth {
             Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "inputUsername: " + inputUsername);
             WebElement inputPasswd = seleniumWebDriver.findElement(By.xpath("//input[@id='password' or @name='password']"));
             Logger.debug("[WebSync:DKB-Visa] " + getLogMethod + "inputPassword: " + inputPasswd);
-            cookieOverlayAblehnen.run(); // Fork 1.0.17
-            seleniumWebDriver.findElement(By.xpath("//label[@for='username']")).click();
-            inputUsername.sendKeys(new CharSequence[]{responseLogin});
+            WebUtils.fuelleFeldAus(seleniumWebDriver, "username", responseLogin, cookieOverlayAblehnen); // Fork 1.0.17
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-            cookieOverlayAblehnen.run(); // Fork 1.0.17
-            seleniumWebDriver.findElement(By.xpath("//label[@for='password']")).click();
-            inputPasswd.sendKeys(new CharSequence[]{responsePassword});
+            WebUtils.fuelleFeldAus(seleniumWebDriver, "password", responsePassword, cookieOverlayAblehnen); // Fork 1.0.17
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
          } catch (Exception error) {
             isSelfException = true;

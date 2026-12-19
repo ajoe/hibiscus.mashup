@@ -10,13 +10,18 @@
  */
 package de.derrichter.finance.websync.institute.dkbvisa;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Proxy;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -45,6 +50,64 @@ class CookieOverlayTest {
                   throw new UnsupportedOperationException(methode.getName());
             }
          });
+   }
+
+   /** Nachgebautes Anmeldefeld: Bei den ersten {@code stoerungen} Eingaben kommen nur zwei Zeichen an. */
+   private static WebDriver formular(StringBuilder inhalt, int stoerungen, boolean klickVerdeckt) {
+      AtomicInteger eingaben = new AtomicInteger();
+      AtomicInteger klicks = new AtomicInteger();
+      WebElement feld = (WebElement) Proxy.newProxyInstance(
+         WebElement.class.getClassLoader(), new Class<?>[]{WebElement.class}, (proxy, methode, args) -> {
+            switch (methode.getName()) {
+               case "getDomProperty":
+                  return inhalt.toString();
+               case "click":
+                  if (klickVerdeckt && klicks.getAndIncrement() == 0) {
+                     throw new ElementClickInterceptedException("verdeckt");
+                  }
+                  return null;
+               case "sendKeys":
+                  String text = String.join("", (CharSequence[]) args[0]);
+                  if (text.startsWith(Keys.END.toString())) {
+                     inhalt.setLength(Math.max(0, inhalt.length() - (text.length() - 1)));
+                  } else {
+                     inhalt.append(eingaben.getAndIncrement() < stoerungen ? text.substring(0, 2) : text);
+                  }
+                  return null;
+               default:
+                  throw new UnsupportedOperationException(methode.getName());
+            }
+         });
+      return (WebDriver) Proxy.newProxyInstance(
+         WebDriver.class.getClassLoader(), new Class<?>[]{WebDriver.class}, (proxy, methode, args) -> {
+            if (methode.getName().equals("findElement")) {
+               return feld;
+            }
+            throw new UnsupportedOperationException(methode.getName());
+         });
+   }
+
+   @Test
+   void fuelltUnterbrocheneEingabeNeuAus() throws Exception {
+      StringBuilder inhalt = new StringBuilder();
+      AtomicInteger overlay = new AtomicInteger();
+      WebUtils.fuelleFeldAus(formular(inhalt, 1, false), "password", "erfunden", overlay::incrementAndGet);
+      assertEquals("erfunden", inhalt.toString(), "der Rest des ersten Versuchs darf nicht stehen bleiben");
+      assertEquals(2, overlay.get(), "Overlay vor jedem Versuch ablehnen");
+   }
+
+   @Test
+   void verdecktesFeldWirdErneutVersucht() throws Exception {
+      StringBuilder inhalt = new StringBuilder();
+      WebUtils.fuelleFeldAus(formular(inhalt, 0, true), "username", "erfunden", () -> { });
+      assertEquals("erfunden", inhalt.toString());
+   }
+
+   @Test
+   void gibtNachDreiVersuchenAufOhneDieEingabeZuNennen() {
+      Exception fehler = assertThrows(Exception.class,
+         () -> WebUtils.fuelleFeldAus(formular(new StringBuilder(), 99, false), "password", "erfunden", () -> { }));
+      assertFalse(fehler.getMessage().contains("erfunden"));
    }
 
    @Test

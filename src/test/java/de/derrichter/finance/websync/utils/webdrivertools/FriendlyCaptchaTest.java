@@ -54,4 +54,13 @@ class FriendlyCaptchaTest {
       // Das Lösen kann je nach Rechner deutlich über einer Minute dauern
       assertEquals(Duration.ofSeconds(180L), FriendlyCaptcha.STANDARD_WARTEZEIT);
    }
+
+   @Test
+   void laufendePruefungBekommtMehrZeit() {
+      assertEquals(600_000L, FriendlyCaptcha.zeitlimit("solving", 180_000L));
+      assertEquals(600_000L, FriendlyCaptcha.zeitlimit("verifying", 180_000L));
+      assertEquals(900_000L, FriendlyCaptcha.zeitlimit("solving", 900_000L), "ein längeres Limit des Aufrufers bleibt");
+      assertEquals(180_000L, FriendlyCaptcha.zeitlimit("unactivated", 180_000L));
+      assertEquals(180_000L, FriendlyCaptcha.zeitlimit("", 180_000L), "Zustand nicht lesbar: kein längeres Warten");
+   }
 }

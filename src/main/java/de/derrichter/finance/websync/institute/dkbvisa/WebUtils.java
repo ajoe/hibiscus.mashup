@@ -16,9 +16,12 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.willuhn.logging.Logger; // Fork 1.0.17
 import org.openqa.selenium.By; // Fork 1.0.17
+import org.openqa.selenium.ElementNotInteractableException; // Fork 1.0.17
 import org.openqa.selenium.JavascriptExecutor; // Fork 1.0.17
+import org.openqa.selenium.Keys; // Fork 1.0.17
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException; // Fork 1.0.17
+import org.openqa.selenium.WebElement; // Fork 1.0.17
 
 public class WebUtils {
    static String LOADER_CATCHSTRING = "DummyCatchString";
@@ -26,6 +29,8 @@ public class WebUtils {
    // Fork 1.0.5: aus Nightly 0.9.83 übernommen
    static String LOADER_PATH = "//div[contains(@class,'skeleton-handler') or (contains(@class,'loading') and @stlye='')]";
    static String LOADER_TEXT = "DummyLoaderText";
+   // Fork 1.0.17: So oft wird ein Anmeldefeld ausgefüllt, wenn das Cookie-Overlay beim Tippen dazwischenkommt (Issue #26)
+   static final int AUSFUELL_VERSUCHE = 3;
    // Fork 1.0.17: Klickt im Usercentrics-Overlay (offenes Shadow-DOM) „Ablehnen“, falls es gerade angezeigt wird (Issue #26)
    static final String JS_COOKIES_ABLEHNEN = "var overlay = document.querySelector('#usercentrics-cmp-ui');"
       + "var knopf = overlay && overlay.shadowRoot ? overlay.shadowRoot.querySelector('#deny') : null;"
@@ -60,6 +65,40 @@ public class WebUtils {
    static boolean istVollstaendigAusgefuellt(WebDriver seleniumWebDriver, String feldName, String eingabe) {
       String wert = seleniumWebDriver.findElement(By.xpath("//input[@id='" + feldName + "' or @name='" + feldName + "']")).getDomProperty("value");
       return wert != null && wert.trim().length() >= eingabe.trim().length();
+   }
+
+   /**
+    * Fork 1.0.17: Füllt ein Anmeldefeld aus und prüft, ob alles angekommen ist. Erscheint das Cookie-Overlay beim Tippen,
+    * wird es abgelehnt, das Feld geleert und neu ausgefüllt (Issue #26).
+    *
+    * @param cookieOverlayAblehnen wird vor jedem Versuch aufgerufen
+    * @throws Exception wenn das Feld nach {@link #AUSFUELL_VERSUCHE} Versuchen noch unvollständig ist
+    */
+   static void fuelleFeldAus(WebDriver seleniumWebDriver, String feldName, String eingabe, Runnable cookieOverlayAblehnen) throws Exception {
+      for (int versuch = 1; versuch <= AUSFUELL_VERSUCHE; versuch++) {
+         cookieOverlayAblehnen.run();
+         try {
+            WebElement feld = seleniumWebDriver.findElement(By.xpath("//input[@id='" + feldName + "' or @name='" + feldName + "']"));
+            seleniumWebDriver.findElement(By.xpath("//label[@for='" + feldName + "']")).click();
+            String rest = feld.getDomProperty("value");
+            if (versuch > 1 && rest != null && !rest.isEmpty()) {
+               // Einzeln löschen statt clear(): Das Formular der Seite bekommt so dieselben Ereignisse wie beim Tippen
+               feld.sendKeys(Keys.END, Keys.BACK_SPACE.toString().repeat(rest.length()));
+               rest = feld.getDomProperty("value");
+               if (rest != null && !rest.isEmpty()) {
+                  continue; // nie an einen Rest anhängen, sonst ginge ein falsches Passwort an die Bank
+               }
+            }
+            feld.sendKeys(eingabe);
+            if (istVollstaendigAusgefuellt(seleniumWebDriver, feldName, eingabe)) {
+               return;
+            }
+         } catch (ElementNotInteractableException verdeckt) {
+            Logger.debug("[WebSync:DKB-Visa] [WebLogin] Feld " + feldName + " ist verdeckt: " + verdeckt.getMessage().split("\n")[0]);
+         }
+         Logger.info("[WebSync:DKB-Visa] [WebLogin] Feld " + feldName + " wurde nicht vollständig ausgefüllt (Versuch " + versuch + " von " + AUSFUELL_VERSUCHE + ")");
+      }
+      throw new Exception("Das Feld " + feldName + " ließ sich nicht vollständig ausfüllen");
    }
 
    protected static void setSerchStrings() {
