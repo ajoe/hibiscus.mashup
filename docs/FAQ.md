@@ -21,6 +21,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Neues non-HBCI-Konto anlegen](#neues-non-hbci-konto-anlegen)
   * [Welche Umsätze werden abgerufen?](#welche-umsätze-werden-abgerufen)
   * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
+  * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
 
@@ -260,6 +261,16 @@ suchen…“) gibt es nicht mehr. Welche Institute zuletzt geprüft wurden, steh
 Einen eigenen Menüpunkt zum Zurücksetzen gibt es nicht; den auf der alten Projektseite beschriebenen Punkt
 „Erweitert → Saldo und Datum zurücksetzen…“ enthält das Plugin nicht. Stattdessen die Umsätze des Kontos in
 Hibiscus löschen: Der nächste Abruf ist dann automatisch ein Komplettabruf.
+
+### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
+
+Die DKB lässt den Browser beim Anmelden eine Rechenaufgabe lösen (Friendly Captcha). Meist dauert das unter einer Minute.
+Der Anbieter macht die Aufgabe aber schwerer, wenn ihm ein Browser verdächtig vorkommt oder viele Anfragen hintereinander
+kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen, die im normalen Browser Sekunden dauert.
+
+* Den Abruf **nicht mehrmals hintereinander** wiederholen, sondern später noch einmal versuchen.
+* Andere Programme während des Abrufs schließen.
+* Hilft das nicht, lässt sich der Abruf auf diesem Rechner derzeit nicht erzwingen. Das Plugin umgeht die Prüfung bewusst nicht.
 
 ## PayPal
 

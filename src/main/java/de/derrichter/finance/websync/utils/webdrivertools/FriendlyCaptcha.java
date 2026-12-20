@@ -40,12 +40,6 @@ public final class FriendlyCaptcha {
     */
    public static final Duration STANDARD_WARTEZEIT = Duration.ofSeconds(180L);
 
-   /**
-    * Höchstdauer, solange das Widget meldet, dass es noch rechnet. Auf einem stark ausgelasteten Rechner reichten
-    * 180 Sekunden nicht (Fork 1.0.17, Issue #26).
-    */
-   static final Duration WARTEZEIT_LAUFENDE_PRUEFUNG = Duration.ofSeconds(600L);
-
    static final By ANTWORT_FELD = By.name("frc-captcha-response");
 
    /** Zustand des Widgets, in dem es auf den Start wartet (Fork 1.0.14). */
@@ -158,16 +152,19 @@ public final class FriendlyCaptcha {
    }
 
    /**
-    * Das Zeitlimit in Millisekunden: Läuft die Prüfung nachweislich noch, gilt mindestens
-    * {@link #WARTEZEIT_LAUFENDE_PRUEFUNG}, sonst das Limit des Aufrufers (Fork 1.0.17, Issue #26).
+    * Rat für die Fehlermeldung nach Ablauf der Wartezeit. Rechnet das Widget noch, ist die Aufgabe zu schwer: Friendly
+    * Captcha erhöht die Schwierigkeit nach Risikosignalen und bei wiederholten Anfragen (Fork 1.0.17, Issue #26).
     */
-   static long zeitlimit(String kernZustand, long warteLimit) {
-      boolean laeuft = "solving".equals(kernZustand) || "verifying".equals(kernZustand);
-      return laeuft ? Math.max(warteLimit, WARTEZEIT_LAUFENDE_PRUEFUNG.toMillis()) : warteLimit;
+   static String abbruchHinweis(String zustand) {
+      if (kernZustand(zustand).equals("solving")) {
+         return "Die Prüfung stellt diesem Browser vermutlich eine sehr schwere Rechenaufgabe. Bitte nicht mehrmals hintereinander"
+            + " wiederholen, das kann sie weiter erschweren, sondern später erneut versuchen. Mehr dazu in der FAQ des Projekts.";
+      }
+      return "Bitte später erneut versuchen; tritt das wiederholt auf, ist womöglich die Verbindung zur Prüf-Seite gestört.";
    }
 
    /**
-    * Wartet bis zu {@code maxWarten} (bei laufender Prüfung länger, siehe {@link #zeitlimit}), bis die Prüfung gelöst ist. Ohne Friendly Captcha auf der Seite kehrt die Methode sofort zurück.
+    * Wartet bis zu {@code maxWarten}, bis die Prüfung gelöst ist. Ohne Friendly Captcha auf der Seite kehrt die Methode sofort zurück.
     *
     * @throws Exception wenn die Prüfung in der Zeit nicht fertig wird oder die Seite sie als Fehler meldet
     */
@@ -270,8 +267,7 @@ public final class FriendlyCaptcha {
             WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung der Bank läuft weiter - " + (verstrichen / 1000L) + " Sekunden ...");
          }
 
-         if (verstrichen >= zeitlimit(kernZustand, warteLimit)) { // Fork 1.0.17
-            warteLimit = verstrichen;
+         if (verstrichen >= warteLimit) {
             break;
          }
 
@@ -286,7 +282,8 @@ public final class FriendlyCaptcha {
             + wert
             + ", "
             + zustandsText(letzterZustand)
-            + "). Bitte später erneut versuchen; tritt das wiederholt auf, ist womöglich die Verbindung zur Prüf-Seite gestört."
+            + "). "
+            + abbruchHinweis(letzterZustand) // Fork 1.0.17
       );
    }
 }

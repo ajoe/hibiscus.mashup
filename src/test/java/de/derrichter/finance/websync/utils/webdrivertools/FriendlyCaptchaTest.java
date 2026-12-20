@@ -56,11 +56,9 @@ class FriendlyCaptchaTest {
    }
 
    @Test
-   void laufendePruefungBekommtMehrZeit() {
-      assertEquals(600_000L, FriendlyCaptcha.zeitlimit("solving", 180_000L));
-      assertEquals(600_000L, FriendlyCaptcha.zeitlimit("verifying", 180_000L));
-      assertEquals(900_000L, FriendlyCaptcha.zeitlimit("solving", 900_000L), "ein längeres Limit des Aufrufers bleibt");
-      assertEquals(180_000L, FriendlyCaptcha.zeitlimit("unactivated", 180_000L));
-      assertEquals(180_000L, FriendlyCaptcha.zeitlimit("", 180_000L), "Zustand nicht lesbar: kein längeres Warten");
+   void hinweisNachAblaufDerWartezeit() {
+      assertTrue(FriendlyCaptcha.abbruchHinweis("solving").contains("schwere Rechenaufgabe"));
+      assertTrue(FriendlyCaptcha.abbruchHinweis("unactivated").contains("Verbindung"));
+      assertTrue(FriendlyCaptcha.abbruchHinweis(null).contains("Verbindung"), "Zustand nie gelesen");
    }
 }
