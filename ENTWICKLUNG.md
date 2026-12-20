@@ -681,10 +681,10 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
   wiederkommen kann. Test: `EinwilligungsOverlayTest` mit nachgebauter Seite. Übertragbar auf anderen
   Quelltext: Knopf-Selektor tauschen, Sichtbarkeit über alle Treffer prüfen, zweiter Aufruf nach „Anmelden“.
 
-**Neues Kundenportal (1.0.17)**, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25), ungetestet mangels Konto, mit
+**Neues Kundenportal (1.0.17)**, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25), mit 1.0.17-test3 von zwei Nutzern bestätigt (gebührenfrei.de und Advanzia-Kreditkarte, siehe Testvermerke), mit
 `// Fork 1.0.17` markiert, Kern in der neuen Klasse `advanziabank/NeuesPortal`:
 * Hinter der Anmeldung von gebührenfrei.de liegt eine neue Einzelseiten-Anwendung (`mein.gebuhrenfrei.com/#/`) ohne Suchformular.
-  Ob die anderen Marken (Advanzia, free.at) schon umgestellt sind, ist offen; erkannt wird das neue Portal an der Seite selbst
+  Die Advanzia-Kreditkarte (`mein.advanzia.com/b2b/de/`) nutzt dasselbe Portal; ob free.at umgestellt ist, ist offen. Erkannt wird das neue Portal an der Seite selbst
   (`data-testid="card-balance"`), nicht an der Marke. Sonst läuft der bisherige Abruf.
 * Grundlage sind Strukturangaben eines Nutzers (Elemente und Schreibmuster ohne Inhalte, 18. und 19.12.2026). Der Programmcode der
   Umsatzseite ist ohne Anmeldung nicht zugänglich.
@@ -693,6 +693,9 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
   (`TT.MM.JJ`), `-amount` (Ausgaben negativ).
 * Beim Monatswechsel wartet das Plugin, bis Monatsname **und** Liste gewechselt haben und mehrere Abfragen lang gleich bleiben; bei
   leerer Liste rund 10 Sekunden, weil „leer“ und „lädt noch“ nicht unterscheidbar sind.
+* Abgelehnte Umsätze zeigt das Portal mit Datum in der Liste (Rückmeldung zu 1.0.17-test3). Wie sie gekennzeichnet sind, ist
+  unbekannt; übersprungen wird eine Zeile, deren Texte außer dem Händlernamen, Klassennamen, `data-*`-, `aria-label`- oder
+  `title`-Werte „abgelehnt“, „declin“, „reject“, „refus“, „storn“ oder „cancel“ enthalten (1.0.17-test4, ungetestet).
 * Offen: Aussehen vorgemerkter Umsätze (ohne Datum: nicht übernommen, nur als „nicht abgerechnet“ summiert), Nachladen bei sehr
   vielen Umsätzen im Monat (das Plugin scrollt zum letzten Eintrag), Fremdwährungen, PDF-Rechnungen (6 Jahre, öffnen erst eine
   Vorschau). Umsätze aus dem alten Portal können einen anderen Verwendungszweck haben, dann sind im Überlappungszeitraum
@@ -880,7 +883,7 @@ zusammen pflegen.
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal von gebührenfrei.de (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25), ungetestet) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze (test4) ungetestet; free und Tagesgeld offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
@@ -975,11 +978,16 @@ Nach Version geordnet.
 * **Von einem Nutzer bestätigt (20.12.2026):** Volkswagen Bank (Tagesgeld) mit 1.0.17-test3 – Komplettabruf über rund
   15 Monate funktioniert, alle Umsätze kamen an ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)). Umgebung:
   Windows 11, Jameica und Hibiscus 2.15.0-nightly, Java 21, Browser sichtbar gestartet. Damit ist auch das Starten
-  des Browsers über `BrowserFactory` mit Chrome unter Windows bestätigt. Advanzia/gebührenfrei.de bleibt ungeprüft.
+  des Browsers über `BrowserFactory` mit Chrome unter Windows bestätigt.
+* **Von zwei Nutzern bestätigt (20.12.2026):** neues Kundenportal mit 1.0.17-test3
+  ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)) – Saldo samt Vorzeichen, Umsätze der letzten 6 Monate und
+  Abmelden stimmen, bei gebührenfrei.de und bei der Advanzia-Kreditkarte (Windows 11, Jameica 2.15.0-nightly, Java 21).
+  Fehler: Abgelehnte Umsätze wurden mit übernommen (Filter in 1.0.17-test4, ungetestet). Anmeldung über
+  `id.advanzia.com` mit mobileTAN damit ebenfalls bestätigt ([#2](https://github.com/ajoe/hibiscus.mashup/issues/2)).
 
 ### Noch offen
 
-* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13), DKB-VISA (1.0.15) und Volkswagen Bank (1.0.17-test3, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
+* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13), DKB-VISA (1.0.15) Volkswagen Bank und Advanzia/gebührenfrei.de (1.0.17-test3, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 

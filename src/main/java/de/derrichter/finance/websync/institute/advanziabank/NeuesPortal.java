@@ -55,10 +55,24 @@ final class NeuesPortal {
 
    static final String ZURUECK_SKRIPT = "document.querySelector(\"[data-testid='previousmonthbutton']\").click();";
 
-   /** Liefert Monat, ob es einen früheren Monat gibt, und je Umsatz Händler, Datum, Betrag und den ganzen Text. */
+   /**
+    * Liefert Monat, ob es einen früheren Monat gibt, und je Umsatz Händler, Datum, Betrag sowie die Kennzeichen der Zeile: Texte
+    * außer dem Händler, Klassennamen, {@code data-*}-, {@code aria-label}- und {@code title}-Werte (für abgelehnte Umsätze).
+    */
    static final String STAND_SKRIPT = """
       var text = function (e) { return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
       var teil = function (e, name) { return text(e.querySelector("[data-testid='" + name + "']")); };
+      var kennzeichen = function (z) {
+         var werte = [];
+         [z].concat(Array.from(z.querySelectorAll('*'))).forEach(function (e) {
+            if (e.getAttribute('data-testid') === 'transaction-merchant') { return; }
+            Array.from(e.attributes).forEach(function (a) {
+               if (a.name === 'class' || a.name === 'title' || a.name === 'aria-label' || a.name.indexOf('data-') === 0) { werte.push(a.value); }
+            });
+            Array.from(e.childNodes).forEach(function (k) { if (k.nodeType === 3) { werte.push(k.nodeValue); } });
+         });
+         return werte.join(' ').replace(/\\s+/g, ' ').trim();
+      };
       var monate = document.querySelector("[data-testid='month-navigation']");
       if (!monate) { return null; }
       var zurueck = monate.querySelector("[data-testid='previousmonthbutton']");
@@ -68,12 +82,14 @@ final class NeuesPortal {
          monat: text(monate.querySelector("[role='combobox']")),
          zurueck: !!zurueck && !zurueck.disabled,
          umsaetze: zeilen.map(function (z) {
-            return [teil(z, 'transaction-merchant'), teil(z, 'transaction-date'), teil(z, 'transaction-amount'), text(z)];
+            return [teil(z, 'transaction-merchant'), teil(z, 'transaction-date'), teil(z, 'transaction-amount'), kennzeichen(z)];
          })
       };
       """;
 
    private static final Pattern BETRAG = Pattern.compile("([-+\u2212\u2013]?) ?(\\d[\\d.]*,\\d{2}) ?€");
+   /** Kennzeichen abgelehnter oder stornierter Umsätze; ohne den Händlernamen gesucht. */
+   private static final Pattern ABGELEHNT = Pattern.compile("(?i)abgelehnt|declin|reject|refus|storn|cancel");
    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yy");
    private static final DateTimeFormatter DATUM_LANG = DateTimeFormatter.ofPattern("dd.MM.yyyy");
    private static final int ABFRAGEN_GLEICH = 4;
@@ -152,7 +168,12 @@ final class NeuesPortal {
 
       while (true) {
          int ohneDatum = 0;
+         int abgelehnt = 0;
          for (List<String> zeile : stand.zeilen()) {
+            if (ABGELEHNT.matcher(zeile.get(3)).find()) {
+               abgelehnt++;
+               continue;
+            }
             List<Double> betrag = betraege(zeile.get(2));
             if (betrag.size() != 1) {
                throw new Exception("Der Betrag eines Umsatzes im " + stand.monat() + " ist nicht lesbar, das Kundenportal wurde womöglich geändert");
@@ -166,7 +187,10 @@ final class NeuesPortal {
             }
          }
 
-         if (ohneDatum > 0 && ohneDatum == stand.zeilen().size()) {
+         if (abgelehnt > 0) {
+            meldung.accept(abgelehnt + " abgelehnte Umsätze im " + stand.monat() + " werden nicht übernommen");
+         }
+         if (ohneDatum > 0 && ohneDatum + abgelehnt == stand.zeilen().size()) {
             throw new Exception("Im " + stand.monat() + " ist bei keinem Umsatz ein Datum lesbar. Bitte im Kundenportal die Sprache Deutsch einstellen");
          }
          if (ohneDatum > 0) {

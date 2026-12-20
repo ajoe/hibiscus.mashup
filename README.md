@@ -100,7 +100,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
 | DKB-VISA | 👍 von Nutzern bestätigt | 1.0.15 – Anmeldung und Verfahrensauswahl ([#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 ungetestet | 1.0.17 – neues Kundenportal von gebührenfrei.de ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt; free und Tagesgeld offen |
 | Bank of Scotland, Barclays (Tagesgeld), Hanseatic Bank, Miles & More, Openbank, Santander Consumer Bank | 🔧 ungetestet | im Fork angepasst |
 | Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original |
 

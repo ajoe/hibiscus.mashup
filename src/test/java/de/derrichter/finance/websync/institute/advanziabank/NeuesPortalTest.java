@@ -104,6 +104,17 @@ class NeuesPortalTest {
    }
 
    @Test
+   void abgelehnteUmsaetzeWerdenNichtUebernommen() throws Exception {
+      List<String> abgelehnt = List.of("Beispielmarkt", "06.01.27", "-20,00 €", "_transactions__item_1w5ue_12 Abgelehnt 06.01.27 -20,00 €");
+      List<String> klasse = List.of("Testshop", "07.01.27", "-3,00 €", "_transactions__amount--declined_1w5ue_60 07.01.27 -3,00 €");
+      List<String> haendler = List.of("Storno-Reisen", "08.01.27", "-4,00 €", "_transactions__item_1w5ue_12 Reisen 08.01.27 -4,00 €");
+      Ergebnis ergebnis = lies(new Portal(0, List.of("Januar"), List.of(List.of(abgelehnt, klasse, haendler, JANUAR))), LocalDate.of(2027, 1, 1));
+      assertEquals(List.of("Storno-Reisen", "Beispielmarkt"), ergebnis.umsaetze().stream().map(Umsatz::haendler).toList(), "der Händlername zählt nicht");
+      assertEquals(0.0, ergebnis.nichtGebucht());
+      assertEquals(List.of("2 abgelehnte Umsätze im Januar werden nicht übernommen"), meldungen);
+   }
+
+   @Test
    void haengenderMonatswechselBrichtAb() {
       Portal portal = new Portal(Integer.MAX_VALUE, List.of("Januar", "Dezember"), List.of(List.of(JANUAR), List.of(DEZEMBER)));
       assertThrows(Exception.class, () -> lies(portal, LocalDate.of(2026, 12, 1)));
