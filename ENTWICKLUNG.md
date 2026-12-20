@@ -822,7 +822,7 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
   Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
 
-**Abrufzeitraum (1.0.17)**, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27), Abruf ungetestet mangels Konto, mit
+**Abrufzeitraum (1.0.17)**, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27), mit 1.0.17-test3 von einem Nutzer bestätigt (siehe Testvermerke), mit
 `// Fork 1.0.17` markiert:
 * Das Feld `#range` ist ein React-Eingabefeld mit Maske (`00.00.0000 bis 00.00.0000`, `react-imask`). Nach jeder Änderung
   zerlegt die Seite den Inhalt an „bis“ und schreibt das Ergebnis zurück; ohne „bis“ ist es leer. Einzeln getippte Zeichen
@@ -837,6 +837,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Geprüft am 20.12.2026 mit dem öffentlich ausgelieferten Datumsfeld der Bank in einer lokalen Testseite (Chrome 159,
   DevTools-Protokoll, ohne Anmeldung; das Formular darum herum ist nachgebaut): Tippen ergibt genau den gemeldeten Fehler, das
   Skript löst genau eine Suche mit dem richtigen Zeitraum aus, auch wenn das Fenster nicht im Vordergrund ist.
+* Mit echtem Konto bestätigt am 20.12.2026 (1.0.17-test3): Komplettabruf über rund 15 Monate ohne Abbruch und ohne
+  angepasstes Datum; da `setzeZeitraum` bei nicht übernommenem Wert abbricht, stand der Zeitraum im Feld.
 * Übertragbar auf anderen Quelltext: Doppelklick, Strg+A und `sendKeys` auf `#range` durch `setzeZeitraum` ersetzen, vor der
   Prüfung des Download-Knopfs auf den Filter-Knopf warten.
 
@@ -876,7 +878,7 @@ zusammen pflegen.
 |---|---|---|
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
-| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): ungetestet |
+| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal von gebührenfrei.de (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25), ungetestet) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
@@ -970,10 +972,14 @@ Nach Version geordnet.
   dem Release.
 * **Installation aus dem Plugin-Repository (18.12.2026):** 1.0.16 lässt sich in Jameica aus dem signierten
   Repository `https://ajoe.github.io/hibiscus.mashup/` installieren.
+* **Von einem Nutzer bestätigt (20.12.2026):** Volkswagen Bank (Tagesgeld) mit 1.0.17-test3 – Komplettabruf über rund
+  15 Monate funktioniert, alle Umsätze kamen an ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)). Umgebung:
+  Windows 11, Jameica und Hibiscus 2.15.0-nightly, Java 21, Browser sichtbar gestartet. Damit ist auch das Starten
+  des Browsers über `BrowserFactory` mit Chrome unter Windows bestätigt. Advanzia/gebührenfrei.de bleibt ungeprüft.
 
 ### Noch offen
 
-* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13) und DKB-VISA (1.0.15, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
+* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13), DKB-VISA (1.0.15) und Volkswagen Bank (1.0.17-test3, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 

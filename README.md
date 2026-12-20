@@ -97,7 +97,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 |---|---|---|
 | PayPal (API) | ✅ getestet | zuletzt mit 1.0.12 geprüft |
 | N26 | 👍 von Nutzern bestätigt | 1.0.4 (Buchungstypen) |
-| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), noch unbestätigt; Audi/Skoda/Seat offen |
+| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
 | DKB-VISA | 👍 von Nutzern bestätigt | 1.0.15 – Anmeldung und Verfahrensauswahl ([#1](https://github.com/ajoe/hibiscus.mashup/issues/1)) |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 ungetestet | 1.0.17 – neues Kundenportal von gebührenfrei.de ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)) |
