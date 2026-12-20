@@ -21,6 +21,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Neues non-HBCI-Konto anlegen](#neues-non-hbci-konto-anlegen)
   * [Welche Umsätze werden abgerufen?](#welche-umsätze-werden-abgerufen)
   * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
+  * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
+  * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
   * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
@@ -261,6 +263,23 @@ suchen…“) gibt es nicht mehr. Welche Institute zuletzt geprüft wurden, steh
 Einen eigenen Menüpunkt zum Zurücksetzen gibt es nicht; den auf der alten Projektseite beschriebenen Punkt
 „Erweitert → Saldo und Datum zurücksetzen…“ enthält das Plugin nicht. Stattdessen die Umsätze des Kontos in
 Hibiscus löschen: Der nächste Abruf ist dann automatisch ein Komplettabruf.
+
+### Volkswagen Bank: Es fehlen Umsätze
+
+Vor Version 1.0.17 konnte das Plugin den Abrufzeitraum bei der Volkswagen Bank (auch Audi, Skoda, Seat) nicht mehr setzen und
+bekam nur den Zeitraum, den die Bank vorgibt: bei den meisten Konten ab Beginn des Vormonats. Lücken kann es daher geben, wenn
+das Konto neu angelegt wurde oder zwischen zwei Abrufen mehr als ein Monat lag.
+
+Spätere Abrufe füllen solche Lücken nicht von selbst, weil sie erst 14 Tage vor dem letzten Abruf beginnen. Mit 1.0.17 holt ein
+Komplettabruf die Umsätze nach, siehe [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen). **Achtung:** Die Bank liefert
+höchstens 15 Monate, bei Kreditkarten 12. Ältere Umsätze, die in Hibiscus gelöscht wurden, kommen nicht zurück. Wer ältere
+Umsätze in Hibiscus hat, löscht sie besser nicht und trägt die fehlenden von Hand nach.
+
+### gebührenfrei.de: nur die letzten Monate
+
+Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den
+PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine
+Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 

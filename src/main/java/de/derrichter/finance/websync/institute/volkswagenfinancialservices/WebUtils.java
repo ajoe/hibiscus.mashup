@@ -18,8 +18,12 @@ import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -376,5 +380,59 @@ public class WebUtils {
       );
       SeleniumUtils.waitForPageLoading(seleniumWebDriver, LOADER_PATH, "", true);
       return true;
+   }
+
+   // Fork 1.0.17: Abrufzeitraum setzen (Issue #27). Das Feld hat eine Eingabemaske und übernimmt nach jeder Änderung nur
+   // Werte, die schon „bis“ enthalten. Einzeln getippte Zeichen verwirft die Seite deshalb sofort wieder; der Zeitraum muss
+   // in einem Stück ankommen. Das Verlassen des Feldes (focusout) startet die Suche.
+   static final String ZEITRAUM_SKRIPT = """
+      var feld = arguments[0];
+      feld.focus();
+      feld.select();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(feld, arguments[1]);
+      feld.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'insertFromPaste', data: arguments[1]}));
+      var verlassen = false;
+      feld.addEventListener('focusout', function () { verlassen = true; }, {once: true});
+      feld.blur();
+      if (!verlassen) {
+         feld.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+      }
+      """;
+   private static final Pattern FRUEHESTES_DATUM = Pattern.compile("vor dem (\\d{2}\\.\\d{2}\\.\\d{4})");
+
+   /**
+    * Fork 1.0.17: Trägt den Abrufzeitraum ein und prüft, ob die Seite ihn übernommen hat. Reicht er weiter zurück, als die
+    * Bank Umsätze anbietet (Kreditkarten 12 Monate), gilt das früheste Datum aus der Meldung der Bank (Issue #27).
+    *
+    * @return das tatsächlich eingetragene Anfangsdatum
+    * @throws Exception wenn die Seite den Zeitraum nicht übernimmt; sonst würde unbemerkt nur ihr Vorgabezeitraum abgerufen
+    */
+   static String setzeZeitraum(WebDriver seleniumWebDriver, String blz, String feldPath, String von, String bis) throws Exception {
+      String meldung = trageZeitraumEin(seleniumWebDriver, feldPath, von + " bis " + bis);
+      Matcher fruehestes = FRUEHESTES_DATUM.matcher(meldung);
+      if (fruehestes.find()) {
+         von = fruehestes.group(1);
+         Logger.info(getLogIdent(blz) + "Die Bank bietet Umsätze erst ab dem " + von + " an, Abrufzeitraum angepasst");
+         meldung = trageZeitraumEin(seleniumWebDriver, feldPath, von + " bis " + bis);
+      }
+
+      if (!meldung.isEmpty()) {
+         throw new Exception("Die Bank hat den Abrufzeitraum " + von + " bis " + bis + " nicht übernommen: " + meldung);
+      }
+
+      return von;
+   }
+
+   /** Fork 1.0.17: Liefert die Meldung der Seite zum eingetragenen Zeitraum, leer wenn sie ihn übernommen hat. */
+   private static String trageZeitraumEin(WebDriver seleniumWebDriver, String feldPath, String zeitraum) {
+      ((JavascriptExecutor)seleniumWebDriver).executeScript(ZEITRAUM_SKRIPT, seleniumWebDriver.findElement(By.xpath(feldPath)), zeitraum);
+      List<WebElement> fehler = seleniumWebDriver.findElements(By.xpath(feldPath + "/ancestor::li//*[@id='range-error']"));
+      String meldung = fehler.isEmpty() ? "" : String.valueOf(fehler.get(0).getDomProperty("textContent")).trim();
+      String wert = seleniumWebDriver.findElement(By.xpath(feldPath)).getDomProperty("value");
+      if (meldung.isEmpty() && !zeitraum.equals(wert)) {
+         return "im Feld steht '" + wert + "'";
+      }
+
+      return meldung;
    }
 }

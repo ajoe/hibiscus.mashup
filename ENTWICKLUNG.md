@@ -681,6 +681,25 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
   wiederkommen kann. Test: `EinwilligungsOverlayTest` mit nachgebauter Seite. Übertragbar auf anderen
   Quelltext: Knopf-Selektor tauschen, Sichtbarkeit über alle Treffer prüfen, zweiter Aufruf nach „Anmelden“.
 
+**Neues Kundenportal (1.0.17)**, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25), ungetestet mangels Konto, mit
+`// Fork 1.0.17` markiert, Kern in der neuen Klasse `advanziabank/NeuesPortal`:
+* Hinter der Anmeldung von gebührenfrei.de liegt eine neue Einzelseiten-Anwendung (`mein.gebuhrenfrei.com/#/`) ohne Suchformular.
+  Ob die anderen Marken (Advanzia, free.at) schon umgestellt sind, ist offen; erkannt wird das neue Portal an der Seite selbst
+  (`data-testid="card-balance"`), nicht an der Marke. Sonst läuft der bisherige Abruf.
+* Grundlage sind Strukturangaben eines Nutzers (Elemente und Schreibmuster ohne Inhalte, 18. und 19.12.2026). Der Programmcode der
+  Umsatzseite ist ohne Anmeldung nicht zugänglich.
+* Gesucht wird nur über `data-testid`, weil die Klassennamen einen wechselnden Zusatz tragen: `balance` (erster Betrag Saldo, dritter
+  verfügbar), `transactions-view-all`, `month-navigation`, `previousmonthbutton`, `transaction` mit `-merchant`, `-date`
+  (`TT.MM.JJ`), `-amount` (Ausgaben negativ).
+* Beim Monatswechsel wartet das Plugin, bis Monatsname **und** Liste gewechselt haben und mehrere Abfragen lang gleich bleiben; bei
+  leerer Liste rund 10 Sekunden, weil „leer“ und „lädt noch“ nicht unterscheidbar sind.
+* Offen: Aussehen vorgemerkter Umsätze (ohne Datum: nicht übernommen, nur als „nicht abgerechnet“ summiert), Nachladen bei sehr
+  vielen Umsätzen im Monat (das Plugin scrollt zum letzten Eintrag), Fremdwährungen, PDF-Rechnungen (6 Jahre, öffnen erst eine
+  Vorschau). Umsätze aus dem alten Portal können einen anderen Verwendungszweck haben, dann sind im Überlappungszeitraum
+  Doppelte möglich.
+* Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung in `WebAuth.loginWithSelenium` (Warten auf
+  die Startseite), `WebAuth.logoutWithSelenium` und am Anfang von `WebPull.getTransData`.
+
 #### DKB-VISA
 
 **Friendly Captcha (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
@@ -803,6 +822,24 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   „Kreditkarte aktivieren“ nach dem Login wird mit „Später“ übersprungen (nie „Aktivieren“), danach wird die
   Kontoübersicht erneut aufgerufen (`volkswagenfinancialservices/WebUtils`, `WebPull`).
 
+**Abrufzeitraum (1.0.17)**, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27), Abruf ungetestet mangels Konto, mit
+`// Fork 1.0.17` markiert:
+* Das Feld `#range` ist ein React-Eingabefeld mit Maske (`00.00.0000 bis 00.00.0000`, `react-imask`). Nach jeder Änderung
+  zerlegt die Seite den Inhalt an „bis“ und schreibt das Ergebnis zurück; ohne „bis“ ist es leer. Einzeln getippte Zeichen
+  (`sendKeys`) verschwinden deshalb sofort, und beim Verlassen meldet die Seite „Pflichtfelder müssen ausgefüllt werden“. Der
+  Abruf lief trotzdem weiter, mit dem Vorgabezeitraum der Bank (meist ab Beginn des Vormonats).
+* Jetzt setzt `WebUtils.setzeZeitraum` den ganzen Wert auf einmal (`ZEITRAUM_SKRIPT`: nativer Setter, ein `input`-Ereignis,
+  dann `focusout`, das die Suche startet) und prüft Feldinhalt und `#range-error`. Nicht übernommen heißt Abbruch mit Meldung.
+* Die Bank erlaubt 15 Monate, bei Kreditkarten 12; der Komplettabruf fragt 450 Tage an. Bei „Umsätze vor dem TT.MM.JJJJ stehen
+  nicht zur Verfügung“ wird mit diesem Datum einmal neu eingetragen, und es gilt auch für den weiteren Abruf.
+* `WebPull` wartet nach dem Schließen des Filters bis zu 120 Sekunden auf den Filter-Knopf. Nur er unterscheidet „lädt noch“
+  von „keine Umsätze“: Der Download-Knopf ist in beiden Fällen gesperrt.
+* Geprüft am 20.12.2026 mit dem öffentlich ausgelieferten Datumsfeld der Bank in einer lokalen Testseite (Chrome 159,
+  DevTools-Protokoll, ohne Anmeldung; das Formular darum herum ist nachgebaut): Tippen ergibt genau den gemeldeten Fehler, das
+  Skript löst genau eine Suche mit dem richtigen Zeitraum aus, auch wenn das Fenster nicht im Vordergrund ist.
+* Übertragbar auf anderen Quelltext: Doppelklick, Strg+A und `sendKeys` auf `#range` durch `setzeZeitraum` ersetzen, vor der
+  Prüfung des Download-Knopfs auf den Filter-Knopf warten.
+
 Die übrigen Anpassungen an Institute (N26 1.0.1 und 1.0.4, Volkswagen Bank 1.0.2, Nightly-Änderungen 1.0.5,
 Openbank 1.0.9, Santander 1.0.10) stehen unter [Testvermerke](#testvermerke) bzw. in den Abschnitten oben.
 
@@ -839,9 +876,9 @@ zusammen pflegen.
 |---|---|---|
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
-| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet |
+| Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): ungetestet |
 | DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet) |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 🔧 angepasst, ungetestet | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal von gebührenfrei.de (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25), ungetestet) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |

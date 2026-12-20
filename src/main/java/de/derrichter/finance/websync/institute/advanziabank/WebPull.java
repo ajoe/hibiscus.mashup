@@ -55,6 +55,16 @@ public class WebPull {
       boolean isSelfException = false;
 
       try {
+         // Fork 1.0.17: neues Kundenportal ohne Suchformular und mit anderem Aufbau (Issue #25)
+         if (NeuesPortal.istAktiv(seleniumWebDriver)) {
+            try {
+               return NeuesPortal.getTransData(seleniumWebDriver, bankArt, fromDateSimple, toDateSimple);
+            } catch (Exception error) {
+               isSelfException = true;
+               throw new Exception("Abruf aus dem neuen Kundenportal fehlgeschlagen: " + error.getMessage(), error);
+            }
+         }
+
          double availableAmount = 0.0;
          double unbookedAmount = 0.0;
          SeleniumUtils.closeCookieLaw(

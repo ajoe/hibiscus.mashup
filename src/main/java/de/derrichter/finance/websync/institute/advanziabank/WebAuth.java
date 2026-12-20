@@ -243,7 +243,8 @@ public class WebAuth {
             throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
          } catch (Exception waiterror) {
             try {
-               wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//div[contains(@class,'account')]")));
+               // Fork 1.0.17: auch die Startseite des neuen Kundenportals (Issue #25)
+               wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//div[contains(@class,'account')] | " + NeuesPortal.UEBERSICHT_PATH)));
             } catch (Exception afterloginerror) {
                throw new Exception("Kein Kontodaten-Block gefunden (scheinbar keine Konten vorhanden): " + afterloginerror.getMessage());
             }
@@ -276,6 +277,14 @@ public class WebAuth {
          JavascriptExecutor jse = (JavascriptExecutor)seleniumWebDriver;
          jse.executeScript("window.scrollTo(document.body.scrollHeight,0)", new Object[0]);
          Logger.info(WebUtils.getLogIdent(bankArt) + getLogMethod + "Abmelden aufrufen durch klicken ... ");
+
+         // Fork 1.0.17: Im neuen Kundenportal ist „Ausloggen“ ein Link auf /logout im Benutzermenü (Issue #25)
+         if (!seleniumWebDriver.findElements(By.xpath(WebUtils.NEU_PORTAL_MENUE_PATH)).isEmpty()) {
+            jse.executeScript("location.href = '/logout';");
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(WebUtils.NEU_PORTAL_MENUE_PATH)));
+            Logger.info(WebUtils.getLogIdent(bankArt) + getLogMethod + "Logout im neuen Kundenportal war erfolgreich");
+            return;
+         }
 
          try {
             SeleniumUtils.clickElementHandleErrors(

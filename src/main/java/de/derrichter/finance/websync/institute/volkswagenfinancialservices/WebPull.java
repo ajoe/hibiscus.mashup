@@ -31,12 +31,10 @@ import java.util.Date;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -293,15 +291,12 @@ public class WebPull {
          try {
             Logger.debug(WebUtils.getLogIdent(blz) + getLogMethod + "in fromDateField will type: " + fromDateSimple);
             Logger.debug(WebUtils.getLogIdent(blz) + getLogMethod + "in toDateField will type: " + toDateSimple);
-            Actions dummy = new Actions(seleniumWebDriver);
-            dummy.doubleClick(fromAndToDateField).build().perform();
-            if (System.getProperty("os.name").toLowerCase().contains("mac")) {
-               fromAndToDateField.sendKeys(new CharSequence[]{Keys.chord(new CharSequence[]{Keys.COMMAND, "a"})});
-            } else {
-               fromAndToDateField.sendKeys(new CharSequence[]{Keys.chord(new CharSequence[]{Keys.CONTROL, "a"})});
+            // Fork 1.0.17: Zeitraum in einem Stück setzen und prüfen; getippte Zeichen verwirft die Seite (Issue #27)
+            String gesetztesVon = WebUtils.setzeZeitraum(seleniumWebDriver, blz, accountPath + "//input[@id='range']", fromDateSimple, toDateSimple);
+            if (!gesetztesVon.equals(fromDateSimple)) {
+               WebProgressMonitor.log("Die Bank bietet Umsätze erst ab dem " + gesetztesVon + " an, der Abruf beginnt deshalb dort");
+               fromDateSimple = gesetztesVon;
             }
-
-            fromAndToDateField.sendKeys(new CharSequence[]{fromDateSimple + " bis " + toDateSimple});
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
          } catch (Exception error) {
             isSelfException = true;
@@ -344,6 +339,14 @@ public class WebPull {
          }
 
          SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+         // Fork 1.0.17: Der Filter-Knopf ist nur während des Ladens gesperrt, der Download-Knopf auch ohne Umsätze. Ohne dieses
+         // Warten gälte ein langer Ladevorgang als „keine Umsätze“ (Issue #27)
+         try {
+            new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(120L)).until(ExpectedConditions.elementToBeClickable(By.xpath(filterButtonPath)));
+         } catch (TimeoutException laedtNoch) {
+            isSelfException = true;
+            throw new Exception("Die Bank hat die Umsätze ab dem " + fromDateSimple + " nicht innerhalb von 2 Minuten geladen. Bitte später erneut versuchen.");
+         }
          WebProgressMonitor.setPercentComplete(45);
          String downloadButtonPath = accountPath + "//*[contains(@id,'exportButton')]";
          wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(downloadButtonPath)));

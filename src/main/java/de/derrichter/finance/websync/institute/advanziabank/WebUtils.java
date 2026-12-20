@@ -42,6 +42,8 @@ public class WebUtils {
    protected static final String[] xpathSearchString = new String[1];
    protected static final String[] xpathSearchStringExclusion = new String[1];
 
+   // Fork 1.0.17: Navigation des neuen Kundenportals, sichtbar nur angemeldet (Issue #25)
+   static final String NEU_PORTAL_MENUE_PATH = "//*[@data-testid='nav-account']";
    // Fork 1.0.8: neue Anmeldeseite id.advanzia.com / id.gebuhrenfrei.com / id.free.at / id.advanziakonto.com (Issue #2)
    static final String NEU_FEHLER_PATH = "//*[@data-testid='loginerrormsg']";
    static final String NEU_METHODEN_PATH = "//*[contains(@class,'LoginRoute--menu_item')]";
