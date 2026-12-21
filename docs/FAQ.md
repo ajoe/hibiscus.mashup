@@ -293,6 +293,9 @@ kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen
 * Andere Programme während des Abrufs schließen.
 * Hilft das nicht, lässt sich der Abruf auf diesem Rechner derzeit nicht erzwingen. Das Plugin umgeht die Prüfung bewusst nicht.
 
+Seit Dezember 2026 melden mehrere Nutzer, dass die Prüfung auch mit älteren Plugin-Versionen nicht mehr fertig wird
+([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Eine Lösung im Plugin gibt es dafür derzeit nicht.
+
 Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der
 DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet bis zu 3 Minuten darauf.
 
