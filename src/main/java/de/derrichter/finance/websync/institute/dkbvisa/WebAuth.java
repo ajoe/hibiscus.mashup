@@ -18,6 +18,7 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.FriendlyCaptcha; // Fork 1.0.8
+import de.derrichter.hibiscus.mashup.crossover.callback.AppFreigabeHinweis; // Fork 1.0.17
 import java.io.InputStream;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean; // Fork 1.0.17
@@ -440,6 +441,12 @@ public class WebAuth {
             }
 
             if (isAppConfirm) {
+               // Fork 1.0.17: Hinweisfenster in Jameica, bis die Freigabe da ist (Issue #28); schließt im finally unten
+               AppFreigabeHinweis hinweis = AppFreigabeHinweis.zeige(
+                  "DKB-VISA: Freigabe in der DKB-App",
+                  "Bitte bestätigen Sie die Anmeldung in Ihrer DKB-App.\n\nDieses Fenster schließt sich danach von selbst.",
+                  "institutlogo-dkbvisa.png"
+               );
                try {
                   WebElement waiterCheck = null;
                   WebProgressMonitor.log("Warte auf Banking-App Freigabe ...");
@@ -455,6 +462,11 @@ public class WebAuth {
                      }
 
                      if (waitBestSign) {
+                        // Fork 1.0.17: „Abbrechen“ im Hinweisfenster beendet das Warten (Issue #28)
+                        if (hinweis.istAbgebrochen()) {
+                           isSelfException = true;
+                           throw new Exception("Warten auf die Freigabe in der DKB-App durch Benutzer abgebrochen");
+                        }
                         Logger.info("[WebSync:DKB-Visa] Warte weiter auf Banking-App Freigabe (weitere 3 Sekunden) ...");
                         Thread.sleep(3000L);
                         rounds++;
@@ -580,10 +592,12 @@ public class WebAuth {
                         }
                      }
 
-                     if (rounds >= 19) {
+                     // Fork 1.0.17: 3 statt 1 Minute; wer nach der langen Anti-Roboter-Prüfung nicht gleich hinsieht,
+                     // verpasste die Freigabe (Issue #28). Läuft die Anfrage bei der DKB vorher ab, endet die Schleife über die Seite
+                     if (rounds >= 59) {
                         isSelfException = true;
                         throw new Exception(
-                           "Banking-App Authentifizierung auch nach 60 Sekunden nicht abgeschlossen. Warten auf Banking-App Freigabe abgebrochen"
+                           "Banking-App Authentifizierung auch nach 3 Minuten nicht abgeschlossen. Warten auf Banking-App Freigabe abgebrochen"
                         );
                      }
                   } while (waitBestSign);
@@ -600,6 +614,8 @@ public class WebAuth {
 
                   isSelfException = true;
                   throw new Exception("Warten auf Banking-App Freigabe fehlerhaft: " + ExceptionUtils.getStackTrace(error));
+               } finally {
+                  hinweis.close(); // Fork 1.0.17
                }
             }
          } while (appAuthHasCancel);

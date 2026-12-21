@@ -795,6 +795,21 @@ ungetestet mangels Konto, mit `// Fork 1.0.17` markiert:
 * Bewusst nicht gemacht: den Browser gegenüber der Anti-Roboter-Prüfung tarnen.
 * Übertragbar auf anderen Quelltext: das Skript `JS_COOKIES_ABLEHNEN` vor jedem Feld und in der Warteschleife ausführen.
 
+**Hinweisfenster bei der Freigabe in der DKB-App (1.0.17)**, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28),
+ungetestet, mit `// Fork 1.0.17` markiert:
+* Wunsch eines Nutzers: Nach der oft langen Anti-Roboter-Prüfung verpasst man leicht die Freigabe in der App, zumal der
+  Browser meist unsichtbar läuft. Bei HBCI zeigt Hibiscus dafür ein Fenster.
+* Neue Klasse `crossover/callback/AppFreigabeHinweis`: ein nicht-modales SWT-Fenster (über dem Hauptfenster, mit Logo und
+  „Abbrechen“), das den Abruf nicht anhält. `close()` schließt es von selbst; `istAbgebrochen()` meldet „Abbrechen“ oder
+  das Schließkreuz. Ohne Oberfläche passiert nichts. Liegt in `crossover.callback`, weil Finance.Websync nur diese
+  Schnittstellen kennen darf (ArchUnit).
+* `dkbvisa/WebAuth`: Fenster vor der Warteschleife auf die App-Freigabe öffnen, im `finally` schließen; „Abbrechen“ beendet
+  das Warten mit Meldung. Die Schleife wartet jetzt bis zu 3 statt 1 Minute; läuft die Anfrage bei der DKB früher ab,
+  verschwindet die Anzeige auf der Seite und die Schleife endet wie bisher.
+* Das Fenster von Hibiscus beim HBCI-Abruf gehört zu Hibiscus und lässt sich vom Plugin aus nicht ändern.
+* Übertragbar auf andere Institute mit Warteschleife auf eine App-Freigabe (Santander, Volkswagen Bank, Advanzia), erst wenn
+  dort jemand testen kann.
+
 #### easybank / Barclays (Kreditkarte)
 
 **Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
@@ -903,7 +918,7 @@ zusammen pflegen.
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
-| DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig |
+| DKB-VISA | 👍 von Nutzern bestätigt | Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28), ungetestet); Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; free und Tagesgeld offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |

@@ -291,6 +291,9 @@ kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen
 * Andere Programme während des Abrufs schließen.
 * Hilft das nicht, lässt sich der Abruf auf diesem Rechner derzeit nicht erzwingen. Das Plugin umgeht die Prüfung bewusst nicht.
 
+Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der
+DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet bis zu 3 Minuten darauf.
+
 ## PayPal
 
 PayPal wird über die **klassische NVP-API** von PayPal abgerufen; so ist der Abruf im Fork getestet. Das
