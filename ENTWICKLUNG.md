@@ -695,7 +695,8 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
   leerer Liste rund 10 Sekunden, weil „leer“ und „lädt noch“ nicht unterscheidbar sind.
 * Abgelehnte Umsätze zeigt das Portal mit Datum in der Liste (Rückmeldung zu 1.0.17-test3). Wie sie gekennzeichnet sind, ist
   unbekannt; übersprungen wird eine Zeile, deren Texte außer dem Händlernamen, Klassennamen, `data-*`-, `aria-label`- oder
-  `title`-Werte „abgelehnt“, „declin“, „reject“, „refus“, „storn“ oder „cancel“ enthalten (1.0.17-test4, ungetestet).
+  `title`-Werte „abgelehnt“, „declin“, „reject“, „refus“, „storn“ oder „cancel“ enthalten (1.0.17-test4, am 21.12.2026 von
+  einem Nutzer bestätigt; welches Kennzeichen griff, ist nicht gemeldet).
 * Offen: Aussehen vorgemerkter Umsätze (ohne Datum: nicht übernommen, nur als „nicht abgerechnet“ summiert), Nachladen bei sehr
   vielen Umsätzen im Monat (das Plugin scrollt zum letzten Eintrag), Fremdwährungen, PDF-Rechnungen (6 Jahre, öffnen erst eine
   Vorschau). Umsätze aus dem alten Portal können einen anderen Verwendungszweck haben, dann sind im Überlappungszeitraum
@@ -818,6 +819,26 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+#### Santander Consumer Bank
+
+**mobileTAN-Eingabe (1.0.17)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), ungetestet mangels Konto, mit
+`// Fork 1.0.17` markiert:
+* Seit etwa Juni 2025 scheiterte der Abruf nach der SMS-TAN mit `NoSuchElementException … //input[@id='otp-input']`. Die
+  Fehlerseiten eines Nutzers (21.12.2026) zeigen sechs Felder `otp-input-input-0` bis `-5` und die Knöpfe „Absenden“
+  (`id="otp-input-submit"`) und dahinter „Abbrechen“. Der bisherige Pfad `//button[contains(@class,'SigningOverlay')][2]`
+  hätte jetzt „Abbrechen“ getroffen.
+* Laut dem öffentlich ausgelieferten Code der Seite (Komponente `SBInputOTP`) springt die Rücktaste in einem leeren Feld ins
+  vorige, ein Fokus auf ein späteres Feld ins erste leere, und nach jeder Ziffer wandert der Fokus zeitversetzt weiter. Das
+  bisherige feldweise Tippen (Klick, Löschen, Rücktaste, Ziffer) ist damit unzuverlässig. Eine eingefügte TAN verteilt die
+  Komponente selbst auf alle sechs Felder.
+* `WebUtils.trageNeueTanEin` löst deshalb im ersten Feld ein `paste`-Ereignis mit der TAN aus und wartet bis zu 10 Sekunden,
+  bis alle Felder sie enthalten; sonst Abbruch mit Meldung. Zeigt die Seite die alten Felder, läuft der bisherige Weg.
+  `WebUtils.TAN_ABSENDEN_PATH` sucht zuerst `otp-input-submit`, dann den alten Pfad.
+* Geprüft am 21.12.2026 mit einem React-Nachbau der Felder (Chrome 159, DevTools-Protokoll): Die TAN steht danach in allen
+  sechs Feldern, auch beim zweiten Versuch nach falscher TAN; der Knopf-Pfad trifft „Absenden“.
+* Übertragbar auf anderen Quelltext: in `WebAuth.loginWithSelenium` vor dem feldweisen Tippen `trageNeueTanEin` aufrufen und
+  `submitTanPath` für mobileTAN durch `TAN_ABSENDEN_PATH` ersetzen.
+
 #### Volkswagen Bank
 
 **Zwischenseite „Kreditkarte aktivieren“ (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
@@ -883,13 +904,13 @@ zusammen pflegen.
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze (test4) ungetestet; free und Tagesgeld offen |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; free und Tagesgeld offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10) |
+| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
@@ -982,7 +1003,7 @@ Nach Version geordnet.
 * **Von zwei Nutzern bestätigt (20.12.2026):** neues Kundenportal mit 1.0.17-test3
   ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)) – Saldo samt Vorzeichen, Umsätze der letzten 6 Monate und
   Abmelden stimmen, bei gebührenfrei.de und bei der Advanzia-Kreditkarte (Windows 11, Jameica 2.15.0-nightly, Java 21).
-  Fehler: Abgelehnte Umsätze wurden mit übernommen (Filter in 1.0.17-test4, ungetestet). Anmeldung über
+  Fehler: Abgelehnte Umsätze wurden mit übernommen; der Filter in 1.0.17-test4 ist am 21.12.2026 bestätigt. Anmeldung über
   `id.advanzia.com` mit mobileTAN damit ebenfalls bestätigt ([#2](https://github.com/ajoe/hibiscus.mashup/issues/2)).
 
 ### Noch offen

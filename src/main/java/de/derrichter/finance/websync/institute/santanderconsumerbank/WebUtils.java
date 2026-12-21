@@ -14,11 +14,29 @@ package de.derrichter.finance.websync.institute.santanderconsumerbank;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebUtils {
+   // Fork 1.0.17: Santander hat die mobileTAN-Eingabe umgestellt (Issue #21). Die sechs Felder heißen otp-input-input-0 bis
+   // -5 statt alle otp-input, und „Absenden“ (id otp-input-submit) steht vor „Abbrechen“. Laut dem öffentlichen Code der
+   // Seite springt Rücktaste in einem leeren Feld ins vorige und Fokus auf ein späteres Feld ins erste leere zurück; das
+   // feldweise Tippen ist dort unzuverlässig. Eine eingefügte TAN verteilt die Seite selbst auf alle Felder.
+   static final String NEU_TAN_FELDER_PATH = "//input[starts-with(@id,'otp-input-input-')]";
+   static final String TAN_ABSENDEN_PATH = "//button[@id='otp-input-submit'] | //button[contains(@class,'SigningOverlay')][2]";
+   static final String TAN_EINFUEGEN_SKRIPT = """
+      var feld = arguments[0], daten = new DataTransfer();
+      daten.setData('text/plain', arguments[1]);
+      feld.focus();
+      feld.dispatchEvent(new ClipboardEvent('paste', {clipboardData: daten, bubbles: true, cancelable: true}));
+      """;
    static final String COOKIE_DETECT_PATH = "#usercentrics-root,#uc-center-container";
    static final String COOKIE_ACCEPT_PATH = "button[data-testid='uc-accept-all-button']";
    static String LOADER_CATCHSTRING = "LoadingOverlay";
@@ -245,5 +263,33 @@ public class WebUtils {
       iso4217.add("[(ZMW)");
       iso4217.add("[(ZWL)");
       return iso4217;
+   }
+
+   // Fork 1.0.17: TAN in die neuen Felder einfügen und prüfen, ob die Seite sie übernommen hat (Issue #21). Liefert false,
+   // wenn die Seite noch die alten Felder zeigt.
+   static boolean trageNeueTanEin(WebDriver seleniumWebDriver, String tan) throws Exception {
+      List<WebElement> felder = seleniumWebDriver.findElements(By.xpath(NEU_TAN_FELDER_PATH));
+      if (felder.isEmpty()) {
+         return false;
+      }
+      String ziffern = tan.trim();
+      if (felder.size() != ziffern.length()) {
+         throw new Exception("Die Bank zeigt " + felder.size() + " Felder für die TAN, eingegeben wurden " + ziffern.length() + " Zeichen");
+      }
+      ((JavascriptExecutor) seleniumWebDriver).executeScript(TAN_EINFUEGEN_SKRIPT, felder.get(0), ziffern);
+      try {
+         new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(10L)).until(driver -> ziffern.equals(tanInFeldern(driver)));
+      } catch (TimeoutException nichtUebernommen) {
+         throw new Exception("Die TAN wurde nicht in die Felder der Bank übernommen", nichtUebernommen);
+      }
+      return true;
+   }
+
+   private static String tanInFeldern(WebDriver seleniumWebDriver) {
+      StringBuilder text = new StringBuilder();
+      for (WebElement feld : seleniumWebDriver.findElements(By.xpath(NEU_TAN_FELDER_PATH))) {
+         text.append(feld.getDomProperty("value"));
+      }
+      return text.toString();
    }
 }

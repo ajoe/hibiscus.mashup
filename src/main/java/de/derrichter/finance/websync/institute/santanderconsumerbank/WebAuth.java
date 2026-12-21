@@ -252,7 +252,8 @@ public class WebAuth {
                   tanArt = "mobileTAN";
                   secTextPath = "//div[contains(@class,'SigningOverlay')]//p[contains(.,'SMS')]";
                   tanInputPath = "//input[@id='otp-input']";
-                  submitTanPath = "//button[contains(@class,'SigningOverlay')][2]";
+                  // Fork 1.0.17: „Absenden“ hat jetzt eine id und steht vor „Abbrechen“ (Issue #21)
+                  submitTanPath = WebUtils.TAN_ABSENDEN_PATH;
                } catch (TimeoutException | NoSuchElementException ignored2) {
                }
 
@@ -327,60 +328,63 @@ public class WebAuth {
                            throw new Exception("TANAuthDialog fehlerhaft: " + error.getMessage());
                         }
 
-                        WebElement tanInput1 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[1]"));
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput1: " + tanInput1);
-                        WebElement tanInput2 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[2]"));
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput2: " + tanInput2);
-                        WebElement tanInput3 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[3]"));
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput3: " + tanInput3);
-                        WebElement tanInput4 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[4]"));
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput4: " + tanInput4);
-                        WebElement tanInput5 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[5]"));
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput5: " + tanInput5);
-                        WebElement tanInput6 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[6]"));
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput6: " + tanInput6);
-                        new Actions(seleniumWebDriver)
-                           .click(tanInput1)
-                           .sendKeys(new CharSequence[]{Keys.CLEAR})
-                           .sendKeys(new CharSequence[]{Keys.END})
-                           .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                           .perform();
-                        tanInput1.sendKeys(new CharSequence[]{userTanInput.substring(0, 1)});
-                        new Actions(seleniumWebDriver)
-                           .click(tanInput2)
-                           .sendKeys(new CharSequence[]{Keys.CLEAR})
-                           .sendKeys(new CharSequence[]{Keys.END})
-                           .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                           .perform();
-                        tanInput2.sendKeys(new CharSequence[]{userTanInput.substring(1, 2)});
-                        new Actions(seleniumWebDriver)
-                           .click(tanInput3)
-                           .sendKeys(new CharSequence[]{Keys.CLEAR})
-                           .sendKeys(new CharSequence[]{Keys.END})
-                           .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                           .perform();
-                        tanInput3.sendKeys(new CharSequence[]{userTanInput.substring(2, 3)});
-                        new Actions(seleniumWebDriver)
-                           .click(tanInput4)
-                           .sendKeys(new CharSequence[]{Keys.CLEAR})
-                           .sendKeys(new CharSequence[]{Keys.END})
-                           .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                           .perform();
-                        tanInput4.sendKeys(new CharSequence[]{userTanInput.substring(3, 4)});
-                        new Actions(seleniumWebDriver)
-                           .click(tanInput5)
-                           .sendKeys(new CharSequence[]{Keys.CLEAR})
-                           .sendKeys(new CharSequence[]{Keys.END})
-                           .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                           .perform();
-                        tanInput5.sendKeys(new CharSequence[]{userTanInput.substring(4, 5)});
-                        new Actions(seleniumWebDriver)
-                           .click(tanInput6)
-                           .sendKeys(new CharSequence[]{Keys.CLEAR})
-                           .sendKeys(new CharSequence[]{Keys.END})
-                           .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                           .perform();
-                        tanInput6.sendKeys(new CharSequence[]{userTanInput.substring(5, 6)});
+                        // Fork 1.0.17: neue TAN-Felder per Einfügen füllen, sonst wie bisher feldweise (Issue #21)
+                        if (!WebUtils.trageNeueTanEin(seleniumWebDriver, userTanInput)) {
+                           WebElement tanInput1 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[1]"));
+                           Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput1: " + tanInput1);
+                           WebElement tanInput2 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[2]"));
+                           Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput2: " + tanInput2);
+                           WebElement tanInput3 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[3]"));
+                           Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput3: " + tanInput3);
+                           WebElement tanInput4 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[4]"));
+                           Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput4: " + tanInput4);
+                           WebElement tanInput5 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[5]"));
+                           Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput5: " + tanInput5);
+                           WebElement tanInput6 = seleniumWebDriver.findElement(By.xpath("(" + tanInputPath + ")[6]"));
+                           Logger.debug("[WebSync:Santander] " + getLogMethod + "tanInput6: " + tanInput6);
+                           new Actions(seleniumWebDriver)
+                              .click(tanInput1)
+                              .sendKeys(new CharSequence[]{Keys.CLEAR})
+                              .sendKeys(new CharSequence[]{Keys.END})
+                              .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
+                              .perform();
+                           tanInput1.sendKeys(new CharSequence[]{userTanInput.substring(0, 1)});
+                           new Actions(seleniumWebDriver)
+                              .click(tanInput2)
+                              .sendKeys(new CharSequence[]{Keys.CLEAR})
+                              .sendKeys(new CharSequence[]{Keys.END})
+                              .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
+                              .perform();
+                           tanInput2.sendKeys(new CharSequence[]{userTanInput.substring(1, 2)});
+                           new Actions(seleniumWebDriver)
+                              .click(tanInput3)
+                              .sendKeys(new CharSequence[]{Keys.CLEAR})
+                              .sendKeys(new CharSequence[]{Keys.END})
+                              .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
+                              .perform();
+                           tanInput3.sendKeys(new CharSequence[]{userTanInput.substring(2, 3)});
+                           new Actions(seleniumWebDriver)
+                              .click(tanInput4)
+                              .sendKeys(new CharSequence[]{Keys.CLEAR})
+                              .sendKeys(new CharSequence[]{Keys.END})
+                              .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
+                              .perform();
+                           tanInput4.sendKeys(new CharSequence[]{userTanInput.substring(3, 4)});
+                           new Actions(seleniumWebDriver)
+                              .click(tanInput5)
+                              .sendKeys(new CharSequence[]{Keys.CLEAR})
+                              .sendKeys(new CharSequence[]{Keys.END})
+                              .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
+                              .perform();
+                           tanInput5.sendKeys(new CharSequence[]{userTanInput.substring(4, 5)});
+                           new Actions(seleniumWebDriver)
+                              .click(tanInput6)
+                              .sendKeys(new CharSequence[]{Keys.CLEAR})
+                              .sendKeys(new CharSequence[]{Keys.END})
+                              .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
+                              .perform();
+                           tanInput6.sendKeys(new CharSequence[]{userTanInput.substring(5, 6)});
+                        }
 
                         try {
                            SeleniumUtils.clickElementHandleErrors(
