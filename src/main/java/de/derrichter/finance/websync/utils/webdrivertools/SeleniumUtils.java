@@ -47,7 +47,6 @@ import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.SearchContext;
 import org.openqa.selenium.StaleElementReferenceException;
-import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -200,8 +199,7 @@ public class SeleniumUtils {
    public static String takeErrorScreenshotInTemp(
       WebDriver seleniumWebDriver, String fileName
    ) throws Exception {
-      TakesScreenshot screenshotObject = (TakesScreenshot)seleniumWebDriver;
-      File screenShotFile = screenshotObject.getScreenshotAs(OutputType.FILE);
+      File screenShotFile = VerdeckteEingaben.bildschirmfoto(seleniumWebDriver, OutputType.FILE); // Fork 1.0.17: Eingabefelder (Anmeldename) im Foto verdeckt (Issue #28)
       String tempScreenshotPath = System.getProperty("java.io.tmpdir") + File.separator + fileName + ".png";
       FileUtils.moveFile(screenShotFile, new File(tempScreenshotPath));
       Logger.debug(
@@ -220,8 +218,7 @@ public class SeleniumUtils {
       String bankName,
       String fileName
    ) throws Exception {
-      TakesScreenshot screenshotObject = (TakesScreenshot)seleniumWebDriver;
-      File screenShotFile = screenshotObject.getScreenshotAs(OutputType.FILE);
+      File screenShotFile = VerdeckteEingaben.bildschirmfoto(seleniumWebDriver, OutputType.FILE); // Fork 1.0.17: Eingabefelder (Anmeldename) im Foto verdeckt (Issue #28)
       String tempScreenshotPath = FileSysUtils.getUsersDesktop() + fileName + ".png";
       FileUtils.moveFile(screenShotFile, new File(tempScreenshotPath));
       Logger.debug(

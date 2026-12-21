@@ -89,7 +89,9 @@ siehe [Alte Add-ons](#alte-add-ons-hibiscusscripting).
 Support-Paket bei einem Websync-Fehler“ eingeschaltet (und das Log-Level auf TRACE), legt das Plugin bei
 einem Fehler ein ZIP auf dem Desktop ab. Es enthält ein Bildschirmfoto bzw. den Inhalt der Bankseite und
 das vollständige Log – also Namen, IBAN und Umsätze; ersetzt werden nur Benutzername und Passwort der
-Bank. Die Meldung im Plugin nennt „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
+Bank. Auf den Bildschirmfotos des Plugins (auch beim Fehler-Foto auf dem Desktop) erscheinen Eingabefelder
+seit 1.0.17 nur als Punkte, der Anmeldename ist also nicht zu lesen; Namen, Umsätze und andere Inhalte der Seite
+schon. Die Meldung im Plugin nennt „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
 im Fork nicht. Nützlich ist das Paket trotzdem: selbst hineinschauen (An welcher Stelle blieb der Abruf
 stehen?) und das Ergebnis mit eigenen Worten ins Issue schreiben. Danach das Log-Level wieder auf INFO
 stellen.

@@ -581,6 +581,17 @@ sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
   („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
   weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
 
+**Verdeckte Eingabefelder auf Fehler-Fotos (1.0.17, Issue #28)** – neue Klasse
+`finance/websync/utils/webdrivertools/VerdeckteEingaben`, im übernommenen Code nur zwei Zeilen in `SeleniumUtils`
+(`takeErrorScreenshotInTemp`, `takeErrorScreenshotOnDesktop`): statt `((TakesScreenshot) driver).getScreenshotAs(…)`
+jetzt `VerdeckteEingaben.bildschirmfoto(driver, …)`. Die Methode setzt vor dem Foto ein `<style>` mit
+`input:not([type='hidden']), textarea { -webkit-text-security: disc !important; }` in die Seite und entfernt es danach
+(auch wenn das Foto scheitert). Chrome und Edge zeigen den Inhalt dann wie ein Passwort als Punkte; Platzhalter und
+Seitentext bleiben lesbar, die Werte der Felder unverändert. Scheitert das Skript, entsteht das Foto wie bisher (Warnung
+im Log). Nicht verdeckt: Felder in iframes, der Seitenquelltext im Support-Paket und die Fotos nach einer Überweisung
+(`WebPush` der Institute). Test `VerdeckteEingabenTest` (Reihenfolge, Fehlerfälle); die Wirkung des CSS mit einer
+nachgebauten Seite in Chrome geprüft.
+
 ### Fehlerbehebungen
 
 **Fehlerbehebung PayPal** (`institute/paypal/ApiPull`, `ApiUtils`)
