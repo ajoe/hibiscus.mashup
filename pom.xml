@@ -49,7 +49,7 @@
 
     <!-- Bibliotheksversionen (Fork 1.0.7: auf den Stand vom 15.12.2026 angehoben; PDFBox kommt von Hibiscus) -->
     <selenium.version>4.55.0</selenium.version>
-    <htmlunit.version>5.9.0</htmlunit.version>
+    <htmlunit.version>5.10.0</htmlunit.version>
     <poi.version>6.0.1</poi.version>
     <pdfbox.version>3.0.2</pdfbox.version>
     <!-- Fork 1.0.9: auf true setzen (-Dselenium.manager.binaries.mitliefern=true), um die
