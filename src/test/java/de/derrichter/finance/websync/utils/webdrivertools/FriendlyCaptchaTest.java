@@ -69,9 +69,9 @@ class FriendlyCaptchaTest {
       long limit = FriendlyCaptcha.STANDARD_WARTEZEIT.toMillis();
       long minute = 60_000L;
       assertFalse(FriendlyCaptcha.istAbgelaufen(limit, limit, limit), "rechnet noch nach 180 Sekunden");
-      assertFalse(FriendlyCaptcha.istAbgelaufen(15 * minute, 15 * minute, limit), "Issue #26: fertig erst nach rund 13 Minuten");
+      assertFalse(FriendlyCaptcha.istAbgelaufen(150 * minute, 150 * minute, limit), "Issue #26: fertig erst nach knapp 2,5 Stunden");
       assertFalse(FriendlyCaptcha.istAbgelaufen(15 * minute, 15 * minute - 5_000L, limit), "kurz ein anderer Zustand, z. B. nicht lesbar");
-      assertTrue(FriendlyCaptcha.istAbgelaufen(30 * minute, 30 * minute, limit), "auch rechnend nicht endlos");
+      assertTrue(FriendlyCaptcha.istAbgelaufen(180 * minute, 180 * minute, limit), "auch rechnend nicht endlos");
    }
 
    @Test

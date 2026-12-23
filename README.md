@@ -10,7 +10,7 @@
 Hibiscus Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
 etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in Hibiscus. Dieser Fork vereint die
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
-(Version 1.0.x, aktuell 1.0.17); zusätzliche Add-ons sind nicht mehr nötig.
+(Version 1.0.x, aktuell 1.0.18); zusätzliche Add-ons sind nicht mehr nötig.
 
 Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICKLUNG.md](ENTWICKLUNG.md)
 
@@ -37,7 +37,7 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
 Wer vom alten Hibiscus Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
-**Ohne Repository:** `hibiscus.mashup-1.0.17.zip` unter
+**Ohne Repository:** `hibiscus.mashup-1.0.18.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
 Plugins* beim Eintrag **Hibiscus Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Plugin manuell installieren…“).
@@ -99,7 +99,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | N26 | 👍 von Nutzern bestätigt | 1.0.4 (Buchungstypen) |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
-| DKB-VISA | 👍 von Nutzern bestätigt | 1.0.17 – Cookie-Overlay, Fenster bei der App-Freigabe ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)); die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer bis zu 20 Minuten ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); ab 1.0.18 (in Vorbereitung) wartet das Plugin deshalb länger |
+| DKB-VISA | 👍 von Nutzern bestätigt | 1.0.18 – länger warten, Abruf direkt am Konto; die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer je nach Rechner 4 Minuten bis 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); das Plugin wartet deshalb bis zu 3 Stunden |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt, auch ohne abgelehnte Umsätze; free und Tagesgeld offen |
 | Bank of Scotland, Barclays (Tagesgeld), Hanseatic Bank, Miles & More, Openbank, Santander Consumer Bank | 🔧 ungetestet | im Fork angepasst |
 | Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original |

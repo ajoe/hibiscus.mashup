@@ -822,24 +822,30 @@ am 23.12.2026 von zwei Nutzern bestätigt, mit `// Fork 1.0.17` markiert:
   dort jemand testen kann.
 
 **Länger auf die Anti-Roboter-Prüfung warten (1.0.18)**, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28),
-ungetestet, mit `// Fork 1.0.18` markiert:
+von einem Nutzer bestätigt, mit `// Fork 1.0.18` markiert:
 * Rückmeldung vom 22.12.2026 (1.0.17-test2, schnellerer Rechner, Windows 11): Die Prüfung rechnet mit rund 50 % CPU-Last und
   ist nach etwa 13 Minuten fertig; das Plugin hatte nach 10 Minuten abgebrochen. Der Schluss aus 1.0.17, längeres Warten
   helfe nicht, galt also nur für den alten Rechner. Auf zwei Fehler-Fotos aus #28 stand der Balken beim Abbruch
   bei rund 60 %.
 * `FriendlyCaptcha.warteAufLoesung`: `maxWarten` (180 Sekunden) gilt nur noch, wenn die Prüfung nicht rechnet. Meldet das
   Widget `solving` oder `verifying` (ersatzweise das Antwortfeld `.SOLVING`/`.VERIFYING`), wartet das Plugin bis zu
-  `RECHEN_WARTEZEIT` (30 Minuten). Andere Zustände von höchstens 30 Sekunden Dauer unterbrechen das nicht (`istAbgelaufen`).
+  `RECHEN_WARTEZEIT` (3 Stunden; bis 1.0.18-test3 30 Minuten). Andere Zustände von höchstens 30 Sekunden Dauer unterbrechen das nicht (`istAbgelaufen`).
 * Nach 60 Sekunden öffnet sich das Fenster `AppFreigabeHinweis` mit „Abbrechen“. Meldungen nach einem Abbruch enthalten
   „OperationCanceled“, damit der Collector kein Fehler-Foto anlegt; das gilt jetzt auch für das Fenster zur App-Freigabe.
 * Bestätigt am 23.12.2026 (1.0.18-test1): Prüfung nach knapp 20 Minuten fertig, danach klappten Anmeldung und Freigabe in der App.
+  Mit 1.0.18-test3 und unsichtbarem Browser dauerte sie auf demselben Rechner rund 23 Minuten; am sichtbaren Browser liegt es
+  also nicht.
+* Rückmeldung vom 23.12.2026, abends: auf einem noch schnelleren Rechner rund 240 Sekunden, auf dem langsamen knapp 2,5 Stunden; die
+  Anmeldung klappte auch danach. Der Fortschrittsbalken lief dort zweimal durch (Grund unbekannt). Daher 3 Stunden Wartezeit. Die
+  Zeile „läuft weiter“ erscheint nach 5 Minuten nur noch etwa alle 5 Minuten.
 
 **„Saldo/Umsätze abrufen…“ am Konto bei ausgeschalteten Sync-Optionen (1.0.18)**, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26), DKB-VISA und Santander
-Consumer Bank, mit einer Bank ungetestet, mit `// Fork 1.0.18` markiert:
+Consumer Bank (dort ungetestet), mit `// Fork 1.0.18` markiert:
 * Beide `Collector`-Klassen arbeiten nach der Anmeldung alle Konten derselben Anmeldekennung ab und richteten sich dabei nur nach
   deren Sync-Optionen. Waren Saldo und Umsätze aus, meldete der Abruf Erfolg, ohne etwas abzurufen.
 * Startet der Nutzer den Abruf am Konto, setzt Hibiscus (`KontoFetchUmsaetze`) `ctx.konto.saldo.force` und
   `ctx.konto.umsatz.force`. Für dieses Konto (`istStartkonto`) gelten jetzt die übergebenen Werte.
+* Rückmeldung vom 23.12.2026 (DKB-VISA, 1.0.18-test3): Umsätze und Saldo kommen auch bei ausgeschalteten Sync-Optionen an.
 
 **Ausgetauschte Ladeanimation bricht den Abruf nicht mehr ab (1.0.18)**, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31), betrifft alle Institute mit Browser,
 mit `// Fork 1.0.18` markiert:
@@ -958,7 +964,7 @@ zusammen pflegen.
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
-| DKB-VISA | 👍 von Nutzern bestätigt | Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 30 Minuten Wartezeit (1.0.18, ungetestet). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Anmeldung nach knapp 20 Minuten Prüfung mit 1.0.18-test1 bestätigt, Umsätze dabei nicht abgerufen, vermutlich weil die Sync-Optionen aus waren ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), behoben in 1.0.18, ungetestet) |
+| DKB-VISA | 👍 von Nutzern bestätigt | Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 3 Stunden Wartezeit (1.0.18). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Abruf nach rund 23 Minuten Prüfung mit 1.0.18-test3 bestätigt, Anmeldung auch nach knapp 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)) |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; free und Tagesgeld offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
@@ -1060,10 +1066,14 @@ Nach Version geordnet.
   Abmelden stimmen, bei gebührenfrei.de und bei der Advanzia-Kreditkarte (Windows 11, Jameica 2.15.0-nightly, Java 21).
   Fehler: Abgelehnte Umsätze wurden mit übernommen; der Filter in 1.0.17-test4 ist am 21.12.2026 bestätigt. Anmeldung über
   `id.advanzia.com` mit mobileTAN damit ebenfalls bestätigt ([#2](https://github.com/ajoe/hibiscus.mashup/issues/2)).
+* **Von zwei Nutzern bestätigt (23.12.2026):** DKB-VISA mit 1.0.18-test2 ([#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.18-test3
+  ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), Abruf am Konto bei ausgeschalteten Sync-Optionen, Windows 11, Jameica 2.15.0-nightly, Java 21).
+* **1.0.18 (23.12.2026):** Build mit allen Qualitätswerkzeugen (301 Unit-Tests) grün. Nicht geprüft: Wartezeit des Plugins über
+  30 Minuten hinaus (erst nach 1.0.18-test3 angehoben), Santander (kein Zugang). Kein Test von 1.0.18 in Jameica vor dem Release.
 
 ### Noch offen
 
-* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13), DKB-VISA (1.0.15 und 1.0.17), Volkswagen Bank und Advanzia/gebührenfrei.de (1.0.17-test3, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
+* **Browser-Institute:** Bestätigt sind bisher nur easybank (1.0.13), DKB-VISA (1.0.15, 1.0.17 und Testversionen von 1.0.18), Volkswagen Bank und Advanzia/gebührenfrei.de (1.0.17-test3, siehe oben). Besonders zu prüfen: Start über `BrowserFactory`
   (Chrome und Edge), das erste Nachladen des Selenium Managers (1.0.9, auch ohne Zugang zu Maven Central),
   Camouflage-Modus, der neue Netzwerk-Mitschnitt bei Santander und die TAN-/Captcha-Dialoge.
 

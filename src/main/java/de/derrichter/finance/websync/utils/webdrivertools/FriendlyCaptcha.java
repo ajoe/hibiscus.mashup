@@ -42,10 +42,10 @@ public final class FriendlyCaptcha {
    public static final Duration STANDARD_WARTEZEIT = Duration.ofSeconds(180L);
 
    /**
-    * Höchste Wartezeit, solange die Prüfung noch rechnet (Fork 1.0.18, Issue #26): Bei einem Nutzer war sie nach rund
-    * 13 Minuten fertig. {@link #STANDARD_WARTEZEIT} gilt weiter, wenn sie gar nicht (mehr) rechnet.
+    * Höchste Wartezeit, solange die Prüfung noch rechnet (Fork 1.0.18, Issue #26): Bei einem Nutzer war sie je nach
+    * Rechner nach 4 Minuten bis knapp 2,5 Stunden fertig, die Anmeldung klappte auch danach. {@link #STANDARD_WARTEZEIT} gilt weiter, wenn sie gar nicht (mehr) rechnet.
     */
-   static final Duration RECHEN_WARTEZEIT = Duration.ofMinutes(30L);
+   static final Duration RECHEN_WARTEZEIT = Duration.ofHours(3L);
 
    /** So lange darf das Widget nach dem letzten „solving“ etwas anderes melden, bevor das Warten endet (Fork 1.0.18). */
    static final Duration RECHEN_PAUSE = Duration.ofSeconds(30L);
@@ -295,8 +295,9 @@ public final class FriendlyCaptcha {
             }
 
             // Alle 30 Sekunden eine Zeile im Protokoll der Bank, damit erkennbar bleibt, dass etwas geschieht.
+            // Fork 1.0.18: nach 5 Minuten nur noch etwa alle 5 Minuten, sonst wird das Protokoll bei langer Prüfung unlesbar
             // info statt debug: Fehlerberichte enthalten in der Regel nur den normalen Protokollumfang.
-            if (runden > 0 && runden % 60 == 0) {
+            if (runden > 0 && runden % (verstrichen < 300_000L ? 60 : 600) == 0) {
                Logger.info(logIdent + getLogMethod + "noch keine Antwort nach " + (verstrichen / 1000L) + "s, " + zustandsText(zustand)
                   // Fork 1.0.17: zeigt, ob der Browser überlastet ist (sonst wenige Millisekunden)
                   + ", Antwortzeit des Browsers " + (System.currentTimeMillis() - rundenAnfang) + " ms");
@@ -308,11 +309,11 @@ public final class FriendlyCaptcha {
                zuletztGerechnet = verstrichen;
                if (fenster == null && verstrichen >= FENSTER_NACH.toMillis()) {
                   WebProgressMonitor.log("Die Anti-Roboter-Prüfung dauert diesmal länger - das Plugin wartet bis zu "
-                     + RECHEN_WARTEZEIT.toMinutes() + " Minuten, solange sie rechnet ...");
+                     + RECHEN_WARTEZEIT.toHours() + " Stunden, solange sie rechnet ...");
                   fenster = AppFreigabeHinweis.zeige(
                      "Anti-Roboter-Prüfung der Bank",
-                     "Die Anti-Roboter-Prüfung der Bank dauert diesmal länger, möglicherweise 15 Minuten oder mehr. Der Abruf wartet bis zu "
-                        + RECHEN_WARTEZEIT.toMinutes() + " Minuten und geht dann von selbst weiter.\n\nBitte bleiben Sie in der Nähe: Danach"
+                     "Die Anti-Roboter-Prüfung der Bank dauert diesmal länger, je nach Rechner einige Minuten bis über zwei Stunden. Der Abruf wartet bis zu "
+                        + RECHEN_WARTEZEIT.toHours() + " Stunden und geht dann von selbst weiter.\n\nBitte bleiben Sie in der Nähe: Danach"
                         + " verlangt die Bank meist noch eine Freigabe oder TAN.",
                      null
                   );
