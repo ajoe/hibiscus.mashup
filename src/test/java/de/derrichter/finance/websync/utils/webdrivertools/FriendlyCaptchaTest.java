@@ -56,6 +56,33 @@ class FriendlyCaptchaTest {
    }
 
    @Test
+   void erkenntObDiePruefungRechnet() {
+      assertTrue(FriendlyCaptcha.rechnet("solving", ".SOLVING"));
+      assertTrue(FriendlyCaptcha.rechnet("verifying", null));
+      assertTrue(FriendlyCaptcha.rechnet("", ".SOLVING"), "ohne SDK-Objekt zählt das Antwortfeld");
+      assertFalse(FriendlyCaptcha.rechnet("unactivated", ".UNACTIVATED"));
+      assertFalse(FriendlyCaptcha.rechnet(null, null));
+   }
+
+   @Test
+   void wartetWeiterSolangeDiePruefungRechnet() {
+      long limit = FriendlyCaptcha.STANDARD_WARTEZEIT.toMillis();
+      long minute = 60_000L;
+      assertFalse(FriendlyCaptcha.istAbgelaufen(limit, limit, limit), "rechnet noch nach 180 Sekunden");
+      assertFalse(FriendlyCaptcha.istAbgelaufen(15 * minute, 15 * minute, limit), "Issue #26: fertig erst nach rund 13 Minuten");
+      assertFalse(FriendlyCaptcha.istAbgelaufen(15 * minute, 15 * minute - 5_000L, limit), "kurz ein anderer Zustand, z. B. nicht lesbar");
+      assertTrue(FriendlyCaptcha.istAbgelaufen(30 * minute, 30 * minute, limit), "auch rechnend nicht endlos");
+   }
+
+   @Test
+   void wartetNichtLaengerWennDiePruefungNichtRechnet() {
+      long limit = FriendlyCaptcha.STANDARD_WARTEZEIT.toMillis();
+      assertFalse(FriendlyCaptcha.istAbgelaufen(limit - 1L, -1L, limit));
+      assertTrue(FriendlyCaptcha.istAbgelaufen(limit, -1L, limit), "nie gestartet");
+      assertTrue(FriendlyCaptcha.istAbgelaufen(limit, 20_000L, limit), "hat früh aufgehört zu rechnen");
+   }
+
+   @Test
    void hinweisNachAblaufDerWartezeit() {
       assertTrue(FriendlyCaptcha.abbruchHinweis("solving").contains("schwere Rechenaufgabe"));
       assertTrue(FriendlyCaptcha.abbruchHinweis("unactivated").contains("Verbindung"));

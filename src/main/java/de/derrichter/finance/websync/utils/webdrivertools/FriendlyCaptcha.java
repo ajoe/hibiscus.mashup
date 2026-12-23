@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.utils.webdrivertools;
 
+import de.derrichter.hibiscus.mashup.crossover.callback.AppFreigabeHinweis; // Fork 1.0.18
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
 import java.time.Duration;
@@ -39,6 +40,18 @@ public final class FriendlyCaptcha {
     * 10 bis 60 Sekunden, in Ausnahmefällen länger (Fork 1.0.14: zuvor wurden 90 Sekunden verwendet).
     */
    public static final Duration STANDARD_WARTEZEIT = Duration.ofSeconds(180L);
+
+   /**
+    * Höchste Wartezeit, solange die Prüfung noch rechnet (Fork 1.0.18, Issue #26): Bei einem Nutzer war sie nach rund
+    * 13 Minuten fertig. {@link #STANDARD_WARTEZEIT} gilt weiter, wenn sie gar nicht (mehr) rechnet.
+    */
+   static final Duration RECHEN_WARTEZEIT = Duration.ofMinutes(30L);
+
+   /** So lange darf das Widget nach dem letzten „solving“ etwas anderes melden, bevor das Warten endet (Fork 1.0.18). */
+   static final Duration RECHEN_PAUSE = Duration.ofSeconds(30L);
+
+   /** Ab dann zeigt Jameica ein Fenster, dass die Prüfung länger dauert (Fork 1.0.18). */
+   static final Duration FENSTER_NACH = Duration.ofSeconds(60L);
 
    static final By ANTWORT_FELD = By.name("frc-captcha-response");
 
@@ -152,6 +165,24 @@ public final class FriendlyCaptcha {
    }
 
    /**
+    * Ob die Prüfung noch arbeitet, laut Widget oder (falls das SDK-Objekt fehlt) laut Antwortfeld (Fork 1.0.18).
+    */
+   static boolean rechnet(String zustand, String wert) {
+      String kern = kernZustand(zustand);
+      return kern.equals("solving") || kern.equals("verifying") || ".SOLVING".equals(wert) || ".VERIFYING".equals(wert);
+   }
+
+   /**
+    * Ob das Warten endet (Fork 1.0.18): nach {@code warteLimit}, wenn die Prüfung nicht rechnet, sonst erst nach
+    * {@link #RECHEN_WARTEZEIT}. Alle Zeiten in Millisekunden seit Beginn; {@code zuletztGerechnet} ist negativ, wenn die
+    * Prüfung nie gerechnet hat.
+    */
+   static boolean istAbgelaufen(long verstrichen, long zuletztGerechnet, long warteLimit) {
+      boolean rechnetNoch = zuletztGerechnet >= 0L && verstrichen - zuletztGerechnet <= RECHEN_PAUSE.toMillis();
+      return verstrichen >= (rechnetNoch ? Math.max(warteLimit, RECHEN_WARTEZEIT.toMillis()) : warteLimit);
+   }
+
+   /**
     * Rat für die Fehlermeldung nach Ablauf der Wartezeit. Rechnet das Widget noch, ist die Aufgabe zu schwer: Friendly
     * Captcha erhöht die Schwierigkeit nach Risikosignalen und bei wiederholten Anfragen (Fork 1.0.17, Issue #26).
     */
@@ -164,7 +195,8 @@ public final class FriendlyCaptcha {
    }
 
    /**
-    * Wartet bis zu {@code maxWarten}, bis die Prüfung gelöst ist. Ohne Friendly Captcha auf der Seite kehrt die Methode sofort zurück.
+    * Wartet bis zu {@code maxWarten}, bis die Prüfung gelöst ist, und bis zu {@link #RECHEN_WARTEZEIT}, solange sie noch
+    * rechnet (Fork 1.0.18). Ohne Friendly Captcha auf der Seite kehrt die Methode sofort zurück.
     *
     * @throws Exception wenn die Prüfung in der Zeit nicht fertig wird oder die Seite sie als Fehler meldet
     */
@@ -186,7 +218,8 @@ public final class FriendlyCaptcha {
       }
 
       long warteLimit = (maxWarten == null || maxWarten.toMillis() <= 0L) ? STANDARD_WARTEZEIT.toMillis() : maxWarten.toMillis();
-      Logger.info(logIdent + getLogMethod + "Warten auf die automatische Anti-Roboter-Prüfung (max. " + (warteLimit / 1000L) + "s) ...");
+      Logger.info(logIdent + getLogMethod + "Warten auf die automatische Anti-Roboter-Prüfung (max. " + (warteLimit / 1000L) + "s, solange sie rechnet max. "
+         + RECHEN_WARTEZEIT.toSeconds() + "s) ...");
       WebProgressMonitor.log("Warte auf die automatische Anti-Roboter-Prüfung der Bank (Friendly Captcha) ...");
 
       long anfang = System.currentTimeMillis();
@@ -195,89 +228,116 @@ public final class FriendlyCaptcha {
       String wert = null;
       int runden = 0;
       boolean selbstAngestossen = false;
+      long zuletztGerechnet = -1L; // Fork 1.0.18
 
-      while (true) {
-         long rundenAnfang = System.currentTimeMillis(); // Fork 1.0.17
-         jeRunde.run(); // Fork 1.0.17
-         felder = seleniumWebDriver.findElements(ANTWORT_FELD);
-         if (felder.isEmpty()) {
-            Logger.debug(logIdent + getLogMethod + "Antwortfeld nicht mehr vorhanden, mache weiter ...");
-            return;
-         }
-
-         wert = felder.get(0).getDomProperty("value");
-         if (istGeloest(wert)) {
-            Logger.info(logIdent + getLogMethod + "Anti-Roboter-Prüfung abgeschlossen (" + wert.length() + " Zeichen)");
-            return;
-         }
-
-         long verstrichen = System.currentTimeMillis() - anfang;
-         String zustand = leseZustand(seleniumWebDriver);
-
-         if (wert != null && !wert.equals(letzterStatus)) {
-            Logger.debug(logIdent + getLogMethod + "Status: " + wert);
-            letzterStatus = wert;
-         }
-
-         if (!zustand.isEmpty() && !zustand.equals(letzterZustand)) {
-            Logger.info(logIdent + getLogMethod + "Zustand des Widgets: " + zustand + " nach " + (verstrichen / 1000L) + "s");
-            letzterZustand = zustand;
-         }
-
-         String kernZustand = kernZustand(zustand);
-
-         if (kernZustand.equals(ZUSTAND_FEHLER)) {
-            // Die Seite meldet das Problem meist auch im Widget selbst, z. B. bei Werbeblockern
-            String grund = zustand.contains("|") ? zustand.substring(zustand.indexOf('|') + 1) : "";
-            Logger.error(logIdent + getLogMethod + "Anti-Roboter-Prüfung meldet einen Fehler" + (grund.isEmpty() ? "" : ": " + grund));
-            throw new Exception(
-               "Die automatische Anti-Roboter-Prüfung der Bank (Friendly Captcha) meldet einen Fehler"
-                  + (grund.isEmpty() ? "" : " (" + grund + ")")
-                  + ". Bitte Werbeblocker oder Datenschutz-Erweiterungen prüfen und erneut versuchen."
-            );
-         }
-
-         if (kernZustand.equals("optOut") || kernZustand.equals("skipped")) {
-            // Browser sagt „kein Tracking“: Friendly Captcha löst dann nicht. Weitermachen, damit die
-            // Seite selbst entscheiden kann, ob sie das annimmt, statt hier bis zum Timeout zu warten.
-            Logger.warn(logIdent + getLogMethod + "Anti-Roboter-Prüfung wird vom Browser übersprungen (" + kernZustand + ")");
-            WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung wurde vom Browser übersprungen - versuche trotzdem anzumelden ...");
-            return;
-         }
-
-         if (!selbstAngestossen && kernZustand.equals(ZUSTAND_WARTET) && verstrichen >= 10_000L) {
-            // Die Seite startet die Prüfung üblicherweise selbst, sobald in ihr Formular getippt wird.
-            // Passiert das nicht, wird sie über das SDK-Objekt des Widgets nachgeholt.
-            String erfolg = startePruefung(seleniumWebDriver);
-            selbstAngestossen = true;
-            if (erfolg.equals("angestossen")) {
-               Logger.info(logIdent + getLogMethod + "Prüfung wurde nicht von der Seite gestartet, jetzt selbst angestossen");
-               WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung läuft - das kann je nach Rechner bis zu einer Minute dauern ...");
-            } else {
-               Logger.debug(logIdent + getLogMethod + "Prüfung ließ sich nicht selbst starten: " + erfolg);
+      AppFreigabeHinweis fenster = null; // Fork 1.0.18: erst, wenn die Prüfung länger dauert
+      try {
+         while (true) {
+            long rundenAnfang = System.currentTimeMillis(); // Fork 1.0.17
+            jeRunde.run(); // Fork 1.0.17
+            felder = seleniumWebDriver.findElements(ANTWORT_FELD);
+            if (felder.isEmpty()) {
+               Logger.debug(logIdent + getLogMethod + "Antwortfeld nicht mehr vorhanden, mache weiter ...");
+               return;
             }
-         }
 
-         // Alle 30 Sekunden eine Zeile im Protokoll der Bank, damit erkennbar bleibt, dass etwas geschieht.
-         // info statt debug: Fehlerberichte enthalten in der Regel nur den normalen Protokollumfang.
-         if (runden > 0 && runden % 60 == 0) {
-            Logger.info(logIdent + getLogMethod + "noch keine Antwort nach " + (verstrichen / 1000L) + "s, " + zustandsText(zustand)
-               // Fork 1.0.17: zeigt, ob der Browser überlastet ist (sonst wenige Millisekunden)
-               + ", Antwortzeit des Browsers " + (System.currentTimeMillis() - rundenAnfang) + " ms");
-            WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung der Bank läuft weiter - " + (verstrichen / 1000L) + " Sekunden ...");
-         }
+            wert = felder.get(0).getDomProperty("value");
+            if (istGeloest(wert)) {
+               Logger.info(logIdent + getLogMethod + "Anti-Roboter-Prüfung abgeschlossen (" + wert.length() + " Zeichen)");
+               return;
+            }
 
-         if (verstrichen >= warteLimit) {
-            break;
-         }
+            long verstrichen = System.currentTimeMillis() - anfang;
+            String zustand = leseZustand(seleniumWebDriver);
 
-         Thread.sleep(500L);
-         runden++;
+            if (wert != null && !wert.equals(letzterStatus)) {
+               Logger.debug(logIdent + getLogMethod + "Status: " + wert);
+               letzterStatus = wert;
+            }
+
+            if (!zustand.isEmpty() && !zustand.equals(letzterZustand)) {
+               Logger.info(logIdent + getLogMethod + "Zustand des Widgets: " + zustand + " nach " + (verstrichen / 1000L) + "s");
+               letzterZustand = zustand;
+            }
+
+            String kernZustand = kernZustand(zustand);
+
+            if (kernZustand.equals(ZUSTAND_FEHLER)) {
+               // Die Seite meldet das Problem meist auch im Widget selbst, z. B. bei Werbeblockern
+               String grund = zustand.contains("|") ? zustand.substring(zustand.indexOf('|') + 1) : "";
+               Logger.error(logIdent + getLogMethod + "Anti-Roboter-Prüfung meldet einen Fehler" + (grund.isEmpty() ? "" : ": " + grund));
+               throw new Exception(
+                  "Die automatische Anti-Roboter-Prüfung der Bank (Friendly Captcha) meldet einen Fehler"
+                     + (grund.isEmpty() ? "" : " (" + grund + ")")
+                     + ". Bitte Werbeblocker oder Datenschutz-Erweiterungen prüfen und erneut versuchen."
+               );
+            }
+
+            if (kernZustand.equals("optOut") || kernZustand.equals("skipped")) {
+               // Browser sagt „kein Tracking“: Friendly Captcha löst dann nicht. Weitermachen, damit die
+               // Seite selbst entscheiden kann, ob sie das annimmt, statt hier bis zum Timeout zu warten.
+               Logger.warn(logIdent + getLogMethod + "Anti-Roboter-Prüfung wird vom Browser übersprungen (" + kernZustand + ")");
+               WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung wurde vom Browser übersprungen - versuche trotzdem anzumelden ...");
+               return;
+            }
+
+            if (!selbstAngestossen && kernZustand.equals(ZUSTAND_WARTET) && verstrichen >= 10_000L) {
+               // Die Seite startet die Prüfung üblicherweise selbst, sobald in ihr Formular getippt wird.
+               // Passiert das nicht, wird sie über das SDK-Objekt des Widgets nachgeholt.
+               String erfolg = startePruefung(seleniumWebDriver);
+               selbstAngestossen = true;
+               if (erfolg.equals("angestossen")) {
+                  Logger.info(logIdent + getLogMethod + "Prüfung wurde nicht von der Seite gestartet, jetzt selbst angestossen");
+                  WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung läuft - das kann je nach Rechner bis zu einer Minute dauern ...");
+               } else {
+                  Logger.debug(logIdent + getLogMethod + "Prüfung ließ sich nicht selbst starten: " + erfolg);
+               }
+            }
+
+            // Alle 30 Sekunden eine Zeile im Protokoll der Bank, damit erkennbar bleibt, dass etwas geschieht.
+            // info statt debug: Fehlerberichte enthalten in der Regel nur den normalen Protokollumfang.
+            if (runden > 0 && runden % 60 == 0) {
+               Logger.info(logIdent + getLogMethod + "noch keine Antwort nach " + (verstrichen / 1000L) + "s, " + zustandsText(zustand)
+                  // Fork 1.0.17: zeigt, ob der Browser überlastet ist (sonst wenige Millisekunden)
+                  + ", Antwortzeit des Browsers " + (System.currentTimeMillis() - rundenAnfang) + " ms");
+               WebProgressMonitor.log("Die automatische Anti-Roboter-Prüfung der Bank läuft weiter - " + (verstrichen / 1000L) + " Sekunden ...");
+            }
+
+            // Fork 1.0.18: Solange die Prüfung rechnet, weiter warten; der Nutzer kann im Fenster abbrechen (Issue #26)
+            if (rechnet(zustand, wert)) {
+               zuletztGerechnet = verstrichen;
+               if (fenster == null && verstrichen >= FENSTER_NACH.toMillis()) {
+                  WebProgressMonitor.log("Die Anti-Roboter-Prüfung dauert diesmal länger - das Plugin wartet bis zu "
+                     + RECHEN_WARTEZEIT.toMinutes() + " Minuten, solange sie rechnet ...");
+                  fenster = AppFreigabeHinweis.zeige(
+                     "Anti-Roboter-Prüfung der Bank",
+                     "Die Anti-Roboter-Prüfung der Bank dauert diesmal länger, möglicherweise 15 Minuten oder mehr. Der Abruf wartet bis zu "
+                        + RECHEN_WARTEZEIT.toMinutes() + " Minuten und geht dann von selbst weiter.\n\nBitte bleiben Sie in der Nähe: Danach"
+                        + " verlangt die Bank meist noch eine Freigabe oder TAN.",
+                     null
+                  );
+               }
+            }
+            if (fenster != null && fenster.istAbgebrochen()) {
+               throw new Exception("Warten auf die Anti-Roboter-Prüfung der Bank durch Benutzer abgebrochen (OperationCanceledException)");
+            }
+
+            if (istAbgelaufen(verstrichen, zuletztGerechnet, warteLimit)) {
+               break;
+            }
+
+            Thread.sleep(500L);
+            runden++;
+         }
+      } finally {
+         if (fenster != null) {
+            fenster.close();
+         }
       }
 
       throw new Exception(
          "Die automatische Anti-Roboter-Prüfung der Bank (Friendly Captcha) wurde nicht innerhalb von "
-            + (warteLimit / 1000L)
+            + ((System.currentTimeMillis() - anfang) / 1000L) // Fork 1.0.18: tatsächliche Wartezeit
             + " Sekunden abgeschlossen (Status "
             + wert
             + ", "

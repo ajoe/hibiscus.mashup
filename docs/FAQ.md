@@ -291,10 +291,13 @@ kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen
 
 * Den Abruf **nicht mehrmals hintereinander** wiederholen, sondern später noch einmal versuchen.
 * Andere Programme während des Abrufs schließen.
-* Hilft das nicht, lässt sich der Abruf auf diesem Rechner derzeit nicht erzwingen. Das Plugin umgeht die Prüfung bewusst nicht.
+* **Durchlaufen lassen:** Ab 1.0.18 wartet das Plugin bis zu 30 Minuten, solange die Prüfung rechnet (vorher 3 Minuten). Nach
+  einer Minute zeigt Jameica dazu ein Fenster, dort lässt sich der Abruf abbrechen. In der Nähe bleiben: Danach will die DKB
+  noch die Freigabe in der App.
+* Wird die Prüfung auch dann nicht fertig, ist der Rechner dafür zu langsam. Das Plugin umgeht die Prüfung bewusst nicht.
 
-Seit Dezember 2026 melden mehrere Nutzer, dass die Prüfung auch mit älteren Plugin-Versionen nicht mehr fertig wird
-([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Eine Lösung im Plugin gibt es dafür derzeit nicht.
+Seit Dezember 2026 melden mehrere Nutzer, dass die Prüfung viel länger dauert, auch mit älteren Plugin-Versionen
+([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Bei einem war sie nach rund 13 Minuten fertig.
 
 Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der
 DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet bis zu 3 Minuten darauf.

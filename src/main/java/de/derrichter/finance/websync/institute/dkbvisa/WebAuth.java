@@ -465,7 +465,7 @@ public class WebAuth {
                         // Fork 1.0.17: „Abbrechen“ im Hinweisfenster beendet das Warten (Issue #28)
                         if (hinweis.istAbgebrochen()) {
                            isSelfException = true;
-                           throw new Exception("Warten auf die Freigabe in der DKB-App durch Benutzer abgebrochen");
+                           throw new Exception("Warten auf die Freigabe in der DKB-App durch Benutzer abgebrochen (OperationCanceledException)"); // Fork 1.0.18: kein Fehler-Foto nach „Abbrechen“
                         }
                         Logger.info("[WebSync:DKB-Visa] Warte weiter auf Banking-App Freigabe (weitere 3 Sekunden) ...");
                         Thread.sleep(3000L);
