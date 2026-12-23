@@ -99,7 +99,7 @@ jobs:
           ## Installation
           1. Backup anlegen: *Datei → Backups verwalten*.
           2. \`hibiscus.mashup-$VERSION.zip\` unten unter „Assets“ herunterladen, nicht entpacken.
-          3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…“** → ZIP wählen. Die Testversion ist nicht signiert.
+          3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…“** → ZIP wählen. Nicht „Plugin manuell installieren…“ nehmen, das meldet „Das Plugin ist bereits installiert“. Die Testversion ist nicht signiert.
           4. Jameica neu starten. Im Synchronisations-Protokoll steht danach „Hibiscus Mashup ver. $VERSION“.
 
           ## Rückmeldung

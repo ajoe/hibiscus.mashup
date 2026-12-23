@@ -59,7 +59,8 @@ Plugin-Repository angeboten.
 1. Backup anlegen (*Datei → Backups verwalten*).
 2. Das ZIP unter „Assets“ herunterladen, nicht entpacken.
 3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…“** klicken und das
-   ZIP wählen. Testversionen sind nicht signiert.
+   ZIP wählen. Testversionen sind nicht signiert. Der Knopf *Plugin manuell installieren…* geht nicht, er meldet „Das Plugin
+   ist bereits installiert.“
 4. Jameica neu starten, abrufen und das Ergebnis im Issue melden, auch wenn alles klappt. Bei einem Fehler bitte mit
    [Diagnose-Bericht](#diagnose-bericht-und-support-paket).
 
@@ -209,7 +210,7 @@ Migration der Daten**: Jameica behandelt ihn wie ein normales Update. Die Kurzfa
 Ablauf:
 
 1. *Empfohlen:* unter *Datei → Backups verwalten* ein Backup anlegen.
-2. Neue Version einspielen – **nicht** über *Neues Plugin installieren…*: Das lehnt Jameica für ein schon
+2. Neue Version einspielen – **nicht** über *Plugin manuell installieren…*: Das lehnt Jameica für ein schon
    installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen eine dieser Möglichkeiten:
    * aus dem [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
      (*Plugins online suchen…*),
