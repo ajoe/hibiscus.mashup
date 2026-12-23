@@ -298,7 +298,7 @@ kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen
 * Wird die Prüfung auch dann nicht fertig, ist der Rechner dafür zu langsam. Das Plugin umgeht die Prüfung bewusst nicht.
 
 Seit Dezember 2026 melden mehrere Nutzer, dass die Prüfung viel länger dauert, auch mit älteren Plugin-Versionen
-([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Bei einem war sie nach rund 13 Minuten
+([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Bei einem war sie nach 13 bis 20 Minuten
 fertig, bei anderen nach etwa 95 Sekunden ([#31](https://github.com/ajoe/hibiscus.mashup/issues/31)).
 
 Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der

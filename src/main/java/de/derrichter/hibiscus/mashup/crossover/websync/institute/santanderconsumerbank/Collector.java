@@ -195,6 +195,10 @@ public class Collector extends KontoSyncHandler {
             }
 
             String anmeldekennung = konto.getKundennummer();
+            // Fork 1.0.18: Für das Konto, an dem der Abruf gestartet wurde, gelten die übergebenen Werte. „Saldo/Umsätze abrufen“
+            // am Konto verlangt beides auch dann, wenn die Sync-Optionen aus sind; bisher wurde es stillschweigend übergangen (Issue #26)
+            boolean startSaldo = ctx_saldo;
+            boolean startUmsatz = ctx_umsatz;
             DBIterator<DBObject> kontolist = db.createList((Class<? extends DBObject>) Class.forName("de.willuhn.jameica.hbci.rmi.Konto"));
 
             while (kontolist.hasNext()) {
@@ -226,8 +230,9 @@ public class Collector extends KontoSyncHandler {
                   && (InstitutOptions.BLZ.contains(checkkonto.getBLZ()) || checkkonto.getBic().toUpperCase().equals("SCFBDE33XXX"))
                   && checkkonto.getKundennummer().equals(anmeldekennung)) {
                   SynchronizeOptions options = new SynchronizeOptions(checkkonto);
-                  ctx_saldo = options.getSyncSaldo();
-                  ctx_umsatz = options.getSyncKontoauszuege();
+                  boolean istStartkonto = checkkonto.getID().equals(konto.getID()); // Fork 1.0.18
+                  ctx_saldo = istStartkonto ? startSaldo : options.getSyncSaldo(); // Fork 1.0.18
+                  ctx_umsatz = istStartkonto ? startUmsatz : options.getSyncKontoauszuege(); // Fork 1.0.18
                   if (ctx_saldo || ctx_umsatz) {
                      Logger.info("Konto '" + checkkonto.getLongName() + " wird synchronisiert ...");
                      monitor.log("Konto '" + checkkonto.getLongName() + " wird synchronisiert ...");
