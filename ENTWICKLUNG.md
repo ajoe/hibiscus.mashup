@@ -112,7 +112,7 @@ hibiscus.mashup/
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
 │                                 Programmteile für vier Betriebssysteme – siehe „Selenium Manager
-│                                 im Build“), HtmlUnit 5.9, Apache POI 6.0, commons-lang3/-text/-io/
+│                                 im Build“), HtmlUnit 5.10, Apache POI 6.0, commons-lang3/-text/-io/
 │                                 -compress, json, opencsv u. a. (37 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
@@ -334,7 +334,7 @@ Build-Konfiguration:
 * Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (bis 1.0.6
   gleiche Versionen wie in den bisherigen Add-ons; ab 1.0.7 neuere, siehe unten).
 * Ab 1.0.7 auf aktuelle Versionen angehoben (Stand 15.12.2026): Selenium 4.31 → 4.55,
-  HtmlUnit 4.4 → 5.9, POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress/-validator,
+  HtmlUnit 4.4 → 5.9 (ab 1.0.18: 5.10), POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress/-validator,
   json, jsoup, opencsv, word-wrap, guava-mini. Dafür ist jetzt Java 17 nötig (HtmlUnit 5, POI 6).
   (`commons-validator`, `jsoup`, `word-wrap` und `guava-mini` entfallen ab 1.0.9 wieder – siehe
   „Kleinere Bibliotheken“.)
@@ -776,7 +776,7 @@ ungetestet mangels Konto, mit `// Fork 1.0.15` markiert (`dkbvisa/WebAuth.loginW
   auf „Weiter“ auf den Selektor der App-Freigabe (`appDetectPath`) warten.
 
 **Cookie-Overlay während der Anmeldung (1.0.17)**, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26),
-ungetestet mangels Konto, mit `// Fork 1.0.17` markiert:
+von Nutzern bestätigt (19. und 23.12.2026), mit `// Fork 1.0.17` markiert:
 * Im gemeldeten Fall erschien das Usercentrics-Overlay nach dem Ausfüllen der Felder und blieb offen, bis die
   Anti-Roboter-Prüfung nach 180 Sekunden abgebrochen wurde: `closeCookieLaw` (1.0.14) kam erst **nach** der Prüfung
   an die Reihe. Jetzt lehnt `dkbvisa/WebUtils.lehneCookieOverlayAb` das Overlay vor den Klicks auf beide Felder und in

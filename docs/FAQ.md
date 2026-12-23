@@ -173,7 +173,7 @@ Liegt dort ein Add-on-Ordner `hibiscus.scripting.*`, sollte er deinstalliert und
 ## Zertifikat des Plugin-Repositorys
 
 Seit 1.0.16 ist das Plugin im [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
-digital signiert. Beim ersten Öffnen des Repositorys (z. B. über „Plugins online suchen…“) zeigt Jameica das
+digital signiert. Beim ersten Öffnen des Repositorys (Reiter „Verfügbare Plugins“) zeigt Jameica das
 Zertifikat des Forks an und fragt, ob es ihm vertrauen soll. Es ist selbst ausgestellt, deshalb kennt Jameica
 es noch nicht. Bitte den angezeigten Fingerabdruck mit diesem vergleichen und nur dann vertrauen:
 
@@ -213,7 +213,7 @@ Ablauf:
 2. Neue Version einspielen – **nicht** über *Plugin manuell installieren…*: Das lehnt Jameica für ein schon
    installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen eine dieser Möglichkeiten:
    * aus dem [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
-     (*Plugins online suchen…*),
+     (Reiter *Verfügbare Plugins*),
    * unter *Datei → Einstellungen → Plugins* das installierte **Hibiscus Mashup** auswählen,
      **„Manuell aktualisieren…“** klicken und die ZIP-Datei der aktuellen Version von den
      [Releases](https://github.com/ajoe/hibiscus.mashup/releases) wählen,
@@ -286,7 +286,7 @@ Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Spra
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 
-Die DKB lässt den Browser beim Anmelden eine Rechenaufgabe lösen (Friendly Captcha). Meist dauert das unter einer Minute.
+Die DKB lässt den Browser beim Anmelden eine Rechenaufgabe lösen (Friendly Captcha). Oft dauert das ein bis zwei Minuten.
 Der Anbieter macht die Aufgabe aber schwerer, wenn ihm ein Browser verdächtig vorkommt oder viele Anfragen hintereinander
 kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen, die im normalen Browser Sekunden dauert.
 
@@ -298,7 +298,8 @@ kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen
 * Wird die Prüfung auch dann nicht fertig, ist der Rechner dafür zu langsam. Das Plugin umgeht die Prüfung bewusst nicht.
 
 Seit Dezember 2026 melden mehrere Nutzer, dass die Prüfung viel länger dauert, auch mit älteren Plugin-Versionen
-([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Bei einem war sie nach rund 13 Minuten fertig.
+([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Bei einem war sie nach rund 13 Minuten
+fertig, bei anderen nach etwa 95 Sekunden ([#31](https://github.com/ajoe/hibiscus.mashup/issues/31)).
 
 Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der
 DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet bis zu 3 Minuten darauf.

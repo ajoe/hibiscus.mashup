@@ -106,7 +106,7 @@ jobs:
           Bitte im zugehörigen Issue, auch wenn es klappt. Bei einem Fehler den Diagnose-Bericht anhängen (Menü *Mashup → Diagnose-Bericht kopieren*) und vorher Namen, IBAN, Beträge und Zugangsdaten entfernen.
 
           ## Danach
-          Das fertige Release ${VERSION%%-*} lässt sich wie gewohnt über „Plugins online suchen…“ oder „Manuell aktualisieren…“ darüber installieren. Auf eine ältere Version geht es nicht per „Manuell aktualisieren…“ zurück, das lehnt Jameica ab.
+          Das fertige Release ${VERSION%%-*} lässt sich wie gewohnt aus dem Plugin-Repository (Reiter „Verfügbare Plugins“) oder über „Manuell aktualisieren…“ darüber installieren. Auf eine ältere Version geht es nicht per „Manuell aktualisieren…“ zurück, das lehnt Jameica ab.
 
           ## Stand
           Commit $GITHUB_SHA, Build und alle Prüfungen grün. Weitergabe nur unentgeltlich und nicht kommerziell, siehe [LICENSE.md](https://github.com/$GH_REPO/blob/main/LICENSE.md) und [URHEBER.md](https://github.com/$GH_REPO/blob/main/URHEBER.md).

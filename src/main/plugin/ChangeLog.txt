@@ -8,6 +8,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
   - Rückmeldung zu 1.0.17 (Issue #31, 22.12.2026): DKB-VISA-Abruf unter Linux (Debian, Chrome 159) von einem Nutzer bestätigt, die Anti-Roboter-Prüfung dauerte 95 Sekunden. README und ENTWICKLUNG.md nennen DKB-VISA deshalb nicht mehr „derzeit gestört“
   - Rückmeldungen vom 23.12.2026: DKB-VISA-Abruf mit 1.0.18-test2 (Issue #31) und mit 1.0.17 (Issue #28) bestätigt. Das Fenster zur Freigabe in der DKB-App erscheint und schließt sich von selbst. Offen: Abruf nach sehr langer Prüfung (Issue #26)
   - Anleitung für Testversionen (kein Code geändert): FAQ und Release-Text nennen jetzt den Knopf „Plugin manuell installieren…“, der für ein installiertes Plugin nicht geht; nötig ist „Manuell aktualisieren…“ (Issue #28)
+  - Doku mit der Oberfläche von Jameica 2.12.0 und 2.14.0 abgeglichen (kein Code geändert): Installation und Update aus dem Plugin-Repository laufen über den Reiter „Verfügbare Plugins“ und „Installieren…“ bzw. „Aktualisieren…“. Den bisher genannten Knopf „Plugins online suchen…“ zeigt Jameica nur auf der Startseite, solange kein Plugin installiert ist. Betrifft README, FAQ, Release-Anleitung und den Release-Text der Testversionen
   - Bibliotheken: HtmlUnit 5.10.0 statt 5.9.0; nur im Build: maven-antrun-plugin 3.2.0 statt 3.1.0
   - pom-Version nach dem Release von 1.0.17 auf 1.0.18 angehoben
 

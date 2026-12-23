@@ -27,8 +27,8 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
    https://ajoe.github.io/hibiscus.mashup/
    ```
 
-3. Über **„Plugins online suchen…“** das Repository „Hibiscus Mashup“ wählen und **Hibiscus Mashup**
-   installieren bzw. aktualisieren.
+3. Auf den Reiter **„Verfügbare Plugins“** wechseln, bei Bedarf oben das Repository auswählen und bei
+   **Hibiscus Mashup** auf **„Installieren…“** bzw. **„Aktualisieren…“** klicken.
 4. Jameica zeigt beim ersten Mal das Zertifikat des Repositorys und fragt, ob es ihm vertrauen soll. Den
    Fingerabdruck mit dem in der [FAQ](docs/FAQ.md#zertifikat-des-plugin-repositorys) vergleichen und bestätigen.
    Bei der Installation prüft Jameica dann die Signatur des Plugins.
@@ -40,7 +40,7 @@ Wer vom alten Hibiscus Mashup 0.9.48 umsteigt, beachtet bitte auch den
 **Ohne Repository:** `hibiscus.mashup-1.0.17.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
 Plugins* beim Eintrag **Hibiscus Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
-Erstinstallation „Neues Plugin installieren…“).
+Erstinstallation „Plugin manuell installieren…“).
 
 ## Voraussetzungen für den Bank-Abruf
 
@@ -63,7 +63,7 @@ Es muss **nichts migriert** werden: Konten, Umsätze, Kontooptionen und Einstell
 
 1. Backup anlegen (*Datei → Backups verwalten*).
 2. Neue Version über das [Plugin-Repository](#installation-über-das-plugin-repository-empfohlen) oder über
-   **„Manuell aktualisieren…“** einspielen – nicht über „Neues Plugin installieren…“, das lehnt Jameica für ein
+   **„Manuell aktualisieren…“** einspielen – nicht über „Plugin manuell installieren…“, das lehnt Jameica für ein
    installiertes Plugin ab.
 3. **Jameica neu starten.** Mashup merkt das alte Plugin `finance.websync` zum Entfernen vor und bittet um einen
    weiteren Neustart; in dieser Sitzung bleibt es absichtlich inaktiv.
@@ -99,12 +99,12 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | N26 | 👍 von Nutzern bestätigt | 1.0.4 (Buchungstypen) |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
-| DKB-VISA | 👍 von Nutzern bestätigt | 1.0.17 – Cookie-Overlay, Fenster bei der App-Freigabe ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)); die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer rund 13 Minuten ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), offen); 1.0.18 wartet deshalb länger |
+| DKB-VISA | 👍 von Nutzern bestätigt | 1.0.17 – Cookie-Overlay, Fenster bei der App-Freigabe ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)); die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer rund 13 Minuten ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), offen); ab 1.0.18 (in Vorbereitung) wartet das Plugin deshalb länger |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt, auch ohne abgelehnte Umsätze; free und Tagesgeld offen |
 | Bank of Scotland, Barclays (Tagesgeld), Hanseatic Bank, Miles & More, Openbank, Santander Consumer Bank | 🔧 ungetestet | im Fork angepasst |
 | Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original |
 
-✅ selbst getestet · 👍 von Nutzern bestätigt · ⚠️ derzeit gestört (auch mit älteren Versionen) · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet –
+✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet –
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen)
 
 ## Was ist neu?
