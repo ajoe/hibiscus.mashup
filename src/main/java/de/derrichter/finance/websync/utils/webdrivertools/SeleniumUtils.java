@@ -685,6 +685,11 @@ public class SeleniumUtils {
                Logger.trace("[SeleniumUtils] " + getLogMethod + "xPath und/oder Text von Loader-Animation nach vielen Runden immer noch da?! Breche daher ab...");
                break;
             }
+         } catch (StaleElementReferenceException loaderErneuert) {
+            // Fork 1.0.18: Die Seite hat die Ladeanimation beim Hinscrollen ersetzt oder entfernt. Neu suchen statt den Abruf
+            // abzubrechen; waitCyclus begrenzt die Versuche (Issue #31)
+            waitCyclus++;
+            Logger.debug("[SeleniumUtils] " + getLogMethod + "Ladeanimation wurde von der Seite ausgetauscht, suche sie erneut ...");
          } catch (TimeoutException | NoSuchElementException | IndexOutOfBoundsException notFounderr) {
             Logger.debug(
                "[SeleniumUtils] "
