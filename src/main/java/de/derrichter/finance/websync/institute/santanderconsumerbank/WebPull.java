@@ -48,12 +48,10 @@ import de.derrichter.finance.websync.connector.NetworkCapture;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -133,6 +131,9 @@ public class WebPull {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }
 
+         // Fork 1.0.19: Übersicht und Umsatzseite von Giro- und Tagesgeldkonten nach der Umstellung auf Openbank (Issue #21)
+         NeueKontoseite kontoseite = new NeueKontoseite(seleniumWebDriver, WebProgressMonitor::log);
+         Double saldoLautUebersicht = null;
          String accountnr = "";
          if (isCreditcard) {
             try {
@@ -160,12 +161,13 @@ public class WebPull {
                Logger.debug("[WebSync:Santander] " + getLogMethod + "Check ob in der Kontoübersicht die IBAN enthalten ist ...");
                Logger.trace("[WebSync:Santander] " + getLogMethod + "checkAccountNr (formated): " + StringCharUtils.banknumAddSpacesLikeIBAN(iban));
                accountnr = iban;
-               wait10.until(
-                  ExpectedConditions.presenceOfElementLocated(By.xpath("//span[contains(.,'" + StringCharUtils.banknumAddSpacesLikeIBAN(iban) + "')]"))
-               );
+               saldoLautUebersicht = kontoseite.oeffneKonto(iban); // Fork 1.0.19: IBAN steht nur noch im Link zum Konto
             } catch (TimeoutException | NoSuchElementException noCreditCard) {
                isSelfException = true;
                throw new Exception("Abbruch: Ihre angegebene IBAN ist in der Kontoübersicht nicht vorhanden oder unbekannte Zwischenseite. Bitte prüfen");
+            } catch (Exception error) { // Fork 1.0.19: Umsatzseite nicht geladen
+               isSelfException = true;
+               throw new Exception(error.getMessage(), error);
             }
          }
 
@@ -180,7 +182,9 @@ public class WebPull {
          String accountURL = currentURLmain + "global-position/" + accountnr + "/";
 
          try {
-            seleniumWebDriver.get(accountURL);
+            if (isCreditcard) { // Fork 1.0.19: sonst schon über den Link in der Übersicht geöffnet
+               seleniumWebDriver.get(accountURL);
+            }
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
             Logger.debug(
                "[WebSync:Santander] " + getLogMethod + "accountPage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
@@ -223,7 +227,11 @@ public class WebPull {
                )
                .getText();
             Logger.trace("[WebSync:Santander] " + getLogMethod + "amountText: " + amountText);
-            amount = Double.parseDouble(StringCharUtils.parseAndFormatAmount(amountText));
+            // Fork 1.0.19: Im Kopf der Umsatzseite steht der verfügbare Betrag, der Saldo in der Übersicht
+            if (!isCreditcard && saldoLautUebersicht == null) {
+               WebProgressMonitor.log("Warnung: Saldo in der Übersicht nicht lesbar, es gilt der verfügbare Betrag");
+            }
+            amount = saldoLautUebersicht != null ? saldoLautUebersicht : Double.parseDouble(StringCharUtils.parseAndFormatAmount(amountText));
          } catch (Exception error) {
             isSelfException = true;
             throw new Exception("Auslesen des 'aktuellen Kontosaldos' fehlgeschlagen: " + error.getMessage());
@@ -232,7 +240,11 @@ public class WebPull {
          try {
             String availableAmountText = null;
 
-            try {
+            // Fork 1.0.19: Bei Giro- und Tagesgeldkonten steht der verfügbare Betrag im Kopf der Umsatzseite
+            Double verfuegbar = isCreditcard ? null : kontoseite.verfuegbarerBetrag();
+            if (!isCreditcard) {
+               availableAmount = verfuegbar != null ? verfuegbar : amount;
+            } else try {
                availableAmountText = seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Verfügbarer Betrag')]//following-sibling::p"))
                   .getAttribute("outerHTML");
                Logger.trace("[WebSync:Santander] " + getLogMethod + "availableAmountText: " + availableAmountText);
@@ -443,105 +455,12 @@ public class WebPull {
                apiTransData = StringCharUtils.unescapeHtml4(apiTransData);
             }
          } else {
+            // Fork 1.0.19: neuer Filterdialog, ohne Enddatum (Issue #21)
             try {
-               String resetFilterLinkPath = "//button[contains(.,'Filter zurücksetzen')]";
-               seleniumWebDriver.findElement(By.xpath(resetFilterLinkPath));
-               SeleniumUtils.clickElementHandleErrors(
-                  seleniumWebDriver,
-                  "filterButton",
-                  resetFilterLinkPath,
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT,
-                  true
-               );
-            } catch (Exception ignored4) {
-            }
-
-            try {
-               SeleniumUtils.clickElementHandleErrors(
-                  seleniumWebDriver,
-                  "filterButton",
-                  "//span[contains(.,'Filter')]//ancestor::a",
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT,
-                  true
-               );
+               kontoseite.setzeStartdatum(fromDateSimple);
             } catch (Exception error) {
                isSelfException = true;
-               throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-            }
-
-            String startDateInputPath = "//input[@name='start_date']";
-            String endDateInputPath = "//input[@name='end_date']";
-            wait10.until(ExpectedConditions.presenceOfElementLocated(By.xpath(startDateInputPath)));
-            WebElement fromDateField = seleniumWebDriver.findElement(By.xpath(startDateInputPath));
-            Logger.debug("[WebSync:Santander] " + getLogMethod + "fromDateField: " + fromDateField);
-            WebElement toDateField = seleniumWebDriver.findElement(By.xpath(endDateInputPath));
-            Logger.debug("[WebSync:Santander] " + getLogMethod + "toDateField: " + toDateField);
-
-            try {
-               new Actions(seleniumWebDriver)
-                  .click(fromDateField)
-                  .sendKeys(new CharSequence[]{Keys.CLEAR})
-                  .sendKeys(new CharSequence[]{Keys.END})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .perform();
-               fromDateField.sendKeys(new CharSequence[]{fromDateSimple});
-               fromDateField.sendKeys(new CharSequence[]{Keys.ENTER});
-               SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-               new Actions(seleniumWebDriver)
-                  .click(toDateField)
-                  .sendKeys(new CharSequence[]{Keys.CLEAR})
-                  .sendKeys(new CharSequence[]{Keys.END})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .sendKeys(new CharSequence[]{Keys.BACK_SPACE})
-                  .perform();
-               toDateField.sendKeys(new CharSequence[]{toDateSimple});
-               toDateField.sendKeys(new CharSequence[]{Keys.ENTER});
-               SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-            } catch (Exception error) {
-               isSelfException = true;
-               throw new Exception(
-                  "Fehler beim setzen der Abrufzeitraum-Werte oder des Anfordern-Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
-                     + ExceptionUtils.getStackTrace(error)
-               );
-            }
-
-            try {
-               SeleniumUtils.clickElementHandleErrors(
-                  seleniumWebDriver,
-                  "submitButton",
-                  "//button[contains(@class,'containedPrimary')]",
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT,
-                  true
-               );
-            } catch (Exception error) {
-               isSelfException = true;
-               throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+               throw new Exception(error.getMessage(), error);
             }
 
             String pageAfterSearchResponse = seleniumWebDriver.getPageSource();
@@ -555,16 +474,17 @@ public class WebPull {
                throw new Exception(error.getMessage());
             }
 
-            boolean hasCSVdata = false;
-
+            // Fork 1.0.19: Der Klick auf „Export“ erzeugt die Datei erst; ohne Umsätze kommt keine (Issue #21)
+            boolean hasCSVdata;
             try {
-               seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Auswahl keine Daten')]"));
+               hasCSVdata = kontoseite.exportiere(() -> FileSysUtils.lastFileModified(BrowserFactory.downloadDir()));
+            } catch (Exception error) {
+               isSelfException = true;
+               throw new Exception(error.getMessage(), error);
+            }
+
+            if (!hasCSVdata) {
                csvTransData = transDataHeader + "\nIm Abrufzeitraum sind keine Transaktionen vorhanden";
-            } catch (NoSuchElementException finderror) {
-               Logger.debug(
-                  "[WebSync:Santander] xpath //p[contains(.,'Auswahl keine Daten')] NICHT gefunden; Es sollte ein CSV-Download möglich sein ..."
-               );
-               hasCSVdata = true;
             }
 
             if (hasCSVdata) {
@@ -582,22 +502,6 @@ public class WebPull {
 
                do {
                   if (!localTest) {
-                     try {
-                        SeleniumUtils.clickElementHandleErrors(
-                           seleniumWebDriver,
-                           "csvExport",
-                           "//a[@download='transactions.csv']",
-                           WebUtils.LOADER_CATCHSTRING,
-                           WebUtils.LOADER_EXCLUSIONS,
-                           WebUtils.LOADER_PATH,
-                           WebUtils.LOADER_TEXT,
-                           true
-                        );
-                     } catch (Exception error) {
-                        isSelfException = true;
-                        throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-                     }
-
                      Logger.debug("[WebSync:Santander] " + getLogMethod + "Warte auf die Fertigstellung des Downloads des Kontoauszugs ...");
 
                      do {
@@ -1594,7 +1498,13 @@ public class WebPull {
             if (isCreditcard) {
                transactionsData = transactionsData + apiTransData + "\n\n\n" + pdfsTransData;
             } else {
-               transactionsData = transactionsData + csvTransData.substring(csvTransData.indexOf("Buchungsdatum;Wertstellung;Betrag"));
+               // Fork 1.0.19: verständliche Meldung, falls die Bank die Spalten geändert hat
+               try {
+                  transactionsData = transactionsData + NeueKontoseite.abKopfzeile(csvTransData);
+               } catch (Exception error) {
+                  isSelfException = true;
+                  throw new Exception(error.getMessage(), error);
+               }
             }
          }
 

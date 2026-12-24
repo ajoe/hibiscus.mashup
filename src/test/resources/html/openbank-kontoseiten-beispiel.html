@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Nachbau mit erfundenen Daten</title></head><body>
+<!-- Übersicht -->
+<div data-testid="product-card">
+  <a href="https://bank.example/olb?code=x#/accounts/DE02120300000000202051/account_movements"><h3>Girokonto</h3></a>
+  <dl><dt><span data-testid="footer-left-top-label"><span>Saldo</span></span><span data-testid="screen-reader-only">Saldo</span></dt>
+  <dd><span data-testid="footer-right-top-label"><span>1.234,56&nbsp;€</span></span><span>1234 Euro 56</span></dd></dl>
+</div>
+<div data-testid="product-card">
+  <a href="https://bank.example/olb?code=x#/saving-accounts/money_market/DE02500105170137075030/movements"><h3>Tagesgeld</h3></a>
+  <dl><dt><span data-testid="footer-left-top-label"><span>Saldo</span></span></dt>
+  <dd><span data-testid="footer-right-top-label"><span>-7,00&nbsp;€</span></span></dd></dl>
+</div>
+<!-- Zustimmungsfenster -->
+<div role="dialog" class="SBDialogTemplate__modalScreenWp___l5P41 TACPopup__tacPopupWp___IPJ1Y">
+  <div class="SBDialogTemplate__dialogHeader___nqELW"><div class="SBDialogTemplate__crossWp___vQng4"><button id="kreuz" class="SBDialogTemplate__crossButton___JQdPK" aria-label="schliessen"></button></div></div>
+  <h2>Zustimmung zur Nutzungsvereinbarung</h2>
+  <button id="herunterladen" class="SBButton__containedPrimary___abc">Herunterladen</button>
+  <button id="zustimmen" class="SBButton__containedPrimary___abc">Zustimmen</button>
+</div>
+<!-- Umsatzseite -->
+<div class="CurrentHeader__headerBanner___a">
+  <div class="CurrentHeader__iban___qPo50"><p class="CurrentHeader__detail___gJ2pH">DE02 1203 0000 0000 2020 51</p></div>
+  <div class="CurrentHeader__amount___DmOiF"><span>2.234,56 €</span><button class="CurrentHeader__detailsButton___py9dx"></button></div>
+</div>
+<a id="export" download="transactions.csv" href="#"><span>Export</span></a>
+<button id="filter" class="CurrentList__dateFilterContainer___w7kww"><span>Filter</span></button>
+<div class="CurrentList__movementsWrapper___E5zxN"></div>
+<!-- Filterdialog -->
+<div class="CurrentOverlayFilter__currentOverlayFilterOverlayWp___a CurrentOverlayFilter__isOpen___b">
+  <input id="startDate-input" type="text"><input id="endDate-input" type="text">
+  <div class="CurrentOverlayFilter__btnWrapper___c"><button id="loeschen" class="SBButton__outlined___d">Filter löschen</button>
+  <button id="anwenden" class="SBButton__containedPrimary___abc">Anwenden</button></div>
+</div>
+</body></html>

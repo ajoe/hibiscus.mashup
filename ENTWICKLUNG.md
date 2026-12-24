@@ -899,6 +899,27 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   sechs Feldern, auch beim zweiten Versuch nach falscher TAN; der Knopf-Pfad trifft „Absenden“.
 * Übertragbar auf anderen Quelltext: in `WebAuth.loginWithSelenium` vor dem feldweisen Tippen `trageNeueTanEin` aufrufen und
   `submitTanPath` für mobileTAN durch `TAN_ABSENDEN_PATH` ersetzen.
+* Mit 1.0.18 von einem Nutzer bestätigt (Dezember 2026): Anmeldung samt SMS-TAN.
+
+**Neue Kontoseiten von Openbank (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), mit echtem Konto ungetestet, mit
+`// Fork 1.0.19` markiert, neue Klasse `santanderconsumerbank/NeueKontoseite`:
+* `meine.santander.de` leitet auf `meine.openbank.de` um. Die Übersicht zeigt nur die letzten vier Ziffern der IBAN, die ganze steht im
+  Link zum Konto (`…/<IBAN>/account_movements`, Tagesgeld `…/money_market/<IBAN>/movements`). Erst der Klick auf den Link wählt das
+  Konto aus, die Adresse der Umsatzseite allein genügt nicht. Zur Sicherheit wird danach die IBAN im Kopf der Umsatzseite verglichen.
+* Der Betrag im Kopf der Umsatzseite ist laut dem Skript der Bank `balances.available`, also der verfügbare Betrag. Der Saldo kommt aus
+  der Kontokarte der Übersicht.
+* Filter: Felder `startDate-input`/`endDate-input` (`react-datepicker`), frühestens heute vor 2 Jahren; ein früheres Datum verwirft die
+  Seite ohne Meldung. Ob der Filter gilt, zeigt `#filter-date-range`. Der Export bildet die Daten mit `toISOString()`: In Deutschland wird
+  aus dem Startdatum der Vortag (harmlos), aus dem Enddatum „heute“ gestern. Deshalb bleibt das Enddatum leer.
+* Der Klick auf „Export“ holt die Daten erst und löst den Download selbst aus; ohne Umsätze gibt es keine Datei.
+* Das Fenster zur Nutzungsvereinbarung wird nur über das Kreuz (`SBDialogTemplate__crossButton`) geschlossen, nie zugestimmt. Alle
+  Klicks gehen per Skript an das Element selbst, damit sie kein darübergelegtes Fenster treffen.
+* Die Klassennamen beginnen je Kontoart anders (`CurrentList__…`, `MoneyMarketList__…`), die Pfade suchen den gemeinsamen Teil.
+* Offen: Kreditkarten. Die Übersicht enthält die volle Kartennummer nicht mehr, der alte Weg ist unverändert und dürfte scheitern.
+* Geprüft am 24.12.2026: Pfade an den gespeicherten Seiten eines Nutzers; Ablauf mit Chrome 159 an einem Nachbau (Giro, Tagesgeld,
+  vorbelegtes Datum, keine Umsätze, ausbleibende Datei, unbekannte IBAN). Der Aufbau der CSV-Datei ist nicht bekannt.
+* Übertragbar auf anderen Quelltext: in `WebPull.getTransData` im Zweig ohne Kreditkarte die IBAN-Prüfung durch `oeffneKonto`, das
+  Setzen des Zeitraums durch `setzeStartdatum` und den Export durch `exportiere` ersetzen, die Kontodetails überspringen.
 
 #### Volkswagen Bank
 
@@ -971,7 +992,7 @@ zusammen pflegen.
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)) |
+| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Anmeldung von einem Nutzer bestätigt; Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19) ungetestet; Kreditkarten noch nicht angepasst |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
