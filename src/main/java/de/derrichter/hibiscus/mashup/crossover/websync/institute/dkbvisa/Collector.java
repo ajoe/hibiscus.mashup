@@ -22,10 +22,10 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
+import de.derrichter.hibiscus.mashup.crossover.websync.AbrufRunde;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.datasource.rmi.DBObject;
-import de.willuhn.jameica.hbci.SynchronizeOptions;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.Umsatz;
 import de.willuhn.jameica.hbci.server.HBCIDBServiceImpl;
@@ -89,18 +89,19 @@ public class Collector extends KontoSyncHandler {
       boolean isSelfException = false;
       boolean syncHasErrors = false;
       boolean logoutHasErrors = false;
+      AbrufRunde runde = AbrufRunde.aktuelle(); // Fork 1.0.19
 
       try {
          try {
-            if (konto.getMeta("hasAlreadySynced", "FALSE").equals("TRUE")) {
-               Logger.info("Dieses Konto wird einmal ausgelassen da es in dieser Sitzung bereits synchronisiert wurde");
-               monitor.log("Dieses Konto wird einmal ausgelassen da es in dieser Sitzung bereits synchronisiert wurde");
-               konto.setMeta("hasAlreadySynced", "FALSE");
+            // Fork 1.0.19: gilt nur innerhalb eines Abrufs, bisher bis zum nächsten Abruf derselben Sitzung (Issue #21)
+            if (!runde.istOffen(konto)) {
+               Logger.info("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
+               monitor.log("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
                return;
             }
          } catch (RemoteException error) {
-            Logger.error("hasAlreadySynced konnte nicht gesetzt werden", error);
-            throw new ApplicationException("hasAlreadySynced konnte nicht gesetzt werden");
+            Logger.error("Konto für den Abruf nicht lesbar", error);
+            throw new ApplicationException("Konto für den Abruf nicht lesbar", error);
          }
 
          boolean successfulLogin = false;
@@ -144,12 +145,12 @@ public class Collector extends KontoSyncHandler {
             monitor.setPercentComplete(30);
             String logUserString = konto.getKundennummer().substring(0, 3) + "*******";
             Logger.info(
-               "INFO: Es werden nun gleich alle aktive DKB-Visa-Konten, mit aktivierter Sync-Option, zur Anmeldekennung '"
+               "INFO: Es werden nun gleich alle für diesen Abruf ausgewählten DKB-Visa-Konten zur Anmeldekennung '"
                   + logUserString
                   + "' abgearbeitet ..."
             );
             monitor.log(
-               "INFO: Es werden nun gleich alle aktive DKB-Visa-Konten, mit aktivierter Sync-Option, zur Anmeldekennung '"
+               "INFO: Es werden nun gleich alle für diesen Abruf ausgewählten DKB-Visa-Konten zur Anmeldekennung '"
                   + logUserString
                   + "' abgearbeitet ..."
             );
@@ -164,10 +165,6 @@ public class Collector extends KontoSyncHandler {
             }
 
             String anmeldekennung = konto.getKundennummer();
-            // Fork 1.0.18: Für das Konto, an dem der Abruf gestartet wurde, gelten die übergebenen Werte. „Saldo/Umsätze abrufen“
-            // am Konto verlangt beides auch dann, wenn die Sync-Optionen aus sind; bisher wurde es stillschweigend übergangen (Issue #26)
-            boolean startSaldo = ctx_saldo;
-            boolean startUmsatz = ctx_umsatz;
             DBIterator<DBObject> kontolist = db.createList((Class<? extends DBObject>) Class.forName("de.willuhn.jameica.hbci.rmi.Konto"));
 
             while (kontolist.hasNext()) {
@@ -198,10 +195,9 @@ public class Collector extends KontoSyncHandler {
                   && (checkkonto.getBLZ().equals("12030000") || checkkonto.getBic().toUpperCase().equals("BYLADEM1001"))
                   && checkkonto.getKundennummer().equals(anmeldekennung)
                   && checkkonto.getUnterkonto().length() == 16) {
-                  SynchronizeOptions options = new SynchronizeOptions(checkkonto);
-                  boolean istStartkonto = checkkonto.getID().equals(konto.getID()); // Fork 1.0.18
-                  ctx_saldo = istStartkonto ? startSaldo : options.getSyncSaldo(); // Fork 1.0.18
-                  ctx_umsatz = istStartkonto ? startUmsatz : options.getSyncKontoauszuege(); // Fork 1.0.18
+                  // Fork 1.0.19: nur Konten dieses Abrufs, nicht alle mit eingeschalteten Sync-Optionen (Issue #21)
+                  ctx_saldo = runde.mitSaldo(checkkonto);
+                  ctx_umsatz = runde.mitUmsatz(checkkonto);
                   if (ctx_saldo || ctx_umsatz) {
                      Logger.info("Konto '" + checkkonto.getLongName() + " wird synchronisiert ...");
                      monitor.log("Konto '" + checkkonto.getLongName() + " wird synchronisiert ...");
@@ -242,13 +238,13 @@ public class Collector extends KontoSyncHandler {
                         throw new Exception(error.getMessage());
                      }
 
-                     checkkonto.setMeta("hasAlreadySynced", "TRUE");
+                     runde.erledigt(checkkonto); // Fork 1.0.19
                   }
                }
             }
 
-            Logger.info("INFO: Es wurden alle aktive DKB-Visa-Konten, mit aktivierter Sync-Option, zur Anmeldekennung '" + logUserString + "' synchronisiert");
-            monitor.log("INFO: Es wurden alle aktive DKB-Visa-Konten, mit aktivierter Sync-Option, zur Anmeldekennung '" + logUserString + "' synchronisiert");
+            Logger.info("INFO: Es wurden alle für diesen Abruf ausgewählten DKB-Visa-Konten zur Anmeldekennung '" + logUserString + "' synchronisiert");
+            monitor.log("INFO: Es wurden alle für diesen Abruf ausgewählten DKB-Visa-Konten zur Anmeldekennung '" + logUserString + "' synchronisiert");
          } catch (Exception error) {
             Logger.debug(
                "Erstelle einen Screenshot bei einem Websync-Fehler ist hier im Moment: "

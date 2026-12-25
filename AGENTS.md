@@ -213,7 +213,8 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 | `passports/pintanweb/server/PassportImpl.getHandle` | Cast von `PassportHandleImpl` auf Hibiscus' `PassportHandle` ist unmöglich → `ClassCastException`, falls Hibiscus die Methode aufruft | richtige Umsetzung unklar; offenbar nie aufgerufen | SpotBugs-Baseline (`BC_IMPOSSIBLE_CAST`) |
 | `postbanktask/WebPull.getTransData` (Weiter-Knopf) | `while (haveNextButton)` ohne Änderung der Bedingung; endet nur über eine Ausnahme | Ablauf der Bankseite ungetestet | SpotBugs-Baseline (`IL_INFINITE_LOOP`) |
 | `finance/websync/utils/SysUtils.getHour`, `.setDateTimeToZero` | `Calendar.HOUR` (12-Stunden-Uhr) statt `HOUR_OF_DAY`: nachmittags 3 statt 15 bzw. 12:00 statt 00:00 | `getHour` nur im PayPal-Abruf mit 0 Uhr aufgerufen (ohne Auswirkung), `setDateTimeToZero` ungenutzt | `SysUtilsDatumTest` |
-| `Collector.run` von `dkbvisa` und `santanderconsumerbank` (`hasAlreadySynced`) | auch das Konto, an dem der Abruf startet, wird als „bereits synchronisiert“ markiert; wer nur ein Konto hat, dem überspringt das Plugin in derselben Sitzung jeden zweiten Abruf (mit Meldung) | beim Lesen gefunden (Fork 1.0.18), noch nicht entschieden | – |
+
+Behoben in 1.0.19: `hasAlreadySynced` in `Collector.run` von `dkbvisa` und `santanderconsumerbank` (jeder zweite Abruf übersprungen).
 
 Behoben in 1.0.10 (früher hier aufgeführt): `paypal/ApiUtils.getErrorString` (ungültiger regulärer
 Ausdruck), `SysUtils.parse` (28 statt 27 Zeichen), `FileSysUtils.getTheNewestFiles` (letzter Platz

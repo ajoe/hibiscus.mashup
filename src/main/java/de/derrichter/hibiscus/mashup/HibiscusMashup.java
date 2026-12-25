@@ -11,7 +11,6 @@
  */
 package de.derrichter.hibiscus.mashup;
 
-import de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.hibiscus.mashup.manager.WebPassportUtils;
 import de.derrichter.hibiscus.mashup.rmi.MashupDBService;
@@ -20,14 +19,9 @@ import de.derrichter.hibiscus.mashup.server.MashupDBServiceImpl;
 import de.derrichter.hibiscus.mashup.tools.LegacyAddonsMelder;
 import de.derrichter.hibiscus.mashup.tools.LegacyWebsyncRemover;
 import de.derrichter.hibiscus.mashup.tools.Migration;
-import de.derrichter.hibiscus.mashup.tools.MigrationTools;
 import de.derrichter.hibiscus.mashup.tools.UpdateNotice;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
-import de.willuhn.datasource.rmi.DBIterator;
-import de.willuhn.datasource.rmi.DBObject;
 import de.willuhn.jameica.hbci.gui.CustomDateFormat;
-import de.willuhn.jameica.hbci.rmi.Konto;
-import de.willuhn.jameica.hbci.server.HBCIDBServiceImpl;
 import de.willuhn.jameica.plugin.AbstractPlugin;
 import de.willuhn.jameica.plugin.Version;
 import de.willuhn.jameica.system.Application;
@@ -239,40 +233,7 @@ public class HibiscusMashup extends AbstractPlugin {
    public void shutDown() {
       Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getSettings().setAttribute("jameicaVersionHasChecked", false);
 
-      try {
-         Logger.info("INFO: Es wird nun noch der Status 'In Sitzung bereits synchronisiert' für jedes zutreffende Konto zurücksetzt ...");
-
-         HBCIDBServiceImpl db;
-
-         try {
-            db = (HBCIDBServiceImpl)Application.getServiceFactory().lookup(Class.forName("de.willuhn.jameica.hbci.HBCI"), "database");
-         } catch (Exception error) {
-            throw new Exception("Kein Datenbankzugriff für  möglich. Abfrage von zutreffenden Konten nicht möglich");
-         }
-
-         DBIterator<DBObject> kontolist = db.createList((Class<? extends DBObject>) Class.forName("de.willuhn.jameica.hbci.rmi.Konto"));
-
-         while (kontolist.hasNext()) {
-            Konto konto = (Konto)kontolist.next();
-            if (!konto.hasFlag(1)) {
-               Logger.trace("check account has already synced: " + konto.getBezeichnung() + " (flags: " + konto.getFlags() + ")");
-               MigrationTools.setEmptyStringOnAccFields(konto);
-               if ((konto.getBLZ().equals("12030000") || konto.getBic().toUpperCase().equals("BYLADEM1001"))
-                     && konto.getKontonummer().toUpperCase().equals("0001999333")
-                  || (konto.getBLZ().equals("12030000") || konto.getBic().toUpperCase().equals("BYLADEM1001"))
-                     && konto.getKontonummer().toUpperCase().equals("0029995552")
-                  // Fork 1.0.10: BLZ-Liste mit contains statt equals (String mit Liste verglichen war immer false), wie bei Postbank (Santander)
-                  || InstitutOptions.BLZ.contains(konto.getBLZ())
-                  || konto.getBic().toUpperCase().equals("SCFBDE33XXX")) {
-                  Logger.info("Konto '" + konto.getLongName() + " wird zurückgesetzt (Flag 'In Sitzung bereits synchronisiert' auf 'false')");
-                  konto.setMeta("hasAlreadySynced", "FALSE");
-               }
-            }
-         }
-      } catch (Exception error) {
-         Logger.error("Zurücksetzen der Konten mit dem Flag 'In Sitzung bereits synchronisiert' fehlerhaft verlaufen:\n", error);
-      }
-
+      // Fork 1.0.19: kein Zurücksetzen von hasAlreadySynced mehr, der Merker entfällt (siehe AbrufRunde)
       deleteQuietly(new File(Application.getConfig().getWorkDir(), "chromedriver.log"), "ChromeDriver-Log");
       deleteQuietly(new File(System.getProperty("java.io.tmpdir"), "syncWebClient_ScreenCaptureTmp"), "Sichtkontrolle-Temp");
       deleteQuietly(new File(SysUtils.SUPPORT_TEMP_PATH), "SupportPack-Temp");

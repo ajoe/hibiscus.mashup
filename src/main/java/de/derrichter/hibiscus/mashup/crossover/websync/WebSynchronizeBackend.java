@@ -23,6 +23,7 @@ import de.willuhn.annotation.Lifecycle.Type;
 import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.synchronize.AbstractSynchronizeBackend;
+import de.willuhn.jameica.hbci.synchronize.SynchronizeSession;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJob;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaUeberweisung;
 import de.willuhn.jameica.plugin.AbstractPlugin;
@@ -106,6 +107,20 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
       }
 
       return result;
+   }
+
+   // Fork 1.0.19: merkt sich die Konten dieses Abrufs für Institute, die mit einer Anmeldung mehrere Konten abrufen (Issue #21)
+   @Override
+   public synchronized SynchronizeSession execute(List<SynchronizeJob> jobs) throws ApplicationException {
+      if (this.getCurrentSession() == null) { // sonst läuft noch ein Abruf und Hibiscus lehnt den neuen ab
+         try {
+            AbrufRunde.setzeAktuelle(AbrufRunde.aus(jobs));
+         } catch (RemoteException error) {
+            throw new ApplicationException("Konten für den Abruf nicht lesbar: " + error.getMessage(), error);
+         }
+      }
+
+      return super.execute(jobs);
    }
 
    @Override

@@ -846,6 +846,20 @@ Consumer Bank (dort ungetestet), mit `// Fork 1.0.18` markiert:
 * Startet der Nutzer den Abruf am Konto, setzt Hibiscus (`KontoFetchUmsaetze`) `ctx.konto.saldo.force` und
   `ctx.konto.umsatz.force`. Für dieses Konto (`istStartkonto`) gelten jetzt die übergebenen Werte.
 * Rückmeldung vom 23.12.2026 (DKB-VISA, 1.0.18-test3): Umsätze und Saldo kommen auch bei ausgeschalteten Sync-Optionen an.
+* Ab 1.0.19 durch `AbrufRunde` ersetzt (nächster Abschnitt).
+
+**Nur Konten des laufenden Abrufs (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), DKB-VISA und Santander Consumer Bank, in Jameica
+ungetestet, mit `// Fork 1.0.19` markiert, neue Klasse `crossover/websync/AbrufRunde`:
+* Beide `Collector`-Klassen rufen mit einer Anmeldung mehrere Konten ab. Sie nahmen dabei alle Konten der Anmeldekennung mit
+  eingeschalteten Sync-Optionen, auch wenn der Nutzer nur ein Konto abrufen wollte und auch solche mit anderem Zugangsweg (z. B.
+  Enablebanking). Der Merker `hasAlreadySynced` am Konto überlebte den Abruf: Der nächste Abruf in derselben Sitzung wurde übersprungen.
+* Hibiscus übergibt an `SynchronizeBackend.execute` genau die Aufträge eines Abrufs, und zwar nur die dieses Zugangswegs: am Konto
+  einen, von der Startseite alle ausgewählten in einem Aufruf (`KontoFetchUmsaetze`, `Synchronize`). `WebSynchronizeBackend.execute`
+  hält sie in `AbrufRunde` fest, `Collector.run` fragt dort nach Saldo und Umsätzen und hakt jedes abgerufene Konto ab.
+* Bewusst beibehalten: Von der Startseite aus genügt eine Anmeldung für alle ausgewählten Konten einer Kennung, weil jede weitere
+  eine TAN bzw. bei der DKB eine neue Anti-Roboter-Prüfung kosten kann.
+* Übertragbar auf anderen Quelltext: `AbrufRunde` und `execute` übernehmen, in beiden `run`-Methoden `hasAlreadySynced` durch
+  `istOffen`/`erledigt` und die Sync-Optionen durch `mitSaldo`/`mitUmsatz` ersetzen, das Zurücksetzen in `HibiscusMashup.shutDown` streichen.
 
 **Ausgetauschte Ladeanimation bricht den Abruf nicht mehr ab (1.0.18)**, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31), betrifft alle Institute mit Browser,
 mit `// Fork 1.0.18` markiert:
@@ -901,7 +915,7 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `submitTanPath` für mobileTAN durch `TAN_ABSENDEN_PATH` ersetzen.
 * Mit 1.0.18 von einem Nutzer bestätigt (Dezember 2026): Anmeldung samt SMS-TAN.
 
-**Neue Kontoseiten von Openbank (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), mit echtem Konto ungetestet, mit
+**Neue Kontoseiten von Openbank (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), von einem Nutzer bestätigt, mit
 `// Fork 1.0.19` markiert, neue Klasse `santanderconsumerbank/NeueKontoseite`:
 * `meine.santander.de` leitet auf `meine.openbank.de` um. Die Übersicht zeigt nur die letzten vier Ziffern der IBAN, die ganze steht im
   Link zum Konto (`…/<IBAN>/account_movements`, Tagesgeld `…/money_market/<IBAN>/movements`). Erst der Klick auf den Link wählt das
@@ -917,7 +931,9 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Die Klassennamen beginnen je Kontoart anders (`CurrentList__…`, `MoneyMarketList__…`), die Pfade suchen den gemeinsamen Teil.
 * Offen: Kreditkarten. Die Übersicht enthält die volle Kartennummer nicht mehr, der alte Weg ist unverändert und dürfte scheitern.
 * Geprüft am 24.12.2026: Pfade an den gespeicherten Seiten eines Nutzers; Ablauf mit Chrome 159 an einem Nachbau (Giro, Tagesgeld,
-  vorbelegtes Datum, keine Umsätze, ausbleibende Datei, unbekannte IBAN). Der Aufbau der CSV-Datei ist nicht bekannt.
+  vorbelegtes Datum, keine Umsätze, ausbleibende Datei, unbekannte IBAN).
+* Mit 1.0.19-test1 am 25.12.2026 von einem Nutzer bestätigt: Giro- und Tagesgeldkonten, Salden und Beträge stimmen. Die CSV-Datei
+  hat weiter die Spalten `Buchungsdatum;Wertstellung;Betrag(EUR);Saldo(EUR);Verwendungszweck`.
 * Übertragbar auf anderen Quelltext: in `WebPull.getTransData` im Zweig ohne Kreditkarte die IBAN-Prüfung durch `oeffneKonto`, das
   Setzen des Zeitraums durch `setzeStartdatum` und den Export durch `exportiere` ersetzen, die Kontodetails überspringen.
 
@@ -992,7 +1008,7 @@ zusammen pflegen.
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 🔧 angepasst, ungetestet | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Anmeldung von einem Nutzer bestätigt; Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19) ungetestet; Kreditkarten noch nicht angepasst |
+| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1); Kreditkarten noch nicht angepasst |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
