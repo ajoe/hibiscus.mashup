@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 public class InstitutOptions {
    public static final String SHORT_NAME = "WeltSparen";
-   public static final String LONG_NAME = "WeltSparen - Raisin GmbH";
+   public static final String LONG_NAME = "Raisin (früher WeltSparen)";
    public static final String LOGIDENT = "[WebSync:WeltSparen] ";
    public static final String BLZ = "50330200";
    public static final String KONTONUMMER = "";
@@ -25,12 +25,13 @@ public class InstitutOptions {
    public static final int MAX_PASS_LENGTH = 99;
    public static final String INSTITUT_CHARACTERISTICS = "";
    public static final long MAX_DATASYNC_TIME = 473040000000L;
-   public static final String LOGIN_URL = "https://www.weltsparen.de/login";
-   public static final String LOGOUT_URL = "https://www.weltsparen.de/savingglobal/#/Logout?fromPension=true";
-   public static final String TRANSDOWNLOAD_URL = "https://www.weltsparen.de/account-transactions/";
+   // Fork 1.0.19: neue Adressen, WeltSparen heißt jetzt Raisin (Issue #34)
+   public static final String LOGIN_URL = "https://www.raisin.com/de-de/login/";
+   public static final String LOGOUT_URL = "https://www.raisin.com/de-de/login/";
+   public static final String TRANSDOWNLOAD_URL = "https://www.raisin.com/de-de/account-transactions/";
    public static final String LOGO_PATH = "institutlogo-weltsparen.png";
-   public static final String AD_URL = "https://www.weltsparen.de/";
-   public static final String USERNAME_NOTE = "Ihre E-Mail oder Kontonummer für den Login auf der Webseite des Online-Banking";
+   public static final String AD_URL = "https://www.raisin.com/de-de/";
+   public static final String USERNAME_NOTE = "Ihre E-Mail-Adresse für den Login auf der Webseite des Online-Banking";
    public static final String ACCOUNTNR_NOTE = "Ihre Kontonummer (meist 8-stellig, z. B. mit 0)";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};
    public static final ArrayList<String> BANKNR_LIST = new ArrayList<>() {};

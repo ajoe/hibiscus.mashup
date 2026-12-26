@@ -17,20 +17,14 @@ import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
-import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.io.File;
 import java.nio.charset.Charset;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebPull {
    public static ArrayList getTransData(
@@ -40,84 +34,16 @@ public class WebPull {
       String toDateSimple
    ) throws Exception {
       String getLogMethod = "[getTransData] ";
-      WebDriverWait wait15 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(15L));
       boolean isSelfException = false;
 
       try {
-         WebElement acceptNews = null;
-
-         try {
-            acceptNews = seleniumWebDriver.findElement(By.id("newsletterOptInModal"));
-         } catch (Exception ignored) {
-         }
-
-         if (acceptNews != null) {
-            try {
-               SeleniumUtils.clickElementHandleErrors(
-                  seleniumWebDriver,
-                  "closeNewsletter",
-                  "//span[@id='newsletterModalCrossIcon']",
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT,
-                  true
-               );
-            } catch (Exception error) {
-               isSelfException = true;
-               throw new Exception("Newsletter-Anfrage konnte nicht geschlossen werden: " + ExceptionUtils.getStackTrace(error));
-            }
-         }
-
-         String profileButtonPath = "//header//button[last()]";
-         wait15.until(ExpectedConditions.presenceOfElementLocated(By.xpath(profileButtonPath)));
-         WebElement profileButton = seleniumWebDriver.findElement(By.xpath(profileButtonPath));
-         profileButton.click();
-         SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-
-         double amount;
-         double availableAmount;
-
-         try {
-            Logger.debug("[WebSync:WeltSparen] " + getLogMethod + "read amount ...");
-            String amountTextPath = "(//span[contains(@class,'AmountLabel')])[1]";
-            String availableAmountTextPath = "(//span[contains(@class,'AmountLabel')])[2]";
-            String amountText = seleniumWebDriver.findElement(By.xpath(amountTextPath)).getText();
-            Logger.debug("[WebSync:WeltSparen] " + getLogMethod + "amountText: " + amountText);
-            Logger.trace(
-               "[WebSync:WeltSparen] " + getLogMethod + "amountText html: " + seleniumWebDriver.findElement(By.xpath(amountTextPath)).getAttribute("outerHTML")
-            );
-            String availableAmountText = seleniumWebDriver.findElement(By.xpath(availableAmountTextPath)).getText();
-            Logger.debug("[WebSync:WeltSparen] " + getLogMethod + "availableAmountText: " + availableAmountText);
-            Logger.trace(
-               "[WebSync:WeltSparen] "
-                  + getLogMethod
-                  + "availableAmountText html: "
-                  + seleniumWebDriver.findElement(By.xpath(availableAmountTextPath)).getAttribute("outerHTML")
-            );
-            amount = Double.parseDouble(StringCharUtils.parseAndFormatAmount(amountText));
-            availableAmount = Double.parseDouble(StringCharUtils.parseAndFormatAmount(availableAmountText));
-         } catch (Exception error1) {
-            isSelfException = true;
-            throw new Exception("Auslesen des Kontostands fehlerhaft: " + ExceptionUtils.getStackTrace(error1));
-         }
-
-         try {
-            seleniumWebDriver.get("https://www.weltsparen.de/account-transactions/");
-            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         String pageDownlodsResponse = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageDownlodsResponse, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
+         // Fork 1.0.19: Kontostand und Umsatzseite von raisin.com (Issue #34)
+         isSelfException = true;
+         NeueSeite seite = WebAuth.neueSeite(seleniumWebDriver);
+         double amount = seite.betrag("total-balance");
+         double availableAmount = seite.betrag("available-balance");
+         boolean haveNewTrans = seite.oeffneUmsaetze();
+         isSelfException = false;
 
          String transData = "Automatisch generierter Kontoauszug für ein Konto der WeltSparen - Raisin GmbH\n\n\nDatum des Auszugs:;"
             + new Date()
@@ -128,30 +54,8 @@ public class WebPull {
             + "\nVerfügbarer Betrag:;"
             + availableAmount
             + "\n\n";
-         boolean haveNewTrans = false;
-
-         try {
-            Thread.sleep(2000L);
-            if (seleniumWebDriver.findElement(
-                  By.xpath(
-                     "//*[not(self::html) and not(self::body) and not(self::script) and (contains(.,'es gibt keine Daten') or contains(.,'Keine Umsätze vorhanden'))]"
-                  )
-               )
-               != null) {
-               Logger.debug(
-                  "[WebSync:WeltSparen] xpath //*[not(self::html) and not(self::body) and not(self::script) and (contains(.,'es gibt keine Daten') or contains(.,'Keine Umsätze vorhanden'))] wurde gefunden; Es sollten KEINE Transaktionen vorhanden sein ..."
-               );
-               transData = transData + "Datum;Beschreibung;Betrag EUR\nIm Abrufzeitraum sind keine aktuellen Transaktionen vorhanden";
-            }
-         } catch (Exception waiterror) {
-            haveNewTrans = true;
-            Logger.debug(
-               "[WebSync:WeltSparen] xpath //*[not(self::html) and not(self::body) and not(self::script) and (contains(.,'es gibt keine Daten') or contains(.,'Keine Umsätze vorhanden'))] NICHT gefunden; Es sollten neue Transaktionen vorhanden sein ..."
-            );
-            seleniumWebDriver = WebUtils.checkForMTAN(seleniumWebDriver);
-            wait15.until(
-               ExpectedConditions.presenceOfElementLocated(By.xpath("//div[contains(@class,'transactions')] | //button[contains(.,'Umsätze exportieren')]"))
-            );
+         if (!haveNewTrans) {
+            transData = transData + "Datum;Beschreibung;Betrag EUR\nIm Abrufzeitraum sind keine aktuellen Transaktionen vorhanden";
          }
 
          File downloadedFile = null;
@@ -170,21 +74,10 @@ public class WebPull {
 
             do {
                if (!localTest) {
-                  try {
-                     SeleniumUtils.clickElementHandleErrors(
-                        seleniumWebDriver,
-                        "downloadButton",
-                        "//button[contains(.,'Umsätze exportieren')]",
-                        WebUtils.LOADER_CATCHSTRING,
-                        WebUtils.LOADER_EXCLUSIONS,
-                        WebUtils.LOADER_PATH,
-                        WebUtils.LOADER_TEXT,
-                        true
-                     );
-                  } catch (Exception error) {
-                     isSelfException = true;
-                     throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-                  }
+                  // Fork 1.0.19: Raisin kann für den Export erneut eine mTAN oder die App-Freigabe verlangen (Issue #34)
+                  isSelfException = true;
+                  seite.exportiere(() -> FileSysUtils.lastFileModified(BrowserFactory.downloadDir()));
+                  isSelfException = false;
 
                   Logger.debug("[WebSync:WeltSparen] " + getLogMethod + "Warte auf die Fertigstellung des Downloads des Kontoauszugs ...");
 
@@ -550,6 +443,10 @@ public class WebPull {
             }
          }
 
+         // Fork 1.0.19: eine anders aufgebaute Datei melden, statt „keine neuen Umsätze“ anzuzeigen (Issue #34)
+         isSelfException = true;
+         NeueSeite.pruefeUmsatzdatei(haveNewTrans ? transData : "", arrayRowCount);
+         isSelfException = false;
          ArrayList sortetTransactionDataList = StatementWorker.sortBankArrayList(transactionDataList, false, "");
          ArrayList sortetBankArrayListAndData = StatementWorker.createBankArrayListHeader(
             "WeltSparen", kontonummer, amount, availableAmount, 0.0, fromDateSimple, toDateSimple, ""

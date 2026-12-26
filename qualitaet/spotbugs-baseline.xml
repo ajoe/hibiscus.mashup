@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-24.
+<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-26.
      Sie brechen den Build nicht ab (Klasse + Methode/Feld + Fehlerart, ohne Zeilennummern).
      Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
      Nur kürzen (wenn Funde behoben sind), nie von Hand ergänzen. -->
@@ -136,17 +136,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebAuth"/><Method name="loginWithSelenium"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="NP_NULL_ON_SOME_PATH"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.leaseplanbank.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
@@ -258,14 +247,11 @@
   <Match><Class name="de.derrichter.finance.websync.institute.volkswagenfinancialservices.WebUtils"/><Method name="PhotoTan"/><Bug pattern="NM_METHOD_NAMING_CONVENTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.volkswagenfinancialservices.WebUtils"/><Method name="PhotoTan"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.volkswagenfinancialservices.WebUtils"/><Method name="PushTan"/><Bug pattern="NM_METHOD_NAMING_CONVENTION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebAuth"/><Method name="loginWithSelenium"/><Bug pattern="DE_MIGHT_IGNORE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="copyDirectoryRecursively"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="copyDirectoryRecursively"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="copyDirectoryRecursively"/><Bug pattern="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"/></Match>

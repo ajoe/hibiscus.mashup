@@ -59,7 +59,7 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getLongName() {
-      return "WeltSparen - Raisin GmbH";
+      return "Raisin (früher WeltSparen)"; // Fork 1.0.19: neuer Name (Issue #34)
    }
 
    public String getLogoPath() {
@@ -108,7 +108,8 @@ public class Collector extends KontoSyncHandler {
          try {
             try {
                seleniumWebDriver = Auth.seleniumLogin(
-                  konto, monitor, seleniumWebDriver, this.getShortName(), this.getLogoPath(), "https://www.weltsparen.de/login", WebAuth.class, "", 6, 99
+                  // Fork 1.0.19: neue Adresse (Issue #34)
+                  konto, monitor, seleniumWebDriver, this.getShortName(), this.getLogoPath(), "https://www.raisin.com/de-de/login/", WebAuth.class, "", 6, 99
                );
             } catch (Exception error) {
                isSelfException = true;

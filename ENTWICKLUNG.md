@@ -870,6 +870,36 @@ mit `// Fork 1.0.18` markiert:
 * Jetzt fängt `waitForPageLoading` sie ab und sucht erneut; `waitCyclus` begrenzt das auf 60 Versuche. Test: `LadeanimationTest`.
 * Ein Abruf mit 1.0.18-test2 lief am 23.12.2026 durch. Ob die Seite die Animation dabei ausgetauscht hat, ist nicht bekannt.
 
+#### Ayvens Bank (früher LeasePlan Bank)
+
+**Neues Online-Banking (1.0.19)**, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33), ungetestet mangels Konto, mit `// Fork 1.0.19`
+markiert, neue Klasse `leaseplanbank/NeuesPortal` (ersetzt die Abläufe in `WebAuth`, `WebPull` und `WebUtils`):
+* `sparen.leaseplanbank.de` gibt es nicht mehr. Unter `sparen.ayvensbank.de` läuft eine neue Anwendung (Next.js); nur die Adresse zu
+  tauschen genügt nicht. Das Formular mit Benutzername und Passwort steht unter `/anmelden`, die Startseite zeigt einen QR-Code.
+* Felder `username`, `password`, `smsCode`, Knöpfe über `data-testid`. Ob die Anmeldung vollständig ist, zeigt `/api/auth/session`
+  (`user.isOtpVerified`). Falsche Eingaben markiert die Seite mit `aria-invalid`, andere Meldungen stehen in `main [role=alert]`.
+* `/api/savings/account-current` liefert `accounts[].amount`, `/api/savings/transactions` alle Umsätze des ersten Kontos mit `date`,
+  `reference`, `description`, `amount`. Der Zeitraum wird im Plugin gefiltert. Welche weiteren Felder das Konto hat, ist nicht bekannt;
+  passt kein Wert zur Kontonummer, gibt es bei einem Konto einen Hinweis, bei mehreren einen Abbruch.
+* Die Felder nach der Anmeldung sind aus dem öffentlich ausgelieferten Code der Seite abgeleitet. Stimmt der Aufbau nicht, nennt die
+  Fehlermeldung die Feldnamen (keine Inhalte).
+* Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: falscher und richtiger SMS-Code, vertrauter Browser, falsches Passwort, Sperre.
+
+#### Raisin (früher WeltSparen)
+
+**Neue Seiten (1.0.19)**, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34), ungetestet mangels Konto, mit `// Fork 1.0.19`
+markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`, `WebUtils` und den Anfang von `WebPull.getTransData`):
+* Adressen unter `https://www.raisin.com/de-de/`. Das Feld `email` heißt `username` und verlangt eine E-Mail-Adresse. Das Friendly Captcha
+  löst die Seite beim Absenden selbst.
+* Cookie-Fenster `#usercentrics-cmp-ui` mit offenem Shadow-DOM, Knopf `#deny`. Auch die mTAN-Abfrage (`#otp-code`) kann in einem offenen
+  Shadow-DOM unter `[data-otp-shadow-host]` stehen; XPath findet sie dort nicht, deshalb sucht `JS_FINDE` über CSS in beiden Bereichen.
+* Statt der mTAN kann „Bestätigung in der Raisin-App“ erscheinen; gewartet wird bis zu 5 Minuten mit `AppFreigabeHinweis`.
+* Kontostand: Element nach `total-balance` bzw. `available-balance`. Abmelden steht im Kundenmenü (`data-cp-account-menu-trigger`).
+* Der Export und die Auswertung der CSV-Datei sind unverändert. Ob die Spalten noch stimmen, ist nicht bekannt; `pruefeUmsatzdatei`
+  meldet eine Datei, aus der sich kein Umsatz lesen lässt.
+* Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: mTAN falsch, richtig und gesperrt, App-Freigabe, Export mit mTAN, keine
+  Umsätze, unbekannte Spalten, falsches Passwort, Kontonummer statt E-Mail.
+
 #### easybank / Barclays (Kreditkarte)
 
 **Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
@@ -1029,7 +1059,9 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, ungetestet (1.0.19) |
-| Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Ayvens Bank (früher LeasePlan Bank) | 🔧 angepasst, ungetestet | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)) |
+| Raisin (früher WeltSparen) | 🔧 angepasst, ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 

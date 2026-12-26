@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 public class InstitutOptions {
    public static final String SHORT_NAME = "LeasePlanBank";
-   public static final String LONG_NAME = "LeasePlan Bank";
+   public static final String LONG_NAME = "Ayvens Bank (früher LeasePlan Bank)";
    public static final String LOGIDENT = "[WebSync:LeasePlanBank] ";
    public static final String BLZ = "00000000";
    public static final String KONTONUMMER = "";
@@ -25,12 +25,13 @@ public class InstitutOptions {
    public static final int MAX_PASS_LENGTH = 99;
    public static final String INSTITUT_CHARACTERISTICS = "";
    public static final long MAX_DATASYNC_TIME = 315360000000L;
-   public static final String URL = "https://sparen.leaseplanbank.de";
-   public static final String LOGIN_URL = "https://sparen.leaseplanbank.de/login/login";
-   public static final String SELECT_URL = "https://sparen.leaseplanbank.de/tagesgeld/";
-   public static final String LOGOUT_URL = "https://sparen.leaseplanbank.de/?logout=1";
+   // Fork 1.0.19: neue Adressen, die LeasePlan Bank heißt jetzt Ayvens Bank (Issue #33)
+   public static final String URL = "https://sparen.ayvensbank.de";
+   public static final String LOGIN_URL = "https://sparen.ayvensbank.de/anmelden";
+   public static final String SELECT_URL = "https://sparen.ayvensbank.de/de-de/transaktionen";
+   public static final String LOGOUT_URL = "https://sparen.ayvensbank.de";
    public static final String LOGO_PATH = "institutlogo-leaseplanbank.png";
-   public static final String AD_URL = "http://www.leaseplanbank.de";
+   public static final String AD_URL = "https://www.ayvensbank.de";
    public static final String USERNAME_NOTE = "Ihr Benutzername für den Login auf der Webseite des Online-Banking";
    public static final String ACCOUNTNR_NOTE = "Die Kontonummer des abzurufenden Kontos";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};

@@ -57,7 +57,7 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getLongName() {
-      return "LeasePlan Bank";
+      return "Ayvens Bank (früher LeasePlan Bank)"; // Fork 1.0.19: neuer Name (Issue #33)
    }
 
    public String getLogoPath() {
@@ -97,7 +97,7 @@ public class Collector extends KontoSyncHandler {
                   seleniumWebDriver,
                   this.getShortName(),
                   this.getLogoPath(),
-                  "https://sparen.leaseplanbank.de/login/login",
+                  "https://sparen.ayvensbank.de/anmelden", // Fork 1.0.19: neue Adresse (Issue #33)
                   WebAuth.class,
                   "",
                   8,
