@@ -262,6 +262,8 @@ public final class BrowserFactory {
       prefs.put("profile.password_manager_enabled", false);
       prefs.put("download.prompt_for_download", false);
       prefs.put("download.directory_upgrade", true);
+      // Fork 1.0.19: sonst blockiert Chrome ab der zweiten Datei, die ohne echten Mausklick lädt (Kartenabrechnungen von Santander, Issue #21)
+      prefs.put("profile.default_content_setting_values.automatic_downloads", 1);
       prefs.put("download.default_directory", DOWNLOAD_DIR.getAbsolutePath());
       prefs.put("intl.accept_languages", "de-DE,de,en-US,en");
 

@@ -30,9 +30,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.Charset;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -46,14 +47,10 @@ import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import de.derrichter.finance.websync.connector.NetworkCapture;
 import org.json.JSONArray;
-import org.json.JSONObject;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebPull {
    public static ArrayList getTransData(
@@ -73,7 +70,6 @@ public class WebPull {
          toDateSimple = dateNowSimple;
       }
 
-      WebDriverWait wait10 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(10L));
       iban = iban.replaceAll("\\s+", "").trim();
       Boolean isCreditcard = false;
       unterkonto = unterkonto.replaceAll("\\s+", "").trim();
@@ -131,25 +127,29 @@ public class WebPull {
             throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
          }
 
-         // Fork 1.0.19: Übersicht und Umsatzseite von Giro- und Tagesgeldkonten nach der Umstellung auf Openbank (Issue #21)
+         // Fork 1.0.19: Übersicht und Umsatzseite nach der Umstellung auf Openbank (Issue #21)
          NeueKontoseite kontoseite = new NeueKontoseite(seleniumWebDriver, WebProgressMonitor::log);
          Double saldoLautUebersicht = null;
-         String accountnr = "";
+         NeueKartenseite kartenseite = null;
          if (isCreditcard) {
+            kartenseite = new NeueKartenseite(seleniumWebDriver, kontoseite, WebProgressMonitor::log, unterkonto);
             try {
                Logger.debug("[WebSync:Santander] " + getLogMethod + "Check ob in der Kontoübersicht die Kartennummer enthalten ist ...");
                Logger.trace(
                   "[WebSync:Santander] " + getLogMethod + "checkSubAccountNr (formated): " + StringCharUtils.creditCardAddSpaces(unterkonto)
                );
-               accountnr = unterkonto;
-               wait10.until(
-                  ExpectedConditions.presenceOfElementLocated(By.xpath("//span[contains(.,'" + StringCharUtils.creditCardAddSpaces(unterkonto) + "')]"))
-               );
+               // Fork: Mitschnitt direkt im Browser statt über den BrowserUp-Proxy
+               NetworkCapture.reset(seleniumWebDriver);
+               kartenseite.oeffneKarte(); // Fork 1.0.19: Die Übersicht zeigt nur noch Teile der Kartennummer
+               saldoLautUebersicht = kartenseite.saldo();
             } catch (TimeoutException | NoSuchElementException noCreditCard) {
                isSelfException = true;
                throw new Exception(
                   "Abbruch: Ihre angegebene Kartennummer ist in der Kontoübersicht nicht vorhanden oder unbekannte Zwischenseite. Bitte prüfen"
                );
+            } catch (Exception error) { // Fork 1.0.19: Umsatzseite nicht geladen
+               isSelfException = true;
+               throw new Exception(error.getMessage(), error);
             }
          } else {
             try {
@@ -160,7 +160,6 @@ public class WebPull {
 
                Logger.debug("[WebSync:Santander] " + getLogMethod + "Check ob in der Kontoübersicht die IBAN enthalten ist ...");
                Logger.trace("[WebSync:Santander] " + getLogMethod + "checkAccountNr (formated): " + StringCharUtils.banknumAddSpacesLikeIBAN(iban));
-               accountnr = iban;
                saldoLautUebersicht = kontoseite.oeffneKonto(iban); // Fork 1.0.19: IBAN steht nur noch im Link zum Konto
             } catch (TimeoutException | NoSuchElementException noCreditCard) {
                isSelfException = true;
@@ -172,19 +171,8 @@ public class WebPull {
          }
 
          Logger.debug("[WebSync:Santander] " + getLogMethod + "OK - IBAN auf der Startseite vorhanden");
-         if (isCreditcard) {
-            // Fork: Mitschnitt direkt im Browser statt über den BrowserUp-Proxy
-            NetworkCapture.reset(seleniumWebDriver);
-         }
-
-         currentURL = seleniumWebDriver.getCurrentUrl();
-         currentURLmain = currentURL.substring(0, currentURL.lastIndexOf("#/") + 2);
-         String accountURL = currentURLmain + "global-position/" + accountnr + "/";
 
          try {
-            if (isCreditcard) { // Fork 1.0.19: sonst schon über den Link in der Übersicht geöffnet
-               seleniumWebDriver.get(accountURL);
-            }
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
             Logger.debug(
                "[WebSync:Santander] " + getLogMethod + "accountPage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
@@ -227,7 +215,7 @@ public class WebPull {
                )
                .getText();
             Logger.trace("[WebSync:Santander] " + getLogMethod + "amountText: " + amountText);
-            // Fork 1.0.19: Im Kopf der Umsatzseite steht der verfügbare Betrag, der Saldo in der Übersicht
+            // Fork 1.0.19: Bei Konten steht im Kopf der Umsatzseite der verfügbare Betrag, der Saldo in der Übersicht
             if (!isCreditcard && saldoLautUebersicht == null) {
                WebProgressMonitor.log("Warnung: Saldo in der Übersicht nicht lesbar, es gilt der verfügbare Betrag");
             }
@@ -237,68 +225,9 @@ public class WebPull {
             throw new Exception("Auslesen des 'aktuellen Kontosaldos' fehlgeschlagen: " + error.getMessage());
          }
 
-         try {
-            String availableAmountText = null;
-
-            // Fork 1.0.19: Bei Giro- und Tagesgeldkonten steht der verfügbare Betrag im Kopf der Umsatzseite
-            Double verfuegbar = isCreditcard ? null : kontoseite.verfuegbarerBetrag();
-            if (!isCreditcard) {
-               availableAmount = verfuegbar != null ? verfuegbar : amount;
-            } else try {
-               availableAmountText = seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Verfügbarer Betrag')]//following-sibling::p"))
-                  .getAttribute("outerHTML");
-               Logger.trace("[WebSync:Santander] " + getLogMethod + "availableAmountText: " + availableAmountText);
-               availableAmount = Double.parseDouble(StringCharUtils.parseAndFormatAmount(availableAmountText));
-            } catch (NoSuchElementException noCredit) {
-               try {
-                  SeleniumUtils.clickElementHandleErrors(
-                     seleniumWebDriver,
-                     "kontoDetailsButton",
-                     "//button[contains(@class,'detailsButton')]",
-                     WebUtils.LOADER_CATCHSTRING,
-                     WebUtils.LOADER_EXCLUSIONS,
-                     WebUtils.LOADER_PATH,
-                     WebUtils.LOADER_TEXT,
-                     true
-                  );
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-               }
-
-               try {
-                  String creditText = seleniumWebDriver.findElement(By.xpath("//span[contains(.,'Dispokredit')]//following-sibling::span")).getText();
-                  Logger.trace("[WebSync:Santander] " + getLogMethod + "creditText: " + creditText);
-                  double credit = Double.parseDouble(StringCharUtils.parseAndFormatAmount(creditText));
-                  availableAmount = credit + amount;
-                  Logger.trace("[WebSync:Santander] " + getLogMethod + "availableAmount with credit: " + availableAmount);
-               } catch (NoSuchElementException noCreditdetails) {
-                  availableAmount = amount;
-                  Logger.trace("[WebSync:Santander] " + getLogMethod + "availableAmount is amount: " + availableAmount);
-               }
-
-               try {
-                  SeleniumUtils.clickElementHandleErrors(
-                     seleniumWebDriver,
-                     "closeKontoDetails",
-                     "//button[contains(@class,'btnClose')]",
-                     WebUtils.LOADER_CATCHSTRING,
-                     WebUtils.LOADER_EXCLUSIONS,
-                     WebUtils.LOADER_PATH,
-                     WebUtils.LOADER_TEXT,
-                     true
-                  );
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-               }
-            }
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(
-               "Auslesen des 'Verfügbarer Betrag' fehlgeschlagen: " + error.getMessage() + "; Stacktrace: " + ExceptionUtils.getStackTrace(error)
-            );
-         }
+         // Fork 1.0.19: Der verfügbare Betrag steht im Kopf der Umsatzseite, die Seite mit den Kontodetails ist nicht mehr nötig
+         Double verfuegbar = isCreditcard ? kartenseite.verfuegbarerBetrag() : kontoseite.verfuegbarerBetrag();
+         availableAmount = verfuegbar != null ? verfuegbar : amount;
 
          String transactionsData = "";
          String apiTransData = "";
@@ -307,16 +236,24 @@ public class WebPull {
          String transDataHeader = "Buchungsdatum;Wertstellung;Betrag(EUR);Saldo(EUR);Verwendungszweck;Fremdbetrag;Fremdwährung;Wechselkurs;Umsatzart\n";
          String lastTransDateString = dateNowSimple;
          int transCount = 0;
+         boolean umsaetzeVollstaendig = false;
          if (isCreditcard) {
+            // Fork 1.0.19: Die Kartenseite zeigt zuerst nur die neuesten Umsätze (Issue #21)
+            try {
+               umsaetzeVollstaendig = kartenseite.ladeUmsaetzeBis(LocalDate.parse(fromDateSimple, DateTimeFormatter.ofPattern("dd.MM.yyyy")));
+            } catch (Exception error) {
+               isSelfException = true;
+               throw new Exception(error.getMessage(), error);
+            }
+
+            List<String> antworten = new ArrayList<>();
             String apiResponseData = "";
-            String wantedDomain = "api.santander.de";
-            String wantedURLsection = "transactions";
             // Fork: Status und Inhalt der API-Antwort liefert NetworkCapture (Performance-Log des Browsers)
             Logger.trace("[WebSync:Santander] " + getLogMethod + "List of wanted entries from the api:");
 
             try {
                for (NetworkCapture.Response entry : NetworkCapture.responses(
-                  seleniumWebDriver, url -> url.contains(wantedDomain) && url.contains(wantedURLsection)
+                  seleniumWebDriver, NeueKartenseite::istUmsatzAdresse // Fork 1.0.19: ohne festen Rechnernamen, er kann sich geändert haben
                )) {
                   String entryUrl = entry.getUrl();
                   int entryStatus = entry.getStatus();
@@ -326,7 +263,7 @@ public class WebPull {
                      Logger.trace("[WebSync:Santander] " + getLogMethod + "    response content data (unformated): " + entry.getBody());
                      apiResponseData = StringCharUtils.shrinkString(entry.getBody());
                      Logger.trace("[WebSync:Santander] " + getLogMethod + "apiResponseData: " + apiResponseData);
-                     if (entryStatus != 200) {
+                     if (entryStatus != 200 && entryStatus != 204) { // Fork 1.0.19: 204 heißt „keine Umsätze“
                         isSelfException = true;
                         throw new Exception(
                            "API-Response der Transaktionen fehlerhaft mit Status-Code: "
@@ -335,6 +272,12 @@ public class WebPull {
                               + apiResponseData
                         );
                      }
+                     // Fork 1.0.19: mehrere Antworten, wenn ältere Umsätze nachgeladen wurden
+                     if (StringCharUtils.isNullOrEmptyOrNothing(apiResponseData) && entryStatus == 200) {
+                        isSelfException = true;
+                        throw new Exception("Die Antwort der Bank mit den Umsätzen war nicht lesbar. Bitte versuchen Sie es später nochmals");
+                     }
+                     antworten.add(apiResponseData);
                   }
                }
             } catch (Exception captureError) {
@@ -346,10 +289,11 @@ public class WebPull {
                throw new Exception("Auslesen der Netzwerk-Antworten fehlgeschlagen: " + ExceptionUtils.getStackTrace(captureError));
             }
 
-            if (!StringCharUtils.isNullOrEmptyOrNothing(apiResponseData)) {
-               JSONObject jsonResponseObject = new JSONObject(apiResponseData);
-               JSONObject jsonObject = jsonResponseObject.getJSONObject("transactions");
-               JSONArray jsonTransArray = jsonObject.getJSONArray("pending");
+            if (antworten.isEmpty()) { // Fork 1.0.19: nicht unbemerkt ohne Umsätze enden
+               isSelfException = true;
+               throw new Exception("Die Antwort der Bank mit den Umsätzen der Kreditkarte wurde nicht gefunden. " + EntwicklerHinweis.TEXT);
+            } else {
+               JSONArray jsonTransArray = NeueKartenseite.gebuchteUmsaetze(antworten); // Fork 1.0.19: alle nachgeladenen Seiten
                Logger.trace("[WebSync:Santander] " + getLogMethod + "jsonResponse enhält '" + jsonTransArray.length() + "' Transaktionen");
                if (jsonTransArray.length() == 0) {
                   apiTransData = "\nIm Abrufzeitraum sind keine Transaktionen vorhanden";
@@ -602,38 +546,9 @@ public class WebPull {
 
          WebProgressMonitor.setPercentComplete(25);
          boolean localPDFTest = false;
-         if (isCreditcard) {
+         if (isCreditcard && !umsaetzeVollstaendig) { // Fork 1.0.19: Abrechnungen nur, wenn die Kartenseite nicht weit genug zurückreicht
             currentURL = seleniumWebDriver.getCurrentUrl();
             currentURLmain = currentURL.substring(0, currentURL.lastIndexOf("#/") + 2);
-            String postboxURL = currentURLmain + "postbox";
-
-            try {
-               seleniumWebDriver.get(postboxURL);
-               SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
-               Logger.debug(
-                  "[WebSync:Santander] " + getLogMethod + "postboxPage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
-               );
-            } catch (Exception error) {
-               isSelfException = true;
-               throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-            }
-
-            try {
-               SeleniumUtils.clickElementHandleErrors(
-                  seleniumWebDriver,
-                  "postboxButton",
-                  "//button[contains(.,'Kreditkartendokumente')]",
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT,
-                  true
-               );
-            } catch (Exception error) {
-               isSelfException = true;
-               throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-            }
-
             pdfsTransData = "Gesammelte Transaktionen von Rechnung(en) für eine Karte der Santander Consumer Bank AG\n\n\nKartennummer:;"
                + unterkonto
                + "\nDatum des Auszugs:;"
@@ -645,61 +560,27 @@ public class WebPull {
                + "\n\n"
                + transDataHeader;
             String nextBillToReadAsText = "";
-            int billDateCount = 0;
-            LocalDateTime dateNow = LocalDateTime.now();
-            int billYear = dateNow.getYear();
-            int currentMonth = dateNow.getMonthValue();
 
             try {
                boolean haveNextSite = false;
 
                do {
-                  boolean haveNextPDFs = false;
-
-                  String billLinksPath;
-
-                  try {
-                     billLinksPath = "//span[contains(.,'xxxx xxxx xx" + unterkonto.substring(10, 12) + " " + unterkonto.substring(12, 16) + "')]";
-                  } catch (Exception error1) {
-                     throw new Exception("Kreditkartennummer konnte nicht gelesen werden. Falsche Länge. Präfen Sie die Einstellungen");
-                  }
-
-                  List<WebElement> billLinks = null;
-                  List<WebElement> billDates = null;
                   int billRound = 0;
-
+                  // Fork 1.0.19: neue Postbox (Issue #21)
+                  List<NeueKartenseite.Abrechnung> billLinks;
                   try {
-                     if (seleniumWebDriver.findElement(By.xpath("//p[contains(.,'Es sind keine ')]")) != null) {
-                        pdfsTransData = pdfsTransData + "\nIm Abrufzeitraum sind keine PDF-Abrechnungen vorhanden";
-                     }
-                  } catch (Exception waiterror) {
-                     haveNextPDFs = true;
-                     Logger.debug(
-                        "[WebSync:Santander] xpath //p[contains(.,'Es sind keine ')] NICHT gefunden; Es sollten PDF-Abrechnungen vorhanden sein ..."
-                     );
-                     Logger.debug("[WebSync:Santander] Lese alle Rechnungs-Links um Anzahl zu erhalten ...");
-                     billLinks = seleniumWebDriver.findElements(By.xpath(billLinksPath));
-                     SeleniumUtils.showFormatedListOfAllWebElementsInLog(seleniumWebDriver, billLinksPath);
-                     WebProgressMonitor.log("Es werden alle notwendigen PDF-Abrechnungen abgerufen ... bitte warten ...");
-                     if (billLinks.size() == 0) {
-                        haveNextPDFs = false;
-                        Logger.warn(
-                           "[WebSync:Santander] Die Liste der Links zu den Abrechnungen hat aber keine Einträge, daher kein weiterer Abruf (eventuell Linkaufbau neu?) ..."
-                        );
-                        break;
-                     }
-
-                     String billDatesPath = "//div[contains(@class,'DateWrapper__wrapper') and contains(.,'xxxx xxxx xx"
-                        + unterkonto.substring(10, 12)
-                        + " "
-                        + unterkonto.substring(12, 16)
-                        + "')]//p[contains(@class,'DateWrapper__')]";
-                     Logger.debug(
-                        "[WebSync:Santander] Lese alle Datumsangaben der Rechnungen gesondert, da diese nicht im Rechnungsnamen angegeben sind; Anzahl muss gleich sein ..."
-                     );
-                     billDates = seleniumWebDriver.findElements(By.xpath(billDatesPath));
-                     SeleniumUtils.showFormatedListOfAllWebElementsInLog(seleniumWebDriver, billDatesPath);
+                     billLinks = kartenseite.abrechnungen(currentURLmain);
+                  } catch (Exception error) {
+                     isSelfException = true;
+                     throw new Exception(error.getMessage(), error);
                   }
+
+                  boolean haveNextPDFs = !billLinks.isEmpty();
+                  WebProgressMonitor.log(
+                     haveNextPDFs
+                        ? "Es werden alle notwendigen PDF-Abrechnungen abgerufen ... bitte warten ..."
+                        : "In der Postbox gibt es keine Abrechnung für diese Karte, ältere Umsätze fehlen möglicherweise"
+                  );
 
                   while (haveNextPDFs) {
                      double MonitorPercent = 30.0 + 34.0 / billLinks.size() * (billRound + 1);
@@ -711,8 +592,8 @@ public class WebPull {
                         String docFixTempFilePath = "/Users/derRichter/Desktop/Kontoauszug.pdf";
                         downloadedBill = new File(docFixTempFilePath);
                      } else {
-                        String billDateText = billDates.get(billRound).getText().replaceAll("\\s+", "").trim();
-                        nextBillToReadAsText = billLinks.get(billRound).getText();
+                        String billDateText = billLinks.get(billRound).datum().toString();
+                        nextBillToReadAsText = billLinks.get(billRound).toString();
                         Logger.debug("[WebSync:Santander] " + getLogMethod + "Datum der letzten aktuellen Transaktion: " + lastTransDateString);
                         Logger.debug(
                            "[WebSync:Santander] "
@@ -723,50 +604,11 @@ public class WebPull {
                               + nextBillToReadAsText
                               + "]"
                         );
-                        int billMonth = 999;
-                        if (billDateText.startsWith("Jan")) {
-                           billMonth = 1;
-                        } else if (billDateText.startsWith("Feb")) {
-                           billMonth = 2;
-                        } else if (billDateText.startsWith("Mar")) {
-                           billMonth = 3;
-                        } else if (billDateText.startsWith("Apr")) {
-                           billMonth = 4;
-                        } else if (billDateText.startsWith("Mai")) {
-                           billMonth = 5;
-                        } else if (billDateText.startsWith("Jun")) {
-                           billMonth = 6;
-                        } else if (billDateText.startsWith("Jul")) {
-                           billMonth = 7;
-                        } else if (billDateText.startsWith("Aug")) {
-                           billMonth = 8;
-                        } else if (billDateText.startsWith("Sep")) {
-                           billMonth = 9;
-                        } else if (billDateText.startsWith("Okt")) {
-                           billMonth = 10;
-                        } else if (billDateText.startsWith("Nov")) {
-                           billMonth = 11;
-                        } else if (billDateText.startsWith("Dez")) {
-                           billMonth = 12;
-                        }
-
-                        if (billDateCount > 0 && billMonth == 12 || billDateCount == 0 && billMonth == 12 && currentMonth == 1) {
-                           billYear--;
-                        }
-
-                        int billDay = Integer.valueOf(billDateText.substring(3));
-                        Logger.debug(
-                           "[WebSync:Santander] "
-                              + getLogMethod
-                              + "Datum der Rechnung (Kreditkartenabrechnung) laut dem soeben manuell hinzugefügtem Jahr: "
-                              + billDay
-                              + "."
-                              + billMonth
-                              + "."
-                              + billYear
-                        );
+                        // Fork 1.0.19: Die Postbox nennt jetzt das ganze Datum
+                        int billDay = billLinks.get(billRound).datum().getDayOfMonth();
+                        int billMonth = billLinks.get(billRound).datum().getMonthValue();
+                        int billYear = billLinks.get(billRound).datum().getYear();
                         Date billDate = SysUtils.getDate(billYear, billMonth - 1, billDay);
-                        billDateCount++;
                         String[] lastTransDateStringArray = lastTransDateString.split("\\.");
                         Date lastTransDate = SysUtils.getDate(
                            Integer.parseInt(lastTransDateStringArray[2], 10),
@@ -793,7 +635,7 @@ public class WebPull {
                            );
                            Logger.info(
                               "[WebSync:Santander] Rechnung ("
-                                 + billLinks.get(billRound).getText()
+                                 + billLinks.get(billRound)
                                  + " vom billDateText="
                                  + billDay
                                  + "."
@@ -828,7 +670,7 @@ public class WebPull {
                            );
                            Logger.info(
                               "[WebSync:Santander] Rechnung ("
-                                 + billLinks.get(billRound).getText()
+                                 + billLinks.get(billRound)
                                  + "vom billDateText="
                                  + billDay
                                  + "."
@@ -857,7 +699,7 @@ public class WebPull {
                            try {
                               SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                               SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
-                              billLinks.get(billRound).click();
+                              kartenseite.ladeAbrechnung(billLinks.get(billRound)); // Fork 1.0.19
                               SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                               SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
                            } catch (Exception error) {
@@ -892,7 +734,7 @@ public class WebPull {
                                  }
 
                                  try {
-                                    billLinks.get(billRound).click();
+                                    kartenseite.ladeAbrechnung(billLinks.get(billRound)); // Fork 1.0.19
                                     SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                                     SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
                                  } catch (Exception error) {
@@ -1424,42 +1266,7 @@ public class WebPull {
                      if (billRound < billLinks.size() - 1 && !localPDFTest) {
                         billRound++;
                      } else {
-                        haveNextPDFs = false;
-
-                        try {
-                           if (seleniumWebDriver.findElement(By.xpath("//div[contains(@class,'kkb-postbox-list__paging')]")) != null) {
-                              String pagePosition = seleniumWebDriver.findElement(By.xpath("//span[contains(@class,'kkb-postbox-list__position')]")).getText();
-                              Logger.trace("[WebSync:Santander] " + getLogMethod + "currentPagePosition: " + pagePosition);
-                              if (!pagePosition.substring(0, 1).equals(pagePosition.substring(pagePosition.length() - 1))) {
-                                 haveNextSite = true;
-
-                                 try {
-                                    SeleniumUtils.clickElementHandleErrors(
-                                       seleniumWebDriver,
-                                       "nextPageButton",
-                                       "//*[@id='general/arrow-right']",
-                                       WebUtils.LOADER_CATCHSTRING,
-                                       WebUtils.LOADER_EXCLUSIONS,
-                                       WebUtils.LOADER_PATH,
-                                       WebUtils.LOADER_TEXT,
-                                       true
-                                    );
-                                 } catch (Exception error) {
-                                    isSelfException = true;
-                                    throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-                                 }
-                              } else {
-                                 haveNextSite = false;
-                              }
-                           } else {
-                              haveNextSite = false;
-                           }
-                        } catch (NoSuchElementException finderror) {
-                           haveNextSite = false;
-                           Logger.debug(
-                              "[WebSync:Santander] xpath //div[contains(@class,'kkb-postbox-list__paging')] NICHT gefunden; Es sollten keine weiteren Seiten vorhanden sein"
-                           );
-                        }
+                        haveNextPDFs = false; // Fork 1.0.19: Die neue Postbox zeigt alle Abrechnungen auf einer Seite
                      }
                   }
                } while (haveNextSite);
@@ -1475,6 +1282,9 @@ public class WebPull {
                      + nextBillToReadAsText
                      + " konnte nicht gelesen werden! Bitte im Onlinebanking den Zugriff prüfen (IOException: Error: End-of-File)! Der PDF-Abruf wird daher hier beendet!"
                );
+            } catch (IndexOutOfBoundsException | NumberFormatException | ParseException andersAufgebaut) { // Fork 1.0.19: verständliche Meldung
+               isSelfException = true;
+               throw new Exception("Die " + nextBillToReadAsText + " ist anders aufgebaut als erwartet. " + EntwicklerHinweis.TEXT, andersAufgebaut);
             }
          }
 

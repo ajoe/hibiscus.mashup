@@ -195,26 +195,26 @@ final class NeueKontoseite {
       return vorhanden(KEINE_UMSAETZE_PATH);
    }
 
-   private void klicke(String pfad) {
+   void klicke(String pfad) {
       WebElement element = warten(10L).until(ExpectedConditions.presenceOfElementLocated(By.xpath(pfad)));
       ((JavascriptExecutor) browser).executeScript("arguments[0].click();", element);
    }
 
-   private boolean vorhanden(String pfad) {
+   boolean vorhanden(String pfad) {
       return !browser.findElements(By.xpath(pfad)).isEmpty();
    }
 
-   private String text(String pfad) {
+   String text(String pfad) {
       List<WebElement> treffer = browser.findElements(By.xpath(pfad));
       return treffer.isEmpty() ? "" : inhalt(treffer.get(0));
    }
 
-   private static String inhalt(WebElement element) {
+   static String inhalt(WebElement element) {
       String text = element.getDomProperty("textContent");
       return text == null ? "" : text.replace('\u00a0', ' ').trim();
    }
 
-   private FluentWait<WebDriver> warten(long sekunden) {
+   FluentWait<WebDriver> warten(long sekunden) {
       return new FluentWait<>(browser).withTimeout(Duration.ofSeconds(sekunden)).pollingEvery(Duration.ofMillis(500L))
          .ignoring(StaleElementReferenceException.class);
    }

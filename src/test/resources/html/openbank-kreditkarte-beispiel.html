@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Nachbau mit erfundenen Daten</title></head><body>
+<!-- Übersicht: zwei Karten mit gleichem Anfang, ein Konto mit gleichen letzten Ziffern -->
+<div data-testid="product-card">
+  <a id="konto" href="https://bank.example/olb?code=x#/accounts/DE02120300000000201111/account_movements"><h3>Girokonto</h3></a>
+  <span data-testid="holder">Erika Beispiel ...1111 | Kontoinhaber</span>
+</div>
+<div data-testid="product-card">
+  <a id="karte1" href="https://bank.example/olb?code=x#/cards/card/411111-1111-00000000-0000-0000-0000-000000000001/movements"><h3>Beispiel Card</h3></a>
+  <span data-testid="holder">Erika Beispiel ...1111 | Hauptkarte</span>
+</div>
+<div data-testid="product-card">
+  <a id="karte2" href="https://bank.example/olb?code=x#/cards/card/411111-2222-00000000-0000-0000-0000-000000000002/movements"><h3>Beispiel Card</h3></a>
+  <span data-testid="holder">Erika Beispiel ...2222 | Hauptkarte</span>
+</div>
+<!-- Kartenseite -->
+<div class="SBKarten__title___a">Beispiel Card</div><div id="nummer" class="SBKarten__number___b"> 4111 11** ****  1111</div>
+<div class="CardsMovementsHeader__kartenAmount___c undefined"><span id="saldo">-12,34 €</span><button class="CardsMovementsHeader__detailsButton___d"></button></div>
+<p class="CardsMovementsHeader__label___e">Verfügbarer Betrag</p><p id="verfuegbar" class="CardsMovementsHeader__amountAvailableDesktop___f">987,66 €</p>
+<div id="liste" class="NewCreditCardMovements__movementListWrapper___g"><div>
+  <h3 id="datum" class="NewCreditCardMovements__movementsListDateTitle___h">22.12.2026</h3>
+  <ul><li id="umsatz" class="SBMovementListDropdown__movementElement_wrapper___i"><button class="SBMovementListDropdown__movementElement___j">Beispielmarkt</button></li></ul></div>
+  <div class="NewCreditCardMovements__onClickLoadMoreWp___k"><button id="weitere" class="NewCreditCardMovements__loadMoreButton___l">Weitere Elemente laden</button></div>
+</div>
+<!-- Postbox -->
+<div class="postboxDateWrapper__wrapper___m">
+  <div class="postboxDateWrapper__group___n"><p class="postboxDateWrapper__date___o">10.12.2026</p><ul class="postboxDateWrapper__listWrapper___p">
+    <li id="abrechnung2" class="postboxItem__wrapper___q"><button>Laden</button><div class="postboxItem__alephPostboxIBAN___r">4111 11** **** 2222</div><div class="postboxItem__alephTrimmedPostboxIBAN___s">4111 11** **** 2222</div></li>
+    <li id="abrechnung1" class="postboxItem__wrapper___q"><button>Laden</button><div class="postboxItem__alephPostboxIBAN___r">4111 11** **** 1111</div><div class="postboxItem__alephTrimmedPostboxIBAN___s">4111 11** **** 1111</div></li>
+  </ul></div>
+</div>
+</body></html>

@@ -848,8 +848,8 @@ Consumer Bank (dort ungetestet), mit `// Fork 1.0.18` markiert:
 * Rückmeldung vom 23.12.2026 (DKB-VISA, 1.0.18-test3): Umsätze und Saldo kommen auch bei ausgeschalteten Sync-Optionen an.
 * Ab 1.0.19 durch `AbrufRunde` ersetzt (nächster Abschnitt).
 
-**Nur Konten des laufenden Abrufs (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), DKB-VISA und Santander Consumer Bank, in Jameica
-ungetestet, mit `// Fork 1.0.19` markiert, neue Klasse `crossover/websync/AbrufRunde`:
+**Nur Konten des laufenden Abrufs (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), DKB-VISA (ungetestet) und Santander Consumer Bank
+(mit 1.0.19-test2 am 26.12.2026 von einem Nutzer bestätigt), mit `// Fork 1.0.19` markiert, neue Klasse `crossover/websync/AbrufRunde`:
 * Beide `Collector`-Klassen rufen mit einer Anmeldung mehrere Konten ab. Sie nahmen dabei alle Konten der Anmeldekennung mit
   eingeschalteten Sync-Optionen, auch wenn der Nutzer nur ein Konto abrufen wollte und auch solche mit anderem Zugangsweg (z. B.
   Enablebanking). Der Merker `hasAlreadySynced` am Konto überlebte den Abruf: Der nächste Abruf in derselben Sitzung wurde übersprungen.
@@ -929,13 +929,33 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Das Fenster zur Nutzungsvereinbarung wird nur über das Kreuz (`SBDialogTemplate__crossButton`) geschlossen, nie zugestimmt. Alle
   Klicks gehen per Skript an das Element selbst, damit sie kein darübergelegtes Fenster treffen.
 * Die Klassennamen beginnen je Kontoart anders (`CurrentList__…`, `MoneyMarketList__…`), die Pfade suchen den gemeinsamen Teil.
-* Offen: Kreditkarten. Die Übersicht enthält die volle Kartennummer nicht mehr, der alte Weg ist unverändert und dürfte scheitern.
 * Geprüft am 24.12.2026: Pfade an den gespeicherten Seiten eines Nutzers; Ablauf mit Chrome 159 an einem Nachbau (Giro, Tagesgeld,
   vorbelegtes Datum, keine Umsätze, ausbleibende Datei, unbekannte IBAN).
 * Mit 1.0.19-test1 am 25.12.2026 von einem Nutzer bestätigt: Giro- und Tagesgeldkonten, Salden und Beträge stimmen. Die CSV-Datei
   hat weiter die Spalten `Buchungsdatum;Wertstellung;Betrag(EUR);Saldo(EUR);Verwendungszweck`.
 * Übertragbar auf anderen Quelltext: in `WebPull.getTransData` im Zweig ohne Kreditkarte die IBAN-Prüfung durch `oeffneKonto`, das
   Setzen des Zeitraums durch `setzeStartdatum` und den Export durch `exportiere` ersetzen, die Kontodetails überspringen.
+
+**Neue Kreditkartenseite von Openbank (1.0.19)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), ungetestet mangels Konto, mit
+`// Fork 1.0.19` markiert, neue Klasse `santanderconsumerbank/NeueKartenseite`:
+* Die volle Kartennummer steht nirgends mehr. Der Link in der Übersicht (`…/cards/card/<erste sechs>-<letzte vier>-<UUID>/movements`)
+  enthält den Anfang, die Kachel (`data-testid="holder"`) das Ende. Beides zusammen wählt die Karte aus, danach wird der Kopf der
+  Kartenseite (`4111 11** **** 1111`) verglichen.
+* Die Kartenseite hat weder Filter noch Export. Ihre Umsätze lädt sie von `/my_cards/<ID>/transactions`; der `NetworkCapture` filtert nur
+  noch nach diesem Pfad, nicht mehr nach `api.santander.de`. `pending` zeigt die Bank als „Gebuchte Umsätze“ an, `authorized` als
+  „Autorisierung“ (wird nicht übernommen).
+* „Weitere Elemente laden“ schickt die Marke `reposCard` der letzten Antwort als Kopfzeile `Repos-Card` mit. Kommt dieselbe Marke zurück,
+  verwirft die Seite die Antwort; `gebuchteUmsaetze` macht das genauso. Wie weit die Bank so zurückgeht, ist nicht bekannt.
+* Die PDF-Abrechnungen liest der Abruf nur noch, wenn die Kartenseite nicht bis zum Startdatum reicht. Postbox:
+  `#/communications/postbox/card_docs`, alle Einträge auf einer Seite, je Eintrag maskierte Kartennummer und ganzes Datum. Das Auslesen
+  der PDFs ist unverändert; ob Openbank ihren Aufbau geändert hat, ist nicht bekannt.
+* Die Klicks per Skript zählen für Chrome nicht als Bedienung durch den Nutzer, ab dem zweiten Download fragt es deshalb nach. Dafür setzt
+  `BrowserFactory` jetzt `profile.default_content_setting_values.automatic_downloads`.
+* Geprüft am 26.12.2026: Pfade an den gespeicherten Seiten eines Nutzers (Kartenseite, Übersicht); Ablauf mit Chrome an einem Nachbau samt
+  Mitschnitt (Nachladen, wiederholte Marke, keine Umsätze, Serverfehler, zwei Abrechnungen, unbekannte Karte). Die Postbox ist nur nach dem
+  öffentlich ausgelieferten Skript der Bank nachgebaut, eine gespeicherte Seite gab es nicht.
+* Übertragbar auf anderen Quelltext: im Kreditkarten-Zweig von `WebPull.getTransData` `oeffneKarte`, `ladeUmsaetzeBis`,
+  `gebuchteUmsaetze`, `abrechnungen` und `ladeAbrechnung` einsetzen; die PDF-Auswertung bleibt.
 
 #### Volkswagen Bank
 
@@ -1008,7 +1028,7 @@ zusammen pflegen.
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1); Kreditkarten noch nicht angepasst |
+| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, ungetestet (1.0.19) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, LeasePlan Bank, onvista bank, Postbank, Suresse Direkt Bank, TF Bank, WeltSparen | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
