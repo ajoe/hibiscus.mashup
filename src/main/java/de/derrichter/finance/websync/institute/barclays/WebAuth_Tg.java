@@ -39,10 +39,11 @@ public class WebAuth_Tg {
       String postLoginXML = null;
 
       try {
-         Logger.info("[WebSync:Barclays] " + getLogMethod + "BarclaysBank-Login aufrufen ... (GET " + "https://service.barclays.de/" + ")");
+         // Fork 1.0.19: neue Adresse, die alte leitet nur noch weiter (Issue #35)
+         Logger.info("[WebSync:Barclays] " + getLogMethod + "BarclaysBank-Login aufrufen ... (GET " + "https://tagesgeld.easybank.de/" + ")");
 
          try {
-            pageLogin = (HtmlPage)syncWebClient.getPage("https://service.barclays.de/");
+            pageLogin = (HtmlPage)syncWebClient.getPage("https://tagesgeld.easybank.de/");
             Logger.debug("[WebSync:Barclays] " + getLogMethod + "pageLogin: " + pageLogin);
          } catch (Exception error) {
             isSelfException = true;
@@ -168,11 +169,11 @@ public class WebAuth_Tg {
          HtmlElement logoutButton = null;
          HtmlPage postLogoutPage = null;
          String postLogoutPageXML = null;
-         logoutButton = (HtmlElement)logoutPage.getFirstByXPath("//input[@value='abmelden']");
+         logoutButton = NeueTagesgeldSeite.abmeldeKnopf(logoutPage); // Fork 1.0.19: auch der neue Knopf (Issue #35)
          if (logoutButton == null) {
             Logger.trace("[WebSync:Barclays] " + getLogMethod + "logoutPageXML: \n" + logoutPage.asXml());
             throw new Exception(
-               "Button 'Abmelden' in der linken Navigation nicht gefunden! " + EntwicklerHinweis.TEXT
+               "Button 'Abmelden' nicht gefunden! " + EntwicklerHinweis.TEXT
             );
          }
 
@@ -195,7 +196,8 @@ public class WebAuth_Tg {
             throw new Exception("Fehlermeldung des Servers: " + error.getMessage());
          }
 
-         if (postLogoutPageXML.contains("Sie haben sich aus dem Online-Banking-Bereich ausgeloggt")) {
+         if (postLogoutPageXML.contains("Sie haben sich aus dem Online-Banking-Bereich ausgeloggt")
+            || NeueTagesgeldSeite.istAbgemeldet(postLogoutPage)) { // Fork 1.0.19
             Logger.info("[WebSync:Barclays] " + getLogMethod + "Logout bei der '" + "Barclays Bank Ireland PLC Hamburg" + "' war erfolgreich");
          } else {
             Logger.trace("[WebSync:Barclays] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);

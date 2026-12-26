@@ -22,11 +22,9 @@ import java.util.Date;
 import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.WebClient;
-import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlAnchor;
-import org.htmlunit.html.HtmlButton;
+import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlPage;
-import org.htmlunit.html.HtmlSpan;
 import org.htmlunit.html.HtmlTable;
 import org.htmlunit.html.HtmlTableRow;
 
@@ -71,7 +69,8 @@ public class WebPull_Tg {
             throw new Exception("Abbruch: " + error.getMessage());
          }
 
-         String getDataPageURL = "https://service.barclays.de/<kontoart>/index?_toktok_=".replace("<kontoart>", kontoart) + token;
+         // Fork 1.0.19: neue Adresse, die alte leitet nur noch weiter (Issue #35)
+         String getDataPageURL = "https://tagesgeld.easybank.de/<kontoart>/index?_toktok_=".replace("<kontoart>", kontoart) + token;
          Logger.debug("[WebSync:Barclays] " + getLogMethod + "GET " + getDataPageURL);
 
          HtmlPage dataPage;
@@ -97,27 +96,26 @@ public class WebPull_Tg {
             throw new Exception("Fehlermeldung des Servers: " + error.getMessage());
          }
 
-         // Fork 1.0.5: Saldo-Element und Suchformular laut Nightly 0.9.83
-         if (!dataPageXML.contains("class=\"saldo text-nowrap\"")) {
-            throw new Exception("Auf der Seite konnte kein 'Guthaben' gefunden werden. Falsche oder andere Seite");
+         // Fork 1.0.19: Saldo auf der Umsatzseite lesen statt auf der Seite nach der Anmeldung, dort steht er nicht mehr (Issue #35)
+         String amountText = NeueTagesgeldSeite.saldo(dataPage);
+         if (amountText == null) {
+            Logger.warn("[WebSync:Barclays] Kein eindeutiger Saldo, Aufbau der Seite: " + NeueTagesgeldSeite.aufbau(dataPage));
+            isSelfException = true;
+            throw new Exception("Auf der Umsatzseite wurde kein eindeutiger Saldo gefunden. " + EntwicklerHinweis.TEXT);
          }
 
-         String amountText = ((HtmlSpan)postLoginPage.getFirstByXPath("//span[@class='saldo text-nowrap']")).getVisibleText();
          Logger.trace("[WebSync:Barclays] " + getLogMethod + "amountText: " + amountText);
          double amount = Double.parseDouble(StringCharUtils.parseAndFormatAmount(amountText));
          Logger.debug("[WebSync:Barclays] " + getLogMethod + "Amount: " + amount);
          String formaction = "/" + kontoart + "/umsatz/";
 
-         HtmlButton searchSubmit;
+         HtmlElement searchSubmit;
 
          try {
-            String[] fromDateArray = fromDateSimple.split("\\.");
-            String[] toDateArray = toDateSimple.split("\\.");
-            postLoginPage.<DomElement>getElementByName("uf[start_date]")
-               .setAttribute("value", fromDateArray[0] + "." + fromDateArray[1] + "." + fromDateArray[2]);
-            postLoginPage.<DomElement>getElementByName("uf[end_date]").setAttribute("value", toDateArray[0] + "." + toDateArray[1] + "." + toDateArray[2]);
-            searchSubmit = (HtmlButton)dataPage.getFirstByXPath("//button[@class='btn btn-finder btn-primary']");
+            // Fork 1.0.19: Zeitraum auf der Umsatzseite eintragen, nicht auf der Seite nach der Anmeldung (Issue #35)
+            searchSubmit = NeueTagesgeldSeite.setzeZeitraum(dataPage, fromDateSimple, toDateSimple);
          } catch (Exception error) {
+            Logger.warn("[WebSync:Barclays] Umsatzsuche nicht gefunden, Aufbau der Seite: " + NeueTagesgeldSeite.aufbau(dataPage));
             isSelfException = true;
             throw new Exception(
                "Fehler beim setzen der Abrufzeitraum-Werte oder des Suchen-Button (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
@@ -149,7 +147,8 @@ public class WebPull_Tg {
 
          double notSaldo = 0.0;
          String transData;
-         if (dataPageXML.contains("keine Umsätze im gewählten Zeitraum")) {
+         boolean hatTabelle = dataPage.getFirstByXPath("//table[@id='umsaetze']") != null; // Fork 1.0.19
+         if (dataPageXML.contains("keine Umsätze im gewählten Zeitraum") || !hatTabelle && NeueTagesgeldSeite.meldetKeineUmsaetze(dataPage)) {
             transData = "Automatisch generierter Kontoauszug für ein Konto der Barclays Bank Ireland PLC Hamburg\n\n\nDatum des Auszugs:;"
                + new Date()
                + "\nZeitraum:;"
@@ -159,6 +158,14 @@ public class WebPull_Tg {
                + "\nAnzahl der Transaktionen:;0\nKontostand:;"
                + amount
                + "\ndavon nicht abgerechnet:;0\n\nGebucht am;Wertstellung am;Verwendungszweck;Betrag (EUR)\nIm gewähltem Abrufzeitraum sind keine Transaktionen vorhanden";
+         } else if (!hatTabelle) {
+            // Fork 1.0.19: Umsätze als Liste statt als Tabelle (Issue #35)
+            List<String> umsaetze = leseUmsatzliste(dataPage);
+            transData = "Automatisch generierter Kontoauszug\nKontostand:;"
+               + amount
+               + "\n\nGebucht am;Wertstellung am;Verwendungszweck;Betrag (EUR)\n"
+               + String.join("\n", umsaetze)
+               + "\n";
          } else {
             int rowCount = 0;
             int transCount = 0;
@@ -603,6 +610,47 @@ public class WebPull_Tg {
          } else {
             throw new Exception("Exception beim Abrufen der Kontoumsätze: " + ExceptionUtils.getStackTrace(error));
          }
+      }
+   }
+
+   // Fork 1.0.19: alle Seiten der neuen Umsatzliste (Issue #35)
+   private static List<String> leseUmsatzliste(HtmlPage ersteSeite) throws Exception {
+      List<String> alle = new ArrayList<>();
+      List<String> vorige = List.of();
+      HtmlPage seite = ersteSeite;
+      int nummer = 1;
+
+      while (true) {
+         List<String> umsaetze;
+
+         try {
+            if (!NeueTagesgeldSeite.hatUmsatzliste(seite)) {
+               throw new Exception("Auf Seite " + nummer + " wurden weder Umsätze noch ein Hinweis auf fehlende Umsätze gefunden");
+            }
+
+            umsaetze = NeueTagesgeldSeite.umsaetze(seite);
+         } catch (Exception andersAufgebaut) {
+            Logger.warn("[WebSync:Barclays] " + andersAufgebaut.getMessage() + ", Aufbau der Seite: " + NeueTagesgeldSeite.aufbau(seite));
+            throw andersAufgebaut;
+         }
+
+         if (nummer > 1 && umsaetze.equals(vorige)) {
+            return alle; // „Weiter“ zeigt noch einmal dieselbe Seite
+         }
+
+         alle.addAll(umsaetze);
+         vorige = umsaetze;
+         HtmlAnchor weiter = NeueTagesgeldSeite.naechsteSeite(seite, nummer);
+         if (weiter == null) {
+            return alle;
+         }
+
+         if (nummer++ == 200) {
+            throw new Exception("Die Umsatzliste hat mehr als 200 Seiten");
+         }
+
+         seite = (HtmlPage)weiter.click();
+         WebUtils_Tg.checkResponse(seite.asXml(), seite);
       }
    }
 }

@@ -933,6 +933,21 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+#### easybank / Barclays (Tagesgeld, Festgeld)
+
+**Neue Seiten (1.0.19)**, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35), mangels Konto nur an nachgebauten Seiten getestet, mit
+`// Fork 1.0.19` markiert, neue Klasse `barclays/NeueTagesgeldSeite`:
+
+* Ursache: `WebPull_Tg` öffnete `/tagesgeld/index`, prüfte dort den Saldo, las ihn dann aber auf der Seite nach der Anmeldung
+  (`postLoginPage`) und füllte auch die Suchfelder dort aus. Früher war das dieselbe Seite, jetzt fehlt der Saldo auf der Startseite.
+* Der Saldo wird auf der Umsatzseite gelesen und der Zeitraum dort eingetragen. `duration_field` wird auf den ersten Eintrag gestellt; das macht sonst das Skript
+  `components-bundle.min.js`, das HtmlUnit als JavaScript-Modul nicht ausführt.
+* Umsätze: Gibt es die Tabelle `umsaetze`, gilt der bisherige Code. Sonst liest `umsaetze` die Einträge `umsatz-item`, Spalten nach
+  Beschriftung oder Kopfzeile, und folgt der Seitennummerierung. Abmelden über `btn-logout`, Erfolg an der Klasse `logout-page`.
+* Belegt ist: der Saldo mit der Klasse `saldo text-nowrap` steht auf der Umsatzseite (Diagnose-Bericht in #35), die alte Adresse leitet auf
+  `tagesgeld.easybank.de` um. Aus dem öffentlichen Stylesheet `app.css` erschlossen: Umsatzliste, Filter, Seitennummerierung, Abmeldeknopf.
+* Unlesbares wird nie geraten: Der Abruf bricht ab, und `aufbau` beschreibt die Seite ohne persönliche Daten im Log.
+
 #### Santander Consumer Bank
 
 **mobileTAN-Eingabe (1.0.17)**, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21), ungetestet mangels Konto, mit
@@ -1076,7 +1091,7 @@ zusammen pflegen.
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
-| Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
+| easybank / Barclays (Tagesgeld, Festgeld) | 🔧 angepasst, ungetestet | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)); Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, Kartenseite läuft, aktuelle PDF-Abrechnungen noch nicht lesbar (1.0.19) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |

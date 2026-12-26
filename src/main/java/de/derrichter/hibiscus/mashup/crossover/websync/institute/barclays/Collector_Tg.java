@@ -120,8 +120,9 @@ public class Collector_Tg extends KontoSyncHandler {
          ArrayList formatedWebSyncList;
 
          try {
+            // Fork 1.0.19: neue Adresse (Issue #35)
             HtmlPage postLoginPage = Auth.htmlunitLogin(
-               konto, monitor, mashupWebClient, this.getShortName(), this.getLogoPath(), "https://service.barclays.de/", WebAuth_Tg.class, "", 8, 99
+               konto, monitor, mashupWebClient, this.getShortName(), this.getLogoPath(), "https://tagesgeld.easybank.de/", WebAuth_Tg.class, "", 8, 99
             );
             Logger.info(this.getShortName() + "-Login war erfolgreich");
             monitor.log(this.getShortName() + "-Login war erfolgreich");

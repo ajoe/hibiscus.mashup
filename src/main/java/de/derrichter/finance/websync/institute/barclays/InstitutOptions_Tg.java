@@ -25,8 +25,8 @@ public class InstitutOptions_Tg {
    public static final int MAX_PASS_LENGTH = 99;
    public static final String INSTITUT_CHARACTERISTICS = "";
    public static final long MAX_DATASYNC_TIME = 157680000000L;
-   public static final String LOGIN_URL_TG = "https://service.barclays.de/";
-   public static final String ACCESS_URL_TG = "https://service.barclays.de/<kontoart>/index?_toktok_=";
+   public static final String LOGIN_URL_TG = "https://tagesgeld.easybank.de/"; // Fork 1.0.19 (Issue #35)
+   public static final String ACCESS_URL_TG = "https://tagesgeld.easybank.de/<kontoart>/index?_toktok_="; // Fork 1.0.19
    public static final String LOGO_PATH = "institutlogo-barclays.png";
    public static final String AD_URL = "https://www.barclays.de";
    public static final String USERNAME_NOTE = "Ihr Benutzername für den Login auf der Webseite des Online-Banking";
