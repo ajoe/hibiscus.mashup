@@ -208,12 +208,21 @@ class NeueSeite {
       return seite.lines().map(String::trim).filter(zeile -> MTAN_FEHLER.stream().anyMatch(zeile::contains)).findFirst().orElse("");
    }
 
-   /** Betrag im Kopf der Seite: „total-balance“ (Kontostand) oder „available-balance“ (verfügbar). */
+   /**
+    * Betrag im Kopf der Umsatzseite: „total-balance“ (Kontostand) oder „available-balance“ (verfügbar). Die Startseite nach der
+    * Anmeldung zeigt diesen Kopf ohne Beträge.
+    */
    double betrag(String kennung) throws Exception {
       try {
          warten(30L).until(b -> !betragText(kennung).isEmpty());
       } catch (TimeoutException fehlt) {
          throw new Exception("Raisin zeigt den Kontostand nicht an (" + kennung + "). " + EntwicklerHinweis.TEXT, fehlt);
+      }
+      try {
+         // Solange der Kontostand lädt, steht dort 0,00 €
+         warten(5L).until(b -> betragText(kennung).matches(".*[1-9].*"));
+      } catch (TimeoutException leer) {
+         Logger.debug("[WebSync:WeltSparen] " + kennung + " ist 0");
       }
       return Double.parseDouble(StringCharUtils.parseAndFormatAmount(betragText(kennung)));
    }

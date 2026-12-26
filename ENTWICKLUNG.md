@@ -888,18 +888,21 @@ markiert, neue Klasse `leaseplanbank/NeuesPortal` (ersetzt die Abläufe in `WebA
 
 #### Raisin (früher WeltSparen)
 
-**Neue Seiten (1.0.19)**, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34), ungetestet mangels Konto, mit `// Fork 1.0.19`
+**Neue Seiten (1.0.19)**, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34), mangels Konto nur am Nachbau getestet, mit `// Fork 1.0.19`
 markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`, `WebUtils` und den Anfang von `WebPull.getTransData`):
 * Adressen unter `https://www.raisin.com/de-de/`. Das Feld `email` heißt `username` und verlangt eine E-Mail-Adresse. Das Friendly Captcha
   löst die Seite beim Absenden selbst.
 * Cookie-Fenster `#usercentrics-cmp-ui` mit offenem Shadow-DOM, Knopf `#deny`. Auch die mTAN-Abfrage (`#otp-code`) kann in einem offenen
   Shadow-DOM unter `[data-otp-shadow-host]` stehen; XPath findet sie dort nicht, deshalb sucht `JS_FINDE` über CSS in beiden Bereichen.
 * Statt der mTAN kann „Bestätigung in der Raisin-App“ erscheinen; gewartet wird bis zu 5 Minuten mit `AppFreigabeHinweis`.
-* Kontostand: Element nach `total-balance` bzw. `available-balance`. Abmelden steht im Kundenmenü (`data-cp-account-menu-trigger`).
+* Kontostand: Element nach `total-balance` bzw. `available-balance` im Kopf der Umsatzseite `/account-transactions/`. Das Dashboard, auf dem
+  man nach der Anmeldung landet, blendet ihn aus (`hideCustomerBalance`); daran scheiterte 1.0.19-test4. Solange die Bank lädt, steht im
+  Kopf „0,00 €“, deshalb wartet `betrag` bei 0 noch 5 Sekunden auf einen anderen Wert. Abmelden steht im Kundenmenü (`data-cp-account-menu-trigger`).
 * Der Export und die Auswertung der CSV-Datei sind unverändert. Ob die Spalten noch stimmen, ist nicht bekannt; `pruefeUmsatzdatei`
   meldet eine Datei, aus der sich kein Umsatz lesen lässt.
 * Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: mTAN falsch, richtig und gesperrt, App-Freigabe, Export mit mTAN, keine
-  Umsätze, unbekannte Spalten, falsches Passwort, Kontonummer statt E-Mail.
+  Umsätze, unbekannte Spalten, falsches Passwort, Kontonummer statt E-Mail, Startseite ohne Kontostand, Kontostand 0.
+* Mit 1.0.19-test4 am 26.12.2026 von einem Nutzer mit echtem Konto bestätigt: Anmeldung und Abmeldung. Kontostand und Umsätze stehen aus.
 
 #### easybank / Barclays (Kreditkarte)
 
@@ -1072,7 +1075,7 @@ zusammen pflegen.
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, Kartenseite läuft, aktuelle PDF-Abrechnungen noch nicht lesbar (1.0.19) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
-| Raisin (früher WeltSparen) | 🔧 angepasst, ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
+| Raisin (früher WeltSparen) | 🔧 angepasst, Anmeldung bestätigt, Abruf ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 

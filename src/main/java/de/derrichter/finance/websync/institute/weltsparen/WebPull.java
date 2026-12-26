@@ -37,12 +37,12 @@ public class WebPull {
       boolean isSelfException = false;
 
       try {
-         // Fork 1.0.19: Kontostand und Umsatzseite von raisin.com (Issue #34)
+         // Fork 1.0.19: Umsatzseite und Kontostand von raisin.com; die Startseite blendet den Kontostand aus (Issue #34)
          isSelfException = true;
          NeueSeite seite = WebAuth.neueSeite(seleniumWebDriver);
+         boolean haveNewTrans = seite.oeffneUmsaetze();
          double amount = seite.betrag("total-balance");
          double availableAmount = seite.betrag("available-balance");
-         boolean haveNewTrans = seite.oeffneUmsaetze();
          isSelfException = false;
 
          String transData = "Automatisch generierter Kontoauszug für ein Konto der WeltSparen - Raisin GmbH\n\n\nDatum des Auszugs:;"
