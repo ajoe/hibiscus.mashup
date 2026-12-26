@@ -64,6 +64,15 @@ public class WebPull {
                throw new Exception("Abruf aus dem neuen Kundenportal fehlgeschlagen: " + error.getMessage(), error);
             }
          }
+         // Fork 1.0.19: neues Kundenportal des Tagesgelds (mein.advanziakonto.com)
+         if (TagesgeldPortal.istAktiv(seleniumWebDriver)) {
+            try {
+               return TagesgeldPortal.getTransData(seleniumWebDriver, bankArt, fromDateSimple, toDateSimple);
+            } catch (Exception error) {
+               isSelfException = true;
+               throw new Exception("Abruf aus dem neuen Tagesgeld-Kundenportal fehlgeschlagen: " + error.getMessage(), error);
+            }
+         }
 
          double availableAmount = 0.0;
          double unbookedAmount = 0.0;

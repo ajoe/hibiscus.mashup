@@ -741,6 +741,24 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
   einmal doppelt angelegt werden.
 * Übertragbar auf anderen Quelltext: beide Klassen als Ganzes übernehmen; in `NeuesPortal` den Abruf der Umsätze ersetzen.
 
+**Neues Kundenportal des Tagesgelds (1.0.19)**, neue Klasse `advanziabank/TagesgeldPortal`, mit `// Fork 1.0.19` markiert:
+* Das Tagesgeld (`mein.advanziakonto.com`) ist eine eigene Einzelseiten-Anwendung, fast ohne `data-testid`. Erkannt wird sie an einem
+  Element mit der Klasse `deposit-account-header…` (Kopf mit dem Kontostand). Die Anmeldung wartet schon auf ein `div` mit `account`
+  in der Klasse und braucht keine Änderung.
+* Schnittstellen, im angemeldeten Browser per `fetch` (Abruf wie bei der Kreditkarte):
+  * `/api/deposit/accounts/details`: `currentBalance`, `currencyIso3`.
+  * `/api/deposit/transactions/{vonJahr}/{vonMonat}/{bisJahr}/{bisMonat}` (Monate ab 1), das Plugin fragt je Kalenderjahr ab:
+    `transactionDate`, `amount` mit Vorzeichen, `type` (`credit`, `debit`, `interest`, `tax`, `other`), `referenceNumber`; `text`
+    ist nur ein interner Code (z. B. `1002`). Bei Nutzern bis 2023 zurück vollständig, das Portal bietet Jahre bis 2004 an.
+  * Kontoauszüge (`/api/deposit/statements`, PDF, auch Jahreszinsbescheinigungen) werden nicht gebraucht.
+* Verwendungszweck und Umsatzart sind der Text, den das Portal für `type` zeigt (Einzahlung, Auszahlung, Zinsertrag, Steuer; sonst
+  „Sonstige“ mit Meldung). `referenceNumber` ist die Kundenreferenz: Sie geht in die Prüfsumme von Hibiscus ein, sonst fielen zwei
+  gleiche Einzahlungen am selben Tag zusammen. Eine stornierte Zinsbuchung kommt als Paar mit gleicher Referenz und wird übernommen.
+* Abmelden über `/logout` wie im neuen Kartenportal.
+* Das Fenster „Stellen wir sicher, dass Ihre Daten aktuell sind“ stört die Schnittstellen nicht und wird nicht geschlossen.
+* Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung am Anfang von `WebPull.getTransData`
+  und in `WebAuth.logoutWithSelenium`.
+
 #### DKB-VISA
 
 **Friendly Captcha (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
@@ -991,7 +1009,7 @@ zusammen pflegen.
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 3 Stunden Wartezeit (1.0.18). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Abruf nach rund 23 Minuten Prüfung mit 1.0.18-test3 bestätigt, Anmeldung auch nach knapp 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)) |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals (für gebührenfrei bestätigt); free und Tagesgeld offen |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals (für gebührenfrei bestätigt); neues Tagesgeld-Portal `mein.advanziakonto.com` (bestätigt); free offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
@@ -1098,6 +1116,8 @@ Nach Version geordnet.
   30 Minuten hinaus (erst nach 1.0.18-test3 angehoben), Santander (kein Zugang). Kein Test von 1.0.18 in Jameica vor dem Release.
 * **Von einem Nutzer bestätigt:** gebührenfrei.de im neuen Kundenportal mit Fremdwährungen und PDF-Rechnungen; Anmeldung,
   Umsätze und Abmelden fehlerfrei. Nicht geprüft: Advanzia-Kreditkarte, free.at, mehrere Karten.
+* **Von einem Nutzer bestätigt:** Advanzia-Tagesgeld im neuen Kundenportal; Anmeldung, Saldo, Umsätze und Abmelden fehlerfrei.
+  Nicht geprüft: Zinsen und Steuer.
 
 ### Noch offen
 

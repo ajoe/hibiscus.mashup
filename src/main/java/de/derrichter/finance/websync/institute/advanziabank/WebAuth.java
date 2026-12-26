@@ -285,6 +285,13 @@ public class WebAuth {
             Logger.info(WebUtils.getLogIdent(bankArt) + getLogMethod + "Logout im neuen Kundenportal war erfolgreich");
             return;
          }
+         // Fork 1.0.19: im neuen Tagesgeld-Kundenportal ebenso über /logout
+         if (TagesgeldPortal.istAktiv(seleniumWebDriver)) {
+            jse.executeScript("location.href = '/logout';");
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(TagesgeldPortal.UEBERSICHT_PATH)));
+            Logger.info(WebUtils.getLogIdent(bankArt) + getLogMethod + "Logout im neuen Tagesgeld-Kundenportal war erfolgreich");
+            return;
+         }
 
          try {
             SeleniumUtils.clickElementHandleErrors(
