@@ -955,7 +955,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Filter: Felder `startDate-input`/`endDate-input` (`react-datepicker`), frühestens heute vor 2 Jahren; ein früheres Datum verwirft die
   Seite ohne Meldung. Ob der Filter gilt, zeigt `#filter-date-range`. Der Export bildet die Daten mit `toISOString()`: In Deutschland wird
   aus dem Startdatum der Vortag (harmlos), aus dem Enddatum „heute“ gestern. Deshalb bleibt das Enddatum leer.
-* Der Klick auf „Export“ holt die Daten erst und löst den Download selbst aus; ohne Umsätze gibt es keine Datei.
+* Der Klick auf „Export“ holt die Daten erst und löst den Download selbst aus; ohne Umsätze gibt es keine Datei. Schlägt die Anforderung
+  fehl, passiert auf der Seite nichts; `exportiere` klickt deshalb nach 30 Sekunden ein zweites Mal.
 * Das Fenster zur Nutzungsvereinbarung wird nur über das Kreuz (`SBDialogTemplate__crossButton`) geschlossen, nie zugestimmt. Alle
   Klicks gehen per Skript an das Element selbst, damit sie kein darübergelegtes Fenster treffen.
 * Die Klassennamen beginnen je Kontoart anders (`CurrentList__…`, `MoneyMarketList__…`), die Pfade suchen den gemeinsamen Teil.
@@ -978,12 +979,21 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   verwirft die Seite die Antwort; `gebuchteUmsaetze` macht das genauso. Wie weit die Bank so zurückgeht, ist nicht bekannt.
 * Die PDF-Abrechnungen liest der Abruf nur noch, wenn die Kartenseite nicht bis zum Startdatum reicht. Postbox:
   `#/communications/postbox/card_docs`, alle Einträge auf einer Seite, je Eintrag maskierte Kartennummer und ganzes Datum. Das Auslesen
-  der PDFs ist unverändert; ob Openbank ihren Aufbau geändert hat, ist nicht bekannt.
+  der PDFs ist unverändert und passt nicht zu den aktuellen Abrechnungen: Es sucht im Rohtext der PDF nach festen Zeichenfolgen
+  samt Buchstabenabständen.
 * Die Klicks per Skript zählen für Chrome nicht als Bedienung durch den Nutzer, ab dem zweiten Download fragt es deshalb nach. Dafür setzt
   `BrowserFactory` jetzt `profile.default_content_setting_values.automatic_downloads`.
 * Geprüft am 26.12.2026: Pfade an den gespeicherten Seiten eines Nutzers (Kartenseite, Übersicht); Ablauf mit Chrome an einem Nachbau samt
   Mitschnitt (Nachladen, wiederholte Marke, keine Umsätze, Serverfehler, zwei Abrechnungen, unbekannte Karte). Die Postbox ist nur nach dem
   öffentlich ausgelieferten Skript der Bank nachgebaut, eine gespeicherte Seite gab es nicht.
+* Rückmeldung zu 1.0.19-test3 (26.12.2026, zwei Nutzer): Karte, Kartenseite, Postbox und Download funktionieren, die erste PDF ist nicht
+  lesbar. Seitdem bricht das den Abruf nicht mehr ab: `WebPull` übernimmt die übrigen Umsätze, warnt im Protokoll und schreibt den Aufbau
+  der PDF anonym ins Log (`Kartenabrechnung.aufbau`, Ziffern als `#`, Wörter außer Überschriften als `X`). Aus einem Diagnose-Bericht
+  damit lässt sich ein neues Auslesen schreiben, am besten über `PDFTextStripper` und mit Summenprobe gegen den neuen Saldo.
+* Dabei zu klären: `WebPull` lässt eine Abrechnung aus, wenn sie jünger ist als der älteste Umsatz der Kartenseite. Beginnt die
+  Kartenseite mitten in ihrem Zeitraum, fehlen die Umsätze davor (Verhalten des Originals).
+* Geprüft am 26.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData`: erste Abrechnung unlesbar, erste lesbar und zweite nicht,
+  zwei Karten nacheinander, keine Abrechnung, CSV-Datei erst nach dem zweiten Klick und gar nicht.
 * Übertragbar auf anderen Quelltext: im Kreditkarten-Zweig von `WebPull.getTransData` `oeffneKarte`, `ladeUmsaetzeBis`,
   `gebuchteUmsaetze`, `abrechnungen` und `ladeAbrechnung` einsetzen; die PDF-Auswertung bleibt.
 
@@ -1058,7 +1068,7 @@ zusammen pflegen.
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, ungetestet (1.0.19) |
+| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, Kartenseite läuft, aktuelle PDF-Abrechnungen noch nicht lesbar (1.0.19) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 🔧 angepasst, ungetestet | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)) |
 | Raisin (früher WeltSparen) | 🔧 angepasst, ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |

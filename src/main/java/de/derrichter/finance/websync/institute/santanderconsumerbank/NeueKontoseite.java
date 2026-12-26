@@ -132,7 +132,8 @@ final class NeueKontoseite {
    }
 
    /**
-    * Startet den CSV-Export und wartet auf die Datei.
+    * Startet den CSV-Export und wartet auf die Datei. Bleibt sie aus, war die Anforderung der Bank wohl fehlgeschlagen; ein
+    * zweiter Klick fordert sie neu an.
     *
     * @return false, wenn keine Datei kommt, weil es im Zeitraum keine Umsätze gibt
     */
@@ -150,7 +151,15 @@ final class NeueKontoseite {
       }
 
       try {
-         warten(50L).until(b -> datei.get() != null);
+         warten(20L).until(b -> datei.get() != null);
+         return true;
+      } catch (TimeoutException immerNochNichts) {
+         protokoll.accept("Die Bank hat noch keine CSV-Datei geliefert, der Export wird ein zweites Mal gestartet");
+         klicke(EXPORT_PATH);
+      }
+
+      try {
+         warten(40L).until(b -> datei.get() != null);
          return true;
       } catch (TimeoutException keineDatei) {
          throw new Exception("Die Bank hat keine CSV-Datei mit den Umsätzen geliefert. " + EntwicklerHinweis.TEXT, keineDatei);

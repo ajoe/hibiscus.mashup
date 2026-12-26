@@ -30,7 +30,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.Charset;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -560,6 +559,11 @@ public class WebPull {
                + "\n\n"
                + transDataHeader;
             String nextBillToReadAsText = "";
+            // Fork 1.0.19: Abrechnung, die gerade gelesen wird, und Stand davor (Issue #21)
+            PDDocument offeneAbrechnung = null;
+            File offeneDatei = null;
+            String umsaetzeDavor = pdfsTransData;
+            int anzahlDavor = transCount;
 
             try {
                boolean haveNextSite = false;
@@ -776,7 +780,12 @@ public class WebPull {
                      } while (downloadedFileIsFalse);
 
                      MemoryUsageSetting memUsageSetting = MemoryUsageSetting.setupTempFileOnly();
+                     offeneDatei = localPDFTest ? null : downloadedBill; // Fork 1.0.19
                      PDDocument pdf = Loader.loadPDF(downloadedBill);
+                     // Fork 1.0.19: siehe oben
+                     offeneAbrechnung = pdf;
+                     umsaetzeDavor = pdfsTransData;
+                     anzahlDavor = transCount;
                      Logger.debug("[WebSync:Santander] " + getLogMethod + "[PDDocument.load FILE]: " + pdf);
                      Logger.debug("[WebSync:Santander] " + getLogMethod + "Erzeuge einen Kontoauszug-StreamDump aus PDF ...");
                      String pdfContentDump = "";
@@ -1253,6 +1262,7 @@ public class WebPull {
                      }
 
                      pdf.close();
+                     offeneAbrechnung = null; // Fork 1.0.19
                      if (!localPDFTest) {
                         FileUtils.copyFileToDirectory(downloadedBill, new File(SysUtils.SUPPORT_TEMP_PATH));
                         Logger.debug("[WebSync:Santander] " + getLogMethod + "deleting downloaded pdf-bill file ...");
@@ -1282,9 +1292,34 @@ public class WebPull {
                      + nextBillToReadAsText
                      + " konnte nicht gelesen werden! Bitte im Onlinebanking den Zugriff prüfen (IOException: Error: End-of-File)! Der PDF-Abruf wird daher hier beendet!"
                );
-            } catch (IndexOutOfBoundsException | NumberFormatException | ParseException andersAufgebaut) { // Fork 1.0.19: verständliche Meldung
-               isSelfException = true;
-               throw new Exception("Die " + nextBillToReadAsText + " ist anders aufgebaut als erwartet. " + EntwicklerHinweis.TEXT, andersAufgebaut);
+            } catch (Exception andersAufgebaut) {
+               if (offeneAbrechnung == null) {
+                  throw andersAufgebaut;
+               }
+
+               // Fork 1.0.19: Umsätze der Kartenseite trotzdem übernehmen; den Aufbau der PDF ohne persönliche Daten ins Log (Issue #21)
+               isSelfException = false;
+               pdfsTransData = umsaetzeDavor;
+               transCount = anzahlDavor;
+               Logger.warn(
+                  "[WebSync:Santander] "
+                     + nextBillToReadAsText
+                     + " nicht gelesen ("
+                     + andersAufgebaut.getClass().getSimpleName()
+                     + "), Kartenseite reicht bis "
+                     + lastTransDateString
+                     + ", Aufbau der PDF: "
+                     + Kartenabrechnung.aufbau(offeneAbrechnung)
+               );
+               WebProgressMonitor.log(
+                  "Warnung: Die "
+                     + nextBillToReadAsText
+                     + " ist anders aufgebaut als erwartet und wurde nicht gelesen. Ihre Umsätze und die aller älteren Abrechnungen fehlen,"
+                     + " neuere Umsätze werden übernommen. Bitte schicken Sie den Entwicklern den Diagnose-Bericht (Menü Mashup): Er beschreibt den"
+                     + " Aufbau der PDF ohne Namen, Nummern und Beträge."
+               );
+            } finally {
+               Kartenabrechnung.raeumeAuf(offeneAbrechnung, offeneDatei); // Fork 1.0.19
             }
          }
 

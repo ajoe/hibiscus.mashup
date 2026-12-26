@@ -27,6 +27,19 @@ class DiagnoseLogAuszugTest {
    }
 
    @Test
+   void warnungenBeimSpeichernDesPassworts() {
+      String wallet = "de.willuhn.jameica.security.WalletFormat.setXmlProperty";
+      List<String> log = List.of(
+         zeile("WARN", "de.derrichter.hibiscus.mashup.X.y", "wichtig"),
+         zeile("WARN", wallet, "xml feature not supported"),
+         "org.xml.sax.SAXNotRecognizedException: Property is not recognized.",
+         "\tat de.derrichter.hibiscus.mashup.crossover.interact.Auth.resetPassword(Auth.java:1)"
+      );
+
+      assertEquals(List.of(ZEIT + "[WARN][de.derrichter.hibiscus.mashup.X.y] wichtig"), DiagnoseLogAuszug.auszug(log, 1));
+   }
+
+   @Test
    void nurWarnungenUndFehlerDesPluginsMitGekuerztemStacktrace() {
       List<String> log = List.of(
          zeile("INFO", "de.derrichter.finance.websync.A.b", "Abruf gestartet"),

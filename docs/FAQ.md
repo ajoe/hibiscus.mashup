@@ -81,7 +81,8 @@ Kontoart und den Tag des letzten Saldos sowie die letzten 20 Warnungen und Fehle
 
 **Was verdeckt wird:** In den Log-Zeilen sind IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der
 Benutzername des Rechners ersetzt. Namen in Fehlermeldungen kann das Plugin nicht erkennen – deshalb den
-Bericht vor dem Absenden durchsehen.
+Bericht vor dem Absenden durchsehen. Kann das Plugin eine Kartenabrechnung von Santander nicht lesen, beschreibt der
+Bericht (seit 1.0.19) auch deren Aufbau: Ziffern erscheinen als `#`, Wörter außer Überschriften wie „Betrag“ als `X`.
 
 Ist die Selenium-Version im Bericht älter als die im Plugin (4.55.0 seit 1.0.7), lädt ein altes Add-on –
 siehe [Alte Add-ons](#alte-add-ons-hibiscusscripting).

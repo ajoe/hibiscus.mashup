@@ -30,6 +30,8 @@ public final class DiagnoseLogAuszug {
    private static final Pattern KOPF = Pattern.compile("^\\[([^\\]]*)\\]\\[([A-Z]+)\\]\\[[^\\]]*\\]\\[([^\\]]*)\\]\\s?(.*)$");
    private static final Pattern STACK_ZEILE = Pattern.compile("^\\s+at\\s.*");
    private static final String PLUGIN_PAKET = "de.derrichter.";
+   /** Harmlose Warnungen von Jameica bei jedem Speichern eines Passworts; sie verdrängten die eigentlichen Fehler (Issue #21). */
+   private static final String WALLET_WARNUNG = "de.willuhn.jameica.security.WalletFormat.setXmlProperty";
    /** Höchstens so viele Stacktrace-Zeilen je Eintrag. */
    static final int MAX_STACK_ZEILEN = 12;
 
@@ -56,7 +58,8 @@ public final class DiagnoseLogAuszug {
             abschliessen(eintraege, aktuell, ausPlugin, ausgelassen);
             aktuell = null;
             String stufe = kopf.group(2);
-            if ("WARN".equals(stufe) || "ERROR".equals(stufe) || "FATAL".equals(stufe)) {
+            boolean harmlos = kopf.group(3).equals(WALLET_WARNUNG);
+            if (!harmlos && ("WARN".equals(stufe) || "ERROR".equals(stufe) || "FATAL".equals(stufe))) {
                aktuell = new ArrayList<>();
                aktuell.add("[" + kopf.group(1) + "][" + stufe + "][" + kopf.group(3) + "] " + kopf.group(4));
                ausPlugin = kopf.group(3).startsWith(PLUGIN_PAKET);
