@@ -47,7 +47,8 @@ public class WebSynchronizeJobProviderAuslandsUeberweisung implements WebSynchro
             SynchronizeOptions options = new SynchronizeOptions(kt);
             if (options.getSyncAuslandsUeberweisungen() && kt != null && !kt.hasFlag(2) && !kt.hasFlag(1) && this.backend != null) {
                try {
-                  if (!k.getBackendClass().equals(WebSynchronizeBackend.class.getName())) {
+                  // Fork 1.0.19: umgekehrt verglichen, weil getBackendClass() bei Konten ohne gewähltes Verfahren null liefert
+                  if (!WebSynchronizeBackend.class.getName().equals(k.getBackendClass())) {
                      continue;
                   }
                } catch (RemoteException error) {

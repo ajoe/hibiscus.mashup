@@ -41,8 +41,8 @@ public class WebPull {
          isSelfException = true;
          NeueSeite seite = WebAuth.neueSeite(seleniumWebDriver);
          boolean haveNewTrans = seite.oeffneUmsaetze();
-         double amount = seite.betrag("total-balance");
-         double availableAmount = seite.betrag("available-balance");
+         double amount = seite.betrag(NeueSeite.KONTOSTAND);
+         double availableAmount = seite.betrag(NeueSeite.VERFUEGBAR);
          isSelfException = false;
 
          String transData = "Automatisch generierter Kontoauszug für ein Konto der WeltSparen - Raisin GmbH\n\n\nDatum des Auszugs:;"

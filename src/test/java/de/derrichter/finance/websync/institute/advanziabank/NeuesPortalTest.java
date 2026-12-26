@@ -133,6 +133,17 @@ class NeuesPortalTest {
    }
 
    @Test
+   void saldoUndVerfuegbarerBetrag() {
+      assertEquals(List.of(-1234.56, 3765.44), NeuesPortal.salden(NeuesPortal.betraege("Saldo-1.234,56 €5.000,00 €Verfügbar3.765,44 €")));
+      assertEquals(List.of(0.0, 5000.0), NeuesPortal.salden(NeuesPortal.betraege("Saldo5.000,00 €Verfügbar5.000,00 €")), "ohne offenen Saldo steht dort nur der Kreditrahmen");
+      assertEquals(List.of(-0.1, 4999.9), NeuesPortal.salden(List.of(5000.0, 4999.9)));
+      assertEquals(List.of(-12.3, 4987.7), NeuesPortal.salden(List.of(-12.3, 4987.7)));
+      assertEquals(List.of(-12.3, Double.NaN), NeuesPortal.salden(List.of(-12.3)));
+      assertEquals(List.of(), NeuesPortal.salden(List.of(5000.0)), "ein einzelner Kreditrahmen ist kein Saldo");
+      assertEquals(List.of(), NeuesPortal.salden(List.of()));
+   }
+
+   @Test
    void monatsnameOhneJahr() throws Exception {
       assertEquals(YearMonth.of(2026, 12), NeuesPortal.angezeigterMonat("Dezember", YearMonth.of(2027, 1)));
       assertThrows(Exception.class, () -> NeuesPortal.angezeigterMonat("December", YearMonth.of(2027, 1)));

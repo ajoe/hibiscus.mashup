@@ -118,7 +118,7 @@ final class NeuesPortal {
       FluentWait<JavascriptExecutor> warten = new FluentWait<>(seite).withTimeout(Duration.ofSeconds(60L)).pollingEvery(Duration.ofMillis(500L));
       List<Double> salden = leseSalden(warten);
       double saldo = salden.get(0);
-      double verfuegbar = salden.size() > 2 ? salden.get(salden.size() - 1) : Double.NaN;
+      double verfuegbar = salden.get(1);
       WebProgressMonitor.setPercentComplete(30);
       Ergebnis ergebnis = leseUmsaetze(seite, warten, LocalDate.parse(von, DATUM_LANG), LocalDate.parse(bis, DATUM_LANG), meldung -> {
          Logger.info("[WebSync:Advanzia] " + meldung);
@@ -131,13 +131,13 @@ final class NeuesPortal {
       return auszug;
    }
 
-   /** Beträge aus dem Saldo-Block: zuerst der Saldo, zuletzt der verfügbare Betrag. */
+   /** Saldo und verfügbarer Betrag (NaN, wenn die Seite ihn nicht nennt). */
    static List<Double> leseSalden(FluentWait<JavascriptExecutor> warten) throws Exception {
       String[] vorher = {""};
       try {
          return warten.until(seite -> {
             String text = String.valueOf(seite.executeScript(SALDO_SKRIPT));
-            List<Double> salden = betraege(text);
+            List<Double> salden = salden(betraege(text));
             boolean fertig = !salden.isEmpty() && text.equals(vorher[0]); // die Beträge werden nach dem Laden eingeblendet
             vorher[0] = text;
             return fertig ? salden : null;
@@ -145,6 +145,23 @@ final class NeuesPortal {
       } catch (TimeoutException keinSaldo) {
          throw new Exception("Auf der Startseite des Kundenportals wurde kein Saldo gefunden", keinSaldo);
       }
+   }
+
+   /**
+    * Ordnet die Beträge aus dem Saldo-Block zu: Saldo, Kreditrahmen, verfügbar. Ist nichts offen, lässt die Seite den Saldo weg
+    * und beginnt mit dem Kreditrahmen (Issue #2); der Saldo ist dann der Unterschied zum verfügbaren Betrag.
+    *
+    * @return Saldo und verfügbarer Betrag; leer, wenn die Beträge (noch) nicht zuzuordnen sind
+    */
+   static List<Double> salden(List<Double> betraege) {
+      int anzahl = betraege.size();
+      if (anzahl > 2) {
+         return List.of(betraege.get(0), betraege.get(anzahl - 1));
+      }
+      if (anzahl == 2 && betraege.get(0) > 0) {
+         return List.of(Math.round((betraege.get(1) - betraege.get(0)) * 100.0) / 100.0, betraege.get(1));
+      }
+      return anzahl > 0 && betraege.get(0) <= 0 ? List.of(betraege.get(0), anzahl == 2 ? betraege.get(1) : Double.NaN) : List.of();
    }
 
    static List<Double> betraege(String text) {

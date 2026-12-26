@@ -45,6 +45,8 @@ class NeueSeite {
    );
    static final By EXPORT = By.xpath("//button[contains(.,'Umsätze exportieren')]");
    static final By KEINE_UMSAETZE = By.xpath("//*[not(self::script)][contains(text(),'Bisher wurden keine Transaktionen')]");
+   static final String KONTOSTAND = "Raisin-Konto:";
+   static final String VERFUEGBAR = "Verfügbares Guthaben:";
    static final String MTAN_FELD = "#otp-code";
    static final int MTAN_VERSUCHE = 3;
 
@@ -125,7 +127,7 @@ class NeueSeite {
    }
 
    boolean istAngemeldet() {
-      return !vorhanden(PASSWORT) && !brauchtBestaetigung() && (vorhanden(KUNDENMENUE) || !betragText("available-balance").isEmpty());
+      return !vorhanden(PASSWORT) && !brauchtBestaetigung() && (vorhanden(KUNDENMENUE) || !betragText(VERFUEGBAR).isEmpty());
    }
 
    private boolean brauchtBestaetigung() {
@@ -209,30 +211,36 @@ class NeueSeite {
    }
 
    /**
-    * Betrag im Kopf der Umsatzseite: „total-balance“ (Kontostand) oder „available-balance“ (verfügbar). Die Startseite nach der
-    * Anmeldung zeigt diesen Kopf ohne Beträge.
+    * Betrag im Kopf der Umsatzseite hinter der Beschriftung {@link #KONTOSTAND} oder {@link #VERFUEGBAR}. Die Startseite nach der
+    * Anmeldung zeigt diesen Kopf ohne Beträge. Eine data-testid gibt die Seite für die Beschriftungen nicht aus.
     */
-   double betrag(String kennung) throws Exception {
+   double betrag(String beschriftung) throws Exception {
       try {
-         warten(30L).until(b -> !betragText(kennung).isEmpty());
+         warten(30L).until(b -> {
+            lehneCookiesAb();
+            return !betragText(beschriftung).isEmpty();
+         });
       } catch (TimeoutException fehlt) {
-         throw new Exception("Raisin zeigt den Kontostand nicht an (" + kennung + "). " + EntwicklerHinweis.TEXT, fehlt);
+         String stattdessen = vorhanden(By.xpath(betragPfad(beschriftung)))
+            ? "statt eines Betrags steht dort „" + inhalt(browser.findElement(By.xpath(betragPfad(beschriftung)))) + "“"
+            : "die Beschriftung fehlt";
+         throw new Exception("Raisin zeigt den Kontostand nicht an („" + beschriftung + "“: " + stattdessen + "). " + EntwicklerHinweis.TEXT, fehlt);
       }
       try {
          // Solange der Kontostand lädt, steht dort 0,00 €
-         warten(5L).until(b -> betragText(kennung).matches(".*[1-9].*"));
+         warten(5L).until(b -> betragText(beschriftung).matches(".*[1-9].*"));
       } catch (TimeoutException leer) {
-         Logger.debug("[WebSync:WeltSparen] " + kennung + " ist 0");
+         Logger.debug("[WebSync:WeltSparen] " + beschriftung + " Betrag ist 0");
       }
-      return Double.parseDouble(StringCharUtils.parseAndFormatAmount(betragText(kennung)));
+      return Double.parseDouble(StringCharUtils.parseAndFormatAmount(betragText(beschriftung)));
    }
 
-   private String betragText(String kennung) {
-      return browser.findElements(By.xpath(betragPfad(kennung))).stream().map(NeueSeite::inhalt).filter(t -> t.matches(".*\\d.*")).findFirst().orElse("");
+   private String betragText(String beschriftung) {
+      return browser.findElements(By.xpath(betragPfad(beschriftung))).stream().map(NeueSeite::inhalt).filter(t -> t.matches(".*\\d.*")).findFirst().orElse("");
    }
 
-   static String betragPfad(String kennung) {
-      return "//*[@data-testid='" + kennung + "']/following-sibling::*[1]";
+   static String betragPfad(String beschriftung) {
+      return "//*[normalize-space()='" + beschriftung + "']/following-sibling::*[1]";
    }
 
    /**
@@ -244,7 +252,10 @@ class NeueSeite {
       browser.get(basis + UMSAETZE);
       BooleanSupplier geladen = () -> vorhanden(EXPORT) || vorhanden(KEINE_UMSAETZE);
       try {
-         warten(45L).until(b -> brauchtBestaetigung() || geladen.getAsBoolean());
+         warten(45L).until(b -> {
+            lehneCookiesAb();
+            return brauchtBestaetigung() || geladen.getAsBoolean();
+         });
       } catch (TimeoutException fehlt) {
          throw new Exception("Raisin zeigt die Umsätze des Kontos nicht an. " + EntwicklerHinweis.TEXT, fehlt);
       }
