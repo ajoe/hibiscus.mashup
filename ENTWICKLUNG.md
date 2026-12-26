@@ -872,7 +872,7 @@ mit `// Fork 1.0.18` markiert:
 
 #### Ayvens Bank (früher LeasePlan Bank)
 
-**Neues Online-Banking (1.0.19)**, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33), ungetestet mangels Konto, mit `// Fork 1.0.19`
+**Neues Online-Banking (1.0.19)**, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33), von einem Nutzer bestätigt, mit `// Fork 1.0.19`
 markiert, neue Klasse `leaseplanbank/NeuesPortal` (ersetzt die Abläufe in `WebAuth`, `WebPull` und `WebUtils`):
 * `sparen.leaseplanbank.de` gibt es nicht mehr. Unter `sparen.ayvensbank.de` läuft eine neue Anwendung (Next.js); nur die Adresse zu
   tauschen genügt nicht. Das Formular mit Benutzername und Passwort steht unter `/anmelden`, die Startseite zeigt einen QR-Code.
@@ -884,6 +884,7 @@ markiert, neue Klasse `leaseplanbank/NeuesPortal` (ersetzt die Abläufe in `WebA
 * Die Felder nach der Anmeldung sind aus dem öffentlich ausgelieferten Code der Seite abgeleitet. Stimmt der Aufbau nicht, nennt die
   Fehlermeldung die Feldnamen (keine Inhalte).
 * Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: falscher und richtiger SMS-Code, vertrauter Browser, falsches Passwort, Sperre.
+* Mit 1.0.19-test4 am 26.12.2026 von einem Nutzer mit echtem Konto bestätigt („Läuft und passt alles“).
 
 #### Raisin (früher WeltSparen)
 
@@ -1070,7 +1071,7 @@ zusammen pflegen.
 | Barclays (Tagesgeld) | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, Kartenseite läuft, aktuelle PDF-Abrechnungen noch nicht lesbar (1.0.19) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
-| Ayvens Bank (früher LeasePlan Bank) | 🔧 angepasst, ungetestet | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)) |
+| Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 🔧 angepasst, ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
