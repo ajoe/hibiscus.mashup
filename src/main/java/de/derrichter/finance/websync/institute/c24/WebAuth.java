@@ -251,7 +251,10 @@ public class WebAuth {
          sessionState.put("cookies", cookieArray);
 
          Path statePath = getSessionStatePath(kontoId);
-         Files.createDirectories(statePath.getParent());
+         Path parentDir = statePath.getParent();
+         if (parentDir != null) {
+            Files.createDirectories(parentDir);
+         }
          Files.writeString(statePath, sessionState.toString());
          Logger.info("[WebSync:C24] Session-State gespeichert unter: " + statePath);
       } catch (Exception e) {

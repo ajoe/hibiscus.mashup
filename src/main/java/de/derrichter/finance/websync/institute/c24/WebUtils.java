@@ -30,9 +30,8 @@ public class WebUtils {
    static String LOADER_EXCLUSIONS = "DummyExclutionCatchString";
    static String LOADER_PATH = "//span[contains(.,'Lädt...') or contains(.,'Wird geladen') or contains(.,'Loading')]";
    static String LOADER_TEXT = "Wird geladen...";
-   // Fork 1.0.22: final für statische Felder (SpotBugs MS_FINAL_PKGPROTECT)
-   protected static final String[] xpathSearchString = new String[3];
-   protected static final String[] xpathSearchStringExclusion = new String[1];
+   protected static String[] xpathSearchString = new String[3];
+   protected static String[] xpathSearchStringExclusion = new String[1];
 
    protected static void setSerchStrings() {
       xpathSearchString[0] = "//div[contains(@class,'error') or contains(@class,'alert-danger')]";
