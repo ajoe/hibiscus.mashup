@@ -1102,6 +1102,23 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Übertragbar auf anderen Quelltext: Doppelklick, Strg+A und `sendKeys` auf `#range` durch `setzeZeitraum` ersetzen, vor der
   Prüfung des Download-Knopfs auf den Filter-Knopf warten.
 
+#### Bank of Scotland: neues Banking
+
+**Anmeldung (1.0.20)**, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38), noch nicht mit echtem Konto geprüft, mit `// Fork 1.0.20` markiert, neue Klasse
+`bankofscotland/NeueAnmeldung`:
+* `https://banking.bankofscotland.de/` leitet zu Keycloak (`/auth/realms/ebanking`) mit Seiten aus keycloakify (React). Jeder Schritt lädt
+  eine neue Seite; die Adresszeile zeigt dabei immer `/`. Den Stand liefert `window.kcContext`: `pageId` (`login-username.ftl`,
+  `login.ftl`, `sms-passcode.ftl`), `currentFlow`, `message` und `messagesPerField`. Nach der Anmeldung gibt es das Objekt nicht mehr.
+* Felder: `#kc-form-login` mit `username`, danach `password`; `#kc-sms-code-login-form` mit `code` (sechs Ziffern, 5 Minuten gültig, danach ist
+  das Feld gesperrt). Der Benutzername hat zehn Ziffern mit führenden Nullen. Die mTAN kommt laut Bank bei jeder Anmeldung.
+* Sonderseiten: `level-1-error.ftl` und `level-2-error.ftl` (gesperrt), `error-futurae.ftl` (keine Mobilnummer), `login-update-password.ftl`,
+  `retrieve-core.ftl` (neuer Benutzername, steht nicht in der Meldung des Plugins). „credential setup required“ am Benutzernamen heißt: neues
+  Banking noch nicht aktiviert; die Seite fordert dann nach 3 Sekunden selbst einen Aktivierungscode an, deshalb bricht das Plugin sofort ab.
+* Geprüft am 27.12.2026 mit Chrome 159: Felder auf der echten Seite gefunden (ohne Eingabe); alle Schritte und Sonderseiten mit dem
+  öffentlich ausgelieferten Skript der Bank an einem lokalen Nachbau mit erfundenen Daten.
+* Offen: Kontoübersicht, Umsätze, Export und Abmeldung. Öffentlich ist dazu nichts zu finden, nötig ist ein Rundgang. `WebPull`,
+  `WebUtils` und `WebAuth.logoutWithSelenium` kennen noch die alten Seiten.
+
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
 **Neu in 1.0.19**, mit `// Fork 1.0.19` markiert. Ziel: Eine einzige Meldung soll reichen, um eine geänderte Bankseite anzupassen.
@@ -1162,7 +1179,7 @@ zusammen pflegen.
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals sowie neues Tagesgeld-Portal `mein.advanziakonto.com` (1.0.19, [PR 36](https://github.com/ajoe/hibiscus.mashup/pull/36) und [PR 37](https://github.com/ajoe/hibiscus.mashup/pull/37)): vom Autor mit eigenem Konto geprüft (gebührenfrei, Tagesgeld), die Ergänzungen danach ungetestet; free offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
+| Bank of Scotland | 🚧 Abruf geht nicht | neues Banking ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung angepasst (1.0.20, ungetestet), Umsätze, Saldo und Abmeldung offen; Excel-Import über POI 6 (1.0.7) |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 🔧 angepasst, ungetestet | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)); Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, Kartenseite läuft, aktuelle PDF-Abrechnungen noch nicht lesbar (1.0.19) |

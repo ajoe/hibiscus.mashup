@@ -97,7 +97,7 @@ public class Collector extends KontoSyncHandler {
                   seleniumWebDriver,
                   this.getShortName(),
                   this.getLogoPath(),
-                  "https://banking.bankofscotland.de/eBankingClient/pages/login/login.jsf#login",
+                  "https://banking.bankofscotland.de/", // Fork 1.0.20: neues Banking (Issue #38)
                   WebAuth.class,
                   "",
                   8,

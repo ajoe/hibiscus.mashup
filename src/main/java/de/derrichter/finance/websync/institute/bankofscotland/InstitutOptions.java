@@ -25,7 +25,7 @@ public class InstitutOptions {
    public static final int MAX_PASS_LENGTH = 99;
    public static final String INSTITUT_CHARACTERISTICS = "";
    public static final long MAX_DATASYNC_TIME = 473040000000L;
-   public static final String LOGIN_URL = "https://banking.bankofscotland.de/eBankingClient/pages/login/login.jsf#login";
+   public static final String LOGIN_URL = "https://banking.bankofscotland.de/"; // Fork 1.0.20: neues Banking (Issue #38)
    public static final String ACCESS_URL = "https://banking.bankofscotland.de/netbankingde/internet";
    public static final String LOGO_PATH = "institutlogo-bankofscotland.png";
    public static final String AD_URL = "https://www.bankofscotland.de";

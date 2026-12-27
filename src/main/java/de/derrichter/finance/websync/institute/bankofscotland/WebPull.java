@@ -71,7 +71,7 @@ public class WebPull {
                   "Meldung der Bank of Scotland:\n\n\n"
                      + formWarnText.trim()
                      + "\n\nBitte melden Sie sich am Online-Banking unter\n"
-                     + "https://banking.bankofscotland.de/eBankingClient/pages/login/login.jsf#login"
+                     + "https://banking.bankofscotland.de/" // Fork 1.0.20: neues Banking (Issue #38)
                      + "\nan und bestätigen Sie diese Meldung(en).",
                   "institutlogo-bankofscotland.png"
                );

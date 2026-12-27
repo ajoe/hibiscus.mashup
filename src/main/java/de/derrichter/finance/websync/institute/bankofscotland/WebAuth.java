@@ -14,6 +14,7 @@ package de.derrichter.finance.websync.institute.bankofscotland;
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
+import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
@@ -27,6 +28,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebAuth {
+   // Fork 1.0.20: Anmeldung im neuen Banking (Issue #38), die bisherige Anmeldeseite gibt es nicht mehr
    public static WebDriver loginWithSelenium(
       String responseLogin,
       String responsePassword,
@@ -34,168 +36,27 @@ public class WebAuth {
       String optionalOptions
    ) throws Exception {
       String getLogMethod = "[WebLogin] ";
-      boolean isSelfException = false;
-      WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
 
       try {
-         Logger.info(
-            "[WebSync:BankOfScotland] "
-               + getLogMethod
-               + "BankOfScotland"
-               + "-Login aufrufen ... (GET "
-               + "https://banking.bankofscotland.de/eBankingClient/pages/login/login.jsf#login"
-               + ")"
-         );
-
-         try {
-            seleniumWebDriver.get("https://banking.bankofscotland.de/eBankingClient/pages/login/login.jsf#login");
-            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-            Logger.debug(
-               "[WebSync:BankOfScotland] " + getLogMethod + "loginpage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
-            );
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         String pageLoginResponse = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageLoginResponse, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("Fehler auf der Login-Seite: " + error.getMessage());
-         }
-
-         try {
-            wait.until(ExpectedConditions.presenceOfElementLocated(By.id("contentForm:Benutzerkennung")));
-            WebElement inputUser = seleniumWebDriver.findElement(By.id("contentForm:Benutzerkennung"));
-            Logger.debug("[WebSync:BankOfScotland] " + getLogMethod + "inputUser: " + inputUser);
-            inputUser.sendKeys(new CharSequence[]{responseLogin});
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(
-               "Fehler beim Setzen des Login-Feld inputUser (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
-                  + ExceptionUtils.getStackTrace(error)
-            );
-         }
-
-         try {
-            SeleniumUtils.clickElementHandleErrors(
-               seleniumWebDriver,
-               "submitContinue",
-               "//a[contains(@class,'btn-submit')]",
-               WebUtils.LOADER_CATCHSTRING,
-               WebUtils.LOADER_EXCLUSIONS,
-               WebUtils.LOADER_PATH,
-               WebUtils.LOADER_TEXT,
-               true
-            );
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         Thread.sleep(2000L);
-         String pageLogin2Response = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageLogin2Response, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         try {
-            WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//div[contains(.,'dass nur Sie Ihren neuen Benutzernamen erhalten')]"));
-            isSelfException = true;
-            throw new Exception(
-               "Bitte identifizieren Sie sich manuell im Online-Banking per mTAN und erstellen zuerst Ihren neuen Benutzernamen. So stellen wir sicher, dass nur Sie Ihren neuen Benutzernamen erhalten."
-            );
-         } catch (TimeoutException | NoSuchElementException ignored) {
-            try {
-               WebElement checkLoginField = seleniumWebDriver.findElement(
-                  By.xpath("//div[contains(.,'Der von Ihnen eingegebene Benutzername ist leider nicht mehr g')]")
-               );
-               String formErrorText = "Der von Ihnen eingegebene Benutzername ist leider nicht mehr gültig. Sie haben Ihren neuen Benutzernamen beim 1. Login per SMS erhalten.";
-               WebDialogs.warn("Meldung der Bank of Scotland:\n\n\n" + formErrorText, "institutlogo-bankofscotland.png");
-               isSelfException = true;
-               throw new Exception(formErrorText);
-            } catch (TimeoutException | NoSuchElementException ignored2) {
-               try {
-                  wait.until(ExpectedConditions.presenceOfElementLocated(By.id("contentForm:password")));
-                  WebElement inputPasswort = seleniumWebDriver.findElement(By.id("contentForm:password"));
-                  Logger.debug("[WebSync:BankOfScotland] " + getLogMethod + "inputPasswort: " + inputPasswort);
-                  inputPasswort.sendKeys(new CharSequence[]{responsePassword});
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception(
-                     "Fehler beim Setzen des Login-Feld inputPasswort (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
-                        + ExceptionUtils.getStackTrace(error)
-                  );
-               }
-
-               try {
-                  SeleniumUtils.clickElementHandleErrors(
-                     seleniumWebDriver,
-                     "submitContinue",
-                     "//a[contains(@class,'btn-submit')]",
-                     WebUtils.LOADER_CATCHSTRING,
-                     WebUtils.LOADER_EXCLUSIONS,
-                     WebUtils.LOADER_PATH,
-                     WebUtils.LOADER_TEXT,
-                     true
-                  );
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-               }
-
-               Thread.sleep(2000L);
-               pageLogin2Response = seleniumWebDriver.getPageSource();
-
-               try {
-                  WebUtils.checkSeleniumResponseHasError(
-                     pageLogin2Response, seleniumWebDriver
-                  );
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception(error.getMessage());
-               }
-
-               try {
-                  WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//div[contains(.,'Ihr Zugang ist gesperrt')]"));
-                  isSelfException = true;
-                  throw new Exception(
-                     "Wir haben Ihren Zugang aufgrund von drei Passwort bzw. mTAN Eingaben gesperrt. Entsperren Sie Ihren Zugang jetzt online."
-                  );
-               } catch (TimeoutException | NoSuchElementException ignored3) {
-                  seleniumWebDriver = WebUtils.checkForMTAN(seleniumWebDriver);
-
-                  try {
-                     WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//form[@action='/eBankingClient/pages/login/login.jsf']"));
-                     isSelfException = true;
-                     throw new Exception(
-                        "Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT
-                     );
-                  } catch (TimeoutException | NoSuchElementException ignored4) {
-                     return seleniumWebDriver;
-                  }
-               }
-            }
-         }
+         Logger.info("[WebSync:BankOfScotland] " + getLogMethod + "BankOfScotland-Login aufrufen ... (GET " + NeueAnmeldung.BASIS + ")");
+         new NeueAnmeldung(seleniumWebDriver, NeueAnmeldung.BASIS, WebAuth::frageMtan).anmelden(responseLogin, responsePassword);
+         return seleniumWebDriver;
       } catch (Exception error) {
-         if (isSelfException) {
-            throw new Exception(error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
-         }
-
          Logger.error(
             "[WebSync:BankOfScotland] "
                + getLogMethod
                + "Fehlermeldung/Exception des Systems:\n"
                + ExceptionUtils.getStackTrace(error).replace(responseLogin, "*******").replace(responsePassword, "*******")
          );
-         throw new Exception("Fehlermeldung des Systems: " + error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
+         throw new Exception(String.valueOf(error.getMessage()).replace(responseLogin, "*******").replace(responsePassword, "*******"));
+      }
+   }
+
+   private static String frageMtan(String text) throws Exception {
+      try {
+         return WebDialogs.askTAN("mobileTAN", text, "institutlogo-bankofscotland.png");
+      } catch (OperationCanceledException abbruch) {
+         throw new Exception("Abbruch der mobileTAN-Eingabe durch Benutzer (OperationCanceledException)", abbruch);
       }
    }
 
