@@ -345,7 +345,10 @@ public class FileSysUtils {
       String text2 = "";
 
       for (int index = 0; index < identString.length(); index++) {
-         text2 = text2 + text.charAt(random.nextInt(text.length()));
+         // Fork 1.0.20: vorn keine Ziffer. Im Treiber steht die Kennung als Name in JavaScript (window.cdc_…), mit einer Ziffer
+         // am Anfang ist das ungültig und der Browserstart scheitert, rund jedes sechste Mal (Issue #34)
+         int ziffern = index == 0 ? 10 : 0;
+         text2 = text2 + text.charAt(ziffern + random.nextInt(text.length() - ziffern));
       }
 
       text2 = text2 + separatorString;

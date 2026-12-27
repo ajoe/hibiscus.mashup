@@ -35,6 +35,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.SystemUtils;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.Proxy;
@@ -141,6 +142,11 @@ public final class BrowserFactory {
       Browser wanted = configuredBrowser();
       List<String> failures = new ArrayList<>();
       for (Browser browser : order(wanted)) {
+         // Fork 1.0.20: den Wechsel im Fortschritt begründen, bisher stand der Grund nur im Protokoll (Issue #34)
+         if (!failures.isEmpty()) {
+            WebProgressMonitor.log("Warnung: Google Chrome ließ sich nicht starten, versuche Microsoft Edge. Grund: " + failures.get(0));
+         }
+
          try {
             WebDriver driver = launch(browser, options);
             current = driver;
@@ -229,20 +235,32 @@ public final class BrowserFactory {
       }
 
       WebDriver driver = newDriver(browser, browserOptions, patchedDriver);
-      if (options.isCamouflage()) {
-         // Zweiter Start mit dem User-Agent ohne "Headless", wie im Original
-         String userAgent = String.valueOf(((JavascriptExecutor)driver).executeScript("return navigator.userAgent"));
-         driver.quit();
-         configure(browser, browserOptions, options, userAgent.replace("Headless", ""));
-         driver = newDriver(browser, browserOptions, patchedDriver);
-         // Fork 1.0.5: aus Nightly 0.9.83 übernommen – Automatisierungsmerkmal ausblenden
-         ((JavascriptExecutor)driver).executeScript("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})");
-      }
+      // Fork 1.0.20: Scheitert der Start erst nach dem Öffnen, den Browser wieder schließen. Bisher blieb sein Fenster
+      // stehen, während der Abruf mit Edge weiterlief (Issue #34).
+      try {
+         if (options.isCamouflage()) {
+            // Zweiter Start mit dem User-Agent ohne "Headless", wie im Original
+            String userAgent = String.valueOf(((JavascriptExecutor)driver).executeScript("return navigator.userAgent"));
+            driver.quit();
+            configure(browser, browserOptions, options, userAgent.replace("Headless", ""));
+            driver = newDriver(browser, browserOptions, patchedDriver);
+            // Fork 1.0.5: aus Nightly 0.9.83 übernommen – Automatisierungsmerkmal ausblenden
+            ((JavascriptExecutor)driver).executeScript("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})");
+         }
 
-      TimeUnit.SECONDS.sleep(2L);
-      driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(60L));
-      driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(120L));
-      return driver;
+         TimeUnit.SECONDS.sleep(2L);
+         driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(60L));
+         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(120L));
+         return driver;
+      } catch (Exception startFehler) {
+         try {
+            driver.quit();
+         } catch (Exception schonBeendet) {
+            Logger.debug(LOG_PREFIX + "Browser war bereits beendet: " + schonBeendet.getMessage());
+         }
+
+         throw startFehler;
+      }
    }
 
    private static DriverService defaultService(Browser browser) {
@@ -395,7 +413,29 @@ public final class BrowserFactory {
       }
 
       FileSysUtils.replaceKeyWithRadndomInBinary(copy.getAbsolutePath(), "cdc_", 22);
+      signiereAufMac(copy);
       return copy;
+   }
+
+   /**
+    * Fork 1.0.20: Die geänderte Kopie hat keine gültige Signatur mehr; macOS beendet sie dann auf Apple-Prozessoren
+    * sofort (Exit-Code 137). Eine lokale Signatur ohne Zertifikat genügt.
+    */
+   private static void signiereAufMac(File copy) throws IOException, InterruptedException {
+      if (!SystemUtils.IS_OS_MAC) {
+         return;
+      }
+
+      String name = "msedgedriver".equals(copy.getName()) ? "msedgedriver" : "chromedriver";
+      Process codesign = new ProcessBuilder("/usr/bin/codesign", "--force", "--sign", "-", name)
+         .directory(copy.getParentFile())
+         .redirectErrorStream(true)
+         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+         .start();
+      if (!codesign.waitFor(30L, TimeUnit.SECONDS) || codesign.exitValue() != 0) {
+         codesign.destroy();
+         Logger.warn(LOG_PREFIX + "Treiber-Kopie konnte nicht signiert werden, der Browser startet vermutlich nicht");
+      }
    }
 
    private static File pluginDir() throws Exception {

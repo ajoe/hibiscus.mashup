@@ -659,6 +659,25 @@ nachgebauten Seite in Chrome geprüft.
   Jameica-Arbeitsordner anlegt (wie `BrowserFactory`), und nur wenn sie existiert. Betrifft alle Institute mit
   Selenium-Snapshot.
 
+**Browserstart im Camouflage-Modus (1.0.20)**, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34), mit `// Fork 1.0.20` markiert, betrifft Raisin,
+American Express und Openbank:
+* Rund jeder sechste Start mit Chrome scheiterte („SyntaxError: Invalid or unexpected token“), danach lief der Abruf mit Edge. Das Plugin ersetzt in einer
+  Kopie des Treibers die Kennung `cdc_…` durch eine zufällige. Sie steht dort als Name in JavaScript (`window.cdc_…`) und durfte mit einer Ziffer
+  beginnen. `FileSysUtils.replaceKeyWithRadndomInBinary` beginnt jetzt immer mit einem Buchstaben.
+* `BrowserFactory.launch` schließt einen Browser wieder, dessen Start nach dem Öffnen scheitert. Bisher blieben Fenster und Treiber offen. Den Wechsel
+  zu Edge samt Grund nennt jetzt auch das Fortschrittsfenster.
+* macOS mit Apple-Prozessor beendete die geänderte Treiberkopie sofort (Exit-Code 137), weil ihre Signatur nicht mehr stimmt. `signiereAufMac`
+  signiert sie lokal neu.
+* Geprüft mit Chrome 159 unter macOS: vorher 2 von 12 Starts mit Edge und je ein übriges Chrome, nachher 30 von 30 mit Chrome, nichts übrig.
+
+**HtmlUnit aus einem alten Add-on (1.0.20)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.20` markiert:
+* Mit dem Add-on `hibiscus.scripting.htmlunit` 4.4.0 lädt Jameica dessen HtmlUnit statt des mitgelieferten. Methoden fehlen dann
+  (`NoSuchMethodError`), Bankseiten laufen nicht (`CSS.escape`). Betroffen sind die Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank,
+  Consors Finanz, DAB BNP Paribas und PayPal (API). Neue Klasse `connector/AddonKonflikt`: `HtmlUnitWebClientInit` warnt damit im Protokoll und im
+  Fortschritt, der Diagnose-Bericht nennt Fassung und Herkunft von HtmlUnit.
+* Ein solcher `LinkageError` ist keine `Exception` und lief an jeder Fehlerbehandlung vorbei: Der Abruf blieb ohne Meldung hängen.
+  `WebSynchronizeJobKontoauszug`, `WebSynchronizeJobSepaUeberweisung` und `Fehlerstelle.beschreibeAufbau` fangen ihn jetzt ab.
+
 ### Institute
 
 #### Advanzia Bank (auch gebührenfrei, free, Tagesgeld)
@@ -992,7 +1011,17 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
 * Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: mTAN falsch, richtig und gesperrt, App-Freigabe, Export mit mTAN, keine
   Umsätze, unbekannte Spalten, falsches Passwort, Kontonummer statt E-Mail, Startseite ohne Kontostand, Kontostand 0, Kontostand nicht verfügbar, Cookie-Fenster auf der Umsatzseite.
 * Mit 1.0.19-test4 am 26.12.2026 von einem Nutzer mit echtem Konto bestätigt: Anmeldung und Abmeldung. Mit -test7 am 27.12.2026 läuft der
-  Abruf über den Kontostand und die zweite mTAN bis zur Umsatzdatei. Ob Kontostand und Umsätze stimmen, steht aus.
+  Abruf über den Kontostand und die zweite mTAN bis zur Umsatzdatei. Mit 1.0.19 am
+  27.12.2026 läuft er durch; ein schon vorhandener alter Umsatz kam beim ersten Abruf ein zweites Mal, danach nichts Doppeltes mehr.
+
+#### Ikano Bank
+
+**Neue Anmeldeseite, noch nicht umgesetzt** ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)), Stand 27.12.2026, gelesen an der öffentlichen Seite:
+* Die Reiter und Felder `loginTab:…` gibt es nicht mehr (PrimeFaces 15). Neu: Auswahl `contentForm:loginTypeRadio` (0 = Vertragsnummer,
+  1 = Benutzername), Felder `contentForm:identificationNo` bzw. `contentForm:userName` und `contentForm:agPassword`, Knöpfe
+  `contentForm:submitLoginIdNo` bzw. `contentForm:submitLoginUser`.
+* **Nicht mit HtmlUnit weiterführen:** Beim Umschalten auf den Benutzernamen gerät HtmlUnit 5.10 in eine Schleife und schickt in Sekunden
+  hunderte Anfragen an die Bank. Der Abruf muss auf `BrowserFactory` umgestellt werden. Dafür fehlt der Aufbau der Seiten nach der Anmeldung (Rundgang).
 
 #### easybank / Barclays (Kreditkarte)
 
@@ -1234,13 +1263,14 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 🔧 angepasst, ungetestet | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)); Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, ungetestet) |
-| Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
-| Raisin (früher WeltSparen) | 🔧 angepasst, Anmeldung bestätigt, Lesen der Umsatzdatei ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
+| Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
+| Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite, siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
-✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet
+✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht
 
 ## Testvermerke
 

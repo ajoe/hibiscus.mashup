@@ -46,10 +46,12 @@ Der Autor von SyncusGnampfus bietet ein Add-on mit gleichem Namen und gleicher V
 * [Projekt](https://github.com/gnampf1/Jameica.hibiscus.scripting.htmlunit) und
   [plugin.xml](https://github.com/gnampf1/Jameica.hibiscus.scripting.htmlunit/blob/755e29f96c8d9f0fec90395833db959aaff3ac7d/plugin.xml)
 
-## Offen: zwei Fassungen von HtmlUnit
+## Folge: zwei Fassungen von HtmlUnit
 
-Ist das Add-on neben diesem Fork installiert, liegen HtmlUnit 4.4.0 und die im Fork enthaltene 5.9.0 im gemeinsamen
-Klassenlader von Jameica, und die ältere Fassung kann gewinnen. Ob Abrufe daran scheitern, ist **nicht getestet**.
+Ist das Add-on neben diesem Fork installiert, liegen HtmlUnit 4.4.0 und die im Fork enthaltene 5.x im gemeinsamen
+Klassenlader von Jameica, und die ältere Fassung kann gewinnen. Bei einem Nutzer ist das passiert, der Abruf der Ikano Bank scheiterte unter
+anderem daran ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)). Betroffen sind nur Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank,
+Consors Finanz, DAB BNP Paribas und PayPal. Ab 1.0.20 warnt das Plugin beim Abruf davor. Eine Lösung für beide Plugins nebeneinander gibt es noch nicht.
 
 ## Wie geprüft wurde
 

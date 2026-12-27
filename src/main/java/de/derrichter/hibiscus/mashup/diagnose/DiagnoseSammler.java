@@ -44,6 +44,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.htmlunit.Version;
+import org.htmlunit.WebClient;
 import org.openqa.selenium.BuildInfo;
 
 /**
@@ -141,7 +143,8 @@ public final class DiagnoseSammler {
       werte.put("Log-Level", Application.getConfig().getLogLevel());
       werte.put("Browser (Einstellung)", BrowserFactory.configuredBrowser() + ", sichtbar: " + (BrowserFactory.isVisible() ? "ja" : "nein"));
       werte.put("Browser (zuletzt gestartet)", BrowserFactory.currentName().isEmpty() ? "keiner seit dem Start von Jameica" : BrowserFactory.currentName());
-      werte.put("Selenium", new BuildInfo().getReleaseLabel() + seleniumQuelle());
+      werte.put("Selenium", new BuildInfo().getReleaseLabel() + quelle(BuildInfo.class));
+      werte.put("HtmlUnit", Version.getProductVersion() + quelle(WebClient.class)); // Fork 1.0.20 (Issue #40)
       // Fork 1.0.13: Die früheren Add-ons können im gemeinsamen Classloader ältere Bibliotheken
       // mitbringen; ob das passiert, ist sonst nur aus dem Log ersichtlich (Issue #19).
       // Fork 1.0.20: samt der Plugins, die ein Add-on noch verlangen
@@ -151,21 +154,21 @@ public final class DiagnoseSammler {
    }
 
    /**
-    * Fork 1.0.13: Ort, aus dem die Selenium-Klassen geladen werden – zum Beispiel das Plugin selbst oder
-    * ein altes Add-on „hibiscus.scripting.selenium“. Ohne den Benutzerordner, er gehört nicht in den Bericht.
+    * Fork 1.0.13: Ort, aus dem die Klassen einer Bibliothek (Selenium, ab 1.0.20 auch HtmlUnit) geladen werden – zum Beispiel
+    * das Plugin selbst oder ein altes Add-on „hibiscus.scripting.selenium“. Ohne den Benutzerordner, er gehört nicht in den Bericht.
     *
     * @return Ergänzung in Klammern oder ein leerer String, wenn die Herkunft nicht ermittelbar ist
     */
-   static String seleniumQuelle() {
+   static String quelle(Class<?> klasse) {
       try {
-         CodeSource quelle = BuildInfo.class.getProtectionDomain().getCodeSource();
+         CodeSource quelle = klasse.getProtectionDomain().getCodeSource();
          if (quelle == null || quelle.getLocation() == null) {
             return "";
          }
 
          return " (geladen aus " + pfadOhneBenutzerordner(Path.of(quelle.getLocation().toURI()).toString(), System.getProperty("user.home")) + ")";
       } catch (URISyntaxException | InvalidPathException e) {
-         Logger.debug("Herkunft von Selenium nicht ermittelbar: " + e.getMessage());
+         Logger.debug("Herkunft von " + klasse.getName() + " nicht ermittelbar: " + e.getMessage());
          return "";
       }
    }

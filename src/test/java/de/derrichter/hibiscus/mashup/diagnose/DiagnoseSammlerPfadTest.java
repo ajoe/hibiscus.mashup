@@ -39,7 +39,7 @@ class DiagnoseSammlerPfadTest {
 
    @Test
    void herkunftVomBenutzerordnerBefreit() {
-      String quelle = DiagnoseSammler.seleniumQuelle();
+      String quelle = DiagnoseSammler.quelle(org.openqa.selenium.BuildInfo.class);
 
       // Entweder gar keine Angabe oder die Ergänzung „ (geladen aus …)“ – beides ohne Benutzerordner
       assertTrue(quelle.isEmpty() || quelle.startsWith(" (geladen aus ") && quelle.endsWith(")"), quelle);

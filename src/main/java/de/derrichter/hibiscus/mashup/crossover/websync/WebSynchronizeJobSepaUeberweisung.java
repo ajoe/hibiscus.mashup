@@ -11,6 +11,7 @@
  */
 package de.derrichter.hibiscus.mashup.crossover.websync;
 
+import de.derrichter.finance.websync.connector.AddonKonflikt;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
 import de.derrichter.hibiscus.mashup.diagnose.DiagnoseBericht;
@@ -56,12 +57,13 @@ public class WebSynchronizeJobSepaUeberweisung extends SynchronizeJobSepaUeberwe
             konto.addToProtokoll(msg, 2);
             isSelfException = true;
             throw new Exception(msg);
-         } catch (Exception error) {
+         } catch (Exception | LinkageError error) { // Fork 1.0.20: auch LinkageError, sonst bliebe der Auftrag ohne Meldung hängen (Issue #40)
             // Fork 1.0.19: Bericht ergänzen und Fenster „Problem melden“ zeigen; der Empfänger bleibt darin geheim
+            String meldung = AddonKonflikt.meldung(error);
             Fehlerstelle.melde(
-               konto, institut.getLongName(), error.getMessage(), Arrays.asList(sepaUeberweisung.getGegenkontoName(), sepaUeberweisung.getZweck())
+               konto, institut.getLongName(), meldung, Arrays.asList(sepaUeberweisung.getGegenkontoName(), sepaUeberweisung.getZweck())
             );
-            String msg = i18n.tr("Fehler beim Ausführen des Auftrages an {0}: {1}", new String[]{sepaUeberweisung.getGegenkontoName(), error.getMessage()});
+            String msg = i18n.tr("Fehler beim Ausführen des Auftrages an {0}: {1}", new String[]{sepaUeberweisung.getGegenkontoName(), meldung});
             konto.addToProtokoll(msg, 2);
             isSelfException = true;
             throw new Exception(msg);

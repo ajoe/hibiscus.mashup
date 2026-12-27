@@ -82,7 +82,7 @@ public final class Fehlerstelle {
       try {
          Anonym anonym = new Anonym(List.of(institut), DiagnoseSammler.woerter(konto));
          return seite(anonym) + "\n\n" + datei(anonym);
-      } catch (RemoteException | RuntimeException fehler) { // NOPMD - ein Browser in unbekanntem Zustand wirft Verschiedenes
+      } catch (RemoteException | RuntimeException | LinkageError fehler) { // NOPMD - ein Browser in unbekanntem Zustand wirft Verschiedenes, HtmlUnit aus einem alten Add-on NoSuchMethodError (Issue #40)
          Logger.debug("Fehlerstelle nicht beschrieben: " + fehler.getClass().getName());
          return "Seite nicht lesbar (" + fehler.getClass().getSimpleName() + ")";
       }

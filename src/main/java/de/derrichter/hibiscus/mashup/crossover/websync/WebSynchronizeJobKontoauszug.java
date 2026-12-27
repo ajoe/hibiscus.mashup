@@ -11,6 +11,7 @@
  */
 package de.derrichter.hibiscus.mashup.crossover.websync;
 
+import de.derrichter.finance.websync.connector.AddonKonflikt;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
 import de.derrichter.hibiscus.mashup.diagnose.DiagnoseBericht;
@@ -76,11 +77,12 @@ public class WebSynchronizeJobKontoauszug extends SynchronizeJobKontoauszug impl
 
          try {
             institut.run(konto, monitor, ctx_saldo, ctx_umsatz);
-         } catch (Exception error) {
+         } catch (Exception | LinkageError error) { // Fork 1.0.20: auch LinkageError, sonst blieb der Abruf ohne Meldung hängen (Issue #40)
             // Fork 1.0.19: Bericht ergänzen und Fenster „Problem melden“ zeigen
-            Fehlerstelle.melde(konto, institut.getLongName(), error.getMessage(), List.of());
+            String meldung = AddonKonflikt.meldung(error);
+            Fehlerstelle.melde(konto, institut.getLongName(), meldung, List.of());
             isSelfException = true;
-            throw new Exception(error.getMessage());
+            throw new Exception(meldung);
          }
       } catch (Exception error) {
          if (isSelfException) {

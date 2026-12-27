@@ -54,6 +54,18 @@ class ZipUndDateiUtilsTest {
       assertTrue(new File(einzeln, "a.txt").isFile());
    }
 
+   /** Fork 1.0.20: Die Kennung steht im Treiber als Name in JavaScript, vorn darf deshalb keine Ziffer stehen (Issue #34). */
+   @Test
+   void zufallskennungIstEinGueltigerName() throws Exception {
+      Path treiber = tmp.resolve("treiber.bin");
+      for (int i = 0; i < 200; i++) {
+         Files.writeString(treiber, "window.cdc_adoQpoasnfa76pfcZLmcfl_Array;", StandardCharsets.US_ASCII);
+         FileSysUtils.replaceKeyWithRadndomInBinary(treiber.toString(), "cdc_", 22);
+         String neu = Files.readString(treiber, StandardCharsets.US_ASCII);
+         assertTrue(neu.matches("window\\.[a-zA-Z][a-zA-Z0-9]{2}_[a-zA-Z0-9]{22}_Array;"), neu);
+      }
+   }
+
    @Test
    void neuesteDateiMitEndung() throws Exception {
       Path alt = Files.writeString(tmp.resolve("auszug-alt.csv"), "1");

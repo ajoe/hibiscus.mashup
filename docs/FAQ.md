@@ -156,9 +156,9 @@ wird; Jameica verweigert das Deinstallieren auch („Plugin … benötigt …“
 | [hibiscus.docmanager](https://github.com/faiteanu/hibiscus.docmanager), [hibiscus.ly.toolkit](https://github.com/littleyoda/hibiscus.ly.toolkit) | `.htmlunit`, `.selenium`, `.chromedriver` und das entfernte `finance.websync` – laufen deshalb mit diesem Plugin nicht mehr |
 
 Das alte Repository `scripting-updates.derrichter.de` wird bald abgeschaltet. `hibiscus.scripting.htmlunit` 4.4.0
-bietet dann noch das Repository von SyncusGnampfus an (`https://www.gnampf.cyou/hibiscus`). Ob Mashup-Abrufe
-gestört werden, wenn dieses Add-on installiert bleibt, ist nicht getestet; bei Fehlern bitte den Diagnose-Bericht
-mitschicken. Einzelheiten: [Wer braucht die alten Add-ons noch?](Alte-Add-ons-Abhaengigkeiten.md)
+bietet dann noch das Repository von SyncusGnampfus an (`https://www.gnampf.cyou/hibiscus`). Bleibt das
+Add-on installiert, können Abrufe von easybank Tagesgeld, Ikano Bank, Consors Finanz, DAB BNP Paribas und PayPal scheitern, weil
+Jameica dann das ältere HtmlUnit lädt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)). Ab 1.0.20 warnt das Plugin beim Abruf davor. Einzelheiten: [Wer braucht die alten Add-ons noch?](Alte-Add-ons-Abhaengigkeiten.md)
 
 Seit 1.0.13 schreibt das Plugin beim Start ins Protokoll (`<Jameica-Ordner>/jameica.log`), welche dieser
 Add-ons es noch findet – mit `WARN`, wenn `.selenium`, `.htmlunit` oder `.poi` dabei sind. Ab 1.0.20 steht dabei,
@@ -205,7 +205,7 @@ deinstalliert und Jameica neu gestartet werden.
   Fortschrittsanzeige und Fehlermeldung (seit 1.0.13,
   [#20](https://github.com/ajoe/hibiscus.mashup/issues/20)). Browser-Abrufe (z. B. N26) brauchen ein neueres
   Windows.
-* **Chrome oder Edge:** Zuerst wird Chrome versucht, bei einem Fehlschlag Edge. Festlegen lässt sich das in
+* **Chrome oder Edge:** Zuerst wird Chrome versucht, bei einem Fehlschlag Edge. Ab 1.0.20 nennt das Fortschrittsfenster den Grund. Festlegen lässt sich das in
   derselben `BrowserFactory.properties` mit `browser=auto` (Standard), `browser=chrome` oder `browser=edge`.
 * **Browser sichtbar:** Normalerweise läuft der Browser unsichtbar. Zur Fehlersuche lässt er sich unter
   *Datei → Einstellungen → Mashup* mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten sichtbar

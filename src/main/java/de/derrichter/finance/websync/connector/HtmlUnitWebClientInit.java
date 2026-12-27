@@ -71,6 +71,11 @@ public class HtmlUnitWebClientInit {
             .setUserAgent(userAgent)
             .build();
          syncWebClient = new WebClient(BrowserVersion.CHROME);
+         // Fork 1.0.20: warnen, wenn ein altes Add-on das mitgelieferte HtmlUnit verdrängt (Issue #40)
+         if (!AddonKonflikt.htmlUnitHinweis().isEmpty()) {
+            de.willuhn.logging.Logger.warn("[WebSync:HtmlUnitWebClientInit] " + AddonKonflikt.htmlUnitHinweis());
+            WebProgressMonitor.log("Warnung: " + AddonKonflikt.htmlUnitHinweis());
+         }
          de.willuhn.logging.Logger.info("[WebSync:HtmlUnitWebClientInit] BrowserVersion: " + syncWebClient.getBrowserVersion());
          de.willuhn.logging.Logger.info(
             "[WebSync:HtmlUnitWebClientInit] BrowserVersion Code/Minor: "
