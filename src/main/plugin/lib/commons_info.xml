@@ -1,0 +1,17 @@
+<!--
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+
+  Neu im Fork: Lizenzhinweis für die mitgelieferten Apache-Bibliotheken (commons-lang3, commons-text,
+  commons-codec, commons-collections4, commons-io, commons-compress, httpclient, httpcore, httpmime,
+  log4j-api). Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe
+  LICENSE.md und URHEBER.md).
+-->
+<info>
+	<name>Apache Commons / HttpClient / Log4j</name>
+	<description>Text-, Datei- und HTTP-Verarbeitung (commons-lang3, commons-text, commons-codec, commons-collections4, commons-io, commons-compress, httpclient, httpcore, httpmime, log4j-api)</description>
+	<url>https://commons.apache.org/ - https://hc.apache.org/ - https://logging.apache.org/</url>
+	<license>Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0</license>
+</info>

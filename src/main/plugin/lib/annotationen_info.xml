@@ -1,0 +1,15 @@
+<!--
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+
+  Neu im Fork: Lizenzhinweis für die mitgelieferten Annotations-Jars (JetBrains annotations, JSpecify).
+  Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+-->
+<info>
+	<name>Annotationen (JetBrains annotations, JSpecify)</name>
+	<description>Nullability- und Nullness-Annotationen, Abhängigkeiten von Selenium / nullability annotations, dependencies of Selenium</description>
+	<url>https://github.com/JetBrains/java-annotations - https://jspecify.dev/</url>
+	<license>Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0</license>
+</info>

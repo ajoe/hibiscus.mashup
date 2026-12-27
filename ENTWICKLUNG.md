@@ -341,10 +341,11 @@ Build-Konfiguration:
 * Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (bis 1.0.6
   gleiche Versionen wie in den bisherigen Add-ons; ab 1.0.7 neuere, siehe unten).
 * Ab 1.0.7 auf aktuelle Versionen angehoben (Stand 15.12.2026): Selenium 4.31 → 4.55,
-  HtmlUnit 4.4 → 5.9 (ab 1.0.18: 5.10), POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress/-validator,
-  json, jsoup, opencsv, word-wrap, guava-mini. Dafür ist jetzt Java 17 nötig (HtmlUnit 5, POI 6).
-  (`commons-validator`, `jsoup`, `word-wrap` und `guava-mini` entfallen ab 1.0.9 wieder – siehe
-  „Kleinere Bibliotheken“.)
+  HtmlUnit 4.4 → 5.9 (ab 1.0.18: 5.10), POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress,
+  json und opencsv. Die transitiven Abhängigkeiten (u. a. curvesapi, xmlbeans, SparseBitSet,
+  httpclient/httpcore/httpmime, log4j-api und commons-collections4) kommen mit. Dafür ist jetzt Java 17 nötig
+  (HtmlUnit 5, POI 6). `commons-validator`, `jsoup`, `word-wrap` und `guava-mini` entfallen ab 1.0.9 wieder –
+  siehe „Kleinere Bibliotheken“.
   Einzige Codeänderung: In `ZipFileUtils` ist `ArchiveException` ab commons-compress 1.28 eine
   `IOException`. `commons-exec`, `commons-net` und Brotli werden nicht mehr gebraucht; neu sind
   JetBrains-`annotations` (von Selenium).
@@ -376,6 +377,23 @@ Build-Konfiguration:
 * Neu: `connector/NetworkCapture` – liest Netzwerk-Antworten über das DevTools-Protokoll
   (ersetzt den HAR-Mitschnitt von BrowserUp).
 * commons-lang 2 → commons-lang3.
+
+**Lizenzdokumentation und „Über“-Dialog (1.0.21)**
+* `URHEBER.md` listet die aktuell mitgelieferten Bibliotheken und ihre Lizenzen. Die neuen Dateien
+  `selenium_info.xml`, `poi_info.xml`, `curvesapi_info.xml`, `commons_info.xml`, `json_info.xml`,
+  `opencsv_info.xml` und `annotationen_info.xml` ergänzen die Angaben im Lizenzfenster; `LicenseControl`
+  liest sie wie die bisherigen `lib/*info.xml`-Dateien ein.
+* Für das mitgelieferte `org.json:json:20261213` nennen Jar-POM und Upstream **Public Domain**. Daher sind
+  `json_info.xml`, `URHEBER.md`, `lib/json-java/LICENSE.txt` und die veraltete Lizenzstelle in der README
+  angeglichen; der alte JSON.org-Text mit „Good, not Evil“ galt nicht mehr für diese Jar-Fassung.
+* Die vorhandenen Hinweise `htmlunit_info.xml` und `fonts_info.xml` wurden auf die aktuelle HtmlUnit-Projekt-
+  und Apache-Lizenz-URL beziehungsweise die in den Font-Dateien enthaltenen GPL-/OFL-Angaben angeglichen;
+  `URHEBER.md` nennt für Linux Biolinum nun ebenfalls GPL mit Font-Exception und SIL OFL 1.1.
+* `InfoDialog` (Menü „Über“) zeigt seit 1.0.21 keine E-Mail-Adresse des Originalautors mehr und nennt in
+  der Lizenzzeile zusätzlich die Freigabe vom 04.12.2026. Der Absatz „Weiterentwicklung (Fork)“ steht jetzt
+  ganz oben (`// Fork 1.0.21`).
+* `docs/Freigabe-Sebastian-Richter-2026-12-04.md` enthält jetzt neben der Zusammenfassung den wörtlichen
+  Originaltext von Forumsbeitrag #p11729.
 
 **IBAN-Zerlegung mit iban-commons (1.0.8)**
 * IBAN-Zerlegung mit **iban-commons** statt OBanToo (Issue #14): Hibiscus hat OBanToo ab 2.14.0

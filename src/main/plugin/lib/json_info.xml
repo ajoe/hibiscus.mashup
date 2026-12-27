@@ -1,0 +1,15 @@
+<!--
+  Originalprojekt: The Hibiscus-Mashup Project
+  Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+  Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+  Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+
+  Neu im Fork: Lizenzhinweis für das mitgelieferte org.json-Jar (Ordner lib/json-java). Nutzung,
+  Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+-->
+<info>
+	<name>org.json (JSON-java)</name>
+	<description>JSON-Antworten der Banken lesen / read JSON responses of the banks</description>
+	<url>https://github.com/stleary/JSON-java</url>
+	<license>Public Domain - https://github.com/stleary/JSON-java/blob/20261213/LICENSE</license>
+</info>

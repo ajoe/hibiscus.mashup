@@ -16,9 +16,8 @@ This is a reference implementation. There is a large number of JSON packages
 in Java. Perhaps someday the Java community will standardize on one. Until
 then, choose carefully.
 
-The license includes this restriction: "The software shall be used for good,
-not evil." If your conscience cannot live with that, then choose a different
-package.
+The bundled org.json:json:20261213 jar is released under **Public Domain**
+(see `LICENSE.txt` and https://github.com/stleary/JSON-java/blob/20261213/LICENSE).
 
 The package compiles on Java 1.6-1.8.
 

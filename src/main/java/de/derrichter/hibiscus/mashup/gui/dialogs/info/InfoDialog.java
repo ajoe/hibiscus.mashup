@@ -77,10 +77,13 @@ public class InfoDialog extends AbstractDialog<Object> {
       FormTextPart text = new FormTextPart();
       // Fork 1.0.12: Absatz zur Weiterentwicklung auf GitHub (Urhebervermerk unverändert)
       // Fork 1.0.13: Hinweis, bis zu welcher Version Sebastian Richter die Original-Plugins entwickelt hat
+      // Fork 1.0.21: E-Mail-Adresse des Originalautors entfernt (seit der Freigabe vom 04.12.2026 kein Support mehr),
+      //              Lizenzhinweis um diese Freigabe ergänzt (wie in plugin.xml)
+      // Fork 1.0.21: Weiterentwicklung (Fork) als ersten Absatz im Über-Dialog gesetzt
       text.setText(
-         "<form><p><b>Hibiscus Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/>[<a href=\"mailto:scripting@derrichter.de\">scripting@derrichter.de</a>]<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a> – Sebastian Richter entwickelte die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83<br/><br/></p><p>Weiterentwicklung (Fork): <a href=\""
+         "<form><p>Weiterentwicklung (Fork): <a href=\""
             + GitHubProjektUrlOpen.URL
-            + "\">github.com/ajoe/hibiscus.mashup</a><br/>Fehler bitte dort als Issue melden (Menü Mashup -> Diagnose-Bericht kopieren).</p><p>Software-Version: "
+            + "\">github.com/ajoe/hibiscus.mashup</a><br/>Fehler bitte dort als Issue melden (Menü Mashup -> Diagnose-Bericht kopieren).</p><p><b>Hibiscus Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a> – Sebastian Richter entwickelte die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83<br/><br/></p><p>Software-Version: "
             + plugin.getManifest().getVersion()
             + "<br/>Datenbank-Version: "
             + version.getVersion()

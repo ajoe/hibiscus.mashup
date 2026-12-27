@@ -7,13 +7,11 @@
 | **Beitrag** | #p11729, „Ein persönlicher Abschied – Das Hibiscus-Mashup Project wird eingestellt“ |
 | **Autor** | Forenname „Hibiscus-Scripter“ (Administrator), unterzeichnet als Sebastian Richter, Gründer und ursprünglicher Hauptentwickler |
 | **Datum** | Freitag, 4. Dezember 2026, 13:10 Uhr |
-| **Abgerufen** | 15.12.2026 |
+| **Abgerufen** | 15.12.2026; Originaltext am 27.12.2026 erneut abgerufen |
 
-> **Hinweis zu dieser Datei:** Unten steht eine inhaltliche Zusammenfassung (Paraphrase) des
-> Beitrags, keine wörtliche Abschrift. Nur die Vorlage für den Urhebervermerk ist wörtlich übernommen,
-> weil sie genau so verwendet werden soll. Den vollständigen Originaltext können Sie im Abschnitt
-> [Originaltext](#originaltext) selbst einfügen. Das Forum soll abgeschaltet werden; eine
-> gesicherte Kopie (PDF/HTML) des Beitrags gehört deshalb zusätzlich in dieses Verzeichnis.
+> **Hinweis zu dieser Datei:** Der Abschnitt „Inhalt“ ist eine inhaltliche Zusammenfassung (Paraphrase).
+> Der Abschnitt „Originaltext“ enthält die wörtliche Abschrift des Beitrags #p11729 ohne Foren-Navigation
+> und automatische Foren-Signatur. Die Vorlage für den Urhebervermerk ist ebenfalls wörtlich übernommen.
 
 ## Gliederung des Beitrags
 
@@ -92,7 +90,122 @@ Unternehmen und zu einer ausdrücklichen Haftungsfreistellung.
 
 ## Originaltext
 
-<!-- Hier den vollständigen Text von Beitrag #p11729 einfügen (aus dem Forum kopieren),
-     möglichst zusammen mit einer gesicherten Kopie der Seite als PDF/HTML in docs/. -->
+````text
+Ein persönlicher Abschied – Das Hibiscus-Mashup Project wird eingestellt
 
-_(noch einzufügen)_
+Nach über 13 Jahren endet meine aktive Arbeit am Hibiscus-Mashup Project.
+
+Liebe Hibiscus-Scripter, liebe Nutzerinnen und Nutzer,
+
+manche Projekte begleiten einen über einen sehr langen Zeitraum. Das Hibiscus-Mashup Project ist eines davon.
+
+Seit etwa 2013 habe ich dieses Projekt als Erweiterung für Hibiscus von Olaf Willuhn, beziehungsweise als Ergänzung zur Jameica-Plattform, entwickelt, gepflegt und kontinuierlich erweitert.
+
+Über die vielen Jahre sind dabei zahlreiche Funktionen, Erweiterungen, Scripte und Anpassungen entstanden. Es war ein Projekt, in das ich sehr viel Zeit, Arbeit und persönliches Engagement investiert habe.
+
+Leider verändern sich die Prioritäten im Leben.
+
+Seit der Geburt meiner Tochter fehlt mir zunehmend die Zeit, mich in dem Umfang um das Projekt zu kümmern, den es verdient und den eine vernünftige Weiterentwicklung erfordern würde.
+
+Ich habe mich deshalb schweren Herzens dazu entschlossen, das Hibiscus-Mashup Project nicht mehr weiterzuentwickeln und die Betreuung vollständig einzustellen.
+
+Wie geht es mit dem Projekt weiter?
+
+Auch wenn ich selbst nicht mehr weitermachen kann, möchte ich die bisherige Arbeit nicht einfach verschwinden lassen.
+
+Deshalb werde ich den vorhandenen Projektstand einschließlich der Entwicklungsumgebung und der zugehörigen Projektdateien als vollständiges Archiv öffentlich zum Download bereitstellen.
+
+Das Archiv umfasst unter anderem die Eclipse-Entwicklungsumgebung sowie die verschiedenen zugehörigen Quellcode-Depots und Bestandteile rund um die Erstellung und Bereitstellung über den Hibiscus-Installer.
+
+WICHTIG: Der Download ist derzeit noch nicht verfügbar.
+
+Ich bereite das Archiv aktuell noch auf. Sobald es fertiggestellt und hochgeladen ist, wird der Download direkt hier auf der Projektseite bereitgestellt:
+
+[https://hibiscus-mashup.derrichter.de/](https://hibiscus-mashup.derrichter.de/)
+
+Wer Interesse daran hat, das Projekt zu übernehmen, weiterzuentwickeln, daraus zu lernen oder einzelne Bestandteile für eigene Entwicklungen zu verwenden, soll damit die Möglichkeit bekommen.
+
+Eine Veröffentlichung auf Plattformen wie GitHub oder GitLab ist ausdrücklich gestattet.
+
+Freigabe zur Weiterverwendung und Weiterentwicklung
+
+Ich möchte ausdrücklich ermöglichen, dass das Hibiscus-Mashup Project auch ohne meine weitere Beteiligung fortgeführt werden kann.
+
+Daher erteile ich für die von mir selbst geschaffenen Projektbestandteile ergänzend zu den bisherigen Lizenzbedingungen folgende Freigabe:
+
+- Die vorhandenen Quellcodes und Projektdateien dürfen kostenlos genutzt, untersucht und weitergegeben werden.
+- Das Projekt darf verändert, erweitert und eigenständig weiterentwickelt werden.
+- Abgeleitete Projekte und Forks dürfen beispielsweise auf GitHub, GitLab oder vergleichbaren Plattformen veröffentlicht werden.
+- Die Weitergabe und Veröffentlichung darf ausschließlich unentgeltlich und nicht kommerziell erfolgen.
+- Jegliche Gewinnerzielung ist ausgeschlossen. Insbesondere sind Verkäufe, kostenpflichtige Downloads, kostenpflichtige Zugänge, kostenpflichtige Lizenzen und sonstige entgeltliche Verwertungen nicht gestattet.
+
+Eine Bedingung ist mir dabei besonders wichtig: Die ursprüngliche Urheberschaft muss dauerhaft und nachvollziehbar erhalten bleiben.
+
+Bei jeder Übernahme, Bearbeitung und Weiterentwicklung muss ich als ursprünglicher Gründer und Hauptentwickler namentlich genannt bleiben.
+
+Sebastian Richter – Gründer und ursprünglicher Hauptentwickler des Hibiscus-Mashup Project
+
+Diese Namensnennung ist ausdrücklich in jeder übernommenen oder abgeleiteten Quelldatei beizubehalten beziehungsweise aufzunehmen. Sie darf insbesondere nicht bei einer Weiterentwicklung oder Veröffentlichung eines Forks entfernt werden.
+
+Als entsprechender Herkunftsvermerk kann beispielsweise folgender Kommentar im Quellcode verwendet werden:
+
+```
+Originalprojekt: The Hibiscus-Mashup Project
+Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+Weiterentwicklung/Fork: [Name des Nachfolgers oder Projekts]
+```
+
+Bei Dateiformaten, die keine Quellcode-Kommentare zulassen, muss die Namensnennung in einer unmittelbar zugehörigen Dokumentation erfolgen.
+
+Die Namensnennung begründet selbstverständlich keine aktuelle Beteiligung, Unterstützung oder Empfehlung durch mich.
+
+Hinweis zu Fremdkomponenten: Diese Freigabe umfasst ausschließlich die Rechte, über die ich selbst verfügen kann. Für eingebundene Bibliotheken, Abhängigkeiten und Beiträge Dritter gelten weiterhin deren jeweilige Lizenz- und Nutzungsbedingungen.
+
+Kein Support und keine weitere Betreuung
+
+Mit der Veröffentlichung des Archivs endet meine Verantwortung für das Projekt vollständig.
+
+Ich werde ausdrücklich:
+
+- keinen Support und keine Hilfestellung bei Installation oder Einrichtung anbieten,
+- keine Fehlerbehebung oder Fehleranalyse durchführen,
+- keine Anpassungen an neuen Hibiscus-, Jameica- oder Java-Versionen vornehmen,
+- keine Weiterentwicklung, Wartung oder Aktualisierung übernehmen,
+- keine Unterstützung bei der Einrichtung der Eclipse-Entwicklungsumgebung oder der Build-Prozesse leisten.
+
+Das Archiv ist als historischer Entwicklungsstand und Ausgangspunkt für eigene Arbeiten zu verstehen. Es handelt sich nicht um ein betreutes oder garantiert unmittelbar lauffähiges Entwicklungspaket.
+
+Wer das Projekt übernehmen möchte, muss sich vollständig eigenständig in die vorhandenen Strukturen, Quellcodes, Abhängigkeiten und Build-Prozesse einarbeiten.
+
+Auch für die Zukunft übernehme ich keinerlei Verpflichtungen hinsichtlich Funktionalität, Kompatibilität, Sicherheit oder Verfügbarkeit.
+
+Abschaltung der bisherigen Projektinfrastruktur
+
+Im Zuge dieser Entscheidung werde ich auch die bisherige Infrastruktur zurückbauen.
+
+Die bisherige Projektwebsite und das zugehörige Support-Forum werden in ihrer bisherigen Form eingestellt. Die Projektseite unter [hibiscus-mashup.derrichter.de](https://hibiscus-mashup.derrichter.de/) bleibt anschließend als statische Informations- und Downloadseite bestehen.
+
+Das bisherige Forum wird nicht weiter betrieben und steht künftig nicht mehr als Supportplattform zur Verfügung.
+
+Zum Schluss
+
+Ich möchte mich bei allen bedanken, die das Hibiscus-Mashup Project über die vielen Jahre begleitet, genutzt, getestet, unterstützt und durch Rückmeldungen mitgestaltet haben.
+
+Es war eine lange und interessante Zeit, in der einiges entstanden ist, auf das ich durchaus stolz zurückblicke.
+
+Auch wenn ich das Projekt nun nicht mehr selbst fortführen kann, würde es mich freuen, wenn sich jemand findet, der daran anknüpft und vielleicht etwas Eigenes daraus macht.
+
+Für mich persönlich ist jetzt allerdings ein anderer Lebensabschnitt wichtiger geworden.
+
+Vielen Dank für über 13 Jahre Hibiscus-Mashup Project!
+
+Mit freundlichen Grüßen
+
+Sebastian Richter
+
+Gründer und ursprünglicher Hauptentwickler
+The Hibiscus-Mashup Project
+
+[https://hibiscus-mashup.derrichter.de/](https://hibiscus-mashup.derrichter.de/)
+````
