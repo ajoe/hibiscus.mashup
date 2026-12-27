@@ -110,7 +110,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von Nutzern bestätigt | 1.0.19 – neues Online-Banking ([#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten ([#34](https://github.com/ajoe/hibiscus.mashup/issues/34)); die Kundenkennung muss jetzt die E-Mail-Adresse sein, nicht mehr die Kontonummer |
 | easybank / Barclays (Tagesgeld, Festgeld) | 🔧 ungetestet | 1.0.19 – neue Seiten ([#35](https://github.com/ajoe/hibiscus.mashup/issues/35)) |
-| Bank of Scotland (Tagesgeld) | 🔧 ungetestet | 1.0.20 – neues Banking ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)); Anmeldung mit Testversion bestätigt, Umsätze noch nicht |
+| Bank of Scotland (Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.20 – neues Banking ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)), mit Testversion bestätigt |
 | Hanseatic Bank, Miles & More, Openbank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite der Bank ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original |
