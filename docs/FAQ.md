@@ -12,6 +12,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   das Support-Paket nicht verschickt werden soll
 * [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
   * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
+* [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Institute dieses Plugins
+  und fremde Add-ons (SyncusGnampfus, syncNorthTommy, depotviewer, PSD2)
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
@@ -177,6 +179,66 @@ ls ~/.jameica/plugins/hibiscus.mashup/lib | grep -i selenium   # 4.55.0 → Fork
 Fehlt in `plugins/hibiscus.mashup/lib` ein Selenium-Jar, stammt das Plugin noch aus dem Original (0.9.x).
 Liegt in `plugins/` ein Add-on-Ordner `hibiscus.scripting.*`, den kein anderes Plugin verlangt, sollte das Add-on
 deinstalliert und Jameica neu gestartet werden.
+
+## Welche Bank behandelt welches Add-on?
+
+Stand: 27.12.2026. Die Liste der fremden Add-ons folgt der
+[Wiki-Seite „Unterstützte Banken via Scripting“](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
+(zum 7.7.2026 geändert) und der Prüfung der `plugin.xml`-Dateien in
+[Wer braucht die Plugins aus dem alten Repository noch?](Alte-Add-ons-Abhaengigkeiten.md).
+Der Fork ersetzt das Original-`hibiscus.mashup` (seit Anfang 2025 nicht mehr im Wiki gelistet, weil der
+Originalautor nicht mehr auf Bugreports antwortet) und bündelt `hibiscus.mashup` und `finance.websync` in
+einem Plugin – die Institute unten sind daher über ein und dasselbe Add-on erreichbar.
+
+Die Institute dieses Plugins stehen im Assistenten zum Anlegen eines non-HBCI-Kontos zur Auswahl.
+Der Stand ist der aus dem [README → Stand der Institute](../README.md#stand-der-institute);
+Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
+
+| Bank / Konto | Add-on | Hinweise |
+|---|---|---|
+| Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
+| Akbank | dieses Plugin (Fork) | ❔ ungetestet |
+| American Express | dieses Plugin (Fork) | ❔ ungetestet |
+| Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
+| Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
+| Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
+| BBVA (Girokonto) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | funktioniert, Stand 02/2026 |
+| BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
+| Consors Finanz | – | Code vorhanden, aber nicht registriert: im Assistenten nicht wählbar |
+| Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
+| DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
+| Hanseatic Bank (Kreditkarten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 🔧 angepasst, ungetestet; mit SyncusGnampfus funktioniert es (Stand 02/2026) |
+| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | ❌ geht derzeit nicht – neue Anmeldeseite der Bank |
+| ING-DiBa | dieses Plugin (Fork) | ❔ ungetestet |
+| LBB (ADAC Visa, LBB Visa) | dieses Plugin (Fork) | ❔ ungetestet |
+| Miles & More | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
+| N26 | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| onvista bank | – | Code vorhanden, aber nicht registriert: im Assistenten nicht wählbar |
+| Openbank | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
+| PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
+| Postbank | dieses Plugin (Fork) | ❔ ungetestet |
+| Raisin (früher WeltSparen) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro- und Tagesgeldkonten bestätigt; Kreditkarten (ältere Umsätze aus PDF-Abrechnungen) ungetestet |
+| Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
+| Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| TF Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| Trade Republic (Girokonto) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Stand Mitte April 2026: ok |
+| diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | bringt HtmlUnit 5.3.0 selbst mit |
+| diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
+
+✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht
+(🔀 = mehrere Add-ons möglich; welches verwendet wird, hängt davon ab, welches Add-on bei der Anlage des Kontos gewählt wurde)
+
+`hibiscus.docmanager` und `hibiscus.ly.toolkit` behandeln selbst keine Banken, verlangten aber die
+alten Plugins `hibiscus.mashup`/`finance.websync` und laufen deshalb mit diesem Fork nicht mehr
+(siehe [Wer braucht die Plugins aus dem alten Repository noch?](Alte-Add-ons-Abhaengigkeiten.md)).
+SyncusGnampfus und `hibiscus.syncNorthTommy` verlangen weiterhin das Add-on
+`hibiscus.scripting.htmlunit` 4.4.0+; ist es neben diesem Fork installiert, können Abrufe von
+easybank Tagesgeld, Ikano Bank, DAB BNP Paribas und PayPal scheitern
+(siehe [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting)).
 
 ## Browser, Treiber und Selenium Manager
 
