@@ -1,0 +1,43 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork (1.0.22): Test, dass gespeicherte Passwörter nach dem Umbenennen eines Instituts auffindbar bleiben.
+ * Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.hibiscus.mashup.crossover.interact;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+import java.util.TreeSet;
+import org.junit.jupiter.api.Test;
+
+class PasswortSchluesselTest {
+   /** Stand 1.0.21. Schlägt der Test nach einem Umbenennen fehl: den alten Namen in PasswortSchluessel eintragen, nicht hier ändern. */
+   private static final List<String> VERGEBEN = List.of(
+      "advanzia", "akbank", "amex", "bankofscotland", "barclays", "bw-bank", "consorsfinanz", "crediteuropebank", "dab", "dkb-visa",
+      "hanseaticbank", "ikanobank", "ing", "lbb", "leaseplanbank", "miles&more", "n26", "openbank", "postbank", "santander", "tfbank",
+      "vwbank", "weltsparen"
+   );
+
+   @Test
+   void schluesselAllerInstituteBleibenGleich() {
+      TreeSet<String> namen = new TreeSet<>();
+      for (KontoSyncHandler institut : MashupChecker.getPinTanWebSyncCollectors()) {
+         namen.add(PasswortSchluessel.name(institut.getShortName()));
+      }
+      assertEquals(new TreeSet<>(VERGEBEN), namen);
+   }
+
+   @Test
+   void umbenannteBankenBehaltenIhrenSchluessel() {
+      assertEquals("weltsparen", PasswortSchluessel.name("Raisin"));
+      assertEquals("weltsparen", PasswortSchluessel.name("WeltSparen"));
+      assertEquals("leaseplanbank", PasswortSchluessel.name("AyvensBank"));
+      assertEquals("barclays", PasswortSchluessel.name("easybank"));
+      assertEquals("crediteuropebank", PasswortSchluessel.name("NexentBank"));
+   }
+}

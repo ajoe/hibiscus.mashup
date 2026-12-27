@@ -1413,6 +1413,8 @@ Nach Version geordnet.
   unter Windows und Linux. Kein Test von 1.0.21 in Jameica vor dem Release.
 * **1.0.22 (27.12.2026):** Logos und Namen für umbenannte Banken aktualisiert (Ayvens Bank, Raisin, easybank, Nexent Bank, ING, Santander Consumer Bank).
   Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit `// Fork 1.0.22` markiert.
+  Der Kurzname ist auch Teil des Schlüssels gespeicherter Passwörter. Wer ein Institut umbenennt, trägt den alten Namen in `PasswortSchluessel` ein;
+  `PasswortSchluesselTest` meldet es sonst.
   Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.
 
 ### Noch offen

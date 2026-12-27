@@ -104,7 +104,7 @@ public class Auth {
          boolean hibiscus_cachePins = Settings.getCachePin();
          boolean hibiscus_storePins = Settings.getStorePin();
          String wallet_Alias = "mashup."
-            + institutAlias.toLowerCase()
+            + PasswortSchluessel.name(institutAlias) // Fork 1.0.22: gespeicherte Passwörter trotz neuer Banknamen finden
             + "."
             + StringCharUtils.createMD5Hash(konto.getBLZ() + "." + login_Benutzer);
          String login_Passwort = null;
@@ -168,7 +168,7 @@ public class Auth {
          Logger.debug("Einstellung von Hibiscus zum Passwort Zwischenspeichern ist: " + hibiscus_cachePins);
          Logger.debug("Einstellung von Hibiscus zu Passwort in Wallet speichern ist: " + hibiscus_storePins);
          String wallet_Alias = "mashup."
-            + institutAlias.toLowerCase()
+            + PasswortSchluessel.name(institutAlias) // Fork 1.0.22: gespeicherte Passwörter trotz neuer Banknamen finden
             + "."
             + StringCharUtils.createMD5Hash(konto.getBLZ() + "." + login_Benutzer);
          if (hibiscus_cachePins) {
@@ -317,7 +317,7 @@ public class Auth {
          boolean hibiscus_cachePins = Settings.getCachePin();
          boolean hibiscus_storePins = Settings.getStorePin();
          String wallet_Alias = "mashup."
-            + InstitutAlias.toLowerCase()
+            + PasswortSchluessel.name(InstitutAlias) // Fork 1.0.22: gespeicherte Passwörter trotz neuer Banknamen finden
             + "."
             + StringCharUtils.createMD5Hash(konto.getBLZ() + "." + login_Benutzer);
          if (hibiscus_storePins) {
@@ -479,7 +479,7 @@ public class Auth {
          boolean hibiscus_cachePins = Settings.getCachePin();
          boolean hibiscus_storePins = Settings.getStorePin();
          String wallet_Alias = "mashup."
-            + institutAlias.toLowerCase()
+            + PasswortSchluessel.name(institutAlias) // Fork 1.0.22: gespeicherte Passwörter trotz neuer Banknamen finden
             + "."
             + StringCharUtils.createMD5Hash(konto.getBLZ() + "." + login_Benutzer);
          if (hibiscus_storePins) {
@@ -640,7 +640,7 @@ public class Auth {
          boolean hibiscus_cachePins = Settings.getCachePin();
          boolean hibiscus_storePins = Settings.getStorePin();
          String wallet_Alias = "mashup."
-            + institutAlias.toLowerCase()
+            + PasswortSchluessel.name(institutAlias) // Fork 1.0.22: gespeicherte Passwörter trotz neuer Banknamen finden
             + "."
             + StringCharUtils.createMD5Hash(konto.getBLZ() + "." + login_Benutzer);
          if (hibiscus_cachePins) {
