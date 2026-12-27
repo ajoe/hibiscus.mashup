@@ -145,6 +145,7 @@ public final class DiagnoseSammler {
       werte.put("Browser (zuletzt gestartet)", BrowserFactory.currentName().isEmpty() ? "keiner seit dem Start von Jameica" : BrowserFactory.currentName());
       werte.put("Selenium", new BuildInfo().getReleaseLabel() + quelle(BuildInfo.class));
       werte.put("HtmlUnit", Version.getProductVersion() + quelle(WebClient.class)); // Fork 1.0.20 (Issue #40)
+      werte.put("Apache POI", org.apache.poi.Version.getVersion() + quelle(org.apache.poi.Version.class)); // Fork 1.0.22 (Issue #38)
       // Fork 1.0.13: Die früheren Add-ons können im gemeinsamen Classloader ältere Bibliotheken
       // mitbringen; ob das passiert, ist sonst nur aus dem Log ersichtlich (Issue #19).
       // Fork 1.0.20: samt der Plugins, die ein Add-on noch verlangen
@@ -154,7 +155,7 @@ public final class DiagnoseSammler {
    }
 
    /**
-    * Fork 1.0.13: Ort, aus dem die Klassen einer Bibliothek (Selenium, ab 1.0.20 auch HtmlUnit) geladen werden – zum Beispiel
+    * Fork 1.0.13: Ort, aus dem die Klassen einer Bibliothek (Selenium, ab 1.0.20 auch HtmlUnit, ab 1.0.22 POI) geladen werden – zum Beispiel
     * das Plugin selbst oder ein altes Add-on „hibiscus.scripting.selenium“. Ohne den Benutzerordner, er gehört nicht in den Bericht.
     *
     * @return Ergänzung in Klammern oder ein leerer String, wenn die Herkunft nicht ermittelbar ist

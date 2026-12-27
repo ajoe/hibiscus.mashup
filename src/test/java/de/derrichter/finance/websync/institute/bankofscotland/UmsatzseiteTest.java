@@ -11,6 +11,7 @@ package de.derrichter.finance.websync.institute.bankofscotland;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,6 +91,26 @@ class UmsatzseiteTest {
       assertTrue(fehler.getMessage().contains("01.12.2026"), fehler.getMessage());
       assertFalse(fehler.getMessage().contains("Beispielname"), fehler.getMessage());
       assertThrows(Exception.class, () -> Umsatzseite.lies(KOPF + "01.12.2026;01.12.2026;Gutschrift;\n"));
+   }
+
+   @Test
+   void unlesbaresDatumBrichtAbStattUmsaetzeAuszulassen() {
+      assertThrows(Exception.class, () -> Umsatzseite.lies(KOPF + "15-Juni-2026;15-Juni-2026;Gutschrift;Beispiel;1.0;\n"));
+   }
+
+   @Test
+   void fehlenderKontostandWirdNurHergeleitetWennErSicherIst() throws Exception {
+      BigDecimal leer = new BigDecimal("0.00");
+      BigDecimal betrag = new BigDecimal("12.50");
+      assertEquals(0, Umsatzseite.leiteHer(leer, null).signum());
+      assertEquals(0, Umsatzseite.leiteHer(betrag, leer).signum(), "nur Festgeld");
+      assertEquals(betrag, Umsatzseite.leiteHer(betrag, new BigDecimal("12.5")));
+      assertNull(Umsatzseite.leiteHer(betrag, new BigDecimal("2.50")));
+      assertNull(Umsatzseite.leiteHer(betrag, null));
+      assertNull(Umsatzseite.leiteHer(null, betrag));
+      assertEquals(leer, Umsatzseite.summe(Umsatzseite.lies(
+         KOPF + "03.12.2026;03.12.2026;Überweisung;A;-0.3;\n02.12.2026;02.12.2026;Gutschrift;B;0.1;\n01.12.2026;01.12.2026;Gutschrift;C;0.2;\n"
+      )));
    }
 
    @Test

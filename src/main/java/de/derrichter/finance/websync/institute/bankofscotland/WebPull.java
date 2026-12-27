@@ -38,7 +38,6 @@ public class WebPull {
       seite.oeffne();
       int anzahl = seite.anzahl();
       File datei = seite.ladeExcel(() -> FileSysUtils.lastFileModified(BrowserFactory.downloadDir()));
-      double saldo = seite.kontostand();
       Logger.debug("[WebSync:BankOfScotland] downloaded file: " + datei.getAbsolutePath());
       FileUtils.copyFileToDirectory(datei, Path.of(SysUtils.SUPPORT_TEMP_PATH).toFile());
       List<Umsatzseite.Buchung> buchungen = Umsatzseite.lies(ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLSX, true));
@@ -48,6 +47,8 @@ public class WebPull {
       if (buchungen.size() < anzahl) {
          WebProgressMonitor.log("Warnung: Die Excel-Datei enthält nur " + buchungen.size() + " von " + anzahl + " Umsätzen, bitte prüfen Sie das Konto");
       }
+      // Fork 1.0.22: nach dem Lesen der Umsätze, weil die Bank den Kontostand nicht immer anzeigt (Issue #38)
+      double saldo = seite.kontostand(buchungen.size() < anzahl ? null : Umsatzseite.summe(buchungen));
 
       ArrayList<Object> auszug = new ArrayList<>(
          StatementWorker.createBankArrayListHeader("BankOfScotland", kontonummer, saldo, saldo, 0.0, fromDateSimple, toDateSimple, "")

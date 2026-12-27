@@ -15,6 +15,7 @@ import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder;
 import de.willuhn.logging.Logger;
 import java.io.File;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -42,6 +43,7 @@ class Umsatzseite {
 
    static final By MENUE = By.cssSelector("a[href='/" + UMSAETZE + "']");
    static final By KONTOSTAND = By.xpath("//*[contains(@class,'ic-element__label')][normalize-space()='Kontostand']/following-sibling::*[1]");
+   static final By GESAMTSALDO = By.cssSelector("[data-testid='total-balance-value']");
    static final By ZEILEN = By.cssSelector("[data-testid='table-item']");
    static final By ANZAHL = By.cssSelector(".pagination__count");
    /** Der Knopf neben „PDF“; seine Beschriftung nennt der Rundgang nicht. */
@@ -51,6 +53,7 @@ class Umsatzseite {
    static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy");
    private static final String KOPFZEILE = "Buchungstag;Wertstellung;Umsatzart;Verwendungszweck;Betrag";
    private static final Pattern UMSATZ = Pattern.compile("(\\d\\d\\.\\d\\d\\.\\d{4});(\\d\\d\\.\\d\\d\\.\\d{4});(.*)");
+   private static final Pattern ZEILE_MIT_DATUM = Pattern.compile("\\d{1,2}[.-].*");
    private static final Pattern GESAMTZAHL = Pattern.compile("von ([\\d.]+)");
 
    private final WebDriver browser;
@@ -79,13 +82,52 @@ class Umsatzseite {
       }
    }
 
-   double kontostand() throws Exception {
+   /**
+    * Der Kontostand. Zeigt die Bank dort nur „-“ (Issue #38), wird er aus Gesamtsaldo und Umsätzen hergeleitet.
+    *
+    * @param summe Summe aller Umsätze des Kontos oder null, wenn nicht alle vorliegen
+    */
+   double kontostand(BigDecimal summe) throws Exception {
       try {
-         String text = warten(30L).until(b -> b.findElements(KONTOSTAND).stream().map(Umsatzseite::inhalt).filter(t -> t.matches(".*\\d.*")).findFirst().orElse(null));
-         return Double.parseDouble(StringCharUtils.parseAndFormatAmount(text));
+         return betrag(warten(15L).until(b -> zahl(KONTOSTAND))).doubleValue();
       } catch (TimeoutException fehlt) {
-         throw new Exception("Die Bank of Scotland zeigt den Kontostand nicht an. " + EntwicklerHinweis.TEXT, fehlt);
+         String gesamt = zahl(GESAMTSALDO);
+         BigDecimal hergeleitet = leiteHer(gesamt == null ? null : betrag(gesamt), summe);
+         if (hergeleitet == null) {
+            throw new Exception(
+               "Die Bank of Scotland zeigt den Kontostand nicht an, und er lässt sich nicht sicher aus Gesamtsaldo und Umsätzen herleiten. "
+                  + EntwicklerHinweis.TEXT, fehlt
+            );
+         }
+         Logger.info("[WebSync:BankOfScotland] Kontostand nicht angezeigt, aus Gesamtsaldo und Umsätzen hergeleitet");
+         return hergeleitet.doubleValue();
       }
+   }
+
+   /**
+    * Der Gesamtsaldo kann Festgeld enthalten und gilt deshalb nur, wenn die Umsätze ihn bestätigen. Ist er oder die Summe der Umsätze
+    * null Euro, ist das Tagesgeldkonto leer.
+    *
+    * @return null, wenn beides nicht zusammenpasst
+    */
+   static BigDecimal leiteHer(BigDecimal gesamtsaldo, BigDecimal summe) {
+      if (gesamtsaldo != null && gesamtsaldo.signum() == 0 || summe != null && summe.signum() == 0) {
+         return BigDecimal.ZERO;
+      }
+      return gesamtsaldo != null && summe != null && gesamtsaldo.compareTo(summe) == 0 ? gesamtsaldo : null;
+   }
+
+   static BigDecimal summe(List<Buchung> buchungen) {
+      return buchungen.stream().map(Buchung::betrag).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
+   }
+
+   /** Text des ersten Elements, das eine Ziffer enthält, oder null. */
+   private String zahl(By stelle) {
+      return browser.findElements(stelle).stream().map(Umsatzseite::inhalt).filter(t -> t.matches(".*\\d.*")).findFirst().orElse(null);
+   }
+
+   private static BigDecimal betrag(String text) throws Exception {
+      return new BigDecimal(StringCharUtils.parseAndFormatAmount(text));
    }
 
    /** Anzahl aller Umsätze laut Seite. */
@@ -130,6 +172,8 @@ class Umsatzseite {
          Matcher umsatz = UMSATZ.matcher(zeile);
          if (kopf && umsatz.matches()) {
             buchungen.add(buchung(umsatz));
+         } else if (kopf && ZEILE_MIT_DATUM.matcher(zeile).matches()) {
+            throw new Exception("Das Datum eines Umsatzes in der Excel-Datei der Bank of Scotland ist nicht lesbar. " + EntwicklerHinweis.TEXT);
          }
       }
       if (!kopf) {

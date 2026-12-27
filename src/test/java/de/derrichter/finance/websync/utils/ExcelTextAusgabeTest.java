@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Iterator;
@@ -259,6 +260,28 @@ class ExcelTextAusgabeTest {
 
       assertEquals("", leer, "ohne Zeilen auch kein Text");
       assertNull(wieDieInstitute(leer), "bei leerem Text lassen die Institute doctext weiterhin null");
+   }
+
+   /** Fork 1.0.22 (Issue #38): POI bis 5 gibt ein Datum mit toString immer als „05-Dez.-2026“ aus, gleich in welchem Format die Zelle steht. */
+   @Test
+   void datumHaengtNichtVonDerGeladenenPoiFassungAb() throws Exception {
+      try (Workbook workbook = new XSSFWorkbook()) {
+         Row zeile = workbook.createSheet().createRow(0);
+         CellStyle datumFormat = workbook.createCellStyle();
+         datumFormat.setDataFormat(workbook.createDataFormat().getFormat("dd.mm.yyyy"));
+         zeile.createCell(0).setCellValue(LocalDateTime.of(2026, 12, 5, 0, 0));
+         zeile.getCell(0).setCellStyle(datumFormat);
+         zeile.createCell(1).setCellValue(-1234.56);
+
+         assertEquals("05.12.2026", ExcelTextUtils.text(wieVorPoi6(zeile.getCell(0), "05-Dez.-2026")));
+         assertEquals("-1234.56", ExcelTextUtils.text(wieVorPoi6(zeile.getCell(1), "-1234.56")));
+      }
+   }
+
+   private static Cell wieVorPoi6(Cell zelle, String alsText) {
+      return (Cell) Proxy.newProxyInstance(
+         Cell.class.getClassLoader(), new Class<?>[]{Cell.class}, (proxy, methode, werte) -> methode.getName().equals("toString") ? alsText : methode.invoke(zelle, werte)
+      );
    }
 
    private File leereAuswertungSchreiben(String endung) throws Exception {

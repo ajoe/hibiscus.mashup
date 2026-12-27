@@ -1211,11 +1211,18 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Umsätze: Menü `/portal/iasa/turnover`, dort Kontostand (`ic-element__label`/`ic-element__value`), Tabelle (`data-testid=table-item`),
   Gesamtzahl (`pagination__count`, „1 - 50 von 253“) und zwei Knöpfe zum Herunterladen, „PDF“ und Excel. Ohne gewählten Zeitraum enthält die
   Datei nach dem Rundgang alle Umsätze; weniger als die Gesamtzahl meldet das Protokoll.
-* Excel (`Umsätze_….xlsx`): Buchungstag, Wertstellung, Umsatzart, Verwendungszweck, Betrag. Datum als Text, Betrag als Zahl in Euro mit
+* Excel (`Umsätze_….xlsx`): Buchungstag, Wertstellung, Umsatzart, Verwendungszweck, Betrag. Betrag als Zahl in Euro mit
   Vorzeichen. Bei Zinsen und Steuern ist der Verwendungszweck leer.
 * Bewusst nicht genutzt: die Schnittstelle `/bos-ebanking-service/iasa/turnovers` (Felder `amount`, `dateBooking`, `dateValue`, `description`,
   `type`). `amount` und `balance` sind ganze Zahlen, vermutlich Cent; Einheit und Vorzeichen gehen aus dem Rundgang nicht hervor.
-* „Gesamtsaldo“ im Kopf ist womöglich die Summe mit Festgeld und wird deshalb nicht verwendet. Festgeldkonten sind nicht umgesetzt.
+* „Gesamtsaldo“ im Kopf ist womöglich die Summe mit Festgeld und wird deshalb nie allein verwendet, außer er ist null. Festgeldkonten sind
+  nicht umgesetzt.
+* Kontostand „-“ (1.0.22, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Bei einem Nutzer stand dort auch nach zwei Minuten nur „-“, vermutlich bei leerem Konto
+  (nicht bestätigt; das Skript des Portals ist nur angemeldet abrufbar). `Umsatzseite.leiteHer` rechnet dann mit Gesamtsaldo und Summe der
+  Umsätze: null, wenn einer der Werte null ist, sonst nur bei Gleichheit, sonst Abbruch.
+* Die Datumsspalten der Excel-Datei sind Datumszellen. `Cell.toString()` liefert sie erst ab POI 6 im Format der Zelle, davor als
+  „05-Dez.-2026“. Mit dem alten Add-on `hibiscus.scripting.poi` gewinnt dessen Fassung im gemeinsamen Klassenlader; `ExcelTextUtils.text`
+  formatiert Datumszellen deshalb selbst (1.0.22, gilt auch für Barclays-Kreditkarte und Akbank).
 * Abmelden: Knopf mit `aria-label` „Abmelden. …“, danach zeigt die Bank `www.bankofscotland.de/banking/logout-tagesgeld`.
 * Geprüft am 27.12.2026 mit Chrome 159 an einem Nachbau nach dem Rundgang (Anmeldung, Download, Abmeldung) mit erfundener Excel-Datei, gelesen
   mit POI und dem eigenen `.xlsx`-Leser. `WebUtils` und die alten Sicherheitsfragen in `WebAuth` werden nicht mehr gebraucht.
@@ -1415,6 +1422,8 @@ Nach Version geordnet.
   Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit `// Fork 1.0.22` markiert.
   Der Kurzname ist auch Teil des Schlüssels gespeicherter Passwörter. Wer ein Institut umbenennt, trägt den alten Namen in `PasswortSchluessel` ein;
   `PasswortSchluesselTest` meldet es sonst.
+  Bank of Scotland (Kontostand „-“, Datum mit altem POI-Add-on, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) am Nachbau mit Chrome 159 in sechs Fällen geprüft, noch nicht mit
+  echtem Konto und nicht mit POI 5.3.0 selbst.
   Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.
 
 ### Noch offen

@@ -24,6 +24,9 @@ import java.util.Iterator;
 import java.util.List;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -111,6 +114,14 @@ public class ExcelTextUtils {
       return doctext.toString();
    }
 
+   /**
+    * Text einer Zelle wie {@code toString()} in POI 6. Ein Datum schreibt POI bis 5 dort immer als „05-Dez.-2026“ statt im Format der
+    * Zelle. Diese Fassung wird geladen, wenn das alte Add-on hibiscus.scripting.poi installiert ist (Issue #38).
+    */
+   static String text(Cell zelle) {
+      return zelle.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(zelle) ? new DataFormatter().formatCellValue(zelle) : zelle.toString();
+   }
+
    /** Liest mit Apache POI, so wie die Institute es vor dem Fork getan haben. */
    private static List<List<String>> zellenMitPoi(File datei, Format format) throws Exception {
       List<List<String>> blatt = new ArrayList<>();
@@ -121,7 +132,7 @@ public class ExcelTextUtils {
             for (Row row : workbook.getSheetAt(0)) {
                List<String> zeile = new ArrayList<>();
                for (Iterator<Cell> cellIterator = row.cellIterator(); cellIterator.hasNext();) {
-                  zeile.add(cellIterator.next().toString());
+                  zeile.add(text(cellIterator.next()));
                }
                blatt.add(zeile);
             }
