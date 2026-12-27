@@ -22,6 +22,8 @@ import de.willuhn.logging.Logger;
 import java.lang.reflect.Field;
 import java.net.URI;
 import java.net.URISyntaxException;
+// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.MouseAdapter;
 import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.events.MouseTrackAdapter;
@@ -102,11 +104,12 @@ public class AccountAssistantControls {
             }
          }
       });
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       imageBankLogo.setCursor(SWTResourceManager.getCursor(21));
       imageBankLogo.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       imageBankLogo.setToolTipText(DESCRIPTION);
       imageBankLogo.setImage(SWTUtil.getImage(LOGO_PATH));
-      imageBankLogo.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      imageBankLogo.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       return imageBankLogo;
    }
 
@@ -141,9 +144,10 @@ public class AccountAssistantControls {
          Logger.error("'LONG_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Schwarz
       Label lblBankDescription = new Label(banksComposite, 16777216);
-      lblBankDescription.setBackground(SWTResourceManager.getColor(255, 255, 255));
-      lblBankDescription.setForeground(SWTResourceManager.getColor(0, 0, 0));
+      lblBankDescription.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      lblBankDescription.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       lblBankDescription.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblBankDescription.setToolTipText(DESCRIPTION);
       lblBankDescription.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
@@ -220,21 +224,23 @@ public class AccountAssistantControls {
          Logger.error("'LONG_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       final Composite comButtonBox = new Composite(banksComposite, 2048);
       comButtonBox.setCursor(SWTResourceManager.getCursor(21));
-      comButtonBox.setForeground(SWTResourceManager.getColor(102, 102, 102));
-      comButtonBox.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      comButtonBox.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       comButtonBox.setLayoutData(new GridData(4, 16777216, false, false, 1, 1));
       GridLayout gl_comButtonBox = new GridLayout();
       gl_comButtonBox.numColumns = 1;
       comButtonBox.setLayout(gl_comButtonBox);
       comButtonBox.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Grau
       final Label lblBottonText = new Label(comButtonBox, 8388608);
       lblBottonText.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
       lblBottonText.setText(BUTTONTEXT);
       lblBottonText.setFont(SWTResourceManager.getFont(buttonFont, buttonTextSize, 0));
-      lblBottonText.setForeground(SWTResourceManager.getColor(255, 255, 255));
-      lblBottonText.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      lblBottonText.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       GridData gd_lblButtonText = new GridData(1808);
       gd_lblButtonText.verticalAlignment = 16777216;
       gd_lblButtonText.horizontalAlignment = 16777216;
@@ -289,26 +295,27 @@ public class AccountAssistantControls {
             });
          }
       });
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben für Hover/Effekt
       lblBottonText.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            lblBottonText.setBackground(SWTResourceManager.getColor(51, 51, 51));
-            comButtonBox.setBackground(SWTResourceManager.getColor(51, 51, 51));
+            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
          }
 
          @Override
          public void mouseExit(MouseEvent e) {
-            lblBottonText.setBackground(SWTResourceManager.getColor(102, 102, 102));
-            comButtonBox.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          }
       });
       comButtonBox.addListener(26, e -> {
-         lblBottonText.setBackground(SWTResourceManager.getColor(39, 176, 39));
-         comButtonBox.setBackground(SWTResourceManager.getColor(39, 176, 39));
+         lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
+         comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
       });
       comButtonBox.addListener(27, e -> {
-         lblBottonText.setBackground(SWTResourceManager.getColor(102, 102, 102));
-         comButtonBox.setBackground(SWTResourceManager.getColor(102, 102, 102));
+         lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+         comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       });
       comButtonBox.addTraverseListener(new TraverseListener() {
          private String btnText = AccountAssistantControls.BUTTONTEXT;
@@ -410,17 +417,18 @@ public class AccountAssistantControls {
             });
          }
       });
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben für Hover/Effekt
       comButtonBox.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            comButtonBox.setBackground(SWTResourceManager.getColor(51, 51, 51));
-            lblBottonText.setBackground(SWTResourceManager.getColor(51, 51, 51));
+            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
          }
 
          @Override
          public void mouseExit(MouseEvent e) {
-            comButtonBox.setBackground(SWTResourceManager.getColor(102, 102, 102));
-            lblBottonText.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          }
       });
       return comButtonBox;

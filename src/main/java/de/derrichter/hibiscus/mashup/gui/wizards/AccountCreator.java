@@ -33,6 +33,8 @@ import java.net.URISyntaxException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
@@ -223,8 +225,9 @@ public class AccountCreator extends Dialog {
             Display.getCurrent().getShells()[0].forceActive();
          }
       });
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
       this.shell.setBackgroundMode(1);
-      this.shell.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      this.shell.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       this.shell.setSize(600, 680);
       Rectangle clientArea = this.shell.getClientArea();
       this.shell.setText(this.getText());
@@ -233,8 +236,9 @@ public class AccountCreator extends Dialog {
       int x = bounds.x + (bounds.width - rect.width) / 2;
       int y = bounds.y + (bounds.height - rect.height) / 2;
       this.shell.setLocation(x, y);
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       Composite header = new Composite(this.shell, 0);
-      header.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      header.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       header.setBounds(0, 0, clientArea.width, 100);
       header.setLayout(null);
       Label logoHeader = new Label(header, 0);
@@ -279,26 +283,29 @@ public class AccountCreator extends Dialog {
          }
       });
       logoHeader.setCursor(SWTResourceManager.getCursor(21));
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Schwarz
       this.lblHeader = new Label(header, 16777216);
       this.lblHeader.setBounds(0, 60, clientArea.width, 40);
       this.lblHeader.setFont(SWTResourceManager.getFont(headerFont, headerTextSize, 1));
       this.lblHeader.setText("Das ist ein Testkonto");
-      this.lblHeader.setForeground(SWTResourceManager.getColor(0, 0, 0));
+      this.lblHeader.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       if (!StringCharUtils.isNullOrEmptyOrNothing(VALUE_HEADER)) {
          this.lblHeader.setText(VALUE_HEADER);
       }
 
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       Label headerSeparator = new Label(this.shell, 258);
       headerSeparator.setBounds(0, 100, clientArea.width, 2);
-      headerSeparator.setBackground(SWTResourceManager.getColor(102, 102, 102));
-      headerSeparator.setForeground(SWTResourceManager.getColor(102, 102, 102));
+      headerSeparator.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      headerSeparator.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       ScrolledComposite scrolledComposite = new ScrolledComposite(this.shell, 512);
       scrolledComposite.setExpandHorizontal(true);
-      scrolledComposite.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      scrolledComposite.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       scrolledComposite.setBounds(0, 100, clientArea.width, 460);
       scrolledComposite.setExpandVertical(true);
       Composite comData = new Composite(scrolledComposite, 0);
-      comData.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      comData.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       comData.setLayout(new GridLayout(1, false));
       boolean isNeedCreditcardNr = false;
 
@@ -320,12 +327,13 @@ public class AccountCreator extends Dialog {
          Logger.error("'IBAN' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
       if (ACCOUNT_ART_IDENT != 2 || !StringCharUtils.isNullOrEmptyOrNothing(iban)) {
          Label lblIBAN = new Label(comData, 0);
-         lblIBAN.setBackground(SWTResourceManager.getColor(102, 102, 102));
+         lblIBAN.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          lblIBAN.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
          lblIBAN.setText("IBAN");
-         lblIBAN.setForeground(SWTResourceManager.getColor(255, 255, 255));
+         lblIBAN.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
          lblIBAN.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          this.txtIBAN = new Text(comData, 16777216);
          this.txtIBAN.setToolTipText("Geben oder kopieren Sie Ihre IBAN hier ein");
@@ -384,10 +392,10 @@ public class AccountCreator extends Dialog {
       }
 
       Label lblBLZ = new Label(comData, 0);
-      lblBLZ.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      lblBLZ.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       lblBLZ.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblBLZ.setText("BLZ");
-      lblBLZ.setForeground(SWTResourceManager.getColor(255, 255, 255));
+      lblBLZ.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       lblBLZ.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       ArrayList<String> blzList = null;
 
@@ -482,10 +490,10 @@ public class AccountCreator extends Dialog {
       }
 
       Label lblKontonummer = new Label(comData, 0);
-      lblKontonummer.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      lblKontonummer.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       lblKontonummer.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblKontonummer.setText("Kontonummer");
-      lblKontonummer.setForeground(SWTResourceManager.getColor(255, 255, 255));
+      lblKontonummer.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       lblKontonummer.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       if (kontonummerList.size() < 2) {
          this.txtKontonummer = new Text(comData, 16777216);
@@ -610,7 +618,7 @@ public class AccountCreator extends Dialog {
 
          if (!StringCharUtils.isNullOrEmptyOrNothing(infoAccountNr)) {
             StyledText lblInfoAccountNr = new StyledText(comData, 64);
-            lblInfoAccountNr.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            lblInfoAccountNr.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             GridData gd_lblInfoAccountNr = new GridData(16777216, 16777216, false, false, 1, 1);
             gd_lblInfoAccountNr.widthHint = 350;
             gd_lblInfoAccountNr.minimumWidth = 350;
@@ -618,7 +626,7 @@ public class AccountCreator extends Dialog {
             lblInfoAccountNr.setText(infoAccountNr);
             lblInfoAccountNr.setEditable(false);
             lblInfoAccountNr.setEnabled(false);
-            lblInfoAccountNr.setForeground(SWTResourceManager.getColor(255, 255, 255));
+            lblInfoAccountNr.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
             final String labelLink = StringCharUtils.extractUrl(infoAccountNr);
             if (!StringCharUtils.isNullOrEmptyOrNothing(labelLink)) {
                Logger.info("Found URL in lblInfoAccountNr (set Label to Link): " + labelLink);
@@ -627,7 +635,8 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoAccountNr.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               styleRange.foreground = new Color(display, 204, 255, 255);
+               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoAccountNr.setStyleRange(styleRange);
                lblInfoAccountNr.setCursor(SWTResourceManager.getCursor(21));
                lblInfoAccountNr.addMouseListener(new MouseAdapter() {
@@ -681,8 +690,8 @@ public class AccountCreator extends Dialog {
          gd_lblKreditkartennummer.minimumWidth = 350;
          lblKreditkartennummer.setLayoutData(gd_lblKreditkartennummer);
          lblKreditkartennummer.setText("Kreditkartennummer");
-         lblKreditkartennummer.setBackground(SWTResourceManager.getColor(102, 102, 102));
-         lblKreditkartennummer.setForeground(SWTResourceManager.getColor(255, 255, 255));
+         lblKreditkartennummer.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+         lblKreditkartennummer.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
          lblKreditkartennummer.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          this.txtKreditkartennummer = new Text(comData, 16777216);
          this.txtKreditkartennummer.setText("");
@@ -706,7 +715,7 @@ public class AccountCreator extends Dialog {
 
          if (!StringCharUtils.isNullOrEmptyOrNothing(infoKreditkartennummer)) {
             StyledText lblInfoCreditcardNr = new StyledText(comData, 64);
-            lblInfoCreditcardNr.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            lblInfoCreditcardNr.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             GridData gd_lblInfoCreditcardNr = new GridData(16777216, 16777216, false, false, 1, 1);
             gd_lblInfoCreditcardNr.widthHint = 350;
             gd_lblInfoCreditcardNr.minimumWidth = 350;
@@ -714,7 +723,7 @@ public class AccountCreator extends Dialog {
             lblInfoCreditcardNr.setText(infoKreditkartennummer);
             lblInfoCreditcardNr.setEditable(false);
             lblInfoCreditcardNr.setEnabled(false);
-            lblInfoCreditcardNr.setForeground(SWTResourceManager.getColor(255, 255, 255));
+            lblInfoCreditcardNr.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
             final String labelLink = StringCharUtils.extractUrl(infoKreditkartennummer);
             if (!StringCharUtils.isNullOrEmptyOrNothing(labelLink)) {
                Logger.info("Found URL in lblInfoCreditcardNr (set Label to Link): " + labelLink);
@@ -723,7 +732,8 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoKreditkartennummer.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               styleRange.foreground = new Color(display, 204, 255, 255);
+               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoCreditcardNr.setStyleRange(styleRange);
                lblInfoCreditcardNr.setCursor(SWTResourceManager.getCursor(21));
                lblInfoCreditcardNr.addMouseListener(new MouseAdapter() {
@@ -745,12 +755,12 @@ public class AccountCreator extends Dialog {
 
       if (ACCOUNT_ART_IDENT != 2 || isNeedSubAccountNr) {
          Label lblAnmeldekennung = new Label(comData, 0);
-         lblAnmeldekennung.setBackground(SWTResourceManager.getColor(102, 102, 102));
+         lblAnmeldekennung.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          GridData gd_blbAnmeldekennung = new GridData(16777216, 16777216, false, false, 1, 1);
          gd_blbAnmeldekennung.minimumWidth = 350;
          lblAnmeldekennung.setLayoutData(gd_blbAnmeldekennung);
          lblAnmeldekennung.setText("Anmeldekennung");
-         lblAnmeldekennung.setForeground(SWTResourceManager.getColor(255, 255, 255));
+         lblAnmeldekennung.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
          lblAnmeldekennung.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          this.txtAnmeldekennung = new Text(comData, 16777216);
          this.txtAnmeldekennung.setToolTipText("Geben oder kopieren Sie Ihre Anmeldekennung des Online-Banking hier ein");
@@ -760,7 +770,7 @@ public class AccountCreator extends Dialog {
          this.txtAnmeldekennung.setLayoutData(gd_txtAnmeldekennung);
          if (!StringCharUtils.isNullOrEmptyOrNothing(infoUsername)) {
             StyledText lblInfoUsername = new StyledText(comData, 64);
-            lblInfoUsername.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            lblInfoUsername.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             GridData gd_lblInfoUsername = new GridData(16777216, 16777216, false, false, 1, 1);
             gd_lblInfoUsername.widthHint = 350;
             gd_lblInfoUsername.minimumWidth = 350;
@@ -768,7 +778,7 @@ public class AccountCreator extends Dialog {
             lblInfoUsername.setText(infoUsername);
             lblInfoUsername.setEditable(false);
             lblInfoUsername.setEnabled(false);
-            lblInfoUsername.setForeground(SWTResourceManager.getColor(255, 255, 255));
+            lblInfoUsername.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
             final String labelLink = StringCharUtils.extractUrl(infoUsername);
             if (!StringCharUtils.isNullOrEmptyOrNothing(labelLink)) {
                Logger.info("Found URL in gd_lblInfoUsername (set Label to Link): " + labelLink);
@@ -777,7 +787,8 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoUsername.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               styleRange.foreground = new Color(display, 204, 255, 255);
+               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoUsername.setStyleRange(styleRange);
                lblInfoUsername.setCursor(SWTResourceManager.getCursor(21));
                lblInfoUsername.addMouseListener(new MouseAdapter() {
@@ -824,10 +835,10 @@ public class AccountCreator extends Dialog {
          || subAccountList.size() > 0 && ACCOUNT_ART_IDENT == 2 && !isNeedSubAccountNr
          || subAccountList.size() > 0 && ACCOUNT_ART_IDENT == 3) {
          Label lblUnterkonto = new Label(comData, 0);
-         lblUnterkonto.setBackground(SWTResourceManager.getColor(102, 102, 102));
+         lblUnterkonto.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          lblUnterkonto.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
          lblUnterkonto.setText("Unterkonto");
-         lblUnterkonto.setForeground(SWTResourceManager.getColor(255, 255, 255));
+         lblUnterkonto.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
          lblUnterkonto.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          if (subAccountList.size() == 0) {
             this.txtUnterkonto = new Text(comData, 16777216);
@@ -868,7 +879,7 @@ public class AccountCreator extends Dialog {
 
          if (isNeedSubAccountNr && !isNeedCreditcardNr && !StringCharUtils.isNullOrEmptyOrNothing(infoSubAccount)) {
             StyledText lblInfoSubAccount = new StyledText(comData, 64);
-            lblInfoSubAccount.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            lblInfoSubAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             GridData gd_lblInfoSubAccount = new GridData(16777216, 16777216, false, false, 1, 1);
             gd_lblInfoSubAccount.widthHint = 350;
             gd_lblInfoSubAccount.minimumWidth = 350;
@@ -876,7 +887,7 @@ public class AccountCreator extends Dialog {
             lblInfoSubAccount.setText(infoSubAccount);
             lblInfoSubAccount.setEditable(false);
             lblInfoSubAccount.setEnabled(false);
-            lblInfoSubAccount.setForeground(SWTResourceManager.getColor(255, 255, 255));
+            lblInfoSubAccount.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
             final String labelLink = StringCharUtils.extractUrl(infoSubAccount);
             if (!StringCharUtils.isNullOrEmptyOrNothing(labelLink)) {
                Logger.info("Found URL in lblInfoSubAccount (set Label to Link): " + labelLink);
@@ -885,7 +896,8 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoSubAccount.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               styleRange.foreground = new Color(display, 204, 255, 255);
+               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoSubAccount.setStyleRange(styleRange);
                lblInfoSubAccount.setCursor(SWTResourceManager.getCursor(21));
                lblInfoSubAccount.addMouseListener(new MouseAdapter() {
@@ -922,10 +934,10 @@ public class AccountCreator extends Dialog {
          new Label(comData, 0);
          new Label(comData, 0);
          Label lblExtraAttributesArea = new Label(comData, 0);
-         lblExtraAttributesArea.setBackground(SWTResourceManager.getColor(102, 102, 102));
+         lblExtraAttributesArea.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          lblExtraAttributesArea.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
          lblExtraAttributesArea.setText("zusätzliche Angaben");
-         lblExtraAttributesArea.setForeground(SWTResourceManager.getColor(255, 255, 255));
+         lblExtraAttributesArea.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
          lblExtraAttributesArea.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          Label extraSeparator = new Label(comData, 258);
          extraSeparator.setBounds(10, 0, 500, 2);
@@ -944,7 +956,7 @@ public class AccountCreator extends Dialog {
 
          if (!StringCharUtils.isNullOrEmptyOrNothing(infoExtraAttributes)) {
             StyledText lblInfoExtraAtt = new StyledText(comData, 64);
-            lblInfoExtraAtt.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            lblInfoExtraAtt.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             GridData gd_lblInfoExtraAtt = new GridData(16777216, 16777216, false, false, 1, 1);
             gd_lblInfoExtraAtt.widthHint = 500;
             gd_lblInfoExtraAtt.minimumWidth = 500;
@@ -952,7 +964,7 @@ public class AccountCreator extends Dialog {
             lblInfoExtraAtt.setText(infoExtraAttributes);
             lblInfoExtraAtt.setEditable(false);
             lblInfoExtraAtt.setEnabled(false);
-            lblInfoExtraAtt.setForeground(SWTResourceManager.getColor(255, 255, 255));
+            lblInfoExtraAtt.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
             final String labelLink = StringCharUtils.extractUrl(infoExtraAttributes);
             if (!StringCharUtils.isNullOrEmptyOrNothing(labelLink)) {
                Logger.debug("Found URL in lblInfoExtraAtt (set Label to Link): " + labelLink);
@@ -961,7 +973,8 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoExtraAttributes.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               styleRange.foreground = new Color(display, 204, 255, 255);
+               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoExtraAtt.setStyleRange(styleRange);
                lblInfoExtraAtt.setCursor(SWTResourceManager.getCursor(21));
                lblInfoExtraAtt.addMouseListener(new MouseAdapter() {
@@ -983,8 +996,8 @@ public class AccountCreator extends Dialog {
                final int extranr = extra;
                final int extraPixel = hidpiWin;
                this.cbxExtraAttributes[extra] = new Button(comData, 32);
-               this.cbxExtraAttributes[extra].setBackground(SWTResourceManager.getColor(102, 102, 102));
-               this.cbxExtraAttributes[extra].setForeground(SWTResourceManager.getColor(255, 255, 255));
+               this.cbxExtraAttributes[extra].setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+               this.cbxExtraAttributes[extra].setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
                this.cbxExtraAttributes[extra].setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
                this.cbxExtraAttributes[extra].setText(this.extraAttributes.get(extra).replace("(true/false)", "").trim());
                this.cbxExtraAttributes[extra].setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
@@ -999,8 +1012,8 @@ public class AccountCreator extends Dialog {
                }
             } else {
                lblExtraAttributes[extra] = new Label(comData, 0);
-               lblExtraAttributes[extra].setBackground(SWTResourceManager.getColor(102, 102, 102));
-               lblExtraAttributes[extra].setForeground(SWTResourceManager.getColor(255, 255, 255));
+               lblExtraAttributes[extra].setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+               lblExtraAttributes[extra].setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
                lblExtraAttributes[extra].setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
                lblExtraAttributes[extra].setText(this.extraAttributes.get(extra).replace(" (true/false)", ""));
                lblExtraAttributes[extra].setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
@@ -1015,30 +1028,31 @@ public class AccountCreator extends Dialog {
          new Label(comData, 0);
       }
 
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
       Label footerSeparator = new Label(this.shell, 258);
-      footerSeparator.setBackground(SWTResourceManager.getColor(102, 102, 102));
-      footerSeparator.setForeground(SWTResourceManager.getColor(102, 102, 102));
+      footerSeparator.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      footerSeparator.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       footerSeparator.setBounds(0, 560, clientArea.width, 2);
       Composite footer = new Composite(this.shell, 0);
-      footer.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      footer.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       footer.setBounds(0, 560, clientArea.width, 100);
       footer.setLayout(null);
       final Button btnBack = new Button(footer, 8388608);
       btnBack.setBounds(10, 45, 150, 30);
       btnBack.setEnabled(true);
       btnBack.setCursor(SWTResourceManager.getCursor(21));
-      btnBack.setForeground(SWTResourceManager.getColor(255, 255, 255));
-      btnBack.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      btnBack.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       btnBack.setImage(SWTUtil.getImage("go-previous.png"));
       btnBack.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            btnBack.setBackground(SWTResourceManager.getColor(51, 51, 51));
+            btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
          }
 
          @Override
          public void mouseExit(MouseEvent e) {
-            btnBack.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          }
       });
       btnBack.addMouseListener(new MouseAdapter() {
@@ -1096,20 +1110,21 @@ public class AccountCreator extends Dialog {
          }
       });
       btnBack.addListener(26, e ->
-         btnBack.setBackground(SWTResourceManager.getColor(39, 176, 39)));
+         btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
       btnBack.addListener(27, e ->
-         btnBack.setBackground(SWTResourceManager.getColor(102, 102, 102)));
+         btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND)));
       btnBack.setText("zurück");
       this.lblError = new Label(footer, 16777280);
       this.lblError.setFont(SWTResourceManager.getFont(display.getSystemFont().getFontData()[0].getName(), errorFontSize, 1));
-      this.lblError.setForeground(SWTResourceManager.getColor(204, 0, 0));
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Dunkelrot
+      this.lblError.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       this.lblError.setBounds(173, 10, 250, 80);
       final Button btnCreateAccount = new Button(footer, 8388608);
       btnCreateAccount.setBounds(432, 45, 150, 30);
       btnCreateAccount.setEnabled(true);
       btnCreateAccount.setImage(SWTUtil.getImage("ok.png"));
-      btnCreateAccount.setForeground(SWTResourceManager.getColor(255, 255, 255));
-      btnCreateAccount.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      btnCreateAccount.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       btnCreateAccount.setCursor(SWTResourceManager.getCursor(21));
       btnCreateAccount.addMouseListener(new MouseAdapter() {
          @Override
@@ -1127,18 +1142,18 @@ public class AccountCreator extends Dialog {
          }
       });
       btnCreateAccount.addListener(26, e ->
-         btnCreateAccount.setBackground(SWTResourceManager.getColor(39, 176, 39)));
+         btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
       btnCreateAccount.addListener(27, e ->
-         btnCreateAccount.setBackground(SWTResourceManager.getColor(102, 102, 102)));
+         btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND)));
       btnCreateAccount.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            btnCreateAccount.setBackground(SWTResourceManager.getColor(51, 51, 51));
+            btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
          }
 
          @Override
          public void mouseExit(MouseEvent e) {
-            btnCreateAccount.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          }
       });
       btnCreateAccount.setText("Konto anlegen ...");

@@ -24,6 +24,8 @@ import de.willuhn.logging.Logger;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
@@ -137,8 +139,9 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       this.shell.setImage(SWTResourceManager.getImage(AccountAssistantWizard.class, "/img/mashup.ico"));
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
       this.shell.setBackgroundMode(1);
-      this.shell.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      this.shell.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       this.shell.setSize(bounds.width / 2, 680);
       Rectangle clientArea = this.shell.getClientArea();
       this.shell.setText(this.getText());
@@ -147,9 +150,10 @@ public class AccountAssistantWizard extends Dialog {
       int x = bounds.x + (bounds.width - shellBounds.width) / 2;
       int y = bounds.y + (bounds.height - shellBounds.height) / 2;
       this.shell.setLocation(x, y);
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
       this.ibanLabel = new Label(this.shell, 16777216);
-      this.ibanLabel.setBackground(SWTResourceManager.getColor(102, 102, 102));
-      this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 255, 255));
+      this.ibanLabel.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      this.ibanLabel.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       this.ibanLabel.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       this.ibanLabel.setBounds(10, 15, shellBounds.width - 20, 35);
       this.ibanLabel.setText("Mit IBAN prüfen und automatisch ausfüllen");
@@ -157,11 +161,12 @@ public class AccountAssistantWizard extends Dialog {
       this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
       this.ibanInput.setFont(SWTResourceManager.getFont(searchFont, searchTextSize, 0));
       this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       this.ibanInput.addModifyListener(new ModifyListener() {
          @Override
          public void modifyText(ModifyEvent e) {
             AccountAssistantWizard.this.ibanLabel.setText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
-            AccountAssistantWizard.this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 255, 255));
+            AccountAssistantWizard.this.ibanLabel.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
          }
       });
       this.ibanInput.addTraverseListener(new TraverseListener() {
@@ -173,10 +178,11 @@ public class AccountAssistantWizard extends Dialog {
             }
          }
       });
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
       final Button btnPruefen = new Button(this.shell, 8388608);
       btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
-      btnPruefen.setForeground(SWTResourceManager.getColor(255, 255, 255));
-      btnPruefen.setBackground(SWTResourceManager.getColor(102, 102, 102));
+      btnPruefen.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       btnPruefen.addMouseListener(new MouseAdapter() {
          @Override
          public void mouseDown(MouseEvent e) {
@@ -186,21 +192,22 @@ public class AccountAssistantWizard extends Dialog {
       btnPruefen.setCursor(SWTResourceManager.getCursor(21));
       btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
       btnPruefen.setText("Prüfen");
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben für Hover/Effekt
       btnPruefen.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            btnPruefen.setBackground(SWTResourceManager.getColor(51, 51, 51));
+            btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
          }
 
          @Override
          public void mouseExit(MouseEvent e) {
-            btnPruefen.setBackground(SWTResourceManager.getColor(102, 102, 102));
+            btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          }
       });
       btnPruefen.addListener(26, e ->
-         btnPruefen.setBackground(SWTResourceManager.getColor(39, 176, 39)));
+         btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
       btnPruefen.addListener(27, e ->
-         btnPruefen.setBackground(SWTResourceManager.getColor(102, 102, 102)));
+         btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND)));
       btnPruefen.addTraverseListener(new TraverseListener() {
          @Override
          public void keyTraversed(TraverseEvent event) {
@@ -210,20 +217,22 @@ public class AccountAssistantWizard extends Dialog {
             }
          }
       });
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
       Label searchSeparator = new Label(this.shell, 258);
       searchSeparator.setBounds(10, 104, shellBounds.width - 20, 2);
-      searchSeparator.setForeground(SWTResourceManager.getColor(255, 255, 255));
-      searchSeparator.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      searchSeparator.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      searchSeparator.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, 512);
       GridData scrollGridData = new GridData(4, 4, true, true);
       scrolledBanksComposite.setLayoutData(scrollGridData);
       scrolledBanksComposite.setMinHeight(72 * INSTITUT_COUNT);
       scrolledBanksComposite.setExpandVertical(true);
       scrolledBanksComposite.setExpandHorizontal(true);
+      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
       scrolledBanksComposite.setBounds(10, 112, shellBounds.width - 20, shellBounds.height - 112 - 35);
-      scrolledBanksComposite.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      scrolledBanksComposite.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       Composite banksComposite = new Composite(scrolledBanksComposite, 0);
-      banksComposite.setBackground(SWTResourceManager.getColor(255, 255, 255));
+      banksComposite.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       GridLayout gl_banksComposite = new GridLayout(4, false);
       gl_banksComposite.marginLeft = 20;
       gl_banksComposite.horizontalSpacing = 25;
@@ -295,8 +304,9 @@ public class AccountAssistantWizard extends Dialog {
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton[i]);
          } else {
+            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
-            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             lblPlatzhalter.setText("#Error ACCOUNTTYPE1");
          }
 
@@ -337,14 +347,17 @@ public class AccountAssistantWizard extends Dialog {
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && !haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
+            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
-            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && StringCharUtils.isNullOrEmptyOrNothing(accountType2) && haveCreditCardSync) {
+            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
-            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          } else {
+            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
-            lblPlatzhalter.setBackground(SWTResourceManager.getColor(255, 255, 255));
+            lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             lblPlatzhalter.setText("#Error KontoType2");
          }
 
@@ -631,18 +644,18 @@ public class AccountAssistantWizard extends Dialog {
                if (!thisBankIsOK) {
                   Logger.warn("Keine Unterstützung für diese BLZ aus der IBAN gefunden");
                   this.ibanLabel.setText("Keine Unterstützung für diese BLZ aus der IBAN gefunden");
-                  this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 153, 153));
+                  this.ibanLabel.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
                }
             } else {
                Logger.error("Es werden nur deutsche IBAN bei der Suche unterstützt. Bitte wählen Sie ein Institut aus der Liste");
                this.ibanLabel.setText("Es werden nur deutsche IBAN bei der Suche unterstützt. Bitte wählen Sie ein Institut aus der Liste");
-               this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 153, 153));
+               this.ibanLabel.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
             }
          }
       } catch (Exception ibanError) {
          Logger.error("IBAN-Daten ungültig oder allgemeiner Fehler: ", ibanError);
          this.ibanLabel.setText("IBAN-Daten ungültig oder allgemeiner Fehler: " + ibanError.getMessage());
-         this.ibanLabel.setForeground(SWTResourceManager.getColor(255, 153, 153));
+         this.ibanLabel.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       }
    }
 }
