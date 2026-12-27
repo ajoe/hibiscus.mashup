@@ -703,8 +703,8 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
   verfügbar), `transactions-view-all`, `month-navigation`, `previousmonthbutton`, `transaction` mit `-merchant`, `-date`
   (`TT.MM.JJ`), `-amount` (Ausgaben negativ).
 * Ist nichts offen, fehlt in `balance` der Saldo und der erste Betrag ist der Kreditrahmen. `salden` erkennt das an zwei Beträgen mit positivem ersten
-  und rechnet den Saldo als verfügbar minus Kreditrahmen (`1.0.19`, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2), ungetestet mit echtem
-  Konto; erschlossen aus der Rückmeldung „ganzer Kreditrahmen als Saldo, verfügbarer Betrag leer“).
+  und rechnet den Saldo als verfügbar minus Kreditrahmen (`1.0.19`, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2), mit 1.0.19-test7
+  am 27.12.2026 von einem Nutzer bestätigt).
 * Beim Monatswechsel wartet das Plugin, bis Monatsname **und** Liste gewechselt haben und mehrere Abfragen lang gleich bleiben; bei
   leerer Liste rund 10 Sekunden, weil „leer“ und „lädt noch“ nicht unterscheidbar sind.
 * Abgelehnte Umsätze zeigt das Portal mit Datum in der Liste (Rückmeldung zu 1.0.17-test3). Wie sie gekennzeichnet sind, ist
@@ -903,11 +903,16 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
   leeren Angabe `testId`, im HTML fehlen sie deshalb. Daran scheiterten 1.0.19-test4 und -test6. Das Dashboard, auf dem man nach der Anmeldung
   landet, blendet den Kontostand zusätzlich aus (`hideCustomerBalance`). Steht statt eines Betrags ein Text da („nicht verfügbar“), nennt ihn die Meldung. Solange die Bank lädt, steht im
   Kopf „0,00 €“, deshalb wartet `betrag` bei 0 noch 5 Sekunden auf einen anderen Wert. Abmelden steht im Kundenmenü (`data-cp-account-menu-trigger`).
-* Der Export und die Auswertung der CSV-Datei sind unverändert. Ob die Spalten noch stimmen, ist nicht bekannt; `pruefeUmsatzdatei`
-  meldet eine Datei, aus der sich kein Umsatz lesen lässt.
+* Umsatzdatei (CSV, erzeugt der Server unter `/accounts/…/transactions/export`): Der Code des Originals las feste Spalten. Bei einem Nutzer
+  beginnen die Zeilen weiter mit zwei Daten (JJJJ-MM-TT, Trennzeichen `;`), in der sechsten Spalte steht aber keine Zahl; mehr ist
+  nicht bekannt. Die neue Klasse `weltsparen/Umsatzdatei` ordnet die Spalten deshalb über Kopfzeile und Inhalt zu (ein Betrag, getrennte Spalten
+  für Soll und Haben oder ein Kennzeichen) und liefert `WebPull.getTransData` die alte Reihenfolge. Zeilen ohne Betrag bleiben mit
+  Warnung im Log weg. Steht kein Betrag mit Minus in der Datei, muss die Summe zum Kontostand passen, sonst bricht der Abruf ab. `aufbau` nennt in
+  Meldungen Überschriften und Art der Inhalte, nie die Inhalte. `pruefeUmsatzdatei` meldet eine Datei, aus der sich kein Umsatz lesen lässt.
 * Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: mTAN falsch, richtig und gesperrt, App-Freigabe, Export mit mTAN, keine
   Umsätze, unbekannte Spalten, falsches Passwort, Kontonummer statt E-Mail, Startseite ohne Kontostand, Kontostand 0, Kontostand nicht verfügbar, Cookie-Fenster auf der Umsatzseite.
-* Mit 1.0.19-test4 am 26.12.2026 von einem Nutzer mit echtem Konto bestätigt: Anmeldung und Abmeldung. Kontostand und Umsätze stehen aus.
+* Mit 1.0.19-test4 am 26.12.2026 von einem Nutzer mit echtem Konto bestätigt: Anmeldung und Abmeldung. Mit -test7 am 27.12.2026 läuft der
+  Abruf über den Kontostand und die zweite mTAN bis zur Umsatzdatei. Ob Kontostand und Umsätze stimmen, steht aus.
 
 #### easybank / Barclays (Kreditkarte)
 
@@ -1086,7 +1091,7 @@ zusammen pflegen.
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 3 Stunden Wartezeit (1.0.18). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Abruf nach rund 23 Minuten Prüfung mit 1.0.18-test3 bestätigt, Anmeldung auch nach knapp 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)) |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, ungetestet); free und Tagesgeld offen |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); free und Tagesgeld offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
@@ -1095,7 +1100,7 @@ zusammen pflegen.
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten angepasst, Kartenseite läuft, aktuelle PDF-Abrechnungen noch nicht lesbar (1.0.19) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, Ikano Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
-| Raisin (früher WeltSparen) | 🔧 angepasst, Anmeldung bestätigt, Abruf ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
+| Raisin (früher WeltSparen) | 🔧 angepasst, Anmeldung bestätigt, Lesen der Umsatzdatei ungetestet | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 

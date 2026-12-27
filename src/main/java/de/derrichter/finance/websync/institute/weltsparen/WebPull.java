@@ -184,7 +184,10 @@ public class WebPull {
                + "\n======================= END DATA =======================\n"
          );
          String[] dataResponse = new String[]{transData, String.valueOf(amount)};
-         String[][] matrixArrayDataCSV = StringCharUtils.data2matrixArray(transData.replace("\"", ""), '"', ';');
+         // Fork 1.0.19: Spalten über die Kopfzeile zuordnen, die Umsatzdatei ist anders aufgebaut als früher (Issue #34)
+         isSelfException = true;
+         String[][] matrixArrayDataCSV = Umsatzdatei.lies(haveNewTrans ? transData : "", amount);
+         isSelfException = false;
          ArrayList transactionDataList = new ArrayList();
          int arrayRowCount = 0;
 
