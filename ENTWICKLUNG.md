@@ -1418,10 +1418,11 @@ Nach Version geordnet.
 * **1.0.21 (27.12.2026):** enthält 1.0.20, das nur als Testversion erschien. Build mit allen Qualitätswerkzeugen (404 Unit-Tests) grün.
   Nicht geprüft: Santander-Kreditkartenabrechnungen, selbstschließendes Fenster zur Advanzia-App mit echtem Konto, Consors Finanz, Browserstart
   unter Windows und Linux. Kein Test von 1.0.21 in Jameica vor dem Release.
-* **1.0.22 (27.12.2026):** Logos und Namen für umbenannte Banken aktualisiert (Ayvens Bank, Raisin, easybank, Nexent Bank, ING, Santander Consumer Bank).
+* **1.0.22 (28.12.2026):** Logos und Namen für umbenannte Banken aktualisiert (Ayvens Bank, Raisin, easybank, Nexent Bank, ING, Santander Consumer Bank).
   Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit `// Fork 1.0.22` markiert.
   Der Kurzname ist auch Teil des Schlüssels gespeicherter Passwörter. Wer ein Institut umbenennt, trägt den alten Namen in `PasswortSchluessel` ein;
   `PasswortSchluesselTest` meldet es sonst.
+  Neu: C24 Bank mit QR-Code Login über Banking-App (Fork 1.0.22), ungetestet mangels Testzugang.
   Bank of Scotland (Kontostand „-“, Datum mit altem POI-Add-on, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) am Nachbau mit Chrome 159 in sechs Fällen geprüft, noch nicht mit
   echtem Konto und nicht mit POI 5.3.0 selbst.
   Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.

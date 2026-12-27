@@ -1,24 +1,14 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
-1.0.23 (Fork hibiscus.mashup-finance.websync, 27.12.2026, noch nicht veröffentlicht)
-  - Neu: C24 Bank (BLZ 10010123) mit QR-Code Login über Banking-App hinzugefügt (Fork 1.0.23)
-    - Neue Klassen: finance/websync/institute/c24/InstitutOptions, WebAuth, WebPull, WebUtils
-    - Neue Klasse: crossover/websync/institute/c24/Collector
-    - Registrierung in MashupChecker (InstitutOptions und Collector)
-    - Basiert auf dem C24-Plugin von cinatic (SyncusGnampfusCehTwentyFortus), Playwright zu Selenium umgeschrieben
-    - QR-Code Login: Benutzer scannt QR-Code mit C24 Banking-App und gibt 6-stellige PIN ein
-    - Transaktionsabruf mit Infinite Scroll und DOM-Extraktion wie im Original-Plugin
-    - Datum- und Betrags-Parsing für deutsche Formate
-    - Ungetestet mangels Testzugang - Bitte Abruf mit eigenem Konto testen
-
-1.0.22 (Fork hibiscus.mashup-finance.websync, 27.12.2026)
+1.0.22 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - Dark-Mode-Support für Non-HBCI-Konto-Dialoge (Fork 1.0.22): Hart codierte Farben in AccountAssistantWizard, AccountAssistantControls, AccountCreator und NotifyDialog durch SWT-Systemfarben ersetzt. Weiße Hintergründe → COLOR_WIDGET_BACKGROUND, schwarze Schrift → COLOR_WIDGET_FOREGROUND, hellrosa/hellblau/grüne Fehler- und Link-Farben → COLOR_WIDGET_FOREGROUND bzw. COLOR_LINK_FOREGROUND. Hover/Fokus-Farben auf Systemfarben umgestellt. Alle Änderungen mit „// Fork 1.0.22“ markiert
   - Logos und Namen für umbenannte Banken aktualisiert (Fork 1.0.22): Ayvens Bank (früher LeasePlan Bank), Raisin (früher WeltSparen), easybank (früher Barclays), Nexent Bank (früher Credit Europe Bank), ING (früher ING-DiBa), Santander Consumer Bank (heute: Openbank). Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit „// Fork 1.0.22“ markiert
   - Gespeicherte Passwörter der umbenannten Banken bleiben gültig: Der Kurzname (getShortName) ist Teil des Schlüssels im Wallet (mashup.<Kurzname>.<Hash>). Die neue Klasse crossover/interact/PasswortSchluessel übersetzt neue Kurznamen dafür in die bisherigen (Ayvens, Raisin, easybank, Nexent), aufgerufen an den fünf Stellen in Auth, die den Schlüssel bilden. Neuer Test PasswortSchluesselTest
   - Bank of Scotland, Tagesgeld (Issue #38), ungetestet mangels Konto: Der Abruf brach ab, wenn die Bank als Kontostand nur „-“ zeigt (vermutlich bei leerem Konto). Umsatzseite.kontostand leitet ihn dann aus dem Gesamtsaldo im Seitenkopf und der Summe aller Umsätze der Excel-Datei her: null Euro, wenn einer der beiden Werte null ist, sonst nur, wenn beide gleich sind. Passt es nicht zusammen oder fehlen Umsätze, bricht der Abruf weiter ab. WebPull liest den Kontostand deshalb erst nach den Umsätzen
   - Excel-Auszüge (Issue #38; Bank of Scotland, Barclays-Kreditkarte, Akbank): Ein Datum wird unabhängig von der geladenen POI-Fassung im Format der Zelle gelesen (ExcelTextUtils.text). Mit dem alten Add-on hibiscus.scripting.poi 5.3.0 kam es als „05-Dez.-2026“ an, und die Umsätze der Bank of Scotland wären übersprungen worden. Ein nicht lesbares Datum bricht deren Abruf jetzt ab, statt Umsätze auszulassen (Umsatzseite.lies)
   - Diagnose-Bericht: nennt jetzt auch Fassung und Herkunft von Apache POI (DiagnoseSammler)
+  - Neu: C24 Bank (BLZ 10010123) mit QR-Code Login über Banking-App hinzugefügt (Fork 1.0.22): Neue Klassen finance/websync/institute/c24/InstitutOptions, WebAuth, WebPull, WebUtils und crossover/websync/institute/c24/Collector, Registrierung in MashupChecker. Basiert auf dem C24-Plugin von cinatic (SyncusGnampfusCehTwentyFortus), Playwright zu Selenium umgeschrieben. QR-Code Login: Benutzer scannt QR-Code mit C24 Banking-App und gibt 6-stellige PIN ein. Transaktionsabruf mit Infinite Scroll und DOM-Extraktion wie im Original-Plugin. Datum- und Betrags-Parsing für deutsche Formate. Ungetestet mangels Testzugang - Bitte Abruf mit eigenem Konto testen
   - Lizenzdokumentation: URHEBER.md und sieben neue Dateien lib/*_info.xml (Selenium, POI/XMLBeans/SparseBitSet, curvesapi, Apache Commons/HttpClient/Log4j, org.json, opencsv, Annotationen) ergänzen die Lizenzübersicht im Lizenzfenster. Für das mitgelieferte org.json 20261213 ist nun „Public Domain“ statt des veralteten JSON.org-Textes „Good, not Evil“ eingetragen; LICENSE.txt und README.md in lib/json-java angeglichen
   - Lizenzhinweise: htmlunit_info.xml auf die aktuelle HtmlUnit-Projekt- und Apache-Lizenz-URL sowie fonts_info.xml auf die in den Font-Dateien enthaltenen GPL-/OFL-Angaben und die gültige Apache-URL angeglichen; URHEBER.md entsprechend ergänzt
   - „Über“-Dialog: Die E-Mail-Adresse des Originalautors entfernt; der Lizenzhinweis nennt zusätzlich die Freigabe vom 04.12.2026. Der Absatz „Weiterentwicklung (Fork)“ steht jetzt ganz oben (InfoDialog, // Fork 1.0.22)
