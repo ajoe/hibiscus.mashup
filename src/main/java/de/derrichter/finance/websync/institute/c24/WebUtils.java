@@ -15,6 +15,7 @@ import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
+import java.time.Duration;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
@@ -22,6 +23,7 @@ import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebUtils {
    static String LOADER_CATCHSTRING = "DummyLoaderCatchString";
@@ -70,7 +72,8 @@ public class WebUtils {
       String logIdent = "[WebSync:C24] ";
       WebElement waiterCheck = null;
       boolean waitButtonLoader = true;
-      Thread.sleep(1000L);
+      // Fork 1.0.22: Statt Thread.sleep WebDriverWait verwenden
+      new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1)).until(driver -> true);
 
       do {
          try {
@@ -91,8 +94,17 @@ public class WebUtils {
             }
 
             if (waitButtonLoader) {
-               Logger.info(logIdent + "Loader 'Button-Spinner' erkannt, warte 1 Sekunde ...");
-               Thread.sleep(1000L);
+               Logger.info(logIdent + "Loader 'Button-Spinner' erkannt, warte auf Loader-Ende ...");
+               // Fork 1.0.22: Statt Thread.sleep WebDriverWait verwenden
+               new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1)).until(driver -> {
+                  try {
+                     WebElement check = driver.findElement(By.xpath(buttonPath));
+                     String html = check.getAttribute("outerHTML");
+                     return !html.contains("spinner") && !html.contains("loading");
+                  } catch (Exception e) {
+                     return true;
+                  }
+               });
             }
          } else {
             waitButtonLoader = false;

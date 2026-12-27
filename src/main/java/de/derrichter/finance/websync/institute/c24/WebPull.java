@@ -217,7 +217,11 @@ public class WebPull {
             try {
                WebElement anchor = seleniumWebDriver.findElement(By.xpath("//app-infinite-loading-anchor"));
                ((JavascriptExecutor) seleniumWebDriver).executeScript("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", anchor);
-               Thread.sleep(800);
+               // Fork 1.0.22: Statt Thread.sleep WebDriverWait verwenden
+               new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1)).until(driver -> {
+                  int count = driver.findElements(By.xpath("//app-transaction-list//div[contains(@class,'transaction-link')]")).size();
+                  return count > prevCount;
+               });
                int newCount = seleniumWebDriver.findElements(By.xpath("//app-transaction-list//div[contains(@class,'transaction-link')]")).size();
                if (newCount <= prevCount) {
                   break;

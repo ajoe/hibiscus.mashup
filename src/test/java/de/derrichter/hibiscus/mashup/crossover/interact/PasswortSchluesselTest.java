@@ -16,9 +16,9 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
 class PasswortSchluesselTest {
-   /** Stand 1.0.21. Schlägt der Test nach einem Umbenennen fehl: den alten Namen in PasswortSchluessel eintragen, nicht hier ändern. */
+   /** Stand 1.0.22. Schlägt der Test nach einem Umbenennen fehl: den alten Namen in PasswortSchluessel eintragen, nicht hier ändern. */
    private static final List<String> VERGEBEN = List.of(
-      "advanzia", "akbank", "amex", "bankofscotland", "barclays", "bw-bank", "consorsfinanz", "crediteuropebank", "dab", "dkb-visa",
+      "advanzia", "akbank", "amex", "bankofscotland", "barclays", "bw-bank", "c24", "consorsfinanz", "crediteuropebank", "dab", "dkb-visa",
       "hanseaticbank", "ikanobank", "ing", "lbb", "leaseplanbank", "miles&more", "n26", "openbank", "postbank", "santander", "tfbank",
       "vwbank", "weltsparen"
    );

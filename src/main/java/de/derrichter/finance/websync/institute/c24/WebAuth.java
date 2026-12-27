@@ -14,6 +14,7 @@ package de.derrichter.finance.websync.institute.c24;
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
+import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -273,9 +274,8 @@ public class WebAuth {
    }
 
    private static Path getSessionStatePath(String kontoId) {
-      String workPath = de.derrichter.hibiscus.mashup.utils.SysUtils.getWorkingDir(
-         de.derrichter.hibiscus.mashup.HibiscusMashup.class
-      );
+      // Fork 1.0.22: Statt SysUtils.getWorkingDir (aus hibiscus.mashup) direkt Jameica-WorkDir verwenden
+      String workPath = Application.getConfig().getWorkDir().getAbsolutePath();
       String safeKontoId = kontoId != null && !kontoId.isBlank() ? kontoId.replaceAll("[^a-zA-Z0-9]", "") : "default";
       return Paths.get(workPath, SESSION_STATE_FILE_PREFIX + safeKontoId + SESSION_STATE_FILE_SUFFIX);
    }
