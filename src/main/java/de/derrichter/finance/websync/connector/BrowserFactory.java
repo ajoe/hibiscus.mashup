@@ -421,6 +421,7 @@ public final class BrowserFactory {
     * Fork 1.0.20: Die geänderte Kopie hat keine gültige Signatur mehr; macOS beendet sie dann auf Apple-Prozessoren
     * sofort (Exit-Code 137). Eine lokale Signatur ohne Zertifikat genügt.
     */
+   @SuppressWarnings("PMD.CloseResource") // Fork 1.0.20: Process.close() gibt es nicht in der Java-17-API; der Prozess ist nach waitFor/destroy beendet
    private static void signiereAufMac(File copy) throws IOException, InterruptedException {
       if (!SystemUtils.IS_OS_MAC) {
          return;

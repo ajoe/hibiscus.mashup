@@ -105,7 +105,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
 | DKB-VISA | 👍 von Nutzern bestätigt | 1.0.18 – länger warten, Abruf direkt am Konto; die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer je nach Rechner 4 Minuten bis 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); das Plugin wartet deshalb bis zu 3 Stunden |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt, auch ohne abgelehnte Umsätze. 1.0.19 – Fremdwährungen bestätigt; ältere Umsätze aus PDF-Rechnungen und neues Tagesgeld-Portal in dieser Fassung noch ungetestet; free offen. 1.0.20 – Anmeldung per App wählbar, ungetestet |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt, auch ohne abgelehnte Umsätze. 1.0.19 – Fremdwährungen bestätigt; ältere Umsätze aus PDF-Rechnungen und neues Tagesgeld-Portal in dieser Fassung noch ungetestet; free offen. 1.0.20 – Anmeldung per App wählbar, mit Testversion bestätigt |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten nach der Umstellung auf Openbank ([#21](https://github.com/ajoe/hibiscus.mashup/issues/21)); Giro- und Tagesgeldkonten mit Testversion bestätigt, Kreditkarten: ältere Umsätze aus PDF-Abrechnungen ab 1.0.20, ungetestet |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von Nutzern bestätigt | 1.0.19 – neues Online-Banking ([#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten ([#34](https://github.com/ajoe/hibiscus.mashup/issues/34)); die Kundenkennung muss jetzt die E-Mail-Adresse sein, nicht mehr die Kontonummer |
@@ -120,6 +120,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
 Welche Bank sonst noch von welchem fremden Add-on behandelt wird (SyncusGnampfus, syncNorthTommy,
 depotviewer, PSD2): [FAQ → Welche Bank behandelt welches Add-on?](docs/FAQ.md#welche-bank-behandelt-welches-add-on)
+Links zu allen bekannten Add-ons: [FAQ → Welche Add-ons für Hibiscus gibt es?](docs/FAQ.md#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie)
 
 ## Was ist neu?
 

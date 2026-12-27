@@ -144,6 +144,7 @@ public class BrowseURL {
       }
    }
 
+   @SuppressWarnings("PMD.CloseResource") // Fork 1.0.20: der gestartete Programm-Prozess (z. B. der Browser) läuft absichtlich weiter; Process.close() gibt es nicht in der Java-17-API
    private static boolean runCommand(String command, String args, String file) {
       Logger.info("Starte Befehl:   cmd = " + command + "\n   args = " + args + "\n   %s = " + file);
       String[] parts = prepareCommand(command, args, file);

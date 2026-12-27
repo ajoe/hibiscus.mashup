@@ -13,6 +13,7 @@ package de.derrichter.finance.websync.institute.advanziabank;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis; // Fork 1.0.20
 import de.derrichter.finance.websync.utils.StringCharUtils;
+import de.derrichter.hibiscus.mashup.crossover.callback.AppFreigabeHinweis; // Fork 1.0.20
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.jameica.system.Settings;
@@ -20,6 +21,7 @@ import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.BooleanSupplier; // Fork 1.0.20
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -160,11 +162,11 @@ public class WebUtils {
    static void waehleNeueLoginMethode(WebDriver seleniumWebDriver, String bankArt) throws Exception {
       String getLogMethod = "[waehleNeueLoginMethode] ";
       WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
-      boolean perApp = false; // Fork 1.0.20
+      String appCode = null; // Fork 1.0.20
       if (!seleniumWebDriver.findElements(By.xpath(NEU_METHODEN_PATH)).isEmpty()) {
          // Fork 1.0.20: Bei gewählter App-Authentifizierung und vorhandener Option wählt der Klick die App; sonst bleibt SMS
-         perApp = getLoginMethode() == LoginMethode.APP && waehleAppLoginMethode(seleniumWebDriver, bankArt, getLogMethod);
-         if (!perApp) {
+         appCode = getLoginMethode() == LoginMethode.APP ? waehleAppLoginMethode(seleniumWebDriver, bankArt, getLogMethod) : null;
+         if (appCode == null) {
             List<WebElement> sms = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_SMS_PATH));
             if (sms.isEmpty()) {
                throw new Exception(
@@ -189,23 +191,40 @@ public class WebUtils {
       }
 
       // Fork 1.0.20: auch nach einer Ablehnung in der App, dann steht die Überschrift nicht mehr da
-      if (perApp || !seleniumWebDriver.findElements(By.xpath(NEU_APP_PATH)).isEmpty()) {
+      if (appCode != null || !seleniumWebDriver.findElements(By.xpath(NEU_APP_PATH)).isEmpty()) {
          Logger.info(getLogIdent(bankArt) + getLogMethod + "Warte auf Freigabe der Anmeldung in der App ...");
          WebProgressMonitor.log("Bitte bestätigen Sie die Anmeldung in der App der Bank (max. 3 Minuten) ...");
-         warteAufAppFreigabe(seleniumWebDriver, 180L);
+         // Fork 1.0.20: Das Fenster hält den Abruf nicht an und schließt sich, sobald die Bank die Anmeldung annimmt oder ablehnt
+         try (AppFreigabeHinweis hinweis = AppFreigabeHinweis.zeige(getLongName(bankArt) + ": Freigabe in der App", appHinweis(appCode), getLogoPath(bankArt))) {
+            warteAufAppFreigabe(seleniumWebDriver, 180L, hinweis::istAbgebrochen);
+         }
       }
    }
 
-   // Fork 1.0.20: endet sofort, wenn die Anmeldung in der App abgelehnt wurde oder abgelaufen ist
-   static void warteAufAppFreigabe(WebDriver seleniumWebDriver, long sekunden) throws Exception {
+   // Fork 1.0.20: Text im Hinweisfenster; ohne Code, wenn die Bank die App ohne Auswahl der Login-Methode verlangt
+   static String appHinweis(String appCode) {
+      String vergleich = appCode == null
+         ? "Bitte bestätigen Sie die Anmeldung in der App der Bank."
+         : "Vergleichen Sie diesen Code mit dem Code in Ihrer Advanzia-App:\n\n"
+            + appCode
+            + "\n\nBestätigen Sie die Anfrage nur, wenn beide Codes übereinstimmen. Andernfalls lehnen Sie sie ab.";
+      return vergleich + "\n\nDieses Fenster schließt sich danach von selbst.";
+   }
+
+   // Fork 1.0.20: endet sofort, wenn die Anmeldung in der App abgelehnt wurde, abgelaufen ist oder der Nutzer abbricht
+   static void warteAufAppFreigabe(WebDriver seleniumWebDriver, long sekunden, BooleanSupplier abgebrochen) throws Exception {
       try {
-         appWarten(seleniumWebDriver, sekunden).until(driver -> !istAnmeldeseite(driver) || appFehler(driver) != null);
+         appWarten(seleniumWebDriver, sekunden).until(driver -> !istAnmeldeseite(driver) || appFehler(driver) != null || abgebrochen.getAsBoolean());
       } catch (TimeoutException keineFreigabe) {
          throw new Exception("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.", keineFreigabe);
       }
 
       if (istAnmeldeseite(seleniumWebDriver)) {
-         throw new Exception("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: " + appFehler(seleniumWebDriver));
+         String fehler = appFehler(seleniumWebDriver);
+         if (fehler == null && abgebrochen.getAsBoolean()) {
+            throw new Exception("Warten auf die Freigabe in der App durch Benutzer abgebrochen (OperationCanceledException)");
+         }
+         throw new Exception("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: " + fehler);
       }
    }
 
@@ -224,26 +243,19 @@ public class WebUtils {
       return new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(sekunden)).ignoring(StaleElementReferenceException.class);
    }
 
-   // Fork 1.0.20: Option „Authentifizierung über App“ wählen und Abgleichcode anzeigen; liefert false, wenn die Bank die
+   // Fork 1.0.20: Option „Authentifizierung über App“ wählen und den Abgleichcode liefern; null, wenn die Bank die
    // Option nicht anbietet (Smartphone-App nicht aktiviert), dann wird SMS verwendet. Bei mehreren Geräten gilt das erste.
-   static boolean waehleAppLoginMethode(WebDriver seleniumWebDriver, String bankArt, String getLogMethod) throws Exception {
+   static String waehleAppLoginMethode(WebDriver seleniumWebDriver, String bankArt, String getLogMethod) throws Exception {
       List<WebElement> app = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_APP_PATH));
       if (app.isEmpty()) {
          Logger.info(getLogIdent(bankArt) + getLogMethod + "Option 'Authentifizierung über App' wird nicht angeboten, verwende 'SMS-Versand'");
          WebProgressMonitor.log("Die Bank bietet die Anmeldung per App nicht an, es wird eine SMS angefordert");
-         return false;
+         return null;
       }
 
       Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'Authentifizierung über App' ...");
       app.get(0).click();
-      String appCode = warteAufAppCode(seleniumWebDriver, 30L);
-      WebDialogs.notify(
-         "Vergleichen Sie diesen Code mit dem Code in Ihrer Advanzia-App:\n\n"
-            + appCode
-            + "\n\nBestätigen Sie die Push-Anfrage nur, wenn beide Codes übereinstimmen. Andernfalls lehnen Sie sie ab."
-            + "\n\nSchließen Sie danach dieses Fenster."
-      );
-      return true;
+      return warteAufAppCode(seleniumWebDriver, 30L);
    }
 
    // Fork 1.0.20: Der Code erscheint erst, wenn die Bank die Push-Anfrage verschickt hat
