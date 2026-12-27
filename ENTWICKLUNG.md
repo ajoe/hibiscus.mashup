@@ -1199,6 +1199,16 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Geprüft am 27.12.2026 mit Chrome 159 an einem Nachbau nach dem Rundgang (Anmeldung, Download, Abmeldung) mit erfundener Excel-Datei, gelesen
   mit POI und dem eigenen `.xlsx`-Leser. `WebUtils` und die alten Sicherheitsfragen in `WebAuth` werden nicht mehr gebraucht.
 
+#### Consors Finanz
+
+* **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
+  (`getWebSyncInstituteParameter`, `getPinTanWebSyncCollectors`). Im Original war der Code vorhanden, aber nicht eingetragen.
+* **Bitte um Daten:** neue Klasse `gui/wizards/DatenHinweis`. `AccountAssistantControls.getAccountDescriptionLabel` hängt die Zeile
+  „ungetestet, bitte Daten übermitteln“ an den Namen, `AccountCreator.open` zeigt vor dem Anlegen den Weg zum Rundgang. Ist die Bank
+  angepasst und bestätigt, den Eintrag in `DatenHinweis.ADRESSEN` entfernen.
+* **Passwortfeld (1.0.20):** `WebAuth` suchte auch für das Passwort `loginForm:handle`, das Feld der Kontonummer; jetzt `loginForm:password`.
+* **Offen, braucht einen Rundgang:** Freigabe per AppTAN bei der Anmeldung, Umsatzseite, Abmeldung.
+
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
 **Neu in 1.0.19**, mit `// Fork 1.0.19` markiert. Ziel: Eine einzige Meldung soll reichen, um eine geänderte Bankseite anzupassen.
@@ -1263,12 +1273,14 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, ungetestet) |
-| Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
 | Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite, siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
-| DAB BNP Paribas, Consors Finanz | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
+| onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
+| Consors Finanz | ❔ ungetestet | seit 1.0.20 in `MashupChecker` eingetragen und wählbar, mit Bitte um Daten (`DatenHinweis`). Kennungen der Anmeldefelder am 27.12.2026 auf der öffentlichen Seite geprüft, Passwortfeld korrigiert. Die Seite kennt inzwischen eine Freigabe per AppTAN, die der Code nicht behandelt. Ohne `htmlunit-websocket-client` wie DAB BNP Paribas |
+| DAB BNP Paribas | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht
 

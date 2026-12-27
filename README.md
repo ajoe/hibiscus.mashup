@@ -113,7 +113,8 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Bank of Scotland (Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.20 – neues Banking ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)), mit Testversion bestätigt |
 | Hanseatic Bank, Miles & More, Openbank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite der Bank ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
-| Akbank, American Express, BW-Bank, Consors Finanz, Credit Europe Bank, DAB BNP Paribas, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original |
+| Consors Finanz | ❔ ungetestet | 1.0.20 – wählbar, klappt vermutlich noch nicht; bitte mit einem [Rundgang](docs/FAQ.md#rundgang-durch-umgebaute-bankseiten) Daten übermitteln |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).

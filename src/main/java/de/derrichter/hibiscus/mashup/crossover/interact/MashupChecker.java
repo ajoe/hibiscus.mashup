@@ -50,6 +50,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(InstitutOptions_AudiBank.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_Tg.class);
+         // Fork 1.0.20: Consors Finanz wählbar, mit Hinweis auf fehlende Daten (DatenHinweis)
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.crediteuropebank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.dabbnpparibas.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.dkbvisa.InstitutOptions.class);
@@ -88,6 +90,8 @@ public class MashupChecker {
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.bankofscotland.Collector());
          PinTanWebCollectors.add(new Collector_Kk());
          PinTanWebCollectors.add(new Collector_Tg());
+         // Fork 1.0.20: Consors Finanz wählbar
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.consorsfinanzbnpparibas.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.crediteuropebank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.dabbnpparibas.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.dkbvisa.Collector());

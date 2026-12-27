@@ -206,7 +206,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
 | BBVA (Girokonto) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | funktioniert, Stand 02/2026 |
 | BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
-| Consors Finanz | – | Code vorhanden, aber nicht registriert: im Assistenten nicht wählbar |
+| Consors Finanz | dieses Plugin (Fork) | ❔ ungetestet, ab 1.0.20 wählbar; klappt vermutlich noch nicht, bitte [Daten übermitteln](#rundgang-durch-umgebaute-bankseiten) (Adresse `https://olb.consorsfinanz.de`); Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
@@ -216,7 +216,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | LBB (ADAC Visa, LBB Visa) | dieses Plugin (Fork) | ❔ ungetestet |
 | Miles & More | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
 | N26 | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
-| onvista bank | – | Code vorhanden, aber nicht registriert: im Assistenten nicht wählbar |
+| onvista bank | – | Geschäftsbetrieb eingestellt, Guthaben und Depots liegen bei comdirect; nicht wählbar |
 | Openbank | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
 | PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
