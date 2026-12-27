@@ -93,7 +93,12 @@ Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren au
 gelesen. Die Pfade stehen in `.mvn/maven.config` (nicht in Git; Vorlage `.mvn/maven.config.example`):
 `-Djameica.home=` ist der Programmordner von Jameica, `-Dhibiscus.home=` der Plugin-Ordner von Hibiscus –
 meist `<Jameica-Ordner>/plugins/hibiscus` (Linux `~/.jameica`, macOS `~/Library/jameica`, Windows
-`C:\Users\<Name>\.jameica`). Dann:
+`C:\Users\<Name>\.jameica`).
+
+Die Oberflächenbibliothek SWT kommt aus `lib/swt/<Ordner>` von Jameica. Voreingestellt ist `win64` (auch für die
+GitHub-Builds, die unter Linux das win64-Paket nutzen). Enthält das eigene Jameica-Paket nur einen anderen Ordner, meldet Maven
+ein fehlendes `swt.jar`; dann `-Dswt.platform=` mit dem Ordnernamen in `.mvn/maven.config` ergänzen: `linux64`, `linux-arm64`,
+`macos64`, `macos-aarch64` oder `win-aarch64` (ab 1.0.20). Es zählt das Paket, nicht das Betriebssystem. Dann:
 
 ```bash
 ./mvnw -B verify          # Windows: mvnw.cmd -B verify
@@ -777,17 +782,21 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
 * Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung am Anfang von `WebPull.getTransData`
   und in `WebAuth.logoutWithSelenium`.
 
-**Zwei-Faktor-Authentifizierung per App wählbar (1.0.20)**, ungetestet mangels Advanzia-Konto, mit `// Fork 1.0.20` markiert:
+**Zwei-Faktor-Authentifizierung per App wählbar (1.0.20)**, Beitrag von hrtner ([PR #39](https://github.com/ajoe/hibiscus.mashup/pull/39)), noch nicht mit einem
+Konto bestätigt, mit `// Fork 1.0.20` markiert:
 * **Advanzia** (auch gebührenfrei, free, Tagesgeld): Im Reiter „Mashup“ der Einstellungen (Datei -> Einstellungen) gibt es
   die Menüauswahl „Zwei-Faktor-Authentifizierung“ mit „SMS-Versand“ (Standard) und „Authentifizierung über App“; gespeichert
   wird `loginmethode=SMS|APP` in `WebUtils.properties`. Auf der neuen Anmeldeseite wählt `WebUtils.waehleNeueLoginMethode`
   bei Einstellung `APP` die Option „Authentifizierung über App“ (`LoginRoute--menu_item` mit Text „Authentifizierung über App“),
   wartet auf den dreistelligen Abgleichcode (`AppConfirmStep--code_container h2`), zeigt ihn zum Vergleich mit der App an und
   wartet danach wie bisher bis zu 3 Minuten auf die Freigabe. Bietet die Seite die Option nicht an (Smartphone-App nicht
-  aktiviert), wird wie bisher „SMS-Versand“ gewählt; Fehler im App-Ablauf brechen mit „App-Authentifizierung fehlgeschlagen“
-  ab. Der alte Login-Ablauf bleibt unverändert. Die App-Auswahl wurde aus dem früheren lokalen Stand (`hrtner-changes`)
-  übernommen; neuer Test `AppAnmeldungTest` (Abgleichcode, Einstellungswerte). Übertragbar auf anderen Quelltext: die
-  Einstellung und die Verzweigung in `waehleNeueLoginMethode`, dazu die drei Selektoren für Menüpunkt, Codefeld und Freigabe.
+  aktiviert), wird wie bisher „SMS-Versand“ gewählt. Bei mehreren Geräten gilt das erste. Der alte Login-Ablauf bleibt unverändert.
+* Lehnt der Nutzer in der App ab, läuft die Sitzung ab oder verschickt die Bank keine Anfrage, bricht der Abruf sofort mit der
+  Meldung der Bank ab (`warteAufAppCode`, `warteAufAppFreigabe`, Texte in `NEU_APP_FEHLER`), statt die 3 Minuten abzuwarten.
+* Menüpunkt, Codefeld und Fehlertexte stammen aus dem öffentlichen Skript der Anmeldeseite (`/js/main.….js`) und ihrer Textdatei
+  (`/locales/de/translation.json`), bei allen vier Marken gleich (Stand 27.12.2026). Ändert die Bank die Seite, dort zuerst nachsehen.
+* Übertragbar auf anderen Quelltext: die Einstellung und die Verzweigung in `waehleNeueLoginMethode`, dazu die Methoden
+  `waehleAppLoginMethode`, `warteAufAppCode`, `leseAppCode`, `warteAufAppFreigabe` und die Selektoren. Test: `AppAnmeldungTest`.
 
 #### DKB-VISA
 

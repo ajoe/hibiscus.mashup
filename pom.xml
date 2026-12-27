@@ -44,7 +44,9 @@
     <!-- Lokale Jameica/Hibiscus-Installation (nur zum Kompilieren) -->
     <jameica.home>C:/Program Files/jameica</jameica.home>
     <hibiscus.home>${user.home}/.jameica/plugins/hibiscus</hibiscus.home>
-    <!-- Fork 1.0.20: SWT-Unterordner der Jameica-Installation, je nach Betriebssystem/Architektur (Profile unten) -->
+    <!-- Fork 1.0.20: SWT-Ordner unter lib/swt der Jameica-Installation. Es zählt das Jameica-Paket, nicht das Betriebssystem:
+         Die GitHub-Builds nutzen unter Linux das win64-Paket. Andere Pakete: -Dswt.platform=linux64, linux-arm64, macos64,
+         macos-aarch64 oder win-aarch64, am besten in .mvn/maven.config -->
     <swt.platform>win64</swt.platform>
     <!-- Fork 1.0.8: Standardwert für die Bibliotheksprüfung, -DskipTests überspringt Tests und Prüfung -->
     <skipTests>false</skipTests>
@@ -945,83 +947,6 @@
   </build>
 
   <profiles>
-    <!-- Fork 1.0.20: SWT-Unterordner der Jameica-Installation passend zu Betriebssystem und Architektur.
-         Jameica liefert getrennte Ordner: win64, win-aarch64, linux64, linux-arm64, macos64, macos-aarch64. -->
-    <profile>
-      <id>swt-windows-arm64</id>
-      <activation>
-        <os>
-          <family>windows</family>
-          <arch>aarch64</arch>
-        </os>
-      </activation>
-      <properties>
-        <swt.platform>win-aarch64</swt.platform>
-      </properties>
-    </profile>
-    <profile>
-      <id>swt-windows-x64</id>
-      <activation>
-        <os>
-          <family>windows</family>
-          <arch>!aarch64</arch>
-        </os>
-      </activation>
-      <properties>
-        <swt.platform>win64</swt.platform>
-      </properties>
-    </profile>
-    <profile>
-      <id>swt-linux-arm64</id>
-      <activation>
-        <os>
-          <family>unix</family>
-          <name>Linux</name>
-          <arch>aarch64</arch>
-        </os>
-      </activation>
-      <properties>
-        <swt.platform>linux-arm64</swt.platform>
-      </properties>
-    </profile>
-    <profile>
-      <id>swt-linux-x64</id>
-      <activation>
-        <os>
-          <family>unix</family>
-          <name>Linux</name>
-          <arch>!aarch64</arch>
-        </os>
-      </activation>
-      <properties>
-        <swt.platform>linux64</swt.platform>
-      </properties>
-    </profile>
-    <profile>
-      <id>swt-macos-arm64</id>
-      <activation>
-        <os>
-          <family>mac</family>
-          <arch>aarch64</arch>
-        </os>
-      </activation>
-      <properties>
-        <swt.platform>macos-aarch64</swt.platform>
-      </properties>
-    </profile>
-    <profile>
-      <id>swt-macos-x64</id>
-      <activation>
-        <os>
-          <family>mac</family>
-          <arch>!aarch64</arch>
-        </os>
-      </activation>
-      <properties>
-        <swt.platform>macos64</swt.platform>
-      </properties>
-    </profile>
-
     <!-- Fork 1.0.10: Error Prone prüft den Quelltext beim Kompilieren auf typische Fehler.
          Error Prone 2.54 läuft erst ab JDK 21; das Profil schaltet sich deshalb nur dort ein
          (kompiliert wird weiter mit release 17). Unter JDK 17 wird ohne Error Prone gebaut.

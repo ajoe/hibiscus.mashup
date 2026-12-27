@@ -81,7 +81,8 @@ lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in 
 
 * Pfade in `.mvn/maven.config` (nicht im Git; Vorlage `.mvn/maven.config.example`):
   `-Djameica.home=…` und `-Dhibiscus.home=…` (der Plugin-Ordner von Hibiscus, also
-  `…/plugins/hibiscus`). Am besten die Version verwenden, mit der auch getestet wird.
+  `…/plugins/hibiscus`). Am besten die Version verwenden, mit der auch getestet wird. Liegt in `lib/swt` von Jameica
+  kein Ordner `win64`, zusätzlich `-Dswt.platform=<Ordner>` (z. B. `linux64`, siehe `ENTWICKLUNG.md` „Bauen“).
 * `mvn -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
   und prüft die Bibliotheken (siehe Abschnitt 4).
 * `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung

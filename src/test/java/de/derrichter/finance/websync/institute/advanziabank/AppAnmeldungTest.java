@@ -10,11 +10,14 @@
 package de.derrichter.finance.websync.institute.advanziabank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
 class AppAnmeldungTest {
@@ -32,14 +35,58 @@ class AppAnmeldungTest {
       );
    }
 
+   private static WebDriver seite(String adresse, String text, String... ziffern) {
+      return (WebDriver) Proxy.newProxyInstance(
+         WebDriver.class.getClassLoader(),
+         new Class<?>[]{WebDriver.class},
+         (proxy, methode, args) -> switch (methode.getName()) {
+            case "getCurrentUrl" -> adresse;
+            case "findElement" -> element(text);
+            case "findElements" -> List.of(ziffern).stream().map(AppAnmeldungTest::element).toList();
+            case "toString" -> "Testseite";
+            default -> throw new UnsupportedOperationException(methode.getName());
+         }
+      );
+   }
+
+   @Test
+   void wartetAufDenCodeUndMeldetFehlerDerBank() throws Exception {
+      String anmeldung = "https://id.beispiel.invalid/login";
+      assertEquals("407", WebUtils.warteAufAppCode(seite(anmeldung, "Code vergleichen", "4", "0", "7"), 1L));
+
+      Exception ohneAnfrage = assertThrows(Exception.class, () -> WebUtils.warteAufAppCode(seite(anmeldung, "Code kann nicht gefunden werden"), 1L));
+      assertEquals("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: Code kann nicht gefunden werden", ohneAnfrage.getMessage());
+
+      Exception ohneCode = assertThrows(Exception.class, () -> WebUtils.warteAufAppCode(seite(anmeldung, "Bitte warten"), 0L));
+      assertEquals(
+         "Nach der Auswahl 'Authentifizierung über App' wurde kein Code zum Vergleichen angezeigt. " + EntwicklerHinweis.TEXT,
+         ohneCode.getMessage()
+      );
+   }
+
+   @Test
+   void freigabeAblehnungUndAblaufInDerApp() {
+      String anmeldung = "https://id.beispiel.invalid/login";
+      assertDoesNotThrow(() -> WebUtils.warteAufAppFreigabe(seite("https://portal.beispiel.invalid/", "Willkommen"), 1L));
+
+      Exception abgelehnt = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Hinweis\nLogin abgebrochen"), 1L));
+      assertEquals("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: Login abgebrochen", abgelehnt.getMessage());
+
+      Exception abgelaufen = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Sitzung wurde beendet"), 1L));
+      assertEquals("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: Sitzung wurde beendet", abgelaufen.getMessage());
+
+      Exception keineAntwort = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Gerät überprüfen"), 0L));
+      assertEquals("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.", keineAntwort.getMessage());
+   }
+
    @Test
    void liestDreistelligenAbgleichcode() throws Exception {
-      assertEquals("123", WebUtils.leseAppCode(List.of(element("1"), element("2"), element("3"))));
+      assertEquals("123", WebUtils.leseAppCode(List.of("1", "2", "3")));
       Exception fehler = assertThrows(
          Exception.class,
-         () -> WebUtils.leseAppCode(List.of(element("1"), element("X"), element("3")))
+         () -> WebUtils.leseAppCode(List.of("1", "X", "3"))
       );
-      assertEquals("App confirmation code has an unexpected format.", fehler.getMessage());
+      assertEquals("Der Code zum Vergleichen mit der App ist nicht lesbar. " + EntwicklerHinweis.TEXT, fehler.getMessage());
    }
 
    @Test

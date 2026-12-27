@@ -11,6 +11,7 @@
  */
 package de.derrichter.finance.websync.institute.advanziabank;
 
+import de.derrichter.finance.websync.utils.EntwicklerHinweis; // Fork 1.0.20
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
@@ -28,6 +29,7 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.FluentWait; // Fork 1.0.20
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebUtils {
@@ -52,6 +54,16 @@ public class WebUtils {
    // Fork 1.0.20: App-Authentifizierung der neuen Anmeldeseite (nur angeboten, wenn die Smartphone-App aktiviert ist)
    static final String NEU_METHODE_APP_PATH = "//*[contains(@class,'LoginRoute--menu_item')][.//p[normalize-space(.)='Authentifizierung über App']]";
    static final String NEU_APP_CODE_PATH = "div[class*='AppConfirmStep--code_container'] h2";
+   // Fork 1.0.20: abgelehnt, abgelaufen, kein Code, Anfrage nicht verschickt, Gerät unbekannt, zu viele Anfragen, Auswahl gescheitert
+   static final List<String> NEU_APP_FEHLER = List.of(
+      "Login abgebrochen",
+      "Sitzung wurde beendet",
+      "Code kann nicht gefunden werden",
+      "Beim Versuch, den Verifizierungscode zu senden, ist etwas schief gelaufen",
+      "Bei der Suche nach dem ausgewählten Gerät ist ein Fehler aufgetreten",
+      "Sie haben die maximale Anzahl der erlaubten OTP-Rücksendungen erreicht",
+      "Bei der Auswahl der Authentifizierungsmethode ist etwas schief gelaufen"
+   );
    static final String NEU_OTP_PATH = "//input[@id='otp-1' or @data-input-otp]";
    static final String NEU_OTP_FALSCH_PATH = "//*[contains(text(),'Ungültiger Einmal-Passcode')]";
    static final String NEU_OTP_GESPERRT_PATH = "//*[contains(text(),'maximale Anzahl von Versuchen')]";
@@ -148,9 +160,11 @@ public class WebUtils {
    static void waehleNeueLoginMethode(WebDriver seleniumWebDriver, String bankArt) throws Exception {
       String getLogMethod = "[waehleNeueLoginMethode] ";
       WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
+      boolean perApp = false; // Fork 1.0.20
       if (!seleniumWebDriver.findElements(By.xpath(NEU_METHODEN_PATH)).isEmpty()) {
          // Fork 1.0.20: Bei gewählter App-Authentifizierung und vorhandener Option wählt der Klick die App; sonst bleibt SMS
-         if (getLoginMethode() != LoginMethode.APP || !waehleAppLoginMethode(seleniumWebDriver, bankArt, getLogMethod)) {
+         perApp = getLoginMethode() == LoginMethode.APP && waehleAppLoginMethode(seleniumWebDriver, bankArt, getLogMethod);
+         if (!perApp) {
             List<WebElement> sms = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_SMS_PATH));
             if (sms.isEmpty()) {
                throw new Exception(
@@ -174,62 +188,91 @@ public class WebUtils {
          }
       }
 
-      if (!seleniumWebDriver.findElements(By.xpath(NEU_APP_PATH)).isEmpty()) {
+      // Fork 1.0.20: auch nach einer Ablehnung in der App, dann steht die Überschrift nicht mehr da
+      if (perApp || !seleniumWebDriver.findElements(By.xpath(NEU_APP_PATH)).isEmpty()) {
          Logger.info(getLogIdent(bankArt) + getLogMethod + "Warte auf Freigabe der Anmeldung in der App ...");
          WebProgressMonitor.log("Bitte bestätigen Sie die Anmeldung in der App der Bank (max. 3 Minuten) ...");
-
-         try {
-            new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(180L)).until(ExpectedConditions.not(ExpectedConditions.urlContains("://id.")));
-         } catch (TimeoutException keineFreigabe) {
-            throw new Exception("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.");
-         }
+         warteAufAppFreigabe(seleniumWebDriver, 180L);
       }
    }
 
-   // Fork 1.0.20: übernommen aus hrtner-changes: Option „Authentifizierung über App“ wählen und Abgleichcode anzeigen;
-   // liefert false, wenn die Bank die Option nicht anbietet (Smartphone-App nicht aktiviert), dann wird SMS verwendet
+   // Fork 1.0.20: endet sofort, wenn die Anmeldung in der App abgelehnt wurde oder abgelaufen ist
+   static void warteAufAppFreigabe(WebDriver seleniumWebDriver, long sekunden) throws Exception {
+      try {
+         appWarten(seleniumWebDriver, sekunden).until(driver -> !istAnmeldeseite(driver) || appFehler(driver) != null);
+      } catch (TimeoutException keineFreigabe) {
+         throw new Exception("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.", keineFreigabe);
+      }
+
+      if (istAnmeldeseite(seleniumWebDriver)) {
+         throw new Exception("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: " + appFehler(seleniumWebDriver));
+      }
+   }
+
+   private static boolean istAnmeldeseite(WebDriver seleniumWebDriver) {
+      String adresse = seleniumWebDriver.getCurrentUrl();
+      return adresse == null || adresse.contains("://id.");
+   }
+
+   // Fork 1.0.20: Fehlertext der App-Bestätigung oder null
+   private static String appFehler(WebDriver seleniumWebDriver) {
+      String text = seleniumWebDriver.findElement(By.tagName("body")).getText();
+      return NEU_APP_FEHLER.stream().filter(text::contains).findFirst().orElse(null);
+   }
+
+   private static FluentWait<WebDriver> appWarten(WebDriver seleniumWebDriver, long sekunden) {
+      return new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(sekunden)).ignoring(StaleElementReferenceException.class);
+   }
+
+   // Fork 1.0.20: Option „Authentifizierung über App“ wählen und Abgleichcode anzeigen; liefert false, wenn die Bank die
+   // Option nicht anbietet (Smartphone-App nicht aktiviert), dann wird SMS verwendet. Bei mehreren Geräten gilt das erste.
    static boolean waehleAppLoginMethode(WebDriver seleniumWebDriver, String bankArt, String getLogMethod) throws Exception {
-      if (seleniumWebDriver.findElements(By.xpath(NEU_METHODE_APP_PATH)).isEmpty()) {
+      List<WebElement> app = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_APP_PATH));
+      if (app.isEmpty()) {
          Logger.info(getLogIdent(bankArt) + getLogMethod + "Option 'Authentifizierung über App' wird nicht angeboten, verwende 'SMS-Versand'");
+         WebProgressMonitor.log("Die Bank bietet die Anmeldung per App nicht an, es wird eine SMS angefordert");
          return false;
       }
 
-      try {
-         Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'Authentifizierung über App' ...");
-         SeleniumUtils.clickElementHandleErrors(
-            seleniumWebDriver,
-            "selectAppAuth",
-            NEU_METHODE_APP_PATH,
-            LOADER_CATCHSTRING,
-            LOADER_EXCLUSIONS,
-            LOADER_PATH,
-            LOADER_TEXT,
-            true
-         );
-         List<WebElement> appCodeDigits = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L))
-            .until(ExpectedConditions.numberOfElementsToBe(By.cssSelector(NEU_APP_CODE_PATH), 3));
-         String appCode = leseAppCode(appCodeDigits);
-         checkSeleniumResponseHasError(seleniumWebDriver.getPageSource(), seleniumWebDriver, bankArt);
-         WebDialogs.notify(
-            "Vergleichen Sie diesen Code mit dem Code in Ihrer Advanzia-App:\n\n"
-               + appCode
-               + "\n\nBestätigen Sie die Push-Anfrage nur, wenn beide Codes übereinstimmen. Andernfalls lehnen Sie sie ab."
-         );
-      } catch (Exception error) {
-         throw new Exception("App-Authentifizierung fehlgeschlagen: " + ExceptionUtils.getStackTrace(error));
-      }
-
-      Logger.info(getLogIdent(bankArt) + getLogMethod + "Authentifizierung über App ausgewählt ...");
+      Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'Authentifizierung über App' ...");
+      app.get(0).click();
+      String appCode = warteAufAppCode(seleniumWebDriver, 30L);
+      WebDialogs.notify(
+         "Vergleichen Sie diesen Code mit dem Code in Ihrer Advanzia-App:\n\n"
+            + appCode
+            + "\n\nBestätigen Sie die Push-Anfrage nur, wenn beide Codes übereinstimmen. Andernfalls lehnen Sie sie ab."
+            + "\n\nSchließen Sie danach dieses Fenster."
+      );
       return true;
    }
 
+   // Fork 1.0.20: Der Code erscheint erst, wenn die Bank die Push-Anfrage verschickt hat
+   static String warteAufAppCode(WebDriver seleniumWebDriver, long sekunden) throws Exception {
+      List<String> ziffern;
+      try {
+         // gelesen wird schon beim Warten: Zeichnet die Seite den Code gerade neu, folgt einfach der nächste Versuch
+         ziffern = appWarten(seleniumWebDriver, sekunden).until(driver -> {
+            List<String> texte = driver.findElements(By.cssSelector(NEU_APP_CODE_PATH)).stream().map(ziffer -> ziffer.getText().trim()).toList();
+            boolean vollstaendig = texte.size() == 3 && !texte.contains("");
+            return vollstaendig || appFehler(driver) != null ? texte : null;
+         });
+      } catch (TimeoutException keinCode) {
+         throw new Exception("Nach der Auswahl 'Authentifizierung über App' wurde kein Code zum Vergleichen angezeigt. " + EntwicklerHinweis.TEXT, keinCode);
+      }
+
+      String fehler = appFehler(seleniumWebDriver);
+      if (fehler != null) {
+         throw new Exception("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: " + fehler);
+      }
+      return leseAppCode(ziffern);
+   }
+
    // Fork 1.0.20: dreistelligen Abgleichcode der App-Bestätigung lesen
-   static String leseAppCode(List<WebElement> appCodeDigits) throws Exception {
+   static String leseAppCode(List<String> appCodeDigits) throws Exception {
       StringBuilder appCode = new StringBuilder();
-      for (WebElement digit : appCodeDigits) {
-         String value = digit.getText().trim();
+      for (String value : appCodeDigits) {
          if (!value.matches("[0-9]")) {
-            throw new Exception("App confirmation code has an unexpected format.");
+            throw new Exception("Der Code zum Vergleichen mit der App ist nicht lesbar. " + EntwicklerHinweis.TEXT);
          }
          appCode.append(value);
       }
