@@ -131,7 +131,6 @@ public class WebAuth {
    ) throws Exception {
       String getLogMethod = "[WebLogout] ";
       boolean isSelfException = false;
-      WebDriverWait wait10 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(10L));
 
       try {
          Logger.info("[WebSync:C24] " + getLogMethod + "Abmelden aufrufen ... (" + InstitutOptions.LOGOUT_URL + ")");
@@ -232,14 +231,17 @@ public class WebAuth {
             JSONObject cookieObj = new JSONObject();
             cookieObj.put("name", cookie.getName());
             cookieObj.put("value", cookie.getValue());
-            if (cookie.getDomain() != null) {
-               cookieObj.put("domain", cookie.getDomain());
+            String domain = cookie.getDomain();
+            if (domain != null) {
+               cookieObj.put("domain", domain);
             }
-            if (cookie.getPath() != null) {
-               cookieObj.put("path", cookie.getPath());
+            String path = cookie.getPath();
+            if (path != null) {
+               cookieObj.put("path", path);
             }
-            if (cookie.getExpiry() != null) {
-               cookieObj.put("expiry", cookie.getExpiry().getTime() / 1000);
+            java.util.Date expiry = cookie.getExpiry();
+            if (expiry != null) {
+               cookieObj.put("expiry", expiry.getTime() / 1000);
             }
             cookieObj.put("secure", cookie.isSecure());
             cookieObj.put("httpOnly", cookie.isHttpOnly());
@@ -276,7 +278,11 @@ public class WebAuth {
    private static Path getSessionStatePath(String kontoId) {
       // Fork 1.0.22: Statt SysUtils.getWorkingDir (aus hibiscus.mashup) direkt Jameica-WorkDir verwenden
       String workPath = Application.getConfig().getWorkDir();
+      // Kontonummer/IBAN bereinigen: nur alphanumerische Zeichen, sonst "default"
       String safeKontoId = kontoId != null && !kontoId.isBlank() ? kontoId.replaceAll("[^a-zA-Z0-9]", "") : "default";
+      if (safeKontoId.isEmpty()) {
+         safeKontoId = "default";
+      }
       return Paths.get(workPath, SESSION_STATE_FILE_PREFIX + safeKontoId + SESSION_STATE_FILE_SUFFIX);
    }
 }

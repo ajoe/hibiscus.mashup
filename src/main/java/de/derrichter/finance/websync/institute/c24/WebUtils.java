@@ -30,8 +30,9 @@ public class WebUtils {
    static String LOADER_EXCLUSIONS = "DummyExclutionCatchString";
    static String LOADER_PATH = "//span[contains(.,'Lädt...') or contains(.,'Wird geladen') or contains(.,'Loading')]";
    static String LOADER_TEXT = "Wird geladen...";
-   protected static String[] xpathSearchString = new String[3];
-   protected static String[] xpathSearchStringExclusion = new String[1];
+   // Fork 1.0.22: final für statische Felder (SpotBugs MS_FINAL_PKGPROTECT)
+   protected static final String[] xpathSearchString = new String[3];
+   protected static final String[] xpathSearchStringExclusion = new String[1];
 
    protected static void setSerchStrings() {
       xpathSearchString[0] = "//div[contains(@class,'error') or contains(@class,'alert-danger')]";
@@ -82,31 +83,38 @@ public class WebUtils {
             waitButtonLoader = false;
          }
 
-         if (waiterCheck != null) {
-            try {
-               Logger.trace(logIdent + "buttonCheck (outerHTML): " + waiterCheck.getAttribute("outerHTML"));
-            } catch (StaleElementReferenceException ex) {
-               waiterCheck = seleniumWebDriver.findElement(By.xpath(buttonPath));
-            }
+            if (waiterCheck != null) {
+               try {
+                  Logger.trace(logIdent + "buttonCheck (outerHTML): " + waiterCheck.getAttribute("outerHTML"));
+               } catch (StaleElementReferenceException ex) {
+                  waiterCheck = seleniumWebDriver.findElement(By.xpath(buttonPath));
+               }
 
-            if (!waiterCheck.getAttribute("outerHTML").contains("spinner") && !waiterCheck.getAttribute("outerHTML").contains("loading")) {
-               waitButtonLoader = false;
-            }
+               String outerHTML = waiterCheck.getAttribute("outerHTML");
+               if (outerHTML == null) {
+                  outerHTML = "";
+               }
+               if (!outerHTML.contains("spinner") && !outerHTML.contains("loading")) {
+                  waitButtonLoader = false;
+               }
 
-            if (waitButtonLoader) {
-               Logger.info(logIdent + "Loader 'Button-Spinner' erkannt, warte auf Loader-Ende ...");
-               // Fork 1.0.22: Statt Thread.sleep WebDriverWait verwenden
-               new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1)).until(driver -> {
-                  try {
-                     WebElement check = driver.findElement(By.xpath(buttonPath));
-                     String html = check.getAttribute("outerHTML");
-                     return !html.contains("spinner") && !html.contains("loading");
-                  } catch (Exception e) {
-                     return true;
-                  }
-               });
-            }
-         } else {
+               if (waitButtonLoader) {
+                  Logger.info(logIdent + "Loader 'Button-Spinner' erkannt, warte auf Loader-Ende ...");
+                  // Fork 1.0.22: Statt Thread.sleep WebDriverWait verwenden
+                  new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1)).until(driver -> {
+                     try {
+                        WebElement check = driver.findElement(By.xpath(buttonPath));
+                        String html = check.getAttribute("outerHTML");
+                        if (html == null) {
+                           return true;
+                        }
+                        return !html.contains("spinner") && !html.contains("loading");
+                     } catch (Exception e) {
+                        return true;
+                     }
+                  });
+               }
+            } else {
             waitButtonLoader = false;
          }
       } while (waitButtonLoader);
