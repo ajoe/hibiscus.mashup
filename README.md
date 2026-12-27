@@ -109,7 +109,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Santander Consumer Bank | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten nach der Umstellung auf Openbank ([#21](https://github.com/ajoe/hibiscus.mashup/issues/21)); Giro- und Tagesgeldkonten mit Testversion bestätigt, Kreditkarten: ältere Umsätze aus PDF-Abrechnungen ab 1.0.20, ungetestet |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von Nutzern bestätigt | 1.0.19 – neues Online-Banking ([#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten ([#34](https://github.com/ajoe/hibiscus.mashup/issues/34)); die Kundenkennung muss jetzt die E-Mail-Adresse sein, nicht mehr die Kontonummer |
-| easybank / Barclays (Tagesgeld, Festgeld) | 🔧 ungetestet | 1.0.19 – neue Seiten ([#35](https://github.com/ajoe/hibiscus.mashup/issues/35)) |
+| easybank / Barclays (Tagesgeld, Festgeld) | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten ([#35](https://github.com/ajoe/hibiscus.mashup/issues/35)); Tagesgeld bestätigt, Festgeld offen |
 | Bank of Scotland (Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.20 – neues Banking ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)), mit Testversion bestätigt |
 | Hanseatic Bank, Miles & More, Openbank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite der Bank ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |

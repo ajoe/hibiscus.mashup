@@ -1049,8 +1049,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 
 #### easybank / Barclays (Tagesgeld, Festgeld)
 
-**Neue Seiten (1.0.19)**, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35), mangels Konto nur an nachgebauten Seiten getestet, mit
-`// Fork 1.0.19` markiert, neue Klasse `barclays/NeueTagesgeldSeite`:
+**Neue Seiten (1.0.19)**, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35), an nachgebauten Seiten entwickelt, Tagesgeld am
+27.12.2026 von einem Nutzer bestätigt (Festgeld ungetestet), mit `// Fork 1.0.19` markiert, neue Klasse `barclays/NeueTagesgeldSeite`:
 
 * Ursache: `WebPull_Tg` öffnete `/tagesgeld/index`, prüfte dort den Saldo, las ihn dann aber auf der Seite nach der Anmeldung
   (`postLoginPage`) und füllte auch die Suchfelder dort aus. Früher war das dieselbe Seite, jetzt fehlt der Saldo auf der Startseite.
@@ -1261,7 +1261,7 @@ zusammen pflegen.
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland (Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Banking (1.0.20, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung, Kontostand, Umsätze und Abmeldung am 27.12.2026 mit 1.0.20-test2 bestätigt; Festgeld nicht umgesetzt |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
-| easybank / Barclays (Tagesgeld, Festgeld) | 🔧 angepasst, ungetestet | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)); Nightly-Änderungen (1.0.5) |
+| easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, ungetestet) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, onvista bank, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
@@ -1371,6 +1371,8 @@ Nach Version geordnet.
   und Tagesgeld, Ayvens Bank, Advanzia-Saldo. Nicht geprüft: Raisin-Umsatzdatei, easybank Tagesgeld, die Ergänzungen zu PR 36 und PR 37,
   ältere Umsätze der Santander-Kreditkarten (PDF, fehlen noch) sowie Fehlerfenster und Rundgang in einem laufenden Jameica.
   Kein Test von 1.0.19 in Jameica vor dem Release.
+* **Von einem Nutzer bestätigt (27.12.2026):** easybank Tagesgeld mit 1.0.19 ([#35](https://github.com/ajoe/hibiscus.mashup/issues/35)) – Abruf läuft durch,
+  alle Umsätze kamen an. Festgeld nicht genannt.
 
 ### Noch offen
 
