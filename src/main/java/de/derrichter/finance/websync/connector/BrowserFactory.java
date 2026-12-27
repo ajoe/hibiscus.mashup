@@ -81,7 +81,9 @@ public final class BrowserFactory {
    private static final Settings SETTINGS = new Settings(BrowserFactory.class);
    private static final File DOWNLOAD_DIR = new File(System.getProperty("java.io.tmpdir"), "chromedriver-downloads");
 
-   private static WebDriver current;
+   private static volatile WebDriver current; // Fork 1.0.19: volatile, weil der Diagnose-Bericht ihn aus anderen Threads liest
+   private static volatile String currentName = "";
+   private static volatile long currentSince;
 
    private BrowserFactory() {
    }
@@ -142,6 +144,8 @@ public final class BrowserFactory {
          try {
             WebDriver driver = launch(browser, options);
             current = driver;
+            currentName = describe(driver).replaceAll(" \\(Session .*", "");
+            currentSince = System.currentTimeMillis();
             Logger.info(LOG_PREFIX + "Browser gestartet: " + describe(driver));
             return driver;
          } catch (Exception e) {
@@ -161,6 +165,21 @@ public final class BrowserFactory {
       );
    }
 
+   /** Der zuletzt gestartete Browser oder {@code null}; er kann schon beendet sein. */
+   public static WebDriver current() {
+      return current;
+   }
+
+   /** Name und Version des zuletzt gestarteten Browsers, leer vor dem ersten Start. */
+   public static String currentName() {
+      return currentName;
+   }
+
+   /** Startzeit des zuletzt gestarteten Browsers (Millisekunden), 0 vor dem ersten Start. */
+   public static long currentSince() {
+      return currentSince;
+   }
+
    /** Beendet den zuletzt gestarteten Browser, falls er noch läuft. */
    public static synchronized void quitCurrent() {
       if (current == null) {
@@ -173,6 +192,14 @@ public final class BrowserFactory {
          Logger.debug(LOG_PREFIX + "Browser war bereits beendet: " + e.getMessage());
       } finally {
          current = null;
+      }
+   }
+
+   /** Beendet diesen Browser und löscht seine Downloads, außer es läuft inzwischen ein anderer. */
+   public static void quit(WebDriver driver) {
+      if (current == driver) { // NOPMD - gemeint ist genau dieser Browser
+         quitCurrent();
+         FileUtils.deleteQuietly(DOWNLOAD_DIR);
       }
    }
 

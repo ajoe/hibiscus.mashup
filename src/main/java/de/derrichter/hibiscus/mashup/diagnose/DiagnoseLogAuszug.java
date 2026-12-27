@@ -35,7 +35,41 @@ public final class DiagnoseLogAuszug {
    /** Höchstens so viele Stacktrace-Zeilen je Eintrag. */
    static final int MAX_STACK_ZEILEN = 12;
 
+   /** Erste Meldung eines Abrufs oder Auftrags, siehe WebSynchronizeJobKontoauszug und WebSynchronizeJobSepaUeberweisung. */
+   private static final Pattern BEGINN = Pattern.compile("^(?:Synchronisierung|Führe Auftrag über Backend).*");
+   private static final Pattern UHRZEIT = Pattern.compile("\\d{2}:\\d{2}:\\d{2}");
+   /** Keine Schritte: Angaben zu HtmlUnit und die Meldung mit dem Anfang der Anmeldekennung. */
+   private static final Pattern KEIN_SCHRITT = Pattern.compile(".*(?:HtmlUnitWebClientInit|Anmeldekennung).*");
+   private static final int MAX_SCHRITT_ZEICHEN = 200;
+
    private DiagnoseLogAuszug() {
+   }
+
+   /**
+    * Die Meldungen des Plugins seit Beginn des letzten Abrufs, je eine Zeile mit Uhrzeit und ohne Parameter von Adressen.
+    *
+    * @param zeilen alle Zeilen des Logs, älteste zuerst
+    * @param max höchstens so viele Schritte (die neuesten)
+    */
+   static List<String> schritte(List<String> zeilen, int max) {
+      List<String> schritte = new ArrayList<>();
+      for (String zeile : zeilen) {
+         Matcher kopf = KOPF.matcher(zeile);
+         if (!kopf.matches() || !kopf.group(3).startsWith(PLUGIN_PAKET) || "DEBUG".equals(kopf.group(2)) || "TRACE".equals(kopf.group(2))) {
+            continue;
+         }
+         String text = kopf.group(4);
+         if (kopf.group(3).endsWith(".execute") && BEGINN.matcher(text).matches()) {
+            schritte.clear();
+         }
+         if (!KEIN_SCHRITT.matcher(text).matches()) {
+            Matcher uhrzeit = UHRZEIT.matcher(kopf.group(1));
+            String stufe = "INFO".equals(kopf.group(2)) ? "" : kopf.group(2) + " ";
+            String kurz = text.replaceAll("\\?[^\\s?)]*=[^\\s)]*", "?…");
+            schritte.add((uhrzeit.find() ? uhrzeit.group() + " " : "") + stufe + (kurz.length() > MAX_SCHRITT_ZEICHEN ? kurz.substring(0, MAX_SCHRITT_ZEICHEN) + "…" : kurz));
+         }
+      }
+      return List.copyOf(schritte.subList(Math.max(0, schritte.size() - max), schritte.size()));
    }
 
    /**

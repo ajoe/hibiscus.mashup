@@ -12,6 +12,7 @@
 package de.derrichter.finance.websync.connector;
 
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
+import java.lang.ref.WeakReference;
 import java.net.ProxySelector;
 import java.net.URI;
 import java.util.logging.Level;
@@ -25,6 +26,19 @@ import org.htmlunit.BrowserVersion.BrowserVersionBuilder;
 
 public class HtmlUnitWebClientInit {
    private static Logger[] PINNED_LOGGERS;
+   // Fork 1.0.19: damit der Diagnose-Bericht die Seite beschreiben kann, an der ein Abruf ohne Browser scheitert
+   private static volatile WeakReference<WebClient> letzterClient = new WeakReference<>(null);
+   private static volatile long letzterStart;
+
+   /** Der zuletzt erstellte WebClient oder {@code null}; er kann schon geschlossen sein. */
+   public static WebClient letzterClient() {
+      return letzterClient.get();
+   }
+
+   /** Wann {@link #letzterClient()} erstellt wurde (Millisekunden). */
+   public static long letzterStart() {
+      return letzterStart;
+   }
 
    public static WebClient connConfig(
       boolean lowssl,
@@ -239,6 +253,9 @@ public class HtmlUnitWebClientInit {
             de.willuhn.logging.Logger.debug("[WebSync:HtmlUnitWebClientInit] ... es ist auf keine aktive Weise ein Proxy eingestellt");
          }
 
+         // Fork 1.0.19: für den Diagnose-Bericht merken
+         letzterClient = new WeakReference<>(syncWebClient);
+         letzterStart = System.currentTimeMillis();
          de.willuhn.logging.Logger.info("[WebSync:HtmlUnitWebClientInit] HTMLUnit-Webclient wurde erfolgreich vorbereitet");
          return syncWebClient;
       } catch (Exception error) {

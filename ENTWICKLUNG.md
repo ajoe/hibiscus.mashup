@@ -135,7 +135,7 @@ Programmteilen aller vier Betriebssysteme mitliefern) und `bibliotheken-pruefung
 3. Protokoll: `<Jameica-Ordner>/jameica.log`. Mehr Einzelheiten mit dem Log-Level DEBUG oder TRACE in den
    Jameica-Einstellungen (danach wieder auf INFO).
 4. Zur Fehlersuche an Browser-Instituten den Browser sichtbar starten (*Datei → Einstellungen → Mashup*).
-5. Den Menüpunkt *Mashup → Diagnose-Bericht kopieren* ausprobieren – so sieht auch der Bericht eines Nutzers aus.
+5. Den Menüpunkt *Mashup → Diagnose-Bericht* ausprobieren – so sieht auch der Bericht eines Nutzers aus.
 
 Ohne eigenen Bankzugang lässt sich so nur prüfen, dass das Plugin startet, die Menüpunkte gehen und PayPal
 abruft (eigener Zugang des Maintainers); siehe [Testvermerke](#testvermerke).
@@ -1102,6 +1102,25 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Übertragbar auf anderen Quelltext: Doppelklick, Strg+A und `sendKeys` auf `#range` durch `setzeZeitraum` ersetzen, vor der
   Prüfung des Download-Knopfs auf den Filter-Knopf warten.
 
+### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
+
+**Neu in 1.0.19**, mit `// Fork 1.0.19` markiert. Ziel: Eine einzige Meldung soll reichen, um eine geänderte Bankseite anzupassen.
+
+* **Aufbau ohne Inhalte** (`finance/websync/utils/aufbau/`): `Seitenaufbau` beschreibt eine Seite aus Selenium oder HtmlUnit
+  (Elemente, Kennungen, Shadow-DOM, Rahmen; gleiche Zeilen zusammengefasst), `Dateiaufbau` CSV, MT940, JSON, PDF und Excel.
+  `Anonym` lässt nur Wörter aus `Wortschatz` stehen; Kontodaten sind zusätzlich verboten. Werte von Eingabefeldern werden nie gelesen.
+* **Fehlerpunkt** (`diagnose/Fehlerstelle`): `halteFest` ist die erste Zeile von `Auth.resetPassword`. Diese Methode rufen alle Institute mit
+  Browser nach einem Fehler auf, bevor sie sich abmelden. PayPal (API) hat keine Seite. `beginne` und `melde` stehen in den `execute`-Methoden
+  von `WebSynchronizeJobKontoauszug` und `WebSynchronizeJobSepaUeberweisung`; ein Abbruch durch den Nutzer („OperationCanceled“) zählt nicht.
+  `BrowserFactory` und `HtmlUnitWebClientInit` merken sich dafür den zuletzt gestarteten Browser. Kopien der Dateien
+  finden sich im Download-Ordner oder in `SysUtils.SUPPORT_TEMP_PATH`.
+* **Fenster** (`gui/dialogs/`): `FehlerFenster` und `BerichtFenster`, nicht modal; `MeldeAdresse` füllt die Felder von `fehler.yml` vor. Werden dort
+  Feld-IDs umbenannt, die Klasse anpassen. In der Adresse stehen nur Institut und Versionen, nie der Bericht.
+* **Rundgang** (`RundgangFenster`, `aufbau/Rundgang`): sichtbarer Browser, Abfrage jede Sekunde in einem eigenen Thread. Klicks merkt sich ein Skript im
+  `sessionStorage`, JSON-Antworten liefert `NetworkCapture`.
+* Getestet am 27.12.2026 auf macOS mit Chrome 159 an einer erfundenen Bankseite: Fehlerpunkt mit Chrome und HtmlUnit, alle Fenster, Rundgang mit
+  Anmeldung, Download und selbst geschlossenem Browser. Noch nicht in einem laufenden Jameica und nicht mit einer echten Bank.
+
 Die übrigen Anpassungen an Institute (N26 1.0.1 und 1.0.4, Volkswagen Bank 1.0.2, Nightly-Änderungen 1.0.5,
 Openbank 1.0.9, Santander 1.0.10) stehen unter [Testvermerke](#testvermerke) bzw. in den Abschnitten oben.
 
@@ -1250,6 +1269,10 @@ Nach Version geordnet.
 * **1.0.19, PR 36 und PR 37 (Angaben des Autors corux, eigenes Konto, vor den Ergänzungen zu Fehlern, Vormonat und Gegenprobe):**
   gebührenfrei.de mit Fremdwährungen und PDF-Rechnungen sowie Advanzia-Tagesgeld; Anmeldung, Saldo, Umsätze und Abmelden fehlerfrei.
   Nicht geprüft: Advanzia-Kreditkarte, free.at, mehrere Karten, Zinsen und Steuer beim Tagesgeld.
+* **1.0.19 (27.12.2026):** Build mit allen Qualitätswerkzeugen (376 Unit-Tests) grün. Mit Testversionen von Nutzern bestätigt: Santander Giro
+  und Tagesgeld, Ayvens Bank, Advanzia-Saldo. Nicht geprüft: Raisin-Umsatzdatei, easybank Tagesgeld, die Ergänzungen zu PR 36 und PR 37,
+  ältere Umsätze der Santander-Kreditkarten (PDF, fehlen noch) sowie Fehlerfenster und Rundgang in einem laufenden Jameica.
+  Kein Test von 1.0.19 in Jameica vor dem Release.
 
 ### Noch offen
 

@@ -132,7 +132,7 @@ class DiagnoseLogAuszugTest {
       umgebung.put("Hibiscus Mashup", "1.0.12");
       umgebung.put("Java", "21");
 
-      String bericht = DiagnoseBericht.text("16.12.2026 14:00", umgebung, List.of("BLZ 10000000, Girokonto, letzter Saldo nie"), List.of());
+      String bericht = DiagnoseBericht.text("16.12.2026 14:00", umgebung, List.of("BLZ 10000000, Girokonto, letzter Saldo nie"), List.of("Institut: Beispielbank"), List.of());
 
       assertTrue(bericht.startsWith("Diagnose-Bericht Hibiscus Mashup (erstellt 16.12.2026 14:00)\n"), bericht);
       assertTrue(bericht.contains("\n== Umgebung\nHibiscus Mashup: 1.0.12\nJava: 21\n"), bericht);

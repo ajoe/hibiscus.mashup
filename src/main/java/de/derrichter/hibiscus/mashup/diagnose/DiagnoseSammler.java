@@ -38,9 +38,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import org.openqa.selenium.BuildInfo;
 
 /**
@@ -64,7 +67,7 @@ public final class DiagnoseSammler {
     * @return der Bericht als Text
     */
    public static String erstellen() {
-      List<String> woerter = Arrays.asList(System.getProperty("user.home"), System.getProperty("user.name"));
+      Set<String> woerter = woerter();
       List<String> log = new ArrayList<>();
       try {
          for (String eintrag : DiagnoseLogAuszug.auszug(logZeilen(), MAX_LOG_EINTRAEGE)) {
@@ -75,10 +78,55 @@ public final class DiagnoseSammler {
          log.add("jameica.log nicht lesbar: " + e.getClass().getSimpleName());
       }
 
-      return DiagnoseBericht.text(LocalDateTime.now().format(DATUM_ZEIT), umgebung(), konten(), log);
+      return DiagnoseBericht.text(LocalDateTime.now().format(DATUM_ZEIT), umgebung(), konten(), Fehlerstelle.letzte(), log);
    }
 
-   private static Map<String, String> umgebung() {
+   /** Bericht zu einem Rundgang durch die Seiten einer Bank. */
+   public static String rundgang(String protokoll) {
+      return DiagnoseBericht.rundgang(LocalDateTime.now().format(DATUM_ZEIT), umgebung(), DiagnoseMaskierung.maskieren(protokoll, woerter()));
+   }
+
+   /** Wörter, die nirgends im Bericht stehen dürfen: Benutzer des Rechners sowie Inhaber und Kundenkennung der Mashup-Konten. */
+   public static Set<String> woerter() {
+      Set<String> woerter = new LinkedHashSet<>();
+      woerter.add(System.getProperty("user.home"));
+      woerter.add(System.getProperty("user.name"));
+      woerter.addAll(Fehlerstelle.namen());
+      try {
+         for (Konto konto : mashupKonten()) {
+            woerter.addAll(woerter(konto));
+         }
+      } catch (RemoteException e) {
+         Logger.error("Diagnose-Bericht: Kontoinhaber nicht lesbar", e);
+      }
+      return woerter;
+   }
+
+   static List<String> woerter(Konto konto) throws RemoteException {
+      List<String> woerter = new ArrayList<>();
+      woerter.add(konto.getKundennummer());
+      woerter.add(konto.getKontonummer());
+      woerter.add(konto.getName());
+      if (konto.getName() != null) {
+         woerter.addAll(Arrays.asList(konto.getName().split("[^\\p{L}\\p{M}]+")));
+      }
+      woerter.removeIf(Objects::isNull);
+      return woerter;
+   }
+
+   private static List<Konto> mashupKonten() throws RemoteException {
+      List<Konto> konten = new ArrayList<>();
+      DBIterator<Konto> liste = Settings.getDBService().createList(Konto.class);
+      while (liste.hasNext()) {
+         Konto konto = liste.next();
+         if (WebSynchronizeBackend.class.getName().equals(konto.getBackendClass())) {
+            konten.add(konto);
+         }
+      }
+      return konten;
+   }
+
+   static Map<String, String> umgebung() {
       Map<String, String> werte = new LinkedHashMap<>();
       Manifest mashup = Application.getPluginLoader().getPlugin(HibiscusMashup.class).getManifest();
       werte.put("Hibiscus Mashup", mashup.getVersion() + " (Build " + mashup.getBuildnumber() + ")");
@@ -92,6 +140,7 @@ public final class DiagnoseSammler {
       werte.put("Sprache, Zeitzone", Locale.getDefault() + ", " + ZoneId.systemDefault());
       werte.put("Log-Level", Application.getConfig().getLogLevel());
       werte.put("Browser (Einstellung)", BrowserFactory.configuredBrowser() + ", sichtbar: " + (BrowserFactory.isVisible() ? "ja" : "nein"));
+      werte.put("Browser (zuletzt gestartet)", BrowserFactory.currentName().isEmpty() ? "keiner seit dem Start von Jameica" : BrowserFactory.currentName());
       werte.put("Selenium", new BuildInfo().getReleaseLabel() + seleniumQuelle());
       // Fork 1.0.13: Die früheren Add-ons können im gemeinsamen Classloader ältere Bibliotheken
       // mitbringen; ob das passiert, ist sonst nur aus dem Log ersichtlich (Issue #19).
@@ -135,13 +184,7 @@ public final class DiagnoseSammler {
    private static List<String> konten() {
       List<String> zeilen = new ArrayList<>();
       try {
-         DBIterator<Konto> liste = Settings.getDBService().createList(Konto.class);
-         while (liste.hasNext()) {
-            Konto konto = liste.next();
-            if (!WebSynchronizeBackend.class.getName().equals(konto.getBackendClass())) {
-               continue;
-            }
-
+         for (Konto konto : mashupKonten()) {
             KontoType art = KontoType.find(konto.getAccountType());
             var saldoDatum = konto.getSaldoDatum();
             zeilen.add(
@@ -160,7 +203,7 @@ public final class DiagnoseSammler {
    }
 
    /** Die Zeilen am Ende von jameica.log (höchstens {@link #MAX_LOG_BYTES}); die erste, angeschnittene fällt weg. */
-   private static List<String> logZeilen() throws IOException {
+   static List<String> logZeilen() throws IOException {
       Path datei = Path.of(Application.getConfig().getLogFile());
       try (SeekableByteChannel kanal = Files.newByteChannel(datei)) {
          long start = Math.max(0, kanal.size() - MAX_LOG_BYTES);

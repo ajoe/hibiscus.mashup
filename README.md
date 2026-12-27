@@ -10,7 +10,7 @@
 Hibiscus Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
 etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in Hibiscus. Dieser Fork vereint die
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
-(Version 1.0.x, aktuell 1.0.18); zusätzliche Add-ons sind nicht mehr nötig.
+(Version 1.0.x, aktuell 1.0.19); zusätzliche Add-ons sind nicht mehr nötig.
 
 Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICKLUNG.md](ENTWICKLUNG.md)
 
@@ -37,7 +37,7 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
 Wer vom alten Hibiscus Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
-**Ohne Repository:** `hibiscus.mashup-1.0.18.zip` unter
+**Ohne Repository:** `hibiscus.mashup-1.0.19.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
 Plugins* beim Eintrag **Hibiscus Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Plugin manuell installieren…“).
@@ -77,11 +77,14 @@ welche Daten liegen: [FAQ → Umstieg](docs/FAQ.md#umstieg-von-den-originalen-ei
 Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage „Fehler beim Abruf“ melden und den
 **Diagnose-Bericht** mitschicken:
 
-1. Abruf wie gewohnt starten, bis der Fehler auftritt.
-2. Menü **Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)** – der Bericht liegt jetzt in der
-   Zwischenablage; gesendet wird nichts.
-3. Im Issue in das Feld „Diagnose-Bericht“ einfügen und **vor dem Absenden durchsehen**: IBAN, Beträge und
-   ähnliches sind verdeckt, Namen in Fehlermeldungen kann das Plugin aber nicht erkennen.
+1. Abruf wie gewohnt starten, bis der Fehler auftritt. Ab 1.0.19 erscheint ein Fenster mit dem Knopf **„Problem melden…“**
+   (auch später: Menü **Mashup → Diagnose-Bericht**).
+2. Den Bericht **durchsehen**: IBAN, Beträge und Kontoinhaber sind verdeckt, andere Namen kann das Plugin übersehen.
+3. **„Kopieren und neu melden“** öffnet das Formular auf GitHub mit Institut und Versionen. Dort den Bericht in das Feld
+   „Diagnose-Bericht“ einfügen; von selbst gesendet wird nichts.
+
+Hat eine Bank ihre Seiten ganz umgebaut, hilft außerdem ein
+[Rundgang](docs/FAQ.md#rundgang-durch-umgebaute-bankseiten) (Menü *Mashup → Rundgang durch umgebaute Bankseiten…*).
 
 **Kein Support-Paket posten** – es enthält Bildschirmfotos und Seiten der Bank mit Namen, IBAN und Umsätzen.
 Mehr zu beidem: [FAQ → Diagnose-Bericht und Support-Paket](docs/FAQ.md#diagnose-bericht-und-support-paket).

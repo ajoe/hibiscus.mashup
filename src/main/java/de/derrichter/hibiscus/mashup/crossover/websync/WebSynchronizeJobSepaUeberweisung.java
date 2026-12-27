@@ -14,6 +14,7 @@ package de.derrichter.hibiscus.mashup.crossover.websync;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
 import de.derrichter.hibiscus.mashup.diagnose.DiagnoseBericht;
+import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.willuhn.jameica.hbci.messaging.ObjectChangedMessage;
 import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.rmi.Konto;
@@ -22,6 +23,7 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ProgressMonitor;
+import java.util.Arrays;
 import javax.annotation.Resource;
 
 public class WebSynchronizeJobSepaUeberweisung extends SynchronizeJobSepaUeberweisung implements WebSynchronizeJob {
@@ -34,6 +36,7 @@ public class WebSynchronizeJobSepaUeberweisung extends SynchronizeJobSepaUeberwe
 
       try {
          Konto konto = this.getKonto();
+         Fehlerstelle.beginne(); // Fork 1.0.19: für den Diagnose-Bericht festhalten, woran ein Auftrag scheitert
          Logger.info("Führe Auftrag über Backend: " + this.backend.getName() + " aus ...");
          KontoSyncHandler institut = MashupChecker.getWebSyncTransfer(konto);
          if (institut == null) {
@@ -54,6 +57,10 @@ public class WebSynchronizeJobSepaUeberweisung extends SynchronizeJobSepaUeberwe
             isSelfException = true;
             throw new Exception(msg);
          } catch (Exception error) {
+            // Fork 1.0.19: Bericht ergänzen und Fenster „Problem melden“ zeigen; der Empfänger bleibt darin geheim
+            Fehlerstelle.melde(
+               konto, institut.getLongName(), error.getMessage(), Arrays.asList(sepaUeberweisung.getGegenkontoName(), sepaUeberweisung.getZweck())
+            );
             String msg = i18n.tr("Fehler beim Ausführen des Auftrages an {0}: {1}", new String[]{sepaUeberweisung.getGegenkontoName(), error.getMessage()});
             konto.addToProtokoll(msg, 2);
             isSelfException = true;

@@ -13,6 +13,7 @@ package de.derrichter.hibiscus.mashup.crossover.interact;
 
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
+import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.security.Wallet;
@@ -627,6 +628,8 @@ public class Auth {
    }
 
    public static void resetPassword(Konto konto, ProgressMonitor monitor, String institutAlias, String login_Benutzer) throws Exception {
+      // Fork 1.0.19: Alle Institute rufen das nach einem Fehler auf, bevor sie sich abmelden. Nur hier ist die Seite noch zu sehen, an der es scheiterte
+      Fehlerstelle.halteFest(konto, institutAlias);
       boolean isSelfException = false;
 
       try {

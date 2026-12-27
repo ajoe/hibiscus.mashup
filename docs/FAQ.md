@@ -69,9 +69,11 @@ Jameica meldet dann, das Plugin sei bereits in einer aktuelleren Version install
 
 ## Diagnose-Bericht und Support-Paket
 
-Den Bericht gibt es seit 1.0.12 im Menü *Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)*. Er
-landet in der Zwischenablage; gesendet wird nichts. Wie er ins Issue kommt, steht im
-[README → Fehler melden](../README.md#fehler-melden).
+Den Bericht gibt es im Menü *Mashup → Diagnose-Bericht (für Fehlermeldungen)…*. Seit 1.0.19 öffnet ihn auch der Knopf
+„Problem melden…“ in dem Fenster, das nach einem fehlgeschlagenen Abruf erscheint. Dort lässt er sich durchsehen, ändern,
+kopieren und speichern; gesendet wird nichts. Wie er ins Issue kommt, steht im
+[README → Fehler melden](../README.md#fehler-melden). Das Fenster nach einem Fehler lässt sich unter *Datei → Einstellungen →
+Mashup* abschalten.
 
 **Was drinsteht:** die Versionen von Plugin, Jameica, Hibiscus, Java, Betriebssystem und Selenium – bei
 Selenium auch (seit 1.0.13), aus welcher Datei die Klassen geladen werden, und die noch gefundenen
@@ -79,13 +81,35 @@ Selenium auch (seit 1.0.13), aus welcher Datei die Klassen geladen werden, und d
 Kontoart und den Tag des letzten Saldos sowie die letzten 20 Warnungen und Fehler des Plugins aus
 `jameica.log` (mit gekürztem Stacktrace).
 
+Seit 1.0.19 kommen die letzten zwei fehlgeschlagenen Abrufe dazu: Institut, Browser-Version, Fehlermeldung, die letzten
+Schritte des Plugins und der **Aufbau** der Seite und der heruntergeladenen Datei, an der es scheiterte. Das sind die Elemente der
+Seite mit ihren technischen Kennungen und Überschriften, keine Inhalte. Das Plugin merkt sich das in der Datei
+`mashup-fehlerstellen.txt` im Jameica-Benutzerordner, damit der Bericht auch nach einem Neustart vollständig ist.
+
 **Was verdeckt wird:** In den Log-Zeilen sind IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der
-Benutzername des Rechners ersetzt. Namen in Fehlermeldungen kann das Plugin nicht erkennen – deshalb den
-Bericht vor dem Absenden durchsehen. Kann das Plugin eine Kartenabrechnung von Santander nicht lesen, beschreibt der
+Benutzername des Rechners ersetzt, seit 1.0.19 auch Inhaber, Konto- und Kundennummer der Mashup-Konten. Andere Namen in
+Fehlermeldungen kann das Plugin nicht erkennen – deshalb den Bericht vor dem Absenden durchsehen; „Wort überall entfernen“
+hilft dabei. Im Aufbau einer Seite bleiben nur Wörter aus einer festen Liste lesbar („Umsätze“, „Anmelden“ …), alle anderen
+erscheinen als `X`, Zahlen als `#`. Was in Eingabefeldern steht, liest das Plugin nicht. Kann das Plugin eine Kartenabrechnung von Santander nicht lesen, beschreibt der
 Bericht (seit 1.0.19) auch deren Aufbau: Ziffern erscheinen als `#`, Wörter außer Überschriften wie „Betrag“ als `X`.
 
 Ist die Selenium-Version im Bericht älter als die im Plugin (4.55.0 seit 1.0.7), lädt ein altes Add-on –
 siehe [Alte Add-ons](#alte-add-ons-hibiscusscripting).
+
+### Rundgang durch umgebaute Bankseiten
+
+Hat eine Bank ihr Online-Banking neu gebaut, reicht der Bericht zu einer einzelnen Seite nicht. Dafür gibt es seit 1.0.19
+*Mashup → Rundgang durch umgebaute Bankseiten…*: Adresse der Anmeldeseite eingeben, dann im geöffneten Browser selbst
+anmelden, Konto und Umsätze öffnen, die Umsätze herunterladen und abmelden. Das Plugin zählt dabei die aufgezeichneten
+Ansichten. „Fertig“ zeigt das Ergebnis zur Durchsicht; bei langen Rundgängen bitte „Als Datei speichern…“ und die Datei auf
+GitHub in das Textfeld ziehen.
+
+Aufgezeichnet werden der Aufbau der Seiten, die angeklickten Knöpfe, die Feldnamen der Antworten der Bank und der Aufbau der
+heruntergeladenen Dateien, alles mit denselben Ersetzungen wie oben. Passwort und TAN geben Sie nur im Browser ein, das Plugin
+liest sie nicht. Am Ende werden der Browser und die heruntergeladenen Dateien gelöscht. Während des Rundgangs bitte keinen
+Abruf starten, er würde den Browser schließen.
+
+### Support-Paket
 
 **Support-Paket bitte nicht verschicken.** Ist in den Sync-Optionen eines Kontos „Erstelle ein
 Support-Paket bei einem Websync-Fehler“ eingeschaltet (und das Log-Level auf TRACE), legt das Plugin bei

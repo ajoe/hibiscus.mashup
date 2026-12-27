@@ -14,11 +14,13 @@ package de.derrichter.hibiscus.mashup.crossover.websync;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
 import de.derrichter.hibiscus.mashup.diagnose.DiagnoseBericht;
+import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.willuhn.jameica.hbci.SynchronizeOptions;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobKontoauszug;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ProgressMonitor;
+import java.util.List;
 import javax.annotation.Resource;
 
 public class WebSynchronizeJobKontoauszug extends SynchronizeJobKontoauszug implements WebSynchronizeJob {
@@ -31,6 +33,7 @@ public class WebSynchronizeJobKontoauszug extends SynchronizeJobKontoauszug impl
 
       try {
          Konto konto = (Konto)this.getContext("ctx.entity");
+         Fehlerstelle.beginne(); // Fork 1.0.19: für den Diagnose-Bericht festhalten, woran ein Abruf scheitert
          Logger.info("Synchronisierung der 'Umsätze/Kontoauszug' gestartet über Backend: " + this.backend.getName());
          KontoSyncHandler institut = MashupChecker.getWebSyncAbruf(konto);
          SynchronizeOptions syncoptions = new SynchronizeOptions(konto);
@@ -74,6 +77,8 @@ public class WebSynchronizeJobKontoauszug extends SynchronizeJobKontoauszug impl
          try {
             institut.run(konto, monitor, ctx_saldo, ctx_umsatz);
          } catch (Exception error) {
+            // Fork 1.0.19: Bericht ergänzen und Fenster „Problem melden“ zeigen
+            Fehlerstelle.melde(konto, institut.getLongName(), error.getMessage(), List.of());
             isSelfException = true;
             throw new Exception(error.getMessage());
          }

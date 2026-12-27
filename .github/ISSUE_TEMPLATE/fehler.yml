@@ -12,8 +12,8 @@ body:
         **Bitte keine persönlichen Daten** (Namen, IBAN, Kartennummern, Beträge, Zugangsdaten, TANs)
         posten. Im Log solche Stellen durch `XXX` ersetzen.
 
-        Am meisten hilft der **Diagnose-Bericht** (ab Version 1.0.12): in Jameica Menü
-        *Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)*, dann unten einfügen.
+        Am meisten hilft der **Diagnose-Bericht**: im Fenster nach dem Fehler „Problem melden…“ (ab 1.0.19) oder in
+        Jameica Menü *Mashup → Diagnose-Bericht*, dann unten einfügen.
         Das **Support-Paket** (ZIP auf dem Desktop) bitte **nicht** anhängen – es enthält Namen, IBAN und
         Umsätze.
   - type: input
@@ -66,7 +66,8 @@ body:
     attributes:
       label: Diagnose-Bericht
       description: |
-        Menü *Mashup → Diagnose-Bericht kopieren (für Fehlermeldungen)*, hier einfügen und durchsehen.
+        Menü *Mashup → Diagnose-Bericht*, hier einfügen und durchsehen. Ist er zu lang, als Datei speichern und
+        diese in das Feld „Was passiert?“ ziehen.
         Er enthält bereits Versionen und Umgebung; die Felder oben dürfen dann kurz bleiben.
       render: text
   - type: textarea

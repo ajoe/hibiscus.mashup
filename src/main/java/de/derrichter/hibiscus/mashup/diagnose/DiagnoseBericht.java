@@ -26,8 +26,8 @@ public final class DiagnoseBericht {
       "\n\nTipp: Sollten Sie mit dieser Fehlermeldung nichts anfangen können, bitte helfen Sie uns:"
          + "\n- Installieren Sie die neueste Version von Hibiscus Mashup: https://github.com/ajoe/hibiscus.mashup/releases"
          + "\n- Schauen Sie unter https://github.com/ajoe/hibiscus.mashup/issues, ob der Fehler schon bekannt ist."
-         + "\n- Sonst legen Sie dort ein Issue „Fehler beim Abruf“ an und fügen den Diagnose-Bericht ein"
-         + " (Menü Mashup -> Diagnose-Bericht kopieren)."
+         + "\n- Sonst melden Sie ihn mit dem Knopf „Problem melden…“ im Fenster zum Fehler"
+         + " (auch später: Menü Mashup -> Diagnose-Bericht)."
          + "\nBitte keine Bildschirmfotos, Support-Pakete oder Protokolle mit Namen, IBAN oder Beträgen veröffentlichen."
          + " Vielen Dank!";
 
@@ -40,19 +40,19 @@ public final class DiagnoseBericht {
     * @param erstellt Zeitpunkt der Erstellung (lesbar)
     * @param umgebung Bezeichnung → Wert (Versionen, Betriebssystem, Einstellungen), in dieser Reihenfolge
     * @param konten eine Zeile je Mashup-Konto (ohne Bezeichnung, Kontonummer, Inhaber)
+    * @param fehlerstellen Beschreibungen der letzten fehlgeschlagenen Abrufe ({@link Fehlerstelle}), neueste zuerst
     * @param logEintraege maskierte Warnungen und Fehler des Plugins, älteste zuerst
     * @return der Bericht als Text
     */
-   public static String text(String erstellt, Map<String, String> umgebung, List<String> konten, List<String> logEintraege) {
+   public static String text(
+      String erstellt, Map<String, String> umgebung, List<String> konten, List<String> fehlerstellen, List<String> logEintraege
+   ) {
       StringBuilder sb = new StringBuilder(4096);
       sb.append("Diagnose-Bericht Hibiscus Mashup (erstellt ").append(erstellt).append(")\n")
-         .append("Automatisch ersetzt: IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern, Benutzername.\n")
-         .append("Bitte vor dem Absenden durchsehen (z. B. Namen in Fehlermeldungen).\n");
+         .append("Automatisch ersetzt: IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern, Benutzername, Kontoinhaber.\n")
+         .append("Bitte vor dem Absenden durchsehen (z. B. andere Namen in Fehlermeldungen).\n");
 
-      sb.append("\n== Umgebung\n");
-      for (Map.Entry<String, String> eintrag : umgebung.entrySet()) {
-         sb.append(eintrag.getKey()).append(": ").append(eintrag.getValue()).append('\n');
-      }
+      haengeUmgebungAn(sb, umgebung);
 
       sb.append("\n== Mashup-Konten (").append(konten.size()).append(")\n");
       if (konten.isEmpty()) {
@@ -61,6 +61,10 @@ public final class DiagnoseBericht {
 
       for (String konto : konten) {
          sb.append(konto).append('\n');
+      }
+
+      for (String fehlerstelle : fehlerstellen) {
+         sb.append("\n== Fehlgeschlagener Abruf\n").append(fehlerstelle).append('\n');
       }
 
       sb.append("\n== Warnungen und Fehler des Plugins aus jameica.log (").append(logEintraege.size()).append(")\n");
@@ -73,5 +77,21 @@ public final class DiagnoseBericht {
       }
 
       return sb.toString();
+   }
+
+   private static void haengeUmgebungAn(StringBuilder sb, Map<String, String> umgebung) {
+      sb.append("\n== Umgebung\n");
+      for (Map.Entry<String, String> eintrag : umgebung.entrySet()) {
+         sb.append(eintrag.getKey()).append(": ").append(eintrag.getValue()).append('\n');
+      }
+   }
+
+   /** Bericht zu einem Rundgang durch die Seiten einer Bank. */
+   static String rundgang(String erstellt, Map<String, String> umgebung, String protokoll) {
+      StringBuilder sb = new StringBuilder(protokoll.length() + 1024);
+      sb.append("Rundgang Hibiscus Mashup (erstellt ").append(erstellt).append(")\n")
+         .append("Aufbau der Bankseiten ohne persönliche Inhalte: X = Wort, # = Zahl. Bitte vor dem Absenden durchsehen.\n");
+      haengeUmgebungAn(sb, umgebung);
+      return sb.append("\n== Rundgang\n").append(protokoll).append('\n').toString();
    }
 }

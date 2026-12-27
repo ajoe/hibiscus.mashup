@@ -80,6 +80,11 @@ public final class NetworkCapture {
     * Filter erfüllt, jeweils mit Inhalt.
     */
    public static List<Response> responses(WebDriver driver, Predicate<String> urlFilter) {
+      return responses(driver, urlFilter, mimeType -> true);
+   }
+
+   /** Wie {@link #responses(WebDriver, Predicate)}, aber nur Antworten mit passendem Medientyp, z. B. {@code application/json}. */
+   public static List<Response> responses(WebDriver driver, Predicate<String> urlFilter, Predicate<String> mimeFilter) {
       Map<String, String> methods = new HashMap<>();
       List<Response> result = new ArrayList<>();
       for (LogEntry entry : driver.manage().logs().get(LogType.PERFORMANCE)) {
@@ -99,7 +104,7 @@ public final class NetworkCapture {
          } else if ("Network.responseReceived".equals(event)) {
             JSONObject response = params.getJSONObject("response");
             String url = response.optString("url");
-            if (urlFilter.test(url)) {
+            if (urlFilter.test(url) && mimeFilter.test(response.optString("mimeType"))) {
                result.add(new Response(params.optString("requestId"), url, response.optInt("status")));
             }
          }

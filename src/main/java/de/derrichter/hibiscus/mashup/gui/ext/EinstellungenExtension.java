@@ -13,6 +13,7 @@ package de.derrichter.hibiscus.mashup.gui.ext;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.utils.ExcelTextUtils;
+import de.derrichter.hibiscus.mashup.gui.dialogs.FehlerFenster;
 import de.willuhn.jameica.gui.extension.Extendable;
 import de.willuhn.jameica.gui.extension.Extension;
 import de.willuhn.jameica.gui.input.CheckboxInput;
@@ -55,6 +56,10 @@ public class EinstellungenExtension implements Extension {
             true
          );
 
+         // Fork 1.0.19: Fenster nach einem Fehler
+         CheckboxInput fehlerFenster = new CheckboxInput(FehlerFenster.istAktiv());
+         tab.addCheckbox(fehlerFenster, "Nach einem fehlgeschlagenen Abruf ein Fenster mit „Problem melden…“ zeigen");
+
          tab.addHeadline("Excel-Auswertung (.xlsx)");
 
          CheckboxInput eigenerLeser = new CheckboxInput(ExcelTextUtils.isEigenerLeser());
@@ -72,7 +77,7 @@ public class EinstellungenExtension implements Extension {
             true
          );
 
-         MessageConsumer consumer = new SpeichernConsumer(visible, eigenerLeser);
+         MessageConsumer consumer = new SpeichernConsumer(visible, eigenerLeser, fehlerFenster);
          Application.getMessagingFactory().registerMessageConsumer(consumer);
          tab.getComposite().addDisposeListener(e -> Application.getMessagingFactory().unRegisterMessageConsumer(consumer));
       } catch (Exception e) {
@@ -84,8 +89,10 @@ public class EinstellungenExtension implements Extension {
    private static final class SpeichernConsumer implements MessageConsumer {
       private final CheckboxInput visible;
       private final CheckboxInput eigenerLeser;
+      private final CheckboxInput fehlerFenster;
 
-      private SpeichernConsumer(CheckboxInput visible, CheckboxInput eigenerLeser) {
+      private SpeichernConsumer(CheckboxInput visible, CheckboxInput eigenerLeser, CheckboxInput fehlerFenster) {
+         this.fehlerFenster = fehlerFenster;
          this.visible = visible;
          this.eigenerLeser = eigenerLeser;
       }
@@ -100,7 +107,10 @@ public class EinstellungenExtension implements Extension {
          if (message instanceof SettingsRestoredMessage) {
             this.visible.setValue(Boolean.FALSE);
             this.eigenerLeser.setValue(Boolean.FALSE);
+            this.fehlerFenster.setValue(Boolean.TRUE);
          }
+
+         FehlerFenster.setAktiv(Boolean.TRUE.equals(this.fehlerFenster.getValue()));
 
          boolean browserSichtbar = Boolean.TRUE.equals(this.visible.getValue());
          BrowserFactory.setVisible(browserSichtbar);
