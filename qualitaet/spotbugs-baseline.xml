@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-27.
+<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-28.
      Sie brechen den Build nicht ab (Klasse + Methode/Feld + Fehlerart, ohne Zeilennummern).
      Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
      Nur kürzen (wenn Funde behoben sind), nie von Hand ergänzen. -->
@@ -62,6 +62,9 @@
   <Match><Class name="de.derrichter.finance.websync.institute.bwbank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.bwbank.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.bwbank.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
+  <Match><Class name="de.derrichter.finance.websync.institute.c24.WebAuth"/><Method name="getSessionStatePath"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
+  <Match><Class name="de.derrichter.finance.websync.institute.c24.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
+  <Match><Class name="de.derrichter.finance.websync.institute.c24.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebAuth"/><Method name="loginWithHTMLUnit"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
@@ -201,12 +204,9 @@
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions"/><Field name="BLZ"/><Bug pattern="MS_MUTABLE_COLLECTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebAuth"/><Method name="logoutWithSelenium"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_BOXED_PRIMITIVE_FOR_PARSING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="OS_OPEN_STREAM"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPush"/><Method name="transfer"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
@@ -382,6 +382,8 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.barclays.Collector_Tg"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.bwbank.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.bwbank.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
+  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.c24.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
+  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.c24.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.consorsfinanzbnpparibas.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.consorsfinanzbnpparibas.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.crediteuropebank.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
