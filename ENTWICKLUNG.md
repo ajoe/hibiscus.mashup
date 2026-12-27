@@ -1388,6 +1388,11 @@ Nach Version geordnet.
   Kein Test von 1.0.19 in Jameica vor dem Release.
 * **Von einem Nutzer bestätigt (27.12.2026):** easybank Tagesgeld mit 1.0.19 ([#35](https://github.com/ajoe/hibiscus.mashup/issues/35)) – Abruf läuft durch,
   alle Umsätze kamen an. Festgeld nicht genannt.
+* **Von einem Nutzer bestätigt (27.12.2026):** Bank of Scotland Tagesgeld mit 1.0.20-test2 ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) – Kontostand, Umsätze
+  samt Zinsen und Steuern, keine Doppelten. Advanzia-Anmeldung per App mit 1.0.20-test3 ([PR #39](https://github.com/ajoe/hibiscus.mashup/pull/39)), noch mit „OK“-Fenster.
+* **1.0.21 (27.12.2026):** enthält 1.0.20, das nur als Testversion erschien. Build mit allen Qualitätswerkzeugen (404 Unit-Tests) grün.
+  Nicht geprüft: Santander-Kreditkartenabrechnungen, selbstschließendes Fenster zur Advanzia-App mit echtem Konto, Consors Finanz, Browserstart
+  unter Windows und Linux. Kein Test von 1.0.21 in Jameica vor dem Release.
 
 ### Noch offen
 

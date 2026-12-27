@@ -286,7 +286,7 @@ der [FAQ](FAQ.md#testversion-ausprobieren).
 ## Sonderfälle
 
 * **Eine vorbereitete Version wird nicht veröffentlicht** (so geschehen mit 1.0.10, deren Änderungen mit
-  1.0.11 erschienen): Entwurf löschen (`gh release delete vX.Y.Z --repo ajoe/hibiscus.mashup --yes`;
+  1.0.11 erschienen, und mit 1.0.20, das nur als Testversion erschien und in 1.0.21 enthalten ist): Entwurf löschen (`gh release delete vX.Y.Z --repo ajoe/hibiscus.mashup --yes`;
   bei einem Entwurf gibt es noch keinen Tag). Im ChangeLog den alten Abschnitt stehen lassen, mit
   „nicht veröffentlicht – enthalten in X.Y.Z“ statt des Datums, und im neuen Abschnitt darauf verweisen.
   Die `// Fork`-Markierungen im Code bleiben unverändert.
