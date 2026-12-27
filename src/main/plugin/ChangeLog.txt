@@ -1,6 +1,17 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.23 (Fork hibiscus.mashup-finance.websync, 27.12.2026, noch nicht veröffentlicht)
+  - Neu: C24 Bank (BLZ 10010123) mit QR-Code Login über Banking-App hinzugefügt (Fork 1.0.23)
+    - Neue Klassen: finance/websync/institute/c24/InstitutOptions, WebAuth, WebPull, WebUtils
+    - Neue Klasse: crossover/websync/institute/c24/Collector
+    - Registrierung in MashupChecker (InstitutOptions und Collector)
+    - Basiert auf dem C24-Plugin von cinatic (SyncusGnampfusCehTwentyFortus), Playwright zu Selenium umgeschrieben
+    - QR-Code Login: Benutzer scannt QR-Code mit C24 Banking-App und gibt 6-stellige PIN ein
+    - Transaktionsabruf mit Infinite Scroll und DOM-Extraktion wie im Original-Plugin
+    - Datum- und Betrags-Parsing für deutsche Formate
+    - Ungetestet mangels Testzugang - Bitte Abruf mit eigenem Konto testen
+
 1.0.22 (Fork hibiscus.mashup-finance.websync, 27.12.2026)
   - Dark-Mode-Support für Non-HBCI-Konto-Dialoge (Fork 1.0.22): Hart codierte Farben in AccountAssistantWizard, AccountAssistantControls, AccountCreator und NotifyDialog durch SWT-Systemfarben ersetzt. Weiße Hintergründe → COLOR_WIDGET_BACKGROUND, schwarze Schrift → COLOR_WIDGET_FOREGROUND, hellrosa/hellblau/grüne Fehler- und Link-Farben → COLOR_WIDGET_FOREGROUND bzw. COLOR_LINK_FOREGROUND. Hover/Fokus-Farben auf Systemfarben umgestellt. Alle Änderungen mit „// Fork 1.0.22“ markiert
   - Logos und Namen für umbenannte Banken aktualisiert (Fork 1.0.22): Ayvens Bank (früher LeasePlan Bank), Raisin (früher WeltSparen), easybank (früher Barclays), Nexent Bank (früher Credit Europe Bank), ING (früher ING-DiBa), Santander Consumer Bank (heute: Openbank). Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit „// Fork 1.0.22“ markiert

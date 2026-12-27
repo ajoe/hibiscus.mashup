@@ -49,6 +49,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.americanexpress.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_AudiBank.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions.class);
+         // Fork 1.0.23: C24 Bank mit QR-Code Login hinzugefügt
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.c24.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_Tg.class);
          // Fork 1.0.20: Consors Finanz wählbar, mit Hinweis auf fehlende Daten (DatenHinweis)
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions.class);
@@ -88,6 +90,8 @@ public class MashupChecker {
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.akbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.americanexpress.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.bankofscotland.Collector());
+         // Fork 1.0.23: C24 Bank mit QR-Code Login hinzugefügt
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.c24.Collector());
          PinTanWebCollectors.add(new Collector_Kk());
          PinTanWebCollectors.add(new Collector_Tg());
          // Fork 1.0.20: Consors Finanz wählbar

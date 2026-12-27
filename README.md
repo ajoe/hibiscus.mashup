@@ -114,6 +114,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Hanseatic Bank, Miles & More, Openbank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite der Bank ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Consors Finanz | ❔ ungetestet | 1.0.20 – wählbar, klappt vermutlich noch nicht; bitte mit einem [Rundgang](docs/FAQ.md#rundgang-durch-umgebaute-bankseiten) Daten übermitteln |
+| C24 Bank | 🔧 ungetestet | 1.0.23 – neu im Fork, QR-Code Login über Banking-App, basierend auf C24-Plugin von cinatic |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –
