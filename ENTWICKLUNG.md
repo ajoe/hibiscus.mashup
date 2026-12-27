@@ -710,13 +710,62 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
 * Abgelehnte Umsätze zeigt das Portal mit Datum in der Liste (Rückmeldung zu 1.0.17-test3). Wie sie gekennzeichnet sind, ist
   unbekannt; übersprungen wird eine Zeile, deren Texte außer dem Händlernamen, Klassennamen, `data-*`-, `aria-label`- oder
   `title`-Werte „abgelehnt“, „declin“, „reject“, „refus“, „storn“ oder „cancel“ enthalten (1.0.17-test4, am 21.12.2026 von
-  einem Nutzer bestätigt; welches Kennzeichen griff, ist nicht gemeldet).
-* Offen: Aussehen vorgemerkter Umsätze (ohne Datum: nicht übernommen, nur als „nicht abgerechnet“ summiert), Nachladen bei sehr
-  vielen Umsätzen im Monat (das Plugin scrollt zum letzten Eintrag), Fremdwährungen, PDF-Rechnungen (6 Jahre, öffnen erst eine
-  Vorschau). Umsätze aus dem alten Portal können einen anderen Verwendungszweck haben, dann sind im Überlappungszeitraum
-  Doppelte möglich.
+  einem Nutzer bestätigt; welches Kennzeichen griff, ist nicht gemeldet). Seit 1.0.19 kommen die Umsätze aus der Schnittstelle
+  (siehe unten).
 * Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung in `WebAuth.loginWithSelenium` (Warten auf
   die Startseite), `WebAuth.logoutWithSelenium` und am Anfang von `WebPull.getTransData`.
+
+**Fremdwährungen und PDF-Rechnungen im neuen Kundenportal (1.0.19)**, neue Klassen `advanziabank/KartenUmsaetze` und
+`advanziabank/RechnungsPdf`, `NeuesPortal` liest die Umsätze nicht mehr aus der Seite:
+* Die Umsatzliste zeigt Umsätze in fremder Währung nur in dieser Währung (`-40,11 $`); der Abruf brach daran ab. Den Euro-Betrag
+  liefert die Schnittstelle, die auch das Portal nutzt. Das Plugin ruft sie im angemeldeten Browser mit `fetch` auf:
+  * `/api/customers/profile/v2/`: `customerProfile.accounts[].accountId`. Bei mehr als einem Konto bricht der Abruf ab; die Konto-ID
+    bleibt bei einer neuen Karte gleich.
+  * `/api/accounts/{id}/transactions/{Jahr}/{Monat ab 0}`: `amount` in Euro (Ausgaben negativ), `foreignAmount` mit `amount`,
+    `currency` (ISO-Code) und `conversionRate` oder `null`, `status` (bisher nur `APPROVED` gesehen; andere werden nicht übernommen
+    und gemeldet), `merchantName`, `transactionDate`. Eine Antwort kann mehrere Monate enthalten (`months`). Reicht nur einige Monate
+    zurück (das Portal zeigt den laufenden und die 5 Monate davor); für ältere Monate kommt eine leere Liste, `months` nennt den
+    Monat trotzdem.
+  * `/api/accounts/{id}/statements`: Rechnungen mit `statementId`, `forYear` und `forMonth` (Monat, in dem der Abrechnungszeitraum
+    beginnt), bei Nutzern bis 2020 zurück. `/api/accounts/{id}/statements/{statementId}/download` liefert die PDF ohne Dateinamen.
+* Die Schnittstelle hat Vorrang, je Kalendermonat: Liefert sie Umsätze (auch nur abgelehnte), gelten nur diese. Für frühere Monate
+  mit leerer Liste kommen die Umsätze aus den Rechnungen, deren Zeitraum in diesem, im Vor- oder im Folgemonat beginnt (die des
+  Vormonats enthält die ersten Tage, weil der Zeitraum etwa vom 4. bis zum 3. läuft); übernommen werden nur Umsätze mit Datum in solchen Monaten (eine Rechnung kann später gebuchte Umsätze von vor ihrem Zeitraum enthalten).
+  Der laufende Monat kommt nie aus einer Rechnung: Leer heißt dort „noch keine Umsätze“. Ein Fehler im laufenden oder in den 5 Monaten davor
+  bricht den Abruf ab: Für die jüngsten Monate gibt es womöglich noch keine Rechnung, Umsätze würden unbemerkt fehlen, und der nächste
+  Abruf reicht nur 14 Tage vor den letzten zurück. Fehler bei älteren Monaten werden gemeldet, dann zählen die Rechnungen. Rechnungen
+  werden nur geladen, wenn ein Monat sie braucht.
+* Rechnungs-PDF (PDFBox, `;` zwischen den Spalten): Tabelle `Datum;Beschreibung;[Ort;]Betrag EUR`, Belastungen positiv,
+  Saldozeilen und Zeilen ohne Datum vorne (Lastschrifteinzugs- und Mindestbetrag) übersprungen. Fremdwährung in der Beschreibung
+  als `NAME - USD 11,45 (KURS 1,1127)`, auch ohne Nachkommastellen; bei `NAME - EU1 - USD …` gilt nur der letzte Teil.
+  Kopfzeile in drei Fassungen gesehen (2021 ohne Abrechnungszeitraum); gelesen wird nur „Rechnung vom“.
+  Gegenprobe: Ergeben `ALTER SALDO` und die gelesenen Umsätze nicht `NEUER SALDO`, warnt das Protokoll, der Abruf läuft weiter.
+* Fehlermeldungen nennen den Pfad ohne Konto- und Rechnungs-ID (`NeuesPortal.ohneKennungen`), weil sie im Diagnose-Bericht landen.
+* Gebucht wird der Euro-Betrag. Verwendungszweck ist der Händlername aus der jeweiligen Quelle, aus der Rechnung ohne Fremdwährung.
+  Fremdbetrag, Kurs und (aus der Rechnung) Ort stehen im Kommentar (`Betrag Fremdwährung: -11,45 USD`, `Wechselkurs: 1,1127`,
+  `Ort: …`). Weil jeder Monat aus genau einer Quelle kommt, überschneiden sie sich nicht.
+* Umsätze aus dem bisherigen Abruf hatten Beschreibung und Ort im Verwendungszweck; bei einem großen Abrufzeitraum können sie
+  einmal doppelt angelegt werden. Ebenso, wenn der letzte Abruf mehr als 5 Monate zurückliegt: Dann kommen die 14 Tage Überlappung aus
+  der Rechnung, die Händler anders schreiben kann als die Schnittstelle.
+* Übertragbar auf anderen Quelltext: beide Klassen als Ganzes übernehmen; in `NeuesPortal` den Abruf der Umsätze ersetzen.
+
+**Neues Kundenportal des Tagesgelds (1.0.19)**, neue Klasse `advanziabank/TagesgeldPortal`, mit `// Fork 1.0.19` markiert:
+* Das Tagesgeld (`mein.advanziakonto.com`) ist eine eigene Einzelseiten-Anwendung, fast ohne `data-testid`. Erkannt wird sie an einem
+  Element mit der Klasse `deposit-account-header…` (Kopf mit dem Kontostand). Die Anmeldung wartet schon auf ein `div` mit `account`
+  in der Klasse und braucht keine Änderung.
+* Schnittstellen, im angemeldeten Browser per `fetch` (Abruf wie bei der Kreditkarte):
+  * `/api/deposit/accounts/details`: `currentBalance`, `currencyIso3`.
+  * `/api/deposit/transactions/{vonJahr}/{vonMonat}/{bisJahr}/{bisMonat}` (Monate ab 1), das Plugin fragt je Kalenderjahr ab:
+    `transactionDate`, `amount` mit Vorzeichen, `type` (`credit`, `debit`, `interest`, `tax`, `other`), `referenceNumber`; `text`
+    ist nur ein interner Code (z. B. `1002`). Bei Nutzern bis 2023 zurück vollständig, das Portal bietet Jahre bis 2004 an.
+  * Kontoauszüge (`/api/deposit/statements`, PDF, auch Jahreszinsbescheinigungen) werden nicht gebraucht.
+* Verwendungszweck und Umsatzart sind der Text, den das Portal für `type` zeigt (Einzahlung, Auszahlung, Zinsertrag, Steuer; sonst
+  „Sonstige“ mit Meldung). `referenceNumber` ist die Kundenreferenz: Sie geht in die Prüfsumme von Hibiscus ein, sonst fielen zwei
+  gleiche Einzahlungen am selben Tag zusammen. Eine stornierte Zinsbuchung kommt als Paar mit gleicher Referenz und wird übernommen.
+* Abmelden über `/logout` wie im neuen Kartenportal.
+* Das Fenster „Stellen wir sicher, dass Ihre Daten aktuell sind“ stört die Schnittstellen nicht und wird nicht geschlossen.
+* Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung am Anfang von `WebPull.getTransData`
+  und in `WebAuth.logoutWithSelenium`.
 
 #### DKB-VISA
 
@@ -1091,7 +1140,7 @@ zusammen pflegen.
 | N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 3 Stunden Wartezeit (1.0.18). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Abruf nach rund 23 Minuten Prüfung mit 1.0.18-test3 bestätigt, Anmeldung auch nach knapp 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)) |
-| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); free und Tagesgeld offen |
+| Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals sowie neues Tagesgeld-Portal `mein.advanziakonto.com` (1.0.19, [PR 36](https://github.com/ajoe/hibiscus.mashup/pull/36) und [PR 37](https://github.com/ajoe/hibiscus.mashup/pull/37)): vom Autor mit eigenem Konto geprüft (gebührenfrei, Tagesgeld), die Ergänzungen danach ungetestet; free offen |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Bank of Scotland | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5); Excel-Import über POI 6 (1.0.7) |
@@ -1198,6 +1247,9 @@ Nach Version geordnet.
   ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), Abruf am Konto bei ausgeschalteten Sync-Optionen, Windows 11, Jameica 2.15.0-nightly, Java 21).
 * **1.0.18 (23.12.2026):** Build mit allen Qualitätswerkzeugen (301 Unit-Tests) grün. Nicht geprüft: Wartezeit des Plugins über
   30 Minuten hinaus (erst nach 1.0.18-test3 angehoben), Santander (kein Zugang). Kein Test von 1.0.18 in Jameica vor dem Release.
+* **1.0.19, PR 36 und PR 37 (Angaben des Autors corux, eigenes Konto, vor den Ergänzungen zu Fehlern, Vormonat und Gegenprobe):**
+  gebührenfrei.de mit Fremdwährungen und PDF-Rechnungen sowie Advanzia-Tagesgeld; Anmeldung, Saldo, Umsätze und Abmelden fehlerfrei.
+  Nicht geprüft: Advanzia-Kreditkarte, free.at, mehrere Karten, Zinsen und Steuer beim Tagesgeld.
 
 ### Noch offen
 
