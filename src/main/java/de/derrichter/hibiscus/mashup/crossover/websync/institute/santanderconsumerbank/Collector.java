@@ -13,6 +13,7 @@ package de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsu
 
 import de.derrichter.finance.websync.connector.BrowserOptions;
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.institute.santanderconsumerbank.BekannterUmsatz;
 import de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions;
 import de.derrichter.finance.websync.institute.santanderconsumerbank.WebAuth;
 import de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull;
@@ -29,14 +30,20 @@ import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.datasource.rmi.DBObject;
 import de.willuhn.jameica.hbci.rmi.Konto;
+import de.willuhn.jameica.hbci.rmi.Umsatz;
 import de.willuhn.jameica.hbci.server.HBCIDBServiceImpl;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.ProgressMonitor;
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -245,7 +252,8 @@ public class Collector extends KontoSyncHandler {
                            checkkonto.getIban(),
                            checkkonto.getUnterkonto(),
                            DataWorker.getSimpleFromDate(checkkonto, monitor, ctx_umsatz, 31104000000L),
-                           new SimpleDateFormat("dd.MM.yyyy").format(new Date())
+                           new SimpleDateFormat("dd.MM.yyyy").format(new Date()),
+                           gespeicherteUmsaetze(checkkonto) // Fork 1.0.20
                         );
                      } catch (Exception error) {
                         isSelfException = true;
@@ -417,5 +425,22 @@ public class Collector extends KontoSyncHandler {
          SysUtils.clearSupportPassCache();
          monitor.setPercentComplete(100);
       }
+   }
+
+   // Fork 1.0.20: Abrechnungen enthalten auch Umsätze, die schon von der Kartenseite gespeichert sind (Issue #21)
+   private static List<BekannterUmsatz> gespeicherteUmsaetze(Konto konto) throws RemoteException {
+      List<BekannterUmsatz> gespeichert = new ArrayList<>();
+      DBIterator umsaetze = konto.getUmsaetze();
+      while (umsaetze.hasNext()) {
+         Umsatz umsatz = (Umsatz)umsaetze.next();
+         LocalDate datum = tag(umsatz.getDatum().getTime());
+         LocalDate valuta = umsatz.getValuta() == null ? datum : tag(umsatz.getValuta().getTime());
+         gespeichert.add(new BekannterUmsatz(datum, valuta, BigDecimal.valueOf(umsatz.getBetrag()).setScale(2, RoundingMode.HALF_UP)));
+      }
+      return gespeichert;
+   }
+
+   private static LocalDate tag(long zeitpunkt) {
+      return Instant.ofEpochMilli(zeitpunkt).atZone(ZoneId.systemDefault()).toLocalDate();
    }
 }

@@ -11,9 +11,13 @@ package de.derrichter.finance.websync.institute.santanderconsumerbank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.util.List;
+import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.pdfbox.Loader;
@@ -93,6 +97,81 @@ class KartenabrechnungTest {
    void pdfOhneText() throws Exception {
       try (PDDocument abrechnung = Loader.loadPDF(pdf())) {
          assertEquals("1 Seiten: kein Text enthalten", Kartenabrechnung.aufbau(abrechnung));
+      }
+   }
+
+   private static final LocalDate RECHNUNG = LocalDate.of(2027, 1, 23);
+   private static final String ABRECHNUNG = """
+      Neuer Saldo EUR 100,0 0 H
+      SALDOVORTRAG 80,00 H
+      2212 BÄCKEREI BEISPIEL MUSTERSTADT 2312 1.012,34
+      2412 1001 KARTEN MUSTERSTADT 2712 20,00
+      ZWISCHENSUMME 952,34
+      Seite 2
+      S A L D O Ü B E R T R A G 952,34
+      0201 SHOP; LONDON GBP 10,00 0,87654 0401 11,41
+      0501 Ihr Einkaufsrabatt 0501 1.065,25 H
+      FINANZIERUNGSGEBÜHR 1,50
+      NEUER SALDO IN EURO 100,00 H
+      1234 Fußzeile 1234 9,99
+      """;
+
+   private static BekannterUmsatz bekannt(LocalDate tag, String betrag) {
+      return new BekannterUmsatz(tag, tag, new BigDecimal(betrag));
+   }
+
+   @Test
+   void liestUmsaetzeBisZumNeuenSaldo() {
+      List<String> zeilen = Kartenabrechnung.lies(ABRECHNUNG, RECHNUNG).stream().map(Kartenabrechnung.Umsatz::alsZeile).toList();
+      assertEquals(
+         List.of(
+            "23.12.2026;22.12.2026;-1012,34;;BÄCKEREI BEISPIEL MUSTERSTADT;;EUR;;Kauf EURO\n",
+            "27.12.2026;24.12.2026;-20,00;;1001 KARTEN MUSTERSTADT;;EUR;;Kauf EURO\n",
+            "04.01.2027;02.01.2027;-11,41;;SHOP, LONDON;10,00;GBP;0,87654;Kauf Fremdwährung\n",
+            "05.01.2027;05.01.2027;1065,25;;Ihr Einkaufsrabatt;;EUR;;Gutschrift/Einzahlung/Zahlung Lastschrift\n",
+            "23.01.2027;23.01.2027;-1,50;;Finanzierungsgebühr;;EUR;;Zinsen/Finanzierungsgebühr\n"
+         ),
+         zeilen
+      );
+   }
+
+   @Test
+   void falscheSummeUndFehlendeZeilenBrechenOhneDatenAb() {
+      for (String text : List.of(ABRECHNUNG.replace("2712 20,00", "2712 20,01"), ABRECHNUNG.replace("2212 B", "9912 B"), "Beispielname 5,00", "SALDOVORTRAG 1,00")) {
+         String meldung = assertThrows(IllegalStateException.class, () -> Kartenabrechnung.lies(text, RECHNUNG)).getMessage();
+         assertFalse(meldung.contains("BÄCKEREI") || meldung.contains(",") || meldung.contains("Beispielname"), meldung);
+      }
+   }
+
+   @Test
+   void bekannteUmsaetzeZaehlenNurEinmal() {
+      List<Kartenabrechnung.Umsatz> gelesen = Kartenabrechnung.lies("""
+         SALDOVORTRAG 0,00
+         2212 KIOSK 2412 5,00
+         2212 KIOSK 2412 5,00
+         2212 SHOP 2312 7,00
+         2012 SHOP 2112 7,00
+         NEUER SALDO IN EURO 24,00
+         """, RECHNUNG);
+      LocalDate tag = LocalDate.of(2026, 12, 22);
+
+      // derselbe Kauf auf der Kartenseite und gespeichert: der zweite gleiche bleibt
+      assertEquals(3, Kartenabrechnung.ohneBekannte(gelesen, List.of(bekannt(tag, "-5.0")), List.of(bekannt(tag, "-5.00"))).size());
+      // zwei gespeicherte
+      assertEquals(2, Kartenabrechnung.ohneBekannte(gelesen, List.of(), List.of(bekannt(tag, "-5.00"), bekannt(tag.plusDays(1), "-5.00"))).size());
+      // gleicher Betrag, anderer Tag
+      List<Kartenabrechnung.Umsatz> rest = Kartenabrechnung.ohneBekannte(gelesen, List.of(bekannt(tag, "-7.00")), List.of());
+      assertEquals(LocalDate.of(2026, 12, 21), rest.get(2).datum());
+      assertEquals(gelesen, Kartenabrechnung.ohneBekannte(gelesen, List.of(bekannt(tag, "7.00")), List.of(bekannt(tag.minusDays(9), "-5.00"))));
+      // erneuter Abruf derselben Abrechnung
+      List<BekannterUmsatz> alle = gelesen.stream().map(u -> new BekannterUmsatz(u.datum(), u.valuta(), u.betrag())).toList();
+      assertTrue(Kartenabrechnung.ohneBekannte(gelesen, List.of(), alle).isEmpty());
+   }
+
+   @Test
+   void liestUmsaetzeAusEinerPdf() throws Exception {
+      try (PDDocument abrechnung = Loader.loadPDF(pdf("SALDOVORTRAG 1,00 H", "2212 SHOP 2312 2,50", "NEUER SALDO IN EURO 1,50"))) {
+         assertEquals(new BigDecimal("-2.50"), Kartenabrechnung.lies(abrechnung, RECHNUNG).get(0).betrag());
       }
    }
 }

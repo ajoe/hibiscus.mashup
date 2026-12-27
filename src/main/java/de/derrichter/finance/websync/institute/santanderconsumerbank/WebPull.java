@@ -24,11 +24,9 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.finance.websync.utils.IbanTeile;
 import de.speedbanking.iban.Iban;
 import de.speedbanking.iban.InvalidIbanException;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.nio.charset.Charset;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -36,7 +34,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -57,7 +54,8 @@ public class WebPull {
       String iban,
       String unterkonto,
       String fromDateSimple,
-      String toDateSimple
+      String toDateSimple,
+      List<BekannterUmsatz> gespeichert // Fork 1.0.20: vorhandene Umsätze der Karte in Hibiscus (Issue #21)
    ) throws Exception {
       String getLogMethod = "[getTransData] ";
       boolean isSelfException = false;
@@ -235,6 +233,7 @@ public class WebPull {
          String transDataHeader = "Buchungsdatum;Wertstellung;Betrag(EUR);Saldo(EUR);Verwendungszweck;Fremdbetrag;Fremdwährung;Wechselkurs;Umsatzart\n";
          String lastTransDateString = dateNowSimple;
          int transCount = 0;
+         List<BekannterUmsatz> aufKartenseite = new ArrayList<>(); // Fork 1.0.20
          boolean umsaetzeVollstaendig = false;
          if (isCreditcard) {
             // Fork 1.0.19: Die Kartenseite zeigt zuerst nur die neuesten Umsätze (Issue #21)
@@ -392,6 +391,9 @@ public class WebPull {
                      + umsatzartText
                      + "\n";
                   lastTransDateString = transactionDate;
+                  // Fork 1.0.20: Umsätze, die auch in der jüngsten Abrechnung stehen können
+                  LocalDate umsatzdatum = LocalDate.parse(transactionRawDate.substring(0, 10));
+                  aufKartenseite.add(new BekannterUmsatz(umsatzdatum, umsatzdatum, new BigDecimal(StringCharUtils.parseAndFormatAmount(euroAmount))));
                   transCount++;
                }
 
@@ -613,12 +615,6 @@ public class WebPull {
                         int billMonth = billLinks.get(billRound).datum().getMonthValue();
                         int billYear = billLinks.get(billRound).datum().getYear();
                         Date billDate = SysUtils.getDate(billYear, billMonth - 1, billDay);
-                        String[] lastTransDateStringArray = lastTransDateString.split("\\.");
-                        Date lastTransDate = SysUtils.getDate(
-                           Integer.parseInt(lastTransDateStringArray[2], 10),
-                           Integer.parseInt(lastTransDateStringArray[1], 10) - 1,
-                           Integer.parseInt(lastTransDateStringArray[0], 10)
-                        );
                         Date fromDate = new SimpleDateFormat("dd.MM.yyyy").parse(fromDateSimple);
                         if (billDate.getTime() < fromDate.getTime() && !localPDFTest) {
                            Logger.debug(
@@ -655,44 +651,8 @@ public class WebPull {
                            break;
                         }
 
-                        if (billDate.getTime() > lastTransDate.getTime()) {
-                           Logger.debug(
-                              "billDateText=billDateText="
-                                 + billDay
-                                 + "."
-                                 + billMonth
-                                 + "."
-                                 + billYear
-                                 + "("
-                                 + billDateText
-                                 + "); lastTransDateString="
-                                 + lastTransDateString
-                                 + " --- billdate '"
-                                 + billDate.getTime()
-                                 + "' soll nun größer sein als lastTransDate: '"
-                                 + lastTransDate.getTime()
-                           );
-                           Logger.info(
-                              "[WebSync:Santander] Rechnung ("
-                                 + billLinks.get(billRound)
-                                 + "vom billDateText="
-                                 + billDay
-                                 + "."
-                                 + billMonth
-                                 + "."
-                                 + billYear
-                                 + "("
-                                 + billDateText
-                                 + ")) liegt innerhalb des Abrufbereich der neuesten Transaktionen... daher wird diese ausgelassen"
-                           );
-                           if (billRound >= billLinks.size() - 1 && !localPDFTest) {
-                              haveNextPDFs = false;
-                              break;
-                           }
-
-                           billRound++;
-                           continue;
-                        }
+                        // Fork 1.0.20: Auch die jüngste Abrechnung lesen. Das Original ließ sie aus, wenn sie jünger war als der älteste Umsatz
+                        // der Kartenseite; dann fehlten alle Umsätze davor (Issue #21)
                      }
 
                      boolean downloadedFileIsFalse = false;
@@ -787,478 +747,13 @@ public class WebPull {
                      umsaetzeDavor = pdfsTransData;
                      anzahlDavor = transCount;
                      Logger.debug("[WebSync:Santander] " + getLogMethod + "[PDDocument.load FILE]: " + pdf);
-                     Logger.debug("[WebSync:Santander] " + getLogMethod + "Erzeuge einen Kontoauszug-StreamDump aus PDF ...");
-                     String pdfContentDump = "";
-
-                     try {
-                        int pageIndex = pdf.getNumberOfPages();
-
-                        for (int page = 0; page < pageIndex; page++) {
-                           InputStream contents = pdf.getPage(page).getContents();
-                           BufferedReader buffer = new BufferedReader(new InputStreamReader(contents));
-                           pdfContentDump = pdfContentDump
-                              + "####### Page Nr.: "
-                              + (page + 1)
-                              + " #######\n\n"
-                              + buffer.lines().collect(Collectors.joining("\n"))
-                              + "\n\n\n\n\n";
-                           contents.close();
-                        }
-                     } catch (Exception error) {
-                        isSelfException = true;
-                        throw new Exception("Beim Lesen der PDF hat es Fehler gegeben (siehe Log)\nLog-Eintrag: " + ExceptionUtils.getStackTrace(error));
-                     }
-
-                     int billDateIdxStart = pdfContentDump.indexOf("[(Rechnungsdatum)]TJ") + 3;
-                     billDateIdxStart = pdfContentDump.indexOf("[(", billDateIdxStart) + 2;
-                     int billDateIdxEnd = pdfContentDump.indexOf(")]TJ", billDateIdxStart);
-                     String billDateText = pdfContentDump.substring(billDateIdxStart, billDateIdxEnd).replace(")-12(", "");
-                     Logger.debug("[WebSync:Santander] " + getLogMethod + "Rechnungsdatum dieser PDF-Rechnung (billDateText): " + billDateText);
-                     long billDate = new SimpleDateFormat("dd.MM.yyyy").parse(billDateText).getTime();
-                     long fromDate = new SimpleDateFormat("dd.MM.yyyy").parse(fromDateSimple).getTime();
-                     if (billDate < fromDate) {
-                        Logger.debug(
-                           "BillDateText="
-                              + billDateText
-                              + ";fromDateSimple="
-                              + fromDateSimple
-                              + " - Billdate '"
-                              + billDate
-                              + "' soll nun kleiner sein als fromDate: '"
-                              + fromDate
-                        );
-                        Logger.info(
-                           "[WebSync:Santander] Rechnung (Kontoübersicht) liegt außerhalb des Abrufdatum ... daher kein weiterer Abruf mehr"
-                        );
-                        break;
-                     }
-
-                     String footerString = "(NEUER)-269(SALDO)-269(IN)-269(EURO)";
-                     int contentDumpIdxStart = pdfContentDump.indexOf("SALDOVORTRAG") - 2;
-                     int contentDumpIdxEnd = pdfContentDump.indexOf(footerString);
-                     if (contentDumpIdxEnd <= -1) {
-                        footerString = "(NEUER SALDO IN EURO)";
-                        contentDumpIdxEnd = pdfContentDump.indexOf(footerString);
-                     }
-
-                     if (contentDumpIdxEnd <= -1) {
-                        isSelfException = true;
-                        throw new Exception("Dump-Ende konnte nicht gefunden werden! (" + contentDumpIdxEnd + "); " + EntwicklerHinweis.TEXT);
-                     }
-
-                     contentDumpIdxEnd = pdfContentDump.indexOf("ET", contentDumpIdxEnd);
-                     String contentDump = pdfContentDump.substring(contentDumpIdxStart, contentDumpIdxEnd);
-                     Logger.trace(
-                        "[WebSync:Santander] "
-                           + getLogMethod
-                           + "getDataExportByDump: soeben abgeholte und per Dump-Parser geladene PDF-Rechnung (pdfContentDump): \n"
-                           + contentDump
-                     );
-
-                     while (contentDump.contains("[(VISA")) {
-                        Logger.debug(
-                           "[WebSync:Santander] " + getLogMethod + "contentDump - Datenzeile von Visa-Kreditkarte gefunden und wird entfernt ..."
-                        );
-                        int startIdxCard = contentDump.indexOf("[(VISA") - 1;
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "contentDump - startIdxCard: " + startIdxCard);
-                        int endIdxCard = contentDump.indexOf(" Td", startIdxCard) + 3;
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "contentDump - endIdxCard: " + endIdxCard);
-                        contentDump = contentDump.substring(0, startIdxCard) + contentDump.substring(endIdxCard);
-                     }
-
-                     while (contentDump.contains("[(MASTERCARD")) {
-                        Logger.debug(
-                           "[WebSync:Santander] " + getLogMethod + "contentDump - Datenzeile von Mastercard-Kreditkarte gefunden und wird entfernt ..."
-                        );
-                        int startIdxCard = contentDump.indexOf("[(MASTERCARD") - 1;
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "contentDump - startIdxCard: " + startIdxCard);
-                        int endIdxCard = contentDump.indexOf(" Td", startIdxCard) + 3;
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "contentDump - endIdxCard: " + endIdxCard);
-                        contentDump = contentDump.substring(0, startIdxCard) + contentDump.substring(endIdxCard);
-                     }
-
-                     int blockCount = contentDump.split("6\\.3749 |6\\.375 ").length - 1;
-                     int blockCountLog = blockCount;
-                     String hasZinsLogText = "";
-                     if (contentDump.contains("[(FINANZIERUNGSGEB\\334HR)]TJ") || contentDump.contains("[(FINANZIERUNGSGEBÜHR)]TJ")) {
-                        blockCountLog++;
-                        hasZinsLogText = " (inkl. Zinsumsatz)";
-                     }
-
-                     Logger.debug(
-                        "[WebSync:Santander] " + getLogMethod + "Anzahl der in dieser PDF enhaltenen Umsatz-Blöcke: " + blockCountLog + hasZinsLogText
-                     );
-                     String[] blocks = new String[blockCount];
-                     int actPos = 0;
-
-                     for (int find = 0; find < blockCount; find++) {
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "####### Data-Block #" + find + " Begin #######");
-                        int blockIdxStart = contentDump.indexOf("6.37", actPos);
-                        String checkStart = contentDump.substring(blockIdxStart, blockIdxStart + 7);
-                        if (!checkStart.contains("6.3749 ") && !checkStart.contains("6.375 ")) {
-                           blockIdxStart = contentDump.indexOf("6.37", blockIdxStart + 7);
-                        }
-
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - blockIdxStart: " + blockIdxStart);
-                        blockIdxStart = contentDump.lastIndexOf("[(", blockIdxStart);
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - blockIdxStart: " + blockIdxStart);
-                        int blockIdxEnd = contentDump.indexOf("6.37", blockIdxStart) + 6;
-                        String checkEnd = contentDump.substring(blockIdxEnd, blockIdxEnd + 7);
-                        if (!checkEnd.contains("6.3749 ") && !checkEnd.contains("6.375 ")) {
-                           blockIdxEnd = contentDump.indexOf("6.37", blockIdxEnd + 7);
-                        }
-
-                        if (find + 1 == blockCount) {
-                           blockIdxEnd = contentDump.indexOf(footerString, blockIdxEnd);
-                        } else {
-                           blockIdxEnd = contentDump.indexOf("6.37", blockIdxEnd);
-                           checkEnd = contentDump.substring(blockIdxEnd, blockIdxEnd + 7);
-                           if (!checkEnd.contains("6.3749 ") && !checkEnd.contains("6.375 ")) {
-                              blockIdxEnd = contentDump.indexOf("6.37", blockIdxEnd + 7);
-                           }
-                        }
-
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - blockIdxEnd: " + blockIdxEnd);
-                        blockIdxEnd = contentDump.lastIndexOf(" Td", blockIdxEnd) + 3;
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - blockIdxEnd: " + blockIdxEnd);
-                        blocks[find] = contentDump.substring(blockIdxStart, blockIdxEnd);
-                        actPos = blockIdxEnd;
-                        if (blocks[find].contains("[(ZWISCHENSUMME)]TJ")) {
-                           Logger.trace(
-                              "[WebSync:Santander] " + getLogMethod + "Transactionblock #" + find + " >> Dump-Block RAW before cut:\n" + blocks[find]
-                           );
-                           Logger.debug(
-                              "[WebSync:Santander] "
-                                 + getLogMethod
-                                 + "Data-Block #"
-                                 + find
-                                 + " Zwischensumme vorhanden, daher Ausschneiden dieser Daten-Zeilen ..."
-                           );
-                           int endIdxCut = blocks[find].indexOf("[(ZWISCHENSUMME)]TJ") - 1;
-                           Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - startIdxCut: " + endIdxCut);
-                           blocks[find] = blocks[find].substring(0, endIdxCut);
-                        }
-
-                        if (blocks[find].contains("[(S)-21(A)-72(L)-14(D)-53(O)-89(\\334)-90(B)-38(E)-39(R)-19(T)-58(R)-19(A)-72(G)]TJ")) {
-                           Logger.debug(
-                              "[WebSync:Santander] "
-                                 + getLogMethod
-                                 + "Data-Block #"
-                                 + find
-                                 + " Seitenwechsel vorhanden, daher Ausschneiden des Seitenheaders ..."
-                           );
-                           int startIdxCut = blocks[find].indexOf("[(S)-21(A)-72(L)-14(D)-53(O)-89(\\334)-90(B)-38(E)-39(R)-19(T)-58(R)-19(A)-72(G)]TJ") - 1;
-                           Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - startIdxCut: " + startIdxCut);
-                           int endIdxCut = blocks[find]
-                              .indexOf("[(S)-21(A)-72(L)-14(D)-53(O)-89(\\334)-90(B)-38(E)-39(R)-19(T)-58(R)-19(A)-72(G)]TJ", startIdxCut + 80);
-                           Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - endIdxCut: " + endIdxCut);
-                           endIdxCut = blocks[find].indexOf(" Td", endIdxCut) + 3;
-                           Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - endIdxCut: " + endIdxCut);
-                           endIdxCut = blocks[find].indexOf(" Td", endIdxCut) + 3;
-                           Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - endIdxCut: " + endIdxCut);
-                           int endIdxCutHabenCheck = blocks[find].indexOf(" Td", endIdxCut) + 3;
-                           Logger.debug(
-                              "[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - endIdxCutHabenCheck: " + endIdxCutHabenCheck
-                           );
-                           if (endIdxCutHabenCheck > endIdxCut && blocks[find].substring(endIdxCut, endIdxCutHabenCheck).contains("[(H)]TJ")) {
-                              endIdxCut = endIdxCutHabenCheck;
-                           }
-
-                           blocks[find] = blocks[find].substring(0, startIdxCut) + blocks[find].substring(endIdxCut);
-                        }
-
-                        boolean hasZins = false;
-                        String zinsBetragText = "";
-                        if (blocks[find].contains("[(FINANZIERUNGSGEB\\334HR)]TJ") || blocks[find].contains("[(FINANZIERUNGSGEBÜHR)]TJ")) {
-                           hasZins = true;
-                           Logger.debug(
-                              "[WebSync:Santander] "
-                                 + getLogMethod
-                                 + "Data-Block #"
-                                 + find
-                                 + " Zinsen alias Finanzierungsgebühr vorhanden, daher auslassen der letzten Datenzeilen mit dieser und merken des Betrags ..."
-                           );
-                           int startIdxCut = blocks[find].indexOf("[(FINANZIERUNGSGEB\\334HR)]TJ") - 1;
-                           if (startIdxCut <= -1) {
-                              startIdxCut = blocks[find].indexOf("[(FINANZIERUNGSGEBÜHR)]TJ") - 1;
-                           }
-
-                           Logger.debug("[WebSync:Santander] " + getLogMethod + "Data-Block #" + find + " - startIdxCut: " + startIdxCut);
-                           int zinsBetragIdxStart = blocks[find].indexOf("[(", startIdxCut + 29) + 2;
-                           int zinsBetragIdxEnd = blocks[find].indexOf(")]TJ", zinsBetragIdxStart);
-                           String zinsBetragBlock = blocks[find].substring(zinsBetragIdxStart, zinsBetragIdxEnd);
-                           if (StringCharUtils.isNullOrEmptyOrNothing(zinsBetragBlock)) {
-                              isSelfException = true;
-                              throw new Exception("Dump-Snippet 'Zinsen' konnte nicht ausgelesen werden! (NULL); " + EntwicklerHinweis.TEXT);
-                           }
-
-                           zinsBetragBlock = StringCharUtils.shrinkString(zinsBetragBlock);
-                           Logger.trace(
-                              "[WebSync:Santander] "
-                                 + getLogMethod
-                                 + "Parser found interest in Transactionblock #"
-                                 + find
-                                 + " zinsBetragBlock: "
-                                 + zinsBetragBlock
-                           );
-                           zinsBetragText = "-" + zinsBetragBlock;
-                           blocks[find] = blocks[find].substring(0, startIdxCut);
-                        }
-
-                        Logger.trace("[WebSync:Santander] " + getLogMethod + "Transactionblock #" + find + " Dump-Block:\n" + blocks[find]);
-                        boolean isAuslandsumsatz = false;
-                        String[] rowArray = blocks[find].split("\\[\\(");
-                        int rowCount = rowArray.length - 1;
-                        Logger.trace("[WebSync:Santander] " + getLogMethod + "Transactionblock #" + find + " enthält '" + rowCount + "' Datenzeilen");
-                        if (WebUtils.getCurrencys().parallelStream().anyMatch(new String("[(" + blocks[find] + ")")::contains)) {
-                           isAuslandsumsatz = true;
-                        }
-
-                        if (isAuslandsumsatz) {
-                           Logger.trace("[WebSync:Santander] " + getLogMethod + "und wurde als Auslandsumsatz eingestuft");
-                        }
-
-                        boolean isHabenUmsatz = false;
-                        if (blocks[find].contains("[(H)]TJ")) {
-                           isHabenUmsatz = true;
-                           Logger.trace("[WebSync:Santander] " + getLogMethod + "und dies ist ein positiver HABEN-Umsatz");
-                        }
-
-                        String valutaBlock = blocks[find].substring(2, 6);
-                        if (StringCharUtils.isNullOrEmptyOrNothing(valutaBlock)) {
-                           isSelfException = true;
-                           throw new Exception(
-                              "Dump-Snippet 'Buchungsdatum(Valuta)' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
-                           );
-                        }
-
-                        valutaBlock = StringCharUtils.shrinkString(valutaBlock);
-                        Logger.trace(
-                           "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " valutaBlock: " + valutaBlock
-                        );
-                        String valutaTagText = valutaBlock.substring(0, 2);
-                        String valutaMonatText = valutaBlock.substring(2, 4);
-                        Object valutaJahrText = null;
-                        String billMonthText = billDateText.substring(3, 5);
-                        String billYearText = billDateText.substring(6, 10);
-                        String yearBevoreBill = String.valueOf(Integer.parseInt(billYearText) - 1);
-                        if (Integer.valueOf(valutaMonatText) > 7 && Integer.valueOf(billMonthText) < 3) {
-                           valutaJahrText = yearBevoreBill;
-                        } else {
-                           valutaJahrText = billYearText;
-                        }
-
-                        String valutaText = valutaTagText + "." + valutaMonatText + "." + valutaJahrText;
-                        int purp1BlockIdxStart = blocks[find].indexOf("[(", 8) + 2;
-                        int purp1blockIdxEnd = blocks[find].indexOf(")]TJ", purp1BlockIdxStart);
-                        String purp1Block = blocks[find].substring(purp1BlockIdxStart, purp1blockIdxEnd);
-                        purp1Block = purp1Block.replaceAll("\\)\\-\\d{3}\\(", " ");
-                        String purp1Text = purp1Block.replace(";", ",").trim();
-                        int nextStep = blocks[find].indexOf("[(", purp1blockIdxEnd) + 2;
-                        if (isAuslandsumsatz && rowCount == 7 && !isHabenUmsatz) {
-                           purp1BlockIdxStart = blocks[find].indexOf("[(", purp1blockIdxEnd + 4) + 2;
-                           purp1blockIdxEnd = blocks[find].indexOf(")]TJ", purp1BlockIdxStart);
-                           purp1Block = blocks[find].substring(purp1BlockIdxStart, purp1blockIdxEnd);
-                           purp1Block = purp1Block.replaceAll("\\)\\-\\d{3}\\(", " ");
-                           purp1Text = purp1Text + " " + purp1Block.replace(";", ",").trim();
-                           nextStep = blocks[find].indexOf("[(", purp1blockIdxEnd) + 2;
-                        }
-
-                        if (StringCharUtils.isNullOrEmptyOrNothing(purp1Text)) {
-                           isSelfException = true;
-                           throw new Exception(
-                              "Dump-Snippet 'Einreicher/Unternehmen/Verwendungszweck1' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
-                           );
-                        }
-
-                        purp1Block = StringCharUtils.shrinkString(purp1Text);
-                        Logger.trace(
-                           "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " purp1Block: " + purp1Text
-                        );
-                        purp1Text = StringCharUtils.OctaltoChar(purp1Text);
-                        String purp2Text = "";
-                        if (blocks[find].contains("29.668") || isAuslandsumsatz || rowCount == 6 && !isHabenUmsatz && !isAuslandsumsatz) {
-                           int purp2blockIdxEnd = blocks[find].indexOf(")]TJ", nextStep);
-                           String purp2Block = blocks[find].substring(nextStep, purp2blockIdxEnd);
-                           purp2Block = purp2Block.replaceAll("\\)\\-\\d{3}\\(", " ");
-                           purp2Text = purp2Block.replace(";", ",").trim();
-                           nextStep = blocks[find].indexOf("[(", purp2blockIdxEnd) + 2;
-                           if (rowCount == 6 && !isHabenUmsatz && !isAuslandsumsatz) {
-                              int purp2BlockIdxStart = blocks[find].indexOf("[(", purp2blockIdxEnd + 4) + 2;
-                              purp2blockIdxEnd = blocks[find].indexOf(")]TJ", purp2BlockIdxStart);
-                              purp2Block = blocks[find].substring(purp2BlockIdxStart, purp2blockIdxEnd);
-                              purp2Block = purp2Block.replaceAll("\\)\\-\\d{3}\\(", " ");
-                              purp2Text = purp2Text + " " + purp2Block.replace(";", ",").trim();
-                              nextStep = blocks[find].indexOf("[(", purp2blockIdxEnd) + 2;
-                           }
-
-                           if (StringCharUtils.isNullOrEmptyOrNothing(purp2Text)) {
-                              isSelfException = true;
-                              throw new Exception(
-                                 "Dump-Snippet 'Ort/Verwendungszweck2' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
-                              );
-                           }
-
-                           purp2Block = StringCharUtils.shrinkString(purp2Text);
-                           Logger.trace(
-                              "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " purp2Block: " + purp2Text
-                           );
-                           purp2Text = StringCharUtils.OctaltoChar(purp2Text);
-                        }
-
-                        String currencyText = "EUR";
-                        String betragAusText = "";
-                        String kursAusText = "";
-                        if (isAuslandsumsatz) {
-                           int auslandsBlockEnd = blocks[find].indexOf(")]TJ", nextStep);
-                           if (rowCount != 6 && rowCount != 7) {
-                              if (rowCount != 8) {
-                                 isSelfException = true;
-                                 throw new Exception(
-                                    "Aktueller Dump-Block scheint Auslandsumsatz zu sein hat aber falsche Anzahl Datenzeilen. " + EntwicklerHinweis.TEXT
-                                 );
-                              }
-
-                              String currencyAusText = blocks[find].substring(nextStep, auslandsBlockEnd);
-                              nextStep = blocks[find].indexOf("[(", auslandsBlockEnd) + 2;
-                              int index = blocks[find].indexOf(")]TJ", nextStep);
-                              betragAusText = currencyAusText + " " + blocks[find].substring(nextStep, index);
-                              nextStep = blocks[find].indexOf("[(", index) + 2;
-                              auslandsBlockEnd = blocks[find].indexOf(")]TJ", nextStep);
-                              kursAusText = blocks[find].substring(nextStep, auslandsBlockEnd);
-                           } else {
-                              String auslandsArrayString = blocks[find].substring(nextStep, auslandsBlockEnd).replace(")-269(", " ").replace(")-813(", " ");
-                              auslandsArrayString = auslandsArrayString.replaceAll("\\)\\-53\\d{1}\\(", " ");
-                              String[] auslandsArray = auslandsArrayString.split("\\)-6\\d{2}\\(");
-                              betragAusText = auslandsArray[0];
-                              kursAusText = auslandsArray[1];
-                           }
-
-                           if (StringCharUtils.isNullOrEmptyOrNothing(betragAusText)) {
-                              isSelfException = true;
-                              throw new Exception("Dump-Snippet 'Ausl. Betrag' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT);
-                           }
-
-                           betragAusText = StringCharUtils.shrinkString(betragAusText);
-                           Logger.trace(
-                              "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " betragAusText: " + betragAusText
-                           );
-                           if (StringCharUtils.isNullOrEmptyOrNothing(kursAusText)) {
-                              isSelfException = true;
-                              throw new Exception("Dump-Snippet 'Kurs' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT);
-                           }
-
-                           kursAusText = StringCharUtils.shrinkString(kursAusText);
-                           Logger.trace(
-                              "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " kursAusText: " + kursAusText
-                           );
-                           nextStep = blocks[find].indexOf("[(", auslandsBlockEnd) + 2;
-                        }
-
-                        String dateBlock = blocks[find].substring(nextStep, nextStep + 4);
-                        if (StringCharUtils.isNullOrEmptyOrNothing(dateBlock)) {
-                           isSelfException = true;
-                           throw new Exception(
-                              "Dump-Snippet 'Buchungsdatum(Valuta)' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT
-                           );
-                        }
-
-                        dateBlock = StringCharUtils.shrinkString(dateBlock);
-                        Logger.trace(
-                           "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " dateBlock: " + dateBlock
-                        );
-                        String text2 = dateBlock.substring(0, 2);
-                        String text3 = dateBlock.substring(2, 4);
-                        Object dateJahrText = null;
-                        if (Integer.valueOf(text3) > 7 && Integer.valueOf(billMonthText) < 3) {
-                           dateJahrText = yearBevoreBill;
-                        } else {
-                           dateJahrText = billYearText;
-                        }
-
-                        String dateText = text2 + "." + text3 + "." + dateJahrText;
-                        nextStep = blocks[find].indexOf("[(", nextStep + 4) + 2;
-                        String betragSaldo = "";
-                        if (!isHabenUmsatz) {
-                           betragSaldo = "-";
-                        } else {
-                           nextStep = blocks[find].indexOf("[(", nextStep + 2) + 2;
-                        }
-
-                        int betragblockIdxEnd = blocks[find].indexOf(")]TJ", nextStep);
-                        String betragBlock = blocks[find].substring(nextStep, betragblockIdxEnd);
-                        if (StringCharUtils.isNullOrEmptyOrNothing(betragBlock)) {
-                           isSelfException = true;
-                           throw new Exception("Dump-Snippet 'Einreicher' konnte nicht gefunden werden! (NULL); " + EntwicklerHinweis.TEXT);
-                        }
-
-                        betragBlock = StringCharUtils.shrinkString(betragBlock);
-                        Logger.trace(
-                           "[WebSync:Santander] " + getLogMethod + "Parser found in Transactionblock #" + find + " betragBlock: " + betragBlock
-                        );
-                        String betragText = betragSaldo + betragBlock;
-                        Object umsatzartText = null;
-                        if (isAuslandsumsatz) {
-                           umsatzartText = "Kauf Fremdwährung";
-                        } else if (betragSaldo.equals("-")) {
-                           umsatzartText = "Kauf EURO";
-                        } else {
-                           umsatzartText = "Gutschrift/Einzahlung/Zahlung Lastschrift";
-                        }
-
-                        pdfsTransData = pdfsTransData
-                           + dateText
-                           + ";"
-                           + valutaText
-                           + ";"
-                           + betragText
-                           + ";;"
-                           + purp1Text
-                           + " "
-                           + purp2Text
-                           + ";"
-                           + betragAusText
-                           + ";"
-                           + currencyText
-                           + ";"
-                           + kursAusText
-                           + ";"
-                           + umsatzartText
-                           + "\n";
+                     // Fork 1.0.20: Text der PDF lesen statt fester Zeichenfolgen im Rohtext (Issue #21)
+                     List<Kartenabrechnung.Umsatz> gelesen = Kartenabrechnung.lies(pdf, billLinks.get(billRound).datum());
+                     List<Kartenabrechnung.Umsatz> neue = Kartenabrechnung.ohneBekannte(gelesen, aufKartenseite, gespeichert);
+                     Logger.info("[WebSync:Santander] " + nextBillToReadAsText + ": " + gelesen.size() + " Umsätze, davon " + neue.size() + " noch nicht vorhanden");
+                     for (Kartenabrechnung.Umsatz umsatz : neue) {
+                        pdfsTransData = pdfsTransData + umsatz.alsZeile();
                         transCount++;
-                        if (hasZins) {
-                           dateText = billDateText;
-                           valutaText = billDateText;
-                           umsatzartText = "Zinsen/Finanzierungsgebühr";
-                           purp1Text = "Finanzierungsgebühr";
-                           purp2Text = "";
-                           betragText = zinsBetragText;
-                           currencyText = "EUR";
-                           betragAusText = "";
-                           kursAusText = "";
-                           pdfsTransData = pdfsTransData
-                              + dateText
-                              + ";"
-                              + valutaText
-                              + ";"
-                              + betragText
-                              + ";;"
-                              + purp1Text
-                              + " "
-                              + purp2Text
-                              + ";"
-                              + betragAusText
-                              + ";"
-                              + currencyText
-                              + ";"
-                              + kursAusText
-                              + ";"
-                              + umsatzartText
-                              + "\n";
-                           transCount++;
-                        }
-
-                        Logger.debug("[WebSync:Santander] " + getLogMethod + "####### Data-Block #" + find + " END #######");
                      }
 
                      pdf.close();
@@ -1305,7 +800,7 @@ public class WebPull {
                   "[WebSync:Santander] "
                      + nextBillToReadAsText
                      + " nicht gelesen ("
-                     + andersAufgebaut.getClass().getSimpleName()
+                     + andersAufgebaut.getMessage() // Fork 1.0.20: enthält keine persönlichen Daten, siehe Kartenabrechnung.lies
                      + "), Kartenseite reicht bis "
                      + lastTransDateString
                      + ", Aufbau der PDF: "
