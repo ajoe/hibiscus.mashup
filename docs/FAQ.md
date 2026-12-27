@@ -12,6 +12,10 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   das Support-Paket nicht verschickt werden soll
 * [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
   * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
+* [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Institute dieses Plugins
+  und fremde Add-ons (SyncusGnampfus, syncNorthTommy, depotviewer, PSD2 …)
+* [Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie) –
+  Links zu allen bekannten Add-ons und ihren Repositories
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
@@ -177,6 +181,142 @@ ls ~/.jameica/plugins/hibiscus.mashup/lib | grep -i selenium   # 4.55.0 → Fork
 Fehlt in `plugins/hibiscus.mashup/lib` ein Selenium-Jar, stammt das Plugin noch aus dem Original (0.9.x).
 Liegt in `plugins/` ein Add-on-Ordner `hibiscus.scripting.*`, den kein anderes Plugin verlangt, sollte das Add-on
 deinstalliert und Jameica neu gestartet werden.
+
+## Welche Bank behandelt welches Add-on?
+
+Stand: 27.12.2026. Die Liste der fremden Add-ons folgt der
+[Wiki-Seite „Unterstützte Banken via Scripting“](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
+(zum 7.7.2026 geändert) und der Prüfung der `plugin.xml`-Dateien in
+[Wer braucht die Plugins aus dem alten Repository noch?](Alte-Add-ons-Abhaengigkeiten.md), ergänzt um
+Angaben aus den Projekten selbst. Links und Repository-Adressen aller Add-ons:
+[Welche Add-ons für Hibiscus gibt es?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie).
+Der Fork ersetzt das Original-`hibiscus.mashup` (seit Anfang 2025 nicht mehr im Wiki gelistet, weil der
+Originalautor nicht mehr auf Bugreports antwortet) und bündelt `hibiscus.mashup` und `finance.websync` in
+einem Plugin – die Institute unten sind daher über ein und dasselbe Add-on erreichbar.
+
+Die Institute dieses Plugins stehen im Assistenten zum Anlegen eines non-HBCI-Kontos zur Auswahl.
+Der Stand ist der aus dem [README → Stand der Institute](../README.md#stand-der-institute);
+Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
+
+| Bank / Konto | Add-on | Hinweise |
+|---|---|---|
+| Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
+| Akbank | dieses Plugin (Fork) | ❔ ungetestet |
+| Amazon VISA (Zinia) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | laut Projekt unterstützt; Anmeldung nur mit SMS erprobt |
+| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
+| Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
+| Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
+| Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
+| BBVA (Girokonto, Tagesgeld, Karten) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | Girokonto funktioniert, Stand 02/2026; Tagesgeld und Karten laut Projekt |
+| BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
+| C24 Bank | [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | neu seit Dezember 2026 (0.1.0), hier nicht geprüft; Anmeldung per QR-Code mit der C24-App |
+| Consors Finanz | – | Code vorhanden, aber nicht registriert: im Assistenten nicht wählbar |
+| Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
+| DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
+| Hanseatic Bank (Kreditkarten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 🔧 angepasst, ungetestet; mit SyncusGnampfus funktioniert es (Stand 02/2026) |
+| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | ❌ geht derzeit nicht – neue Anmeldeseite der Bank |
+| ING-DiBa | dieses Plugin (Fork) | ❔ ungetestet |
+| LBB (ADAC Visa, LBB Visa) | dieses Plugin (Fork) | ❔ ungetestet |
+| Miles & More | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
+| N26 | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| onvista bank | – | Code vorhanden, aber nicht registriert: im Assistenten nicht wählbar |
+| Openbank | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
+| PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
+| Postbank | dieses Plugin (Fork) | ❔ ungetestet |
+| Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
+| Revolut Business | [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | nur Geschäftskonten, über die Revolut-API; erste Fassung (Juni 2026) ohne fertiges Paket, hier nicht geprüft |
+| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro- und Tagesgeldkonten bestätigt; Kreditkarten (ältere Umsätze aus PDF-Abrechnungen) ungetestet |
+| Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
+| Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| TF Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| Trade Republic (Girokonto) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Stand Mitte April 2026: ok; hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
+| diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots über HBCI/FinTS: [Liste der Banken](https://github.com/littleyoda/hibiscus.depotviewer/blob/master/banken.md); bringt HtmlUnit 5.3.0 selbst mit |
+| diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
+
+✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht
+(🔀 = mehrere Add-ons möglich; welches verwendet wird, hängt davon ab, welches Add-on bei der Anlage des Kontos gewählt wurde)
+
+`hibiscus.docmanager` (holt Dokumente der Baader Bank, DKB und DekaBank, keine Umsätze) und die Bibliothek
+`hibiscus.ly.toolkit` verlangen die alten Plugins `hibiscus.mashup`/`finance.websync` und laufen deshalb mit diesem Fork nicht mehr
+(siehe [Wer braucht die Plugins aus dem alten Repository noch?](Alte-Add-ons-Abhaengigkeiten.md)).
+SyncusGnampfus und `hibiscus.syncNorthTommy` verlangen weiterhin das Add-on
+`hibiscus.scripting.htmlunit` 4.4.0+; ist es neben diesem Fork installiert, können Abrufe von
+easybank Tagesgeld, Ikano Bank, DAB BNP Paribas und PayPal scheitern
+(siehe [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting)).
+
+## Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?
+
+Stand: 27.12.2026. Grundlage sind die [Plugin-Liste im Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=start#alle_bekannten_jameica-plugins),
+die dortige Seite [„Scripting“](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting), die
+Plugin-Repositories der Autoren und eine Suche auf GitHub. Add-ons, die nur anderswo oder in Foren angeboten werden, können fehlen;
+Ergänzungen gern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose).
+
+**Installieren:** Unter *Datei → Einstellungen → Plugins → Repositories bearbeiten* die Repository-Adresse
+eintragen, das Add-on unter „Verfügbare Plugins“ auswählen und Jameica neu starten. Ohne Repository: das ZIP von der Projektseite über
+„Neues Plugin installieren…“ einspielen.
+
+Die Aufnahme in die Liste ist keine Empfehlung: Die fremden Add-ons wurden hier nicht getestet. Ein Add-on für den
+Bankabruf bekommt meist die Zugangsdaten der Bank – bitte nur von Quellen installieren, denen man vertraut. Fragen und
+Fehler bitte beim jeweiligen Projekt melden.
+
+### Umsätze und Depots abrufen
+
+Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welches-add-on).
+
+| Add-on | wofür | Repository für Jameica |
+|---|---|---|
+| [Hibiscus Mashup (inkl. Finance.Websync)](https://github.com/ajoe/hibiscus.mashup) | dieses Plugin | `https://ajoe.github.io/hibiscus.mashup/` |
+| [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | American Express, BBVA, Hanseatic Bank, Raisin, Scalable Capital | `https://www.gnampf.cyou/hibiscus` |
+| [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Amazon VISA (Zinia), Trade Republic | `https://northtommy.linkpc.net/hibiscus/` |
+| [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | C24 Bank | keines, [ZIP](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/releases); braucht `Playwright` und `org.json` aus dem Repository von SyncusGnampfus |
+| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | Revolut Business | keines, muss selbst gebaut werden |
+| [hibiscus.paypal](https://github.com/willuhn/hibiscus.paypal) | PayPal-Geschäftskonten ([Anleitung](https://www.willuhn.de/wiki/doku.php?id=support:hibiscus.paypal)) | `https://www.willuhn.de/products/jameica/updates` |
+| [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | viele Banken über [Enable Banking](https://enablebanking.com/open-banking-apis) (Beta) | `https://www.open4me.de/hibiscus/` |
+| [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots abrufen, auswerten und offline führen | `https://www.open4me.de/hibiscus/` |
+
+### Dateien importieren
+
+| Add-on | wofür | Repository für Jameica |
+|---|---|---|
+| [hibiscus.ibankstatement](https://github.com/ds10git/ibankstatement) | heruntergeladene Kontoauszüge den Konten zuordnen und importieren | `https://hibiscus.tvbrowser.org/` |
+| [Hibiscus-Depot](https://github.com/Toast-Kuchen/hibiscus-depot) | Depots und Umsatzdateien, u. a. Interactive Brokers, Trade Republic, Bitpanda, easybank, Openbank, ING | `https://toast-kuchen.github.io/hibiscus-auswertung` |
+| [Hibiscus-Bankimport](https://github.com/Toast-Kuchen/hibiscus-bankimport) | zeigt Guthaben der Depots und Offline-Konten an einer Stelle (Importe macht Hibiscus-Depot) | wie Hibiscus-Depot |
+| [DataTransfer](https://github.com/istra711/DataTransfer) | Überweisungen aus QR-Codes und Rechnungen (OCR); ersetzt QRtransfer und OCRtransfer | keines, [ZIP](https://github.com/istra711/DataTransfer/releases) |
+
+### Auswerten und bearbeiten
+
+| Add-on | wofür | Repository für Jameica |
+|---|---|---|
+| [hibiscus.ly.reports](https://github.com/littleyoda/hibiscus.ly.reports) | Auswertungen, eigene Berichte, Automatisierung, Suche nach doppelten Umsätzen, MCP-Schnittstelle für KI-Programme | `https://www.open4me.de/hibiscus/` |
+| [hibiscus.duplikate](https://github.com/littleyoda/hibiscus.duplikate) | doppelte Umsätze finden (zuletzt 2016 geändert; hibiscus.ly.reports kann das auch) | `https://www.open4me.de/hibiscus/` |
+| [Hibiscus-Auswertung](https://github.com/Toast-Kuchen/hibiscus-auswertung) | Einnahmen, Ausgaben, Vermögen, Berichte | `https://toast-kuchen.github.io/hibiscus-auswertung` |
+| [Hibiscus-Steuer](https://github.com/Toast-Kuchen/hibiscus-steuer) | Jahressummen je Steuerposten (in Vorbereitung) | wie Hibiscus-Auswertung |
+| [hibiscus.splittransaction](https://github.com/ds10git/hibiscus.splittransaction) | einen Umsatz in mehrere aufteilen | `https://hibiscus.tvbrowser.org/` |
+| [hibiscus.contextcopy](https://github.com/ds10git/hibiscus.contextcopy) | Werte eines Kontos oder Umsatzes über das Kontextmenü kopieren | `https://hibiscus.tvbrowser.org/` |
+| [hibiscus.mcp](https://github.com/ruhrgut8en/hibiscus-mcp) | lesender Zugriff für KI-Programme | `https://raw.githubusercontent.com/ruhrgut8en/hibiscus-mcp/main/` |
+
+### Eigene Anwendungen, die mit Hibiscus zusammenarbeiten
+
+* [OpenJVerein](https://openjverein.github.io/) – Vereinsverwaltung
+* [SynTAX](https://www.willuhn.de/products/syntax) – Finanzbuchhaltung für Selbständige
+* [ContractManager](https://github.com/janrieke/contractmanager) – Verträge und Kündigungsfristen (zuletzt 2023 geändert)
+* [Hibiscus Payment-Server](https://www.willuhn.de/products/hibiscus-server) mit
+  [hibiscus.xmlrpc](https://github.com/willuhn/hibiscus.xmlrpc) und [hibiscus.soap](https://github.com/willuhn/hibiscus.soap)
+* Erweiterungen für Jameica selbst (`jameica.ical`, `jameica.webadmin`, `jameica.messaging` …):
+  [Plugin-Liste im Wiki](https://www.willuhn.de/wiki/doku.php?id=start#alle_bekannten_jameica-plugins)
+
+### Nicht mehr nutzbar oder eingestellt
+
+| Add-on | Grund |
+|---|---|
+| Original [`hibiscus.mashup` und `finance.websync`](https://hibiscus-mashup.derrichter.de/) | durch dieses Plugin ersetzt ([Umstieg](#umstieg-von-den-originalen-einzel-plugins)) |
+| `hibiscus.scripting.*` | nur noch behalten, wenn ein anderes Add-on sie verlangt ([Einzelheiten](#alte-add-ons-hibiscusscripting)) |
+| [hibiscus.docmanager](https://github.com/faiteanu/hibiscus.docmanager), [hibiscus.ly.toolkit](https://github.com/littleyoda/hibiscus.ly.toolkit) | verlangen das alte `finance.websync` und laufen deshalb neben diesem Plugin nicht ([Einzelheiten](Alte-Add-ons-Abhaengigkeiten.md)) |
+| [hibiscus.transferwise](https://github.com/willuhn/hibiscus.transferwise) | Wise bietet den Abruf über die Schnittstelle nicht mehr an |
+| [DKB-Kreditkarte (seiferma)](https://github.com/seiferma/io.github.seiferma.jameica.hibiscus.dkb.creditcard), [hibiscus.ffb.depot](https://github.com/bmarwell/hibiscus.ffb.depot) | Projekte archiviert (letzte Änderung 2021 bzw. 2018) |
 
 ## Browser, Treiber und Selenium Manager
 
