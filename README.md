@@ -119,6 +119,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
 Welche Bank sonst noch von welchem fremden Add-on behandelt wird (SyncusGnampfus, syncNorthTommy,
 depotviewer, PSD2): [FAQ → Welche Bank behandelt welches Add-on?](docs/FAQ.md#welche-bank-behandelt-welches-add-on)
+Links zu allen bekannten Add-ons: [FAQ → Welche Add-ons für Hibiscus gibt es?](docs/FAQ.md#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie)
 
 ## Was ist neu?
 
