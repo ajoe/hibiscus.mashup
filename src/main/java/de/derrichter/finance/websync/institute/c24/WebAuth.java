@@ -275,7 +275,7 @@ public class WebAuth {
 
    private static Path getSessionStatePath(String kontoId) {
       // Fork 1.0.22: Statt SysUtils.getWorkingDir (aus hibiscus.mashup) direkt Jameica-WorkDir verwenden
-      String workPath = Application.getConfig().getWorkDir().getAbsolutePath();
+      String workPath = Application.getConfig().getWorkDir();
       String safeKontoId = kontoId != null && !kontoId.isBlank() ? kontoId.replaceAll("[^a-zA-Z0-9]", "") : "default";
       return Paths.get(workPath, SESSION_STATE_FILE_PREFIX + safeKontoId + SESSION_STATE_FILE_SUFFIX);
    }
