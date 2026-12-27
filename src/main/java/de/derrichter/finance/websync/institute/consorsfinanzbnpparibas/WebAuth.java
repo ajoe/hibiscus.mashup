@@ -69,7 +69,8 @@ public class WebAuth {
             HtmlInput usernameField = (HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginForm:handle')]");
             Logger.debug("[WebSync:ConsorsFinanz] " + getLogMethod + "[WebLogin] usernameField: " + usernameField);
             usernameField.setValue(responseLogin);
-            HtmlInput passwordField = (HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginForm:handle')]");
+            // Fork 1.0.20: Passwortfeld statt noch einmal Kontonummer, sonst stand das Passwort im Feld der Kontonummer
+            HtmlInput passwordField = (HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginForm:password')]");
             passwordField.setValue(responsePassword);
             Logger.debug("[WebSync:ConsorsFinanz] " + getLogMethod + "[WebLogin] passwordField: " + passwordField);
             submitLogin = (DomElement)pageLogin.getFirstByXPath("//button[contains(.,'Anmelden')]");

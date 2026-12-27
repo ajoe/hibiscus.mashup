@@ -137,6 +137,7 @@ public class AccountCreator extends Dialog {
    }
 
    public Object open() {
+      DatenHinweis.zeige(INSTITUTE_OPTIONS); // Fork 1.0.20: Institute, für die noch Daten der Nutzer fehlen
       this.createContents();
       this.shell.open();
       this.shell.layout();

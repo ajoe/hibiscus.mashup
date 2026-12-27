@@ -14,6 +14,7 @@ package de.derrichter.hibiscus.mashup.gui.controller;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.gui.action.BrowseURL;
 import de.derrichter.hibiscus.mashup.gui.wizards.AccountCreator;
+import de.derrichter.hibiscus.mashup.gui.wizards.DatenHinweis;
 import de.willuhn.jameica.gui.GUI;
 import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.system.OperationCanceledException;
@@ -146,7 +147,7 @@ public class AccountAssistantControls {
       lblBankDescription.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblBankDescription.setToolTipText(DESCRIPTION);
       lblBankDescription.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-      lblBankDescription.setText(DESCRIPTION);
+      lblBankDescription.setText(DESCRIPTION + DatenHinweis.zusatz(InstituteOptions)); // Fork 1.0.20: Hinweis auf fehlende Daten
       return lblBankDescription;
    }
 
