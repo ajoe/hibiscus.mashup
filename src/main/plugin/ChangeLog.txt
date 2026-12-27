@@ -1,7 +1,7 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
-1.0.22 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+1.0.22 (Fork hibiscus.mashup-finance.websync, 27.12.2026)
   - Dark-Mode-Support für Non-HBCI-Konto-Dialoge (Fork 1.0.22): Hart codierte Farben in AccountAssistantWizard, AccountAssistantControls, AccountCreator und NotifyDialog durch SWT-Systemfarben ersetzt. Weiße Hintergründe → COLOR_WIDGET_BACKGROUND, schwarze Schrift → COLOR_WIDGET_FOREGROUND, hellrosa/hellblau/grüne Fehler- und Link-Farben → COLOR_WIDGET_FOREGROUND bzw. COLOR_LINK_FOREGROUND. Hover/Fokus-Farben auf Systemfarben umgestellt. Alle Änderungen mit „// Fork 1.0.22“ markiert
   - Logos und Namen für umbenannte Banken aktualisiert (Fork 1.0.22): Ayvens Bank (früher LeasePlan Bank), Raisin (früher WeltSparen), easybank (früher Barclays), Nexent Bank (früher Credit Europe Bank), ING (früher ING-DiBa), Santander Consumer Bank (heute: Openbank). Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit „// Fork 1.0.22“ markiert
   - Gespeicherte Passwörter der umbenannten Banken bleiben gültig: Der Kurzname (getShortName) ist Teil des Schlüssels im Wallet (mashup.<Kurzname>.<Hash>). Die neue Klasse crossover/interact/PasswortSchluessel übersetzt neue Kurznamen dafür in die bisherigen (Ayvens, Raisin, easybank, Nexent), aufgerufen an den fünf Stellen in Auth, die den Schlüssel bilden. Neuer Test PasswortSchluesselTest
