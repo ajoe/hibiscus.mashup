@@ -327,7 +327,7 @@ Unter *Datei → Einstellungen → Mashup* lässt sich bei „Zwei-Faktor-Authen
 „SMS-Versand“ (Standard) und „Authentifizierung über App“ wählen. Die App-Authentifizierung wird nur
 verwendet, wenn die Bank sie auf der Anmeldeseite anbietet, also die Smartphone-App aktiviert ist; sonst
 bleibt es beim SMS-Versand. Beim Abruf zeigt das Plugin den dreistelligen Code zum Vergleich mit der
-Advanzia-App an und wartet auf die Freigabe in der App (ab 1.0.20).
+Advanzia-App an und wartet auf die Freigabe in der App; das Fenster schließt sich danach von selbst (ab 1.0.20).
 
 ### gebührenfrei.de: nur die letzten Monate
 

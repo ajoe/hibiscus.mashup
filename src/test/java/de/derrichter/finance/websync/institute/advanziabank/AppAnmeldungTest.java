@@ -11,7 +11,9 @@ package de.derrichter.finance.websync.institute.advanziabank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import java.lang.reflect.Proxy;
@@ -67,16 +69,30 @@ class AppAnmeldungTest {
    @Test
    void freigabeAblehnungUndAblaufInDerApp() {
       String anmeldung = "https://id.beispiel.invalid/login";
-      assertDoesNotThrow(() -> WebUtils.warteAufAppFreigabe(seite("https://portal.beispiel.invalid/", "Willkommen"), 1L));
+      assertDoesNotThrow(() -> WebUtils.warteAufAppFreigabe(seite("https://portal.beispiel.invalid/", "Willkommen"), 1L, () -> false));
 
-      Exception abgelehnt = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Hinweis\nLogin abgebrochen"), 1L));
+      Exception abgelehnt = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Hinweis\nLogin abgebrochen"), 1L, () -> false));
       assertEquals("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: Login abgebrochen", abgelehnt.getMessage());
 
-      Exception abgelaufen = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Sitzung wurde beendet"), 1L));
+      Exception abgelaufen = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Sitzung wurde beendet"), 1L, () -> false));
       assertEquals("Die Anmeldung per App ist fehlgeschlagen. Meldung der Bank: Sitzung wurde beendet", abgelaufen.getMessage());
 
-      Exception keineAntwort = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Gerät überprüfen"), 0L));
+      Exception keineAntwort = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Gerät überprüfen"), 0L, () -> false));
       assertEquals("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.", keineAntwort.getMessage());
+   }
+
+   @Test
+   void abbrechenBeendetDasWartenAberNichtEineFertigeAnmeldung() throws Exception {
+      String anmeldung = "https://id.beispiel.invalid/login";
+      Exception abbruch = assertThrows(Exception.class, () -> WebUtils.warteAufAppFreigabe(seite(anmeldung, "Gerät überprüfen"), 5L, () -> true));
+      assertEquals("Warten auf die Freigabe in der App durch Benutzer abgebrochen (OperationCanceledException)", abbruch.getMessage());
+      assertDoesNotThrow(() -> WebUtils.warteAufAppFreigabe(seite("https://portal.beispiel.invalid/", "Willkommen"), 1L, () -> true));
+   }
+
+   @Test
+   void hinweisNenntDenCodeNurWennErBekanntIst() {
+      assertTrue(WebUtils.appHinweis("407").contains("\n\n407\n\n"));
+      assertFalse(WebUtils.appHinweis(null).contains("null"));
    }
 
    @Test

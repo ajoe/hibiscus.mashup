@@ -801,21 +801,24 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
 * Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung am Anfang von `WebPull.getTransData`
   und in `WebAuth.logoutWithSelenium`.
 
-**Zwei-Faktor-Authentifizierung per App wählbar (1.0.20)**, Beitrag von hrtner ([PR #39](https://github.com/ajoe/hibiscus.mashup/pull/39)), noch nicht mit einem
-Konto bestätigt, mit `// Fork 1.0.20` markiert:
+**Zwei-Faktor-Authentifizierung per App wählbar (1.0.20)**, Beitrag von hrtner ([PR #39](https://github.com/ajoe/hibiscus.mashup/pull/39)), Freigabe per
+App am 27.12.2026 mit 1.0.20-test3 von ihm bestätigt, mit `// Fork 1.0.20` markiert:
 * **Advanzia** (auch gebührenfrei, free, Tagesgeld): Im Reiter „Mashup“ der Einstellungen (Datei -> Einstellungen) gibt es
   die Menüauswahl „Zwei-Faktor-Authentifizierung“ mit „SMS-Versand“ (Standard) und „Authentifizierung über App“; gespeichert
   wird `loginmethode=SMS|APP` in `WebUtils.properties`. Auf der neuen Anmeldeseite wählt `WebUtils.waehleNeueLoginMethode`
   bei Einstellung `APP` die Option „Authentifizierung über App“ (`LoginRoute--menu_item` mit Text „Authentifizierung über App“),
   wartet auf den dreistelligen Abgleichcode (`AppConfirmStep--code_container h2`), zeigt ihn zum Vergleich mit der App an und
-  wartet danach wie bisher bis zu 3 Minuten auf die Freigabe. Bietet die Seite die Option nicht an (Smartphone-App nicht
+  wartet dabei wie bisher bis zu 3 Minuten auf die Freigabe. Bietet die Seite die Option nicht an (Smartphone-App nicht
   aktiviert), wird wie bisher „SMS-Versand“ gewählt. Bei mehreren Geräten gilt das erste. Der alte Login-Ablauf bleibt unverändert.
 * Lehnt der Nutzer in der App ab, läuft die Sitzung ab oder verschickt die Bank keine Anfrage, bricht der Abruf sofort mit der
   Meldung der Bank ab (`warteAufAppCode`, `warteAufAppFreigabe`, Texte in `NEU_APP_FEHLER`), statt die 3 Minuten abzuwarten.
+* Der Code steht in `AppFreigabeHinweis` (wie bei der DKB): Das Fenster hält den Abruf nicht an und schließt sich nach Freigabe oder
+  Ablehnung von selbst, „Abbrechen“ beendet das Warten. Bis 1.0.20-test4 war es ein Dialog, den man nach der Freigabe noch mit „OK“
+  schließen musste. In dieser Fassung noch nicht mit einem Konto geprüft.
 * Menüpunkt, Codefeld und Fehlertexte stammen aus dem öffentlichen Skript der Anmeldeseite (`/js/main.….js`) und ihrer Textdatei
   (`/locales/de/translation.json`), bei allen vier Marken gleich (Stand 27.12.2026). Ändert die Bank die Seite, dort zuerst nachsehen.
 * Übertragbar auf anderen Quelltext: die Einstellung und die Verzweigung in `waehleNeueLoginMethode`, dazu die Methoden
-  `waehleAppLoginMethode`, `warteAufAppCode`, `leseAppCode`, `warteAufAppFreigabe` und die Selektoren. Test: `AppAnmeldungTest`.
+  `waehleAppLoginMethode`, `warteAufAppCode`, `leseAppCode`, `appHinweis`, `warteAufAppFreigabe` und die Selektoren. Test: `AppAnmeldungTest`.
 
 #### DKB-VISA
 
