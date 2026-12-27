@@ -14,6 +14,8 @@ Fehler melden, Stand der Institute) und [FAQ](docs/FAQ.md) (Einzelheiten). Weite
   übernommenen Code, Lizenz und Kopfzeilen, Bauen und Testen, Bibliotheksprüfung, Releases, bekannte Fehler
   des Originals
 * [`docs/Release-Anleitung.md`](docs/Release-Anleitung.md) – ein Release Schritt für Schritt
+* [`docs/Alte-Add-ons-Abhaengigkeiten.md`](docs/Alte-Add-ons-Abhaengigkeiten.md) – welche fremden Plugins die Plugins aus
+  dem alten Repository noch verlangen
 * [`qualitaet/README.md`](qualitaet/README.md) – Qualitätswerkzeuge, Berichte und Baselines
 * [`src/main/plugin/ChangeLog.txt`](src/main/plugin/ChangeLog.txt) – Änderungen je Version
 
@@ -557,6 +559,14 @@ anderen Anbieter, enthalten keine Duplikate der Plugin-Klassen, und ihr Entferne
 (`LegacyAddonsMelderTest`). Ergänzend gibt `DiagnoseSammler.seleniumQuelle()` an, aus welcher Datei die
 Selenium-Klassen geladen werden (`CodeSource` von `org.openqa.selenium.BuildInfo`), mit dem
 Benutzerordner als `~` (`DiagnoseSammlerPfadTest`).
+
+**Noch verlangte Add-ons ausnehmen (1.0.20)** – `LegacyAddonsMelder` riet bisher bei jedem gefundenen Add-on zum
+Deinstallieren, auch wenn ein anderes Plugin es als Pflicht verlangt (SyncusGnampfus und hibiscus.syncNorthTommy:
+`hibiscus.scripting.htmlunit`). Neue Methode `findVerlangt`: liest die `plugin.xml` aller Plugin-Ordner und sammelt
+`<import plugin="hibiscus.scripting.…">` ohne `required="false"`; die Add-ons selbst zählen nicht mit. Protokoll und
+Diagnose-Zeile nennen die verlangenden Plugins, zum Deinstallieren geraten wird nur beim Rest. Gelesen wird mit dem
+XML-Parser des JDK, weil `Dependency.isRequired()` ein laufendes Jameica braucht. Welche Plugins betroffen sind:
+[`docs/Alte-Add-ons-Abhaengigkeiten.md`](docs/Alte-Add-ons-Abhaengigkeiten.md).
 
 **Einheitlicher Hinweis in den Institute-Meldungen (1.0.14)** – neue Klasse `finance/websync/utils/EntwicklerHinweis`,
 sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
