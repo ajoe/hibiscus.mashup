@@ -33,7 +33,7 @@ import java.net.URISyntaxException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+// Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.custom.StyleRange;
@@ -225,7 +225,7 @@ public class AccountCreator extends Dialog {
             Display.getCurrent().getShells()[0].forceActive();
          }
       });
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
       this.shell.setBackgroundMode(1);
       this.shell.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       this.shell.setSize(600, 680);
@@ -236,7 +236,7 @@ public class AccountCreator extends Dialog {
       int x = bounds.x + (bounds.width - rect.width) / 2;
       int y = bounds.y + (bounds.height - rect.height) / 2;
       this.shell.setLocation(x, y);
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       Composite header = new Composite(this.shell, 0);
       header.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       header.setBounds(0, 0, clientArea.width, 100);
@@ -283,7 +283,7 @@ public class AccountCreator extends Dialog {
          }
       });
       logoHeader.setCursor(SWTResourceManager.getCursor(21));
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Schwarz
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Schwarz
       this.lblHeader = new Label(header, 16777216);
       this.lblHeader.setBounds(0, 60, clientArea.width, 40);
       this.lblHeader.setFont(SWTResourceManager.getFont(headerFont, headerTextSize, 1));
@@ -293,12 +293,12 @@ public class AccountCreator extends Dialog {
          this.lblHeader.setText(VALUE_HEADER);
       }
 
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       Label headerSeparator = new Label(this.shell, 258);
       headerSeparator.setBounds(0, 100, clientArea.width, 2);
       headerSeparator.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       headerSeparator.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       ScrolledComposite scrolledComposite = new ScrolledComposite(this.shell, 512);
       scrolledComposite.setExpandHorizontal(true);
       scrolledComposite.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
@@ -327,7 +327,7 @@ public class AccountCreator extends Dialog {
          Logger.error("'IBAN' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
       if (ACCOUNT_ART_IDENT != 2 || !StringCharUtils.isNullOrEmptyOrNothing(iban)) {
          Label lblIBAN = new Label(comData, 0);
          lblIBAN.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
@@ -635,7 +635,7 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoAccountNr.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
                styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoAccountNr.setStyleRange(styleRange);
                lblInfoAccountNr.setCursor(SWTResourceManager.getCursor(21));
@@ -732,7 +732,7 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoKreditkartennummer.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
                styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoCreditcardNr.setStyleRange(styleRange);
                lblInfoCreditcardNr.setCursor(SWTResourceManager.getCursor(21));
@@ -787,7 +787,7 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoUsername.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
                styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoUsername.setStyleRange(styleRange);
                lblInfoUsername.setCursor(SWTResourceManager.getCursor(21));
@@ -896,7 +896,7 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoSubAccount.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
                styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoSubAccount.setStyleRange(styleRange);
                lblInfoSubAccount.setCursor(SWTResourceManager.getCursor(21));
@@ -973,7 +973,7 @@ public class AccountCreator extends Dialog {
                styleRange.start = infoExtraAttributes.indexOf(labelLink);
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
-               // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
+               // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
                styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
                lblInfoExtraAtt.setStyleRange(styleRange);
                lblInfoExtraAtt.setCursor(SWTResourceManager.getCursor(21));
@@ -1028,7 +1028,7 @@ public class AccountCreator extends Dialog {
          new Label(comData, 0);
       }
 
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
       Label footerSeparator = new Label(this.shell, 258);
       footerSeparator.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       footerSeparator.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
@@ -1116,7 +1116,7 @@ public class AccountCreator extends Dialog {
       btnBack.setText("zurück");
       this.lblError = new Label(footer, 16777280);
       this.lblError.setFont(SWTResourceManager.getFont(display.getSystemFont().getFontData()[0].getName(), errorFontSize, 1));
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Dunkelrot
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Dunkelrot
       this.lblError.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
       this.lblError.setBounds(173, 10, 250, 80);
       final Button btnCreateAccount = new Button(footer, 8388608);

@@ -24,7 +24,7 @@ import de.willuhn.logging.Logger;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+// Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
  import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.ScrolledComposite;
 import org.eclipse.swt.events.ModifyEvent;
@@ -139,7 +139,7 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       this.shell.setImage(SWTResourceManager.getImage(AccountAssistantWizard.class, "/img/mashup.ico"));
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
       this.shell.setBackgroundMode(1);
       this.shell.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       this.shell.setSize(bounds.width / 2, 680);
@@ -150,7 +150,7 @@ public class AccountAssistantWizard extends Dialog {
       int x = bounds.x + (bounds.width - shellBounds.width) / 2;
       int y = bounds.y + (bounds.height - shellBounds.height) / 2;
       this.shell.setLocation(x, y);
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
       this.ibanLabel = new Label(this.shell, 16777216);
       this.ibanLabel.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       this.ibanLabel.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
@@ -161,7 +161,7 @@ public class AccountAssistantWizard extends Dialog {
       this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
       this.ibanInput.setFont(SWTResourceManager.getFont(searchFont, searchTextSize, 0));
       this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       this.ibanInput.addModifyListener(new ModifyListener() {
          @Override
          public void modifyText(ModifyEvent e) {
@@ -178,7 +178,7 @@ public class AccountAssistantWizard extends Dialog {
             }
          }
       });
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
       final Button btnPruefen = new Button(this.shell, 8388608);
       btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
       btnPruefen.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
@@ -192,7 +192,7 @@ public class AccountAssistantWizard extends Dialog {
       btnPruefen.setCursor(SWTResourceManager.getCursor(21));
       btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
       btnPruefen.setText("Prüfen");
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben für Hover/Effekt
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
       btnPruefen.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
@@ -217,7 +217,7 @@ public class AccountAssistantWizard extends Dialog {
             }
          }
       });
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
       Label searchSeparator = new Label(this.shell, 258);
       searchSeparator.setBounds(10, 104, shellBounds.width - 20, 2);
       searchSeparator.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
@@ -228,7 +228,7 @@ public class AccountAssistantWizard extends Dialog {
       scrolledBanksComposite.setMinHeight(72 * INSTITUT_COUNT);
       scrolledBanksComposite.setExpandVertical(true);
       scrolledBanksComposite.setExpandHorizontal(true);
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
       scrolledBanksComposite.setBounds(10, 112, shellBounds.width - 20, shellBounds.height - 112 - 35);
       scrolledBanksComposite.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       Composite banksComposite = new Composite(scrolledBanksComposite, 0);
@@ -304,7 +304,7 @@ public class AccountAssistantWizard extends Dialog {
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton[i]);
          } else {
-            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+            // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             lblPlatzhalter.setText("#Error ACCOUNTTYPE1");
@@ -347,15 +347,15 @@ public class AccountAssistantWizard extends Dialog {
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && !haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
-            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+            // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && StringCharUtils.isNullOrEmptyOrNothing(accountType2) && haveCreditCardSync) {
-            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+            // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
          } else {
-            // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+            // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = new Label(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
             lblPlatzhalter.setText("#Error KontoType2");

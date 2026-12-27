@@ -22,7 +22,7 @@ import de.willuhn.logging.Logger;
 import java.lang.reflect.Field;
 import java.net.URI;
 import java.net.URISyntaxException;
-// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+// Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.MouseAdapter;
 import org.eclipse.swt.events.MouseEvent;
@@ -104,7 +104,7 @@ public class AccountAssistantControls {
             }
          }
       });
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       imageBankLogo.setCursor(SWTResourceManager.getCursor(21));
       imageBankLogo.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       imageBankLogo.setToolTipText(DESCRIPTION);
@@ -144,7 +144,7 @@ public class AccountAssistantControls {
          Logger.error("'LONG_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Schwarz
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Schwarz
       Label lblBankDescription = new Label(banksComposite, 16777216);
       lblBankDescription.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
       lblBankDescription.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
@@ -224,7 +224,7 @@ public class AccountAssistantControls {
          Logger.error("'LONG_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Grau
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       final Composite comButtonBox = new Composite(banksComposite, 2048);
       comButtonBox.setCursor(SWTResourceManager.getCursor(21));
       comButtonBox.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
@@ -234,7 +234,7 @@ public class AccountAssistantControls {
       gl_comButtonBox.numColumns = 1;
       comButtonBox.setLayout(gl_comButtonBox);
       comButtonBox.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Grau
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Grau
       final Label lblBottonText = new Label(comButtonBox, 8388608);
       lblBottonText.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
       lblBottonText.setText(BUTTONTEXT);
@@ -295,7 +295,7 @@ public class AccountAssistantControls {
             });
          }
       });
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben für Hover/Effekt
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
       lblBottonText.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
@@ -417,7 +417,7 @@ public class AccountAssistantControls {
             });
          }
       });
-      // Fork 1.0.21: Dark-Mode-Support – Systemfarben für Hover/Effekt
+      // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
       comButtonBox.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {

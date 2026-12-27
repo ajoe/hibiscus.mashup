@@ -23,7 +23,7 @@ import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import java.net.URI;
-// Fork 1.0.21: Dark-Mode-Support – Systemfarben statt hart codierter Farben
+// Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StyleRange;
 import org.eclipse.swt.custom.StyledText;
@@ -98,7 +98,7 @@ public class NotifyDialog extends SimpleDialog {
          styleRange.start = styledText.getText().indexOf(labelLink);
          styleRange.length = labelLink.length();
          styleRange.fontStyle = 1;
-         // Fork 1.0.21: Dark-Mode-Support – Systemfarbe statt hart codierter Grün
+         // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Grün
          styleRange.foreground = this.getDisplay().getSystemColor(SWT.COLOR_LINK_FOREGROUND);
          styledText.setStyleRange(styleRange);
          styledText.setCursor(SWTResourceManager.getCursor(21));
