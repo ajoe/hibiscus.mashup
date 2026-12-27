@@ -14,8 +14,8 @@ package de.derrichter.finance.websync.institute.barclays;
 import java.util.ArrayList;
 
 public class InstitutOptions_Tg {
-   public static final String SHORT_NAME = "Barclays";
-   public static final String LONG_NAME = "Barclays Bank Ireland PLC Hamburg";
+   public static final String SHORT_NAME = "easybank"; // Fork 1.0.22: neuer Name
+   public static final String LONG_NAME = "easybank (früher Barclays Bank Ireland PLC Hamburg)";
    public static final String LOGIDENT = "[WebSync:Barclays] ";
    public static final String BLZ = "20130600";
    public static final String KONTONUMMER = "";

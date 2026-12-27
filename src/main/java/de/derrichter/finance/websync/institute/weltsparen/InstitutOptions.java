@@ -14,7 +14,7 @@ package de.derrichter.finance.websync.institute.weltsparen;
 import java.util.ArrayList;
 
 public class InstitutOptions {
-   public static final String SHORT_NAME = "WeltSparen";
+   public static final String SHORT_NAME = "Raisin"; // Fork 1.0.22: neuer Name
    public static final String LONG_NAME = "Raisin (früher WeltSparen)";
    public static final String LOGIDENT = "[WebSync:WeltSparen] ";
    public static final String BLZ = "50330200";

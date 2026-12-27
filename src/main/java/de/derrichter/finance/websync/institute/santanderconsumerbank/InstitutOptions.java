@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 public class InstitutOptions {
    public static final String SHORT_NAME = "Santander";
-   public static final String LONG_NAME = "Santander Consumer Bank AG";
+   public static final String LONG_NAME = "Santander Consumer Bank AG (heute: Openbank)"; // Fork 1.0.22: Hinweis auf Umbenennung
    public static final String LOGIDENT = "[WebSync:Santander] ";
    public static final ArrayList<String> BLZ = new ArrayList<>() {
       {

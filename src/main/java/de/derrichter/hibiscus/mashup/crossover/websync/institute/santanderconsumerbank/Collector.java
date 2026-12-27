@@ -69,12 +69,12 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getShortName() {
-      return "Santander";
+      return "Santander"; // Fork 1.0.22: Name bleibt vorerst, Umstellung auf Openbank geplant
    }
 
    @Override
    public String getLongName() {
-      return "Santander Consumer Bank AG";
+      return "Santander Consumer Bank AG (heute: Openbank)"; // Fork 1.0.22: Hinweis auf Umbenennung
    }
 
    public String getLogoPath() {

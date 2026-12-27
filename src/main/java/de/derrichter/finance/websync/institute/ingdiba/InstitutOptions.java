@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 public class InstitutOptions {
    public static final String SHORT_NAME = "ING";
-   public static final String LONG_NAME = "ING-DiBa AG";
+   public static final String LONG_NAME = "ING (früher ING-DiBa AG)"; // Fork 1.0.22: neuer Name
    public static final String LOGIDENT = "[WebSync:ING] ";
    public static final String BLZ = "50010517";
    public static final String KONTONUMMER = "";

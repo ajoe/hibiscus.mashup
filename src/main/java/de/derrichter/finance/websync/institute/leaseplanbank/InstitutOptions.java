@@ -14,7 +14,7 @@ package de.derrichter.finance.websync.institute.leaseplanbank;
 import java.util.ArrayList;
 
 public class InstitutOptions {
-   public static final String SHORT_NAME = "LeasePlanBank";
+   public static final String SHORT_NAME = "AyvensBank"; // Fork 1.0.22: neuer Name
    public static final String LONG_NAME = "Ayvens Bank (früher LeasePlan Bank)";
    public static final String LOGIDENT = "[WebSync:LeasePlanBank] ";
    public static final String BLZ = "00000000";

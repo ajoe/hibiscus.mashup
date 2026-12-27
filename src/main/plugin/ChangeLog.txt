@@ -2,6 +2,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.22 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - Logos und Namen für umbenannte Banken aktualisiert (Fork 1.0.22): Ayvens Bank (früher LeasePlan Bank), Raisin (früher WeltSparen), easybank (früher Barclays), Nexent Bank (früher Credit Europe Bank), ING (früher ING-DiBa), Santander Consumer Bank (heute: Openbank). Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit „// Fork 1.0.22“ markiert
   - Lizenzdokumentation: URHEBER.md und sieben neue Dateien lib/*_info.xml (Selenium, POI/XMLBeans/SparseBitSet, curvesapi, Apache Commons/HttpClient/Log4j, org.json, opencsv, Annotationen) ergänzen die Lizenzübersicht im Lizenzfenster. Für das mitgelieferte org.json 20261213 ist nun „Public Domain“ statt des veralteten JSON.org-Textes „Good, not Evil“ eingetragen; LICENSE.txt und README.md in lib/json-java angeglichen
   - Lizenzhinweise: htmlunit_info.xml auf die aktuelle HtmlUnit-Projekt- und Apache-Lizenz-URL sowie fonts_info.xml auf die in den Font-Dateien enthaltenen GPL-/OFL-Angaben und die gültige Apache-URL angeglichen; URHEBER.md entsprechend ergänzt
   - „Über“-Dialog: Die E-Mail-Adresse des Originalautors entfernt; der Lizenzhinweis nennt zusätzlich die Freigabe vom 04.12.2026. Der Absatz „Weiterentwicklung (Fork)“ steht jetzt ganz oben (InfoDialog, // Fork 1.0.22)
@@ -9,7 +10,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
   - pom-Version nach dem Release von 1.0.21 auf 1.0.22 angehoben
 
 1.0.21 (Fork hibiscus.mashup-finance.websync, 27.12.2026)
-  - Enthält alle Änderungen des Abschnitts 1.0.20 (unten): 1.0.20 erschien nur als Testversion (1.0.20-test1 bis -test5), nicht als Release (im Code bleiben die Änderungen mit "// Fork 1.0.20" markiert)
+  - Enthält alle Änderungen des Abschnitts 1.0.20 (unten): 1.0.20 erschien nur als Testversion (1.0.20-test1 bis -test5), nicht als Release (im Code bleiben die Änderungen mit „// Fork 1.0.20“ markiert)
   - Getestet: Build mit allen Qualitätswerkzeugen (404 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. Mit Testversionen von Nutzern bestätigt: Bank of Scotland Tagesgeld (#38), Advanzia-Anmeldung per App (PR #39, vor dem selbstschließenden Fenster). Nicht geprüft: Santander-Kreditkartenabrechnungen (#21), das Fenster zur Advanzia-App mit echtem Konto, Consors Finanz, der Browserstart unter Windows und Linux (#34). Kein Test von 1.0.21 in Jameica vor dem Release
 
 1.0.20 (Fork hibiscus.mashup-finance.websync, nicht veröffentlicht – enthalten in 1.0.21)

@@ -1411,6 +1411,9 @@ Nach Version geordnet.
 * **1.0.21 (27.12.2026):** enthält 1.0.20, das nur als Testversion erschien. Build mit allen Qualitätswerkzeugen (404 Unit-Tests) grün.
   Nicht geprüft: Santander-Kreditkartenabrechnungen, selbstschließendes Fenster zur Advanzia-App mit echtem Konto, Consors Finanz, Browserstart
   unter Windows und Linux. Kein Test von 1.0.21 in Jameica vor dem Release.
+* **1.0.22 (27.12.2026):** Logos und Namen für umbenannte Banken aktualisiert (Ayvens Bank, Raisin, easybank, Nexent Bank, ING, Santander Consumer Bank).
+  Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit `// Fork 1.0.22` markiert.
+  Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.
 
 ### Noch offen
 

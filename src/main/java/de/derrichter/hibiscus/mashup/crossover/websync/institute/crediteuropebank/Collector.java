@@ -53,12 +53,12 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getShortName() {
-      return "CreditEuropeBank";
+      return "NexentBank"; // Fork 1.0.22: neuer Name
    }
 
    @Override
    public String getLongName() {
-      return "Credit Europe Bank N.V.";
+      return "Nexent Bank (früher Credit Europe Bank N.V.)"; // Fork 1.0.22: neuer Name
    }
 
    public String getLogoPath() {

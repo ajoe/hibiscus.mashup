@@ -52,7 +52,7 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getShortName() {
-      return "LeasePlanBank";
+      return "AyvensBank"; // Fork 1.0.22: neuer Name
    }
 
    @Override

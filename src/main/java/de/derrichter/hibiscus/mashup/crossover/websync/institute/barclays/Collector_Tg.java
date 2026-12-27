@@ -53,12 +53,12 @@ public class Collector_Tg extends KontoSyncHandler {
 
    @Override
    public String getShortName() {
-      return "Barclays";
+      return "easybank"; // Fork 1.0.22: neuer Name
    }
 
    @Override
    public String getLongName() {
-      return "Barclays Bank Ireland PLC Hamburg";
+      return "easybank (früher Barclays Bank Ireland PLC Hamburg)"; // Fork 1.0.22: neuer Name
    }
 
    public String getLogoPath() {

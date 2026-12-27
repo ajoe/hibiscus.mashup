@@ -54,7 +54,7 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getShortName() {
-      return "WeltSparen";
+      return "Raisin"; // Fork 1.0.22: neuer Name
    }
 
    @Override

@@ -16,8 +16,8 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 
 public class InstitutOptions {
-   public static final String SHORT_NAME = "CreditEuropeBank";
-   public static final String LONG_NAME = "Credit Europe Bank N.V.";
+   public static final String SHORT_NAME = "NexentBank"; // Fork 1.0.22: neuer Name
+   public static final String LONG_NAME = "Nexent Bank (früher Credit Europe Bank N.V.)";
    public static final String LOGIDENT = "[WebSync:CreditEuropeBank] ";
    public static final String BLZ = "50020700";
    public static final String KONTONUMMER = "";

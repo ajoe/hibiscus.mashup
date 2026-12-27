@@ -53,12 +53,12 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public String getShortName() {
-      return "ING";
+      return "ING"; // Fork 1.0.22: Name bleibt, nur Logo wird aktualisiert
    }
 
    @Override
    public String getLongName() {
-      return "ING-DiBa AG";
+      return "ING (früher ING-DiBa AG)"; // Fork 1.0.22: neuer Name
    }
 
    public String getLogoPath() {
