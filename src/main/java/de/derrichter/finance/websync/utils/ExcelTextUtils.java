@@ -38,9 +38,9 @@ public class ExcelTextUtils {
 
    /** Excel-Dateiformat der heruntergeladenen Auswertung. */
    public enum Format {
-      /** BIFF8 (.xls), liest Bank of Scotland. */
+      /** BIFF8 (.xls), bis 1.0.19 für Bank of Scotland. */
       XLS,
-      /** Office-Open-XML (.xlsx), liest Barclays-Kreditkarte und Akbank. */
+      /** Office-Open-XML (.xlsx), liest Barclays-Kreditkarte, Akbank und Bank of Scotland. */
       XLSX
    }
 

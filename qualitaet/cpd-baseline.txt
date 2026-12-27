@@ -1,4 +1,4 @@
-# Neu im Fork (1.0.10): kopierter Code (CPD, ab 100 Tokens) im rekonstruierten Code, Stand 2026-12-26.
+# Neu im Fork (1.0.10): kopierter Code (CPD, ab 100 Tokens) im rekonstruierten Code, Stand 2026-12-27.
 # Je Zeile eine Gruppe von Klassen mit gleichem Code; sie bricht den Build nicht ab.
 # Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
 de.derrichter.finance.websync.institute.advanziabank.WebPull
@@ -31,13 +31,13 @@ de.derrichter.finance.websync.institute.americanexpress.WebPull
 de.derrichter.finance.websync.institute.americanexpress.WebPull,de.derrichter.finance.websync.institute.bwbank.WebPull
 de.derrichter.finance.websync.institute.americanexpress.WebUtils
 de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions,de.derrichter.finance.websync.institute.crediteuropebank.InstitutOptions,de.derrichter.finance.websync.institute.leaseplanbank.InstitutOptions
-de.derrichter.finance.websync.institute.bankofscotland.WebPull,de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.openbank.WebPull
-de.derrichter.finance.websync.institute.bankofscotland.WebPull,de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.openbank.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
-de.derrichter.finance.websync.institute.bankofscotland.WebPull,de.derrichter.finance.websync.institute.postbanktask.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
 de.derrichter.finance.websync.institute.barclays.WebAuth_Kk,de.derrichter.finance.websync.institute.barclays.WebPull_Kk
 de.derrichter.finance.websync.institute.barclays.WebAuth_Tg,de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebAuth,de.derrichter.finance.websync.institute.dabbnpparibas.WebAuth,de.derrichter.finance.websync.institute.ikanobank.WebAuth
 de.derrichter.finance.websync.institute.barclays.WebPull_Kk
 de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.barclays.WebPull_Tg
+de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.openbank.WebPull
+de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.openbank.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
+de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.postbanktask.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
 de.derrichter.finance.websync.institute.barclays.WebPull_Tg,de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull
 de.derrichter.finance.websync.institute.bwbank.WebPull
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.dkbvisa.WebPull,de.derrichter.finance.websync.institute.lbb.WebPull,de.derrichter.finance.websync.institute.milesandmore.WebPull,de.derrichter.finance.websync.institute.n26.WebPull,de.derrichter.finance.websync.institute.paypal.WebPull,de.derrichter.finance.websync.institute.weltsparen.WebPull,de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils

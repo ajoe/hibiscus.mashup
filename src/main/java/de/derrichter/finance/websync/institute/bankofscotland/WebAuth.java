@@ -241,55 +241,11 @@ public class WebAuth {
       return sessionID;
    }
 
+   // Fork 1.0.20: Abmeldung im neuen Banking (Issue #38)
    public static void logoutWithSelenium(
       WebDriver seleniumWebDriver, String optionalOptions
    ) throws Exception {
-      String getLogMethod = "[WebLogout] ";
-      boolean isSelfException = false;
-
-      try {
-         String logoutButtonPath = "//a[contains(@data-wt,'logout')]";
-
-         try {
-            SeleniumUtils.clickElementHandleErrors(
-               seleniumWebDriver,
-               "logoutButton",
-               logoutButtonPath,
-               WebUtils.LOADER_CATCHSTRING,
-               WebUtils.LOADER_EXCLUSIONS,
-               WebUtils.LOADER_PATH,
-               WebUtils.LOADER_TEXT,
-               true
-            );
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         Thread.sleep(2000L);
-         String postLogoutPageXML = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(postLogoutPageXML, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         if (!postLogoutPageXML.contains("Erfolgreich abgemeldet") && !postLogoutPageXML.contains("abgemeldet</h1>")) {
-            Logger.trace("[WebSync:BankOfScotland] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
-            isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
-         }
-
-         Logger.info("[WebSync:BankOfScotland] " + getLogMethod + "Logout bei der '" + "Bank of Scotland" + "' war erfolgreich");
-      } catch (Exception error) {
-         if (isSelfException) {
-            throw new Exception(error.getMessage());
-         }
-
-         Logger.error("[WebSync:BankOfScotland] " + getLogMethod + "WebLogout fehlerhaft! Stacktrace:\n" + ExceptionUtils.getStackTrace(error));
-         throw new Exception("WebLogout fehlerhaft! Fehlermeldung:" + error.getMessage());
-      }
+      new Umsatzseite(seleniumWebDriver, NeueAnmeldung.BASIS).abmelden();
+      Logger.info("[WebSync:BankOfScotland] [WebLogout] Logout bei der '" + "Bank of Scotland" + "' war erfolgreich");
    }
 }
