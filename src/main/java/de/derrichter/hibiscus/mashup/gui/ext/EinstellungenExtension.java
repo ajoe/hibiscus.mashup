@@ -12,11 +12,13 @@
 package de.derrichter.hibiscus.mashup.gui.ext;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.institute.advanziabank.WebUtils;
 import de.derrichter.finance.websync.utils.ExcelTextUtils;
 import de.derrichter.hibiscus.mashup.gui.dialogs.FehlerFenster;
 import de.willuhn.jameica.gui.extension.Extendable;
 import de.willuhn.jameica.gui.extension.Extension;
 import de.willuhn.jameica.gui.input.CheckboxInput;
+import de.willuhn.jameica.gui.input.SelectInput;
 import de.willuhn.jameica.gui.internal.views.Settings;
 import de.willuhn.jameica.gui.util.TabGroup;
 import de.willuhn.jameica.messaging.Message;
@@ -60,6 +62,19 @@ public class EinstellungenExtension implements Extension {
          CheckboxInput fehlerFenster = new CheckboxInput(FehlerFenster.istAktiv());
          tab.addCheckbox(fehlerFenster, "Nach einem fehlgeschlagenen Abruf ein Fenster mit „Problem melden…“ zeigen");
 
+         // Fork 1.0.20: Zwei-Faktor-Authentifizierung der neuen Advanzia-Anmeldeseite
+         tab.addHeadline("Advanzia-Anmeldung");
+         SelectInput loginMethode = new SelectInput(WebUtils.LoginMethode.values(), WebUtils.getLoginMethode());
+         loginMethode.setName("Zwei-Faktor-Authentifizierung");
+         tab.addInput(loginMethode);
+         tab.addText(
+            "Gilt für alle Advanzia-Konten (Kreditkarte, Tagesgeld, free, gebührenfrei). „Authentifizierung über App“ "
+               + "wird nur verwendet, wenn die Bank diese Option auf der Anmeldeseite anbietet, also die Smartphone-App "
+               + "aktiviert ist; sonst bleibt es beim SMS-Versand. Beim Abruf wird der dreistellige Abgleichcode der "
+               + "App angezeigt und die Freigabe in der App abgewartet.",
+            true
+         );
+
          tab.addHeadline("Excel-Auswertung (.xlsx)");
 
          CheckboxInput eigenerLeser = new CheckboxInput(ExcelTextUtils.isEigenerLeser());
@@ -77,7 +92,7 @@ public class EinstellungenExtension implements Extension {
             true
          );
 
-         MessageConsumer consumer = new SpeichernConsumer(visible, eigenerLeser, fehlerFenster);
+         MessageConsumer consumer = new SpeichernConsumer(visible, eigenerLeser, fehlerFenster, loginMethode);
          Application.getMessagingFactory().registerMessageConsumer(consumer);
          tab.getComposite().addDisposeListener(e -> Application.getMessagingFactory().unRegisterMessageConsumer(consumer));
       } catch (Exception e) {
@@ -90,11 +105,13 @@ public class EinstellungenExtension implements Extension {
       private final CheckboxInput visible;
       private final CheckboxInput eigenerLeser;
       private final CheckboxInput fehlerFenster;
+      private final SelectInput loginMethode;
 
-      private SpeichernConsumer(CheckboxInput visible, CheckboxInput eigenerLeser, CheckboxInput fehlerFenster) {
+      private SpeichernConsumer(CheckboxInput visible, CheckboxInput eigenerLeser, CheckboxInput fehlerFenster, SelectInput loginMethode) {
          this.fehlerFenster = fehlerFenster;
          this.visible = visible;
          this.eigenerLeser = eigenerLeser;
+         this.loginMethode = loginMethode;
       }
 
       @Override
@@ -108,9 +125,17 @@ public class EinstellungenExtension implements Extension {
             this.visible.setValue(Boolean.FALSE);
             this.eigenerLeser.setValue(Boolean.FALSE);
             this.fehlerFenster.setValue(Boolean.TRUE);
+            this.loginMethode.setValue(WebUtils.LoginMethode.SMS);
          }
 
          FehlerFenster.setAktiv(Boolean.TRUE.equals(this.fehlerFenster.getValue()));
+
+         Object gewaehlteMethode = this.loginMethode.getValue();
+         WebUtils.LoginMethode loginMethode = gewaehlteMethode instanceof WebUtils.LoginMethode
+            ? (WebUtils.LoginMethode) gewaehlteMethode
+            : WebUtils.LoginMethode.SMS;
+         WebUtils.setLoginMethode(loginMethode);
+         Logger.info(LOG_PREFIX + "Advanzia-Anmeldung: " + loginMethode);
 
          boolean browserSichtbar = Boolean.TRUE.equals(this.visible.getValue());
          BrowserFactory.setVisible(browserSichtbar);

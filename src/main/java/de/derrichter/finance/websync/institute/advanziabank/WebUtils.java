@@ -14,6 +14,7 @@ package de.derrichter.finance.websync.institute.advanziabank;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
+import de.willuhn.jameica.system.Settings;
 import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
@@ -48,10 +49,56 @@ public class WebUtils {
    static final String NEU_FEHLER_PATH = "//*[@data-testid='loginerrormsg']";
    static final String NEU_METHODEN_PATH = "//*[contains(@class,'LoginRoute--menu_item')]";
    static final String NEU_METHODE_SMS_PATH = "(//*[contains(@class,'LoginRoute--menu_item')][contains(.,'SMS')])[1]";
+   // Fork 1.0.20: App-Authentifizierung der neuen Anmeldeseite (nur angeboten, wenn die Smartphone-App aktiviert ist)
+   static final String NEU_METHODE_APP_PATH = "//*[contains(@class,'LoginRoute--menu_item')][.//p[normalize-space(.)='Authentifizierung über App']]";
+   static final String NEU_APP_CODE_PATH = "div[class*='AppConfirmStep--code_container'] h2";
    static final String NEU_OTP_PATH = "//input[@id='otp-1' or @data-input-otp]";
    static final String NEU_OTP_FALSCH_PATH = "//*[contains(text(),'Ungültiger Einmal-Passcode')]";
    static final String NEU_OTP_GESPERRT_PATH = "//*[contains(text(),'maximale Anzahl von Versuchen')]";
    static final String NEU_APP_PATH = "//*[contains(text(),'Gerät überprüfen, um sich sicher anzumelden')]";
+
+   // Fork 1.0.20: Verfahren der Zwei-Faktor-Authentifizierung für die neue Advanzia-Anmeldeseite
+   public enum LoginMethode {
+      SMS("SMS-Versand"),
+      APP("Authentifizierung über App");
+
+      private final String anzeige;
+
+      LoginMethode(String anzeige) {
+         this.anzeige = anzeige;
+      }
+
+      @Override
+      public String toString() {
+         return this.anzeige;
+      }
+
+      static LoginMethode ausWert(String wert) {
+         if (wert != null) {
+            for (LoginMethode methode : values()) {
+               if (methode.name().equalsIgnoreCase(wert.trim())) {
+                  return methode;
+               }
+            }
+         }
+         return SMS;
+      }
+   }
+
+   // Fork 1.0.20: gespeichert in den Einstellungen des Plugins (Reiter Mashup)
+   public static LoginMethode getLoginMethode() {
+      try {
+         return LoginMethode.ausWert(new Settings(WebUtils.class).getString("loginmethode", LoginMethode.SMS.name()));
+      } catch (Exception e) { // NOPMD - ohne gestartetes Jameica wirft Settings je nach Lage verschiedene Laufzeitfehler
+         Logger.debug("[WebSync:Advanzia] keine Einstellungen lesbar, nutze SMS-Versand");
+         return LoginMethode.SMS;
+      }
+   }
+
+   public static void setLoginMethode(LoginMethode methode) {
+      LoginMethode gewaehlt = methode == null ? LoginMethode.SMS : methode;
+      new Settings(WebUtils.class).setAttribute("loginmethode", gewaehlt.name());
+   }
 
    // Fork 1.0.15: Einwilligungs-Overlay des Piwik PRO Consent Managers auf der neuen Anmeldeseite (Issue #2).
    // Piwik PRO setzt „popup_overlay“ und „consents_list“ je nach Fassung als ID oder als Klasse. Der
@@ -97,29 +144,33 @@ public class WebUtils {
    }
 
    // Fork 1.0.8: Auswahl der Login-Methode auf der neuen Anmeldeseite (SMS bevorzugt) bzw. Freigabe per App abwarten
+   // Fork 1.0.20: App-Authentifizierung nur auf Wunsch und wenn die Anmeldeseite sie anbietet; sonst SMS-Versand
    static void waehleNeueLoginMethode(WebDriver seleniumWebDriver, String bankArt) throws Exception {
       String getLogMethod = "[waehleNeueLoginMethode] ";
       WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
       if (!seleniumWebDriver.findElements(By.xpath(NEU_METHODEN_PATH)).isEmpty()) {
-         List<WebElement> sms = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_SMS_PATH));
-         if (sms.isEmpty()) {
-            throw new Exception(
-               "Die Bank bietet als Login-Methode keinen SMS-Versand an. Bitte melden Sie im Issue auf GitHub, welche Methoden angezeigt werden."
-            );
-         }
+         // Fork 1.0.20: Bei gewählter App-Authentifizierung und vorhandener Option wählt der Klick die App; sonst bleibt SMS
+         if (getLoginMethode() != LoginMethode.APP || !waehleAppLoginMethode(seleniumWebDriver, bankArt, getLogMethod)) {
+            List<WebElement> sms = seleniumWebDriver.findElements(By.xpath(NEU_METHODE_SMS_PATH));
+            if (sms.isEmpty()) {
+               throw new Exception(
+                  "Die Bank bietet als Login-Methode keinen SMS-Versand an. Bitte melden Sie im Issue auf GitHub, welche Methoden angezeigt werden."
+               );
+            }
 
-         Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'SMS-Versand' ...");
-         sms.get(0).click();
+            Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'SMS-Versand' ...");
+            sms.get(0).click();
 
-         try {
-            wait30.until(
-               ExpectedConditions.or(
-                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_OTP_PATH)),
-                  ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_FEHLER_PATH))
-               )
-            );
-         } catch (TimeoutException keinOtpFeld) {
-            throw new Exception("Nach der Auswahl 'SMS-Versand' wurde kein Eingabefeld für den Code angezeigt.");
+            try {
+               wait30.until(
+                  ExpectedConditions.or(
+                     ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_OTP_PATH)),
+                     ExpectedConditions.presenceOfElementLocated(By.xpath(NEU_FEHLER_PATH))
+                  )
+               );
+            } catch (TimeoutException keinOtpFeld) {
+               throw new Exception("Nach der Auswahl 'SMS-Versand' wurde kein Eingabefeld für den Code angezeigt.");
+            }
          }
       }
 
@@ -133,6 +184,56 @@ public class WebUtils {
             throw new Exception("Die Anmeldung wurde nicht innerhalb von 3 Minuten in der App freigegeben.");
          }
       }
+   }
+
+   // Fork 1.0.20: übernommen aus hrtner-changes: Option „Authentifizierung über App“ wählen und Abgleichcode anzeigen;
+   // liefert false, wenn die Bank die Option nicht anbietet (Smartphone-App nicht aktiviert), dann wird SMS verwendet
+   static boolean waehleAppLoginMethode(WebDriver seleniumWebDriver, String bankArt, String getLogMethod) throws Exception {
+      if (seleniumWebDriver.findElements(By.xpath(NEU_METHODE_APP_PATH)).isEmpty()) {
+         Logger.info(getLogIdent(bankArt) + getLogMethod + "Option 'Authentifizierung über App' wird nicht angeboten, verwende 'SMS-Versand'");
+         return false;
+      }
+
+      try {
+         Logger.info(getLogIdent(bankArt) + getLogMethod + "Wähle Login-Methode 'Authentifizierung über App' ...");
+         SeleniumUtils.clickElementHandleErrors(
+            seleniumWebDriver,
+            "selectAppAuth",
+            NEU_METHODE_APP_PATH,
+            LOADER_CATCHSTRING,
+            LOADER_EXCLUSIONS,
+            LOADER_PATH,
+            LOADER_TEXT,
+            true
+         );
+         List<WebElement> appCodeDigits = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L))
+            .until(ExpectedConditions.numberOfElementsToBe(By.cssSelector(NEU_APP_CODE_PATH), 3));
+         String appCode = leseAppCode(appCodeDigits);
+         checkSeleniumResponseHasError(seleniumWebDriver.getPageSource(), seleniumWebDriver, bankArt);
+         WebDialogs.notify(
+            "Vergleichen Sie diesen Code mit dem Code in Ihrer Advanzia-App:\n\n"
+               + appCode
+               + "\n\nBestätigen Sie die Push-Anfrage nur, wenn beide Codes übereinstimmen. Andernfalls lehnen Sie sie ab."
+         );
+      } catch (Exception error) {
+         throw new Exception("App-Authentifizierung fehlgeschlagen: " + ExceptionUtils.getStackTrace(error));
+      }
+
+      Logger.info(getLogIdent(bankArt) + getLogMethod + "Authentifizierung über App ausgewählt ...");
+      return true;
+   }
+
+   // Fork 1.0.20: dreistelligen Abgleichcode der App-Bestätigung lesen
+   static String leseAppCode(List<WebElement> appCodeDigits) throws Exception {
+      StringBuilder appCode = new StringBuilder();
+      for (WebElement digit : appCodeDigits) {
+         String value = digit.getText().trim();
+         if (!value.matches("[0-9]")) {
+            throw new Exception("App confirmation code has an unexpected format.");
+         }
+         appCode.append(value);
+      }
+      return appCode.toString();
    }
 
    // Fork 1.0.15: Die neue Anmeldeseite (id.advanzia.com) blendet zur Laufzeit ein Einwilligungs-Overlay

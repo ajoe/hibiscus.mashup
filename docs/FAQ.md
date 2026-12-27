@@ -303,6 +303,14 @@ Komplettabruf die Umsätze nach, siehe [Alle Umsätze neu abrufen](#alle-umsätz
 höchstens 15 Monate, bei Kreditkarten 12. Ältere Umsätze, die in Hibiscus gelöscht wurden, kommen nicht zurück. Wer ältere
 Umsätze in Hibiscus hat, löscht sie besser nicht und trägt die fehlenden von Hand nach.
 
+### Advanzia: Anmeldung per App statt SMS
+
+Unter *Datei → Einstellungen → Mashup* lässt sich bei „Zwei-Faktor-Authentifizierung“ zwischen
+„SMS-Versand“ (Standard) und „Authentifizierung über App“ wählen. Die App-Authentifizierung wird nur
+verwendet, wenn die Bank sie auf der Anmeldeseite anbietet, also die Smartphone-App aktiviert ist; sonst
+bleibt es beim SMS-Versand. Beim Abruf zeigt das Plugin den dreistelligen Code zum Vergleich mit der
+Advanzia-App an und wartet auf die Freigabe in der App (ab 1.0.20).
+
 ### gebührenfrei.de: nur die letzten Monate
 
 Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den

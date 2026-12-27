@@ -767,6 +767,18 @@ Advanzia-Konto, mit `// Fork 1.0.16` markiert:
 * Übertragbar auf anderen Quelltext: Klasse als Ganzes übernehmen, dazu je eine Verzweigung am Anfang von `WebPull.getTransData`
   und in `WebAuth.logoutWithSelenium`.
 
+**Zwei-Faktor-Authentifizierung per App wählbar (1.0.20)**, ungetestet mangels Advanzia-Konto, mit `// Fork 1.0.20` markiert:
+* **Advanzia** (auch gebührenfrei, free, Tagesgeld): Im Reiter „Mashup“ der Einstellungen (Datei -> Einstellungen) gibt es
+  die Menüauswahl „Zwei-Faktor-Authentifizierung“ mit „SMS-Versand“ (Standard) und „Authentifizierung über App“; gespeichert
+  wird `loginmethode=SMS|APP` in `WebUtils.properties`. Auf der neuen Anmeldeseite wählt `WebUtils.waehleNeueLoginMethode`
+  bei Einstellung `APP` die Option „Authentifizierung über App“ (`LoginRoute--menu_item` mit Text „Authentifizierung über App“),
+  wartet auf den dreistelligen Abgleichcode (`AppConfirmStep--code_container h2`), zeigt ihn zum Vergleich mit der App an und
+  wartet danach wie bisher bis zu 3 Minuten auf die Freigabe. Bietet die Seite die Option nicht an (Smartphone-App nicht
+  aktiviert), wird wie bisher „SMS-Versand“ gewählt; Fehler im App-Ablauf brechen mit „App-Authentifizierung fehlgeschlagen“
+  ab. Der alte Login-Ablauf bleibt unverändert. Die App-Auswahl wurde aus dem früheren lokalen Stand (`hrtner-changes`)
+  übernommen; neuer Test `AppAnmeldungTest` (Abgleichcode, Einstellungswerte). Übertragbar auf anderen Quelltext: die
+  Einstellung und die Verzweigung in `waehleNeueLoginMethode`, dazu die drei Selektoren für Menüpunkt, Codefeld und Freigabe.
+
 #### DKB-VISA
 
 **Friendly Captcha (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
