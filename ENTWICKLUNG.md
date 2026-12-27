@@ -378,7 +378,7 @@ Build-Konfiguration:
   (ersetzt den HAR-Mitschnitt von BrowserUp).
 * commons-lang 2 → commons-lang3.
 
-**Lizenzdokumentation und „Über“-Dialog (1.0.21)**
+**Lizenzdokumentation und „Über“-Dialog (1.0.22)**
 * `URHEBER.md` listet die aktuell mitgelieferten Bibliotheken und ihre Lizenzen. Die neuen Dateien
   `selenium_info.xml`, `poi_info.xml`, `curvesapi_info.xml`, `commons_info.xml`, `json_info.xml`,
   `opencsv_info.xml` und `annotationen_info.xml` ergänzen die Angaben im Lizenzfenster; `LicenseControl`
@@ -389,9 +389,9 @@ Build-Konfiguration:
 * Die vorhandenen Hinweise `htmlunit_info.xml` und `fonts_info.xml` wurden auf die aktuelle HtmlUnit-Projekt-
   und Apache-Lizenz-URL beziehungsweise die in den Font-Dateien enthaltenen GPL-/OFL-Angaben angeglichen;
   `URHEBER.md` nennt für Linux Biolinum nun ebenfalls GPL mit Font-Exception und SIL OFL 1.1.
-* `InfoDialog` (Menü „Über“) zeigt seit 1.0.21 keine E-Mail-Adresse des Originalautors mehr und nennt in
+* `InfoDialog` (Menü „Über“) zeigt seit 1.0.22 keine E-Mail-Adresse des Originalautors mehr und nennt in
   der Lizenzzeile zusätzlich die Freigabe vom 04.12.2026. Der Absatz „Weiterentwicklung (Fork)“ steht jetzt
-  ganz oben (`// Fork 1.0.21`).
+  ganz oben (`// Fork 1.0.22`).
 * `docs/Freigabe-Sebastian-Richter-2026-12-04.md` enthält jetzt neben der Zusammenfassung den wörtlichen
   Originaltext von Forumsbeitrag #p11729.
 

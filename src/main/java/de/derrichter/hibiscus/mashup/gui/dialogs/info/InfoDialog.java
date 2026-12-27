@@ -77,9 +77,9 @@ public class InfoDialog extends AbstractDialog<Object> {
       FormTextPart text = new FormTextPart();
       // Fork 1.0.12: Absatz zur Weiterentwicklung auf GitHub (Urhebervermerk unverändert)
       // Fork 1.0.13: Hinweis, bis zu welcher Version Sebastian Richter die Original-Plugins entwickelt hat
-      // Fork 1.0.21: E-Mail-Adresse des Originalautors entfernt (seit der Freigabe vom 04.12.2026 kein Support mehr),
+      // Fork 1.0.22: E-Mail-Adresse des Originalautors entfernt (seit der Freigabe vom 04.12.2026 kein Support mehr),
       //              Lizenzhinweis um diese Freigabe ergänzt (wie in plugin.xml)
-      // Fork 1.0.21: Weiterentwicklung (Fork) als ersten Absatz im Über-Dialog gesetzt
+      // Fork 1.0.22: Weiterentwicklung (Fork) als ersten Absatz im Über-Dialog gesetzt
       text.setText(
          "<form><p>Weiterentwicklung (Fork): <a href=\""
             + GitHubProjektUrlOpen.URL
