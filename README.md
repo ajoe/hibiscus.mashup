@@ -47,9 +47,11 @@ Erstinstallation „Plugin manuell installieren…“).
 * **Jameica ab 2.12.0** mit **Java 17** oder neuer und **Hibiscus ab 2.12.0**.
 * **Google Chrome oder Microsoft Edge** für Institute, die über den Browser abgerufen werden. Fehlt beides,
   lädt das Plugin „Chrome for Testing“. Windows 7 wird nicht unterstützt.
-* Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) werden nicht mehr
-  gebraucht und sollten unter *Datei → Einstellungen → Plugins* deinstalliert werden – sie können sonst ältere
-  Bibliotheken unterschieben. Das Plugin warnt beim Start im Protokoll, wenn es noch welche findet.
+* Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) braucht Mashup nicht
+  mehr. Sie sollten unter *Datei → Einstellungen → Plugins* deinstalliert werden – sie können sonst ältere
+  Bibliotheken unterschieben. **Ausnahme:** Verlangt ein anderes Plugin ein Add-on (z. B. SyncusGnampfus oder
+  hibiscus.syncNorthTommy das Add-on `hibiscus.scripting.htmlunit`), bleibt es installiert – siehe
+  [FAQ](docs/FAQ.md#alte-add-ons-hibiscusscripting).
 
 Der passende Treiber für den Browser wird automatisch ermittelt; dazu lädt das Plugin beim ersten Abruf einmalig
 den Selenium Manager von Maven Central. Klappt das nicht (Firewall, Proxy), helfen `selenium.manager.url` oder

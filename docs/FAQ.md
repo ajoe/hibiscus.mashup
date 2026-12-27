@@ -11,7 +11,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
   das Support-Paket nicht verschickt werden soll
 * [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
-  * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – deinstallieren und prüfen
+  * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
@@ -133,7 +133,7 @@ Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
 | Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 und POI 6 brauchen Java 17, Jameica selbst seit 2.12) |
 | Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava und PDFBox mit |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
-| `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt |
+| `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting) |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
 | Suresse Direkt Bank | – | braucht keinen Browser (JSON-API) |
 
@@ -144,9 +144,26 @@ Die alte Projektseite nannte noch Java 8 und zwei zusätzliche Plugins – das g
 Die alten Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten ab 1.0.7 unter
 *Datei → Einstellungen → Plugins* deinstalliert werden: Sie enthalten ältere Versionen derselben
 Bibliotheken, die Jameica sonst vor denen dieses Plugins finden kann (bis 1.0.6 waren die Versionen gleich).
+Auch `.chromedriver`, `.geckodriver`, `.browserupproxy` und `.pdfbox` können weg. `.chromedriver`, `.geckodriver` und
+`.browserupproxy` verlangen `.selenium` und müssen deshalb vorher deinstalliert werden.
+
+**Ausnahme: Ein anderes Plugin verlangt das Add-on noch.** Dann bleibt es installiert, solange dieses Plugin genutzt
+wird; Jameica verweigert das Deinstallieren auch („Plugin … benötigt …“). Bekannt sind (Stand 27.12.2026):
+
+| Plugin | verlangt |
+|---|---|
+| [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus), [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | `.htmlunit` |
+| [hibiscus.docmanager](https://github.com/faiteanu/hibiscus.docmanager), [hibiscus.ly.toolkit](https://github.com/littleyoda/hibiscus.ly.toolkit) | `.htmlunit`, `.selenium`, `.chromedriver` und das entfernte `finance.websync` – laufen deshalb mit diesem Plugin nicht mehr |
+
+Das alte Repository `scripting-updates.derrichter.de` wird bald abgeschaltet. `hibiscus.scripting.htmlunit` 4.4.0
+bietet dann noch das Repository von SyncusGnampfus an (`https://www.gnampf.cyou/hibiscus`). Ob Mashup-Abrufe
+gestört werden, wenn dieses Add-on installiert bleibt, ist nicht getestet; bei Fehlern bitte den Diagnose-Bericht
+mitschicken. Einzelheiten: [Wer braucht die alten Add-ons noch?](Alte-Add-ons-Abhaengigkeiten.md)
+
 Seit 1.0.13 schreibt das Plugin beim Start ins Protokoll (`<Jameica-Ordner>/jameica.log`), welche dieser
-Add-ons es noch findet – mit `WARN`, wenn `.selenium`, `.htmlunit` oder `.poi` dabei sind. Der
-Diagnose-Bericht zeigt sie in der Zeile „Frühere Add-ons“.
+Add-ons es noch findet – mit `WARN`, wenn `.selenium`, `.htmlunit` oder `.poi` dabei sind. Ab 1.0.20 steht dabei,
+welche weg können und welche ein anderes Plugin noch verlangt. Der Diagnose-Bericht zeigt sie in der Zeile
+„Frühere Add-ons“.
 
 Wer selbst nachsehen will: Im Ordner `<Jameica-Ordner>/plugins` liegt je Plugin ein Unterordner. Unter
 Linux und macOS geht das auch im Terminal (unter macOS `~/.jameica` durch `~/Library/jameica` ersetzen):
@@ -158,13 +175,14 @@ ls ~/.jameica/plugins/hibiscus.mashup/lib | grep -i selenium   # 4.55.0 → Fork
 ```
 
 Fehlt in `plugins/hibiscus.mashup/lib` ein Selenium-Jar, stammt das Plugin noch aus dem Original (0.9.x).
-Liegt dort ein Add-on-Ordner `hibiscus.scripting.*`, sollte er deinstalliert und Jameica neu gestartet werden.
+Liegt in `plugins/` ein Add-on-Ordner `hibiscus.scripting.*`, den kein anderes Plugin verlangt, sollte das Add-on
+deinstalliert und Jameica neu gestartet werden.
 
 ## Browser, Treiber und Selenium Manager
 
 * Der Treiber (`chromedriver` bzw. `msedgedriver`) wird vom **Selenium Manager** passend zur installierten
   Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Die frühere eigene Download-Quelle
-  (`scripting-updates.derrichter.de`) gibt es nicht mehr.
+  (`scripting-updates.derrichter.de`) wird nicht mehr benutzt.
 * Den Selenium Manager (ein kleines Programm, das den Treiber sucht) lädt das Plugin beim ersten Browser-Abruf
   einmal je Selenium-Version von Maven Central nach `~/.cache/selenium/manager/<Selenium-Version>/`. Dafür
   braucht es nur Zugang zu `repo1.maven.org` (Datei `selenium-manager-<Version>.jar` und deren `.sha256`;

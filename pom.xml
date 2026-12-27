@@ -22,7 +22,7 @@
 
   <groupId>de.derrichter.hibiscus</groupId>
   <artifactId>hibiscus.mashup</artifactId>
-  <version>1.0.19</version>
+  <version>1.0.20</version>
   <packaging>jar</packaging>
 
   <name>Hibiscus Mashup (inkl. Finance.Websync)</name>
@@ -179,8 +179,8 @@
     <!-- ============ Im Plugin mitgelieferte Bibliotheken (landen samt Abhängigkeiten in lib/) ============
          Selenium, HtmlUnit und POI kamen bisher aus den Add-ons hibiscus.scripting.selenium,
          hibiscus.scripting.htmlunit und hibiscus.scripting.poi. Seit 1.0.7 sind die Versionen neuer als dort:
-         Diese Add-ons sollten deinstalliert werden, weil sonst ihre älteren Klassen im gemeinsamen
-         Jameica-Classloader zuerst gefunden werden können.
+         Diese Add-ons sollten deinstalliert werden, wenn kein anderes Plugin sie verlangt, weil sonst ihre
+         älteren Klassen im gemeinsamen Jameica-Classloader zuerst gefunden werden können.
          jspecify (selenium-api) bleibt: selenium-json fragt @Nullable seit 4.5x zur Laufzeit ab. -->
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>

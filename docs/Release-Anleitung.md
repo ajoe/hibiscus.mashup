@@ -152,7 +152,8 @@ bitte als Issue.
   `hibiscus.mashup-X.Y.Z.zip` von hier wählen → Jameica neu starten. (Nicht „Plugin manuell installieren…" –
   das lehnt Jameica für ein installiertes Plugin ab.)
 - Vor dem Update ein Backup anlegen: *Datei → Backups verwalten*.
-- Die Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten weiterhin deinstalliert sein.
+- Die Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten weiterhin deinstalliert sein – außer ein
+  anderes Plugin verlangt sie ([FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#alte-add-ons-hibiscusscripting)).
 
 Das ZIP ist NN MB groß. Aus dem Plugin-Repository installiert, prüft Jameica seine Signatur; das ZIP hier im
 Release ist nicht signiert.

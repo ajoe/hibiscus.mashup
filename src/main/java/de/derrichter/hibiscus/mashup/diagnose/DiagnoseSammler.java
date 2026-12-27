@@ -144,7 +144,9 @@ public final class DiagnoseSammler {
       werte.put("Selenium", new BuildInfo().getReleaseLabel() + seleniumQuelle());
       // Fork 1.0.13: Die früheren Add-ons können im gemeinsamen Classloader ältere Bibliotheken
       // mitbringen; ob das passiert, ist sonst nur aus dem Log ersichtlich (Issue #19).
-      werte.put("Frühere Add-ons", LegacyAddonsMelder.diagnoseZeile(LegacyAddonsMelder.findAddons()));
+      // Fork 1.0.20: samt der Plugins, die ein Add-on noch verlangen
+      Map<String, String> addons = LegacyAddonsMelder.findAddons();
+      werte.put("Frühere Add-ons", LegacyAddonsMelder.diagnoseZeile(addons, LegacyAddonsMelder.findVerlangt(addons.keySet())));
       return werte;
    }
 
