@@ -1038,7 +1038,8 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
 
 #### Ikano Bank
 
-**Neues Portal (1.0.24)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.24` markiert, mit echtem Konto ungetestet. Gebaut nach dem Rundgang eines Nutzers vom
+**Neues Portal (1.0.24)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.24` markiert. Mit 1.0.24-test1 am 28.12.2026 von einem Nutzer
+bestätigt: Tagesgeld mit zwei Umsätzen, Anmeldung mit Vertragsnummer. Offen: Benutzername, lange Umsatzlisten, mehrere Umsätze an einem Tag. Gebaut nach dem Rundgang eines Nutzers vom
 28.12.2026 (Tagesgeld, Anmeldung mit Vertragsnummer) und der öffentlichen Anmeldeseite. Klassen in `institute/ikanobank`:
 * **`Portalseite`:** Das Portal läuft mit PrimeFaces 15 und tauscht nach fast jeder Eingabe Teile der Seite aus. Jeder Schritt wartet auf
   `PrimeFaces.ajax.Queue.isEmpty()`. Fehlermeldungen kommen aus `.ui-messages-error`, `.ui-message-error` und `.ui-growl-error`. Diese Klassen stammen
@@ -1336,7 +1337,7 @@ zusammen pflegen.
 | Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
-| Ikano Bank (Fleks Horten Tagesgeld) | 🔧 ungetestet | neues Portal (1.0.24), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
+| Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
 | C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, siehe [C24 Bank](#c24-bank) |

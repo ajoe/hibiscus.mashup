@@ -2,7 +2,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.24 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
-  - Ikano Bank, Fleks Horten Tagesgeld (Issue #40), mit echtem Konto ungetestet: Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers:
+  - Ikano Bank, Fleks Horten Tagesgeld (Issue #40), mit 1.0.24-test1 von einem Nutzer bestätigt (Vertragsnummer, zwei Umsätze): Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers:
     - Browser statt HtmlUnit (Collector, WebAuth.loginWithSelenium und .logoutWithSelenium). Ein altes Add-on hibiscus.scripting.htmlunit stört diesen Abruf damit nicht mehr
     - Anmeldung mit Vertragsnummer (reine Zahl) oder Benutzername. Das Portal tauscht Felder nach der Eingabe aus, deshalb wartet jeder Schritt, bis keine Anfrage mehr offen ist (neue Klasse Portalseite)
     - Neue Klasse Umsatzseite: Kontostand, Zeitraum, Umsätze nach den Überschriften der Spalten, Gegenkonto mit IBAN und BIC. Zeigt die Bank nur einen Teil der Umsätze, sucht der Abruf ab dort weiter. Nicht lesbares Datum oder nicht lesbarer Betrag bricht ab

@@ -217,7 +217,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
 | Hanseatic Bank (Kreditkarten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 🔧 angepasst, ungetestet; mit SyncusGnampfus funktioniert es (Stand 02/2026) |
-| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | ❌ geht bis 1.0.23 nicht – neues Portal der Bank, ab 1.0.24 neu geschrieben, ungetestet |
+| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank) |
 | ING-DiBa | dieses Plugin (Fork) | ❔ ungetestet |
 | LBB (ADAC Visa, LBB Visa) | dieses Plugin (Fork) | ❔ ungetestet |
 | Miles & More | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
