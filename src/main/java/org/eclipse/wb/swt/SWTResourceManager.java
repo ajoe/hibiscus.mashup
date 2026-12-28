@@ -39,6 +39,30 @@ public class SWTResourceManager {
       return display.getSystemColor(systemColorID);
    }
 
+   /**
+    * Theme-bewusste Hintergrundfarbe: nutzt Jameicas Color.BACKGROUND,
+    * die nach einem Theme-Wechsel zur Laufzeit neu abgeleitet wird.
+    * Die rohe SWT-Systemfarbe ist auf macOS nach einem Wechsel stale
+    * (oder ein Grauton statt Weiss). Fallback auf die Systemfarbe,
+    * falls Jameica nicht verfuegbar ist.
+    */
+   public static Color getThemeBackground() {
+      try {
+         return de.willuhn.jameica.gui.util.Color.BACKGROUND.getSWTColor();
+      } catch (Throwable e) {
+         return getColor(org.eclipse.swt.SWT.COLOR_WIDGET_BACKGROUND);
+      }
+   }
+
+   /** Theme-bewusste Vordergrundfarbe, siehe {@link #getThemeBackground()}. */
+   public static Color getThemeForeground() {
+      try {
+         return de.willuhn.jameica.gui.util.Color.FOREGROUND.getSWTColor();
+      } catch (Throwable e) {
+         return getColor(org.eclipse.swt.SWT.COLOR_WIDGET_FOREGROUND);
+      }
+   }
+
    public static Color getColor(int r, int g, int b) {
       return getColor(new RGB(r, g, b));
    }

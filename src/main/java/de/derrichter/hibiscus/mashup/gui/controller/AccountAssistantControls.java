@@ -109,7 +109,7 @@ public class AccountAssistantControls {
       imageBankLogo.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       imageBankLogo.setToolTipText(DESCRIPTION);
       imageBankLogo.setImage(SWTUtil.getImage(LOGO_PATH));
-      imageBankLogo.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      imageBankLogo.setBackground(SWTResourceManager.getThemeBackground());
       return imageBankLogo;
    }
 
@@ -146,8 +146,8 @@ public class AccountAssistantControls {
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Schwarz
       Label lblBankDescription = new Label(banksComposite, 16777216);
-      lblBankDescription.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
-      lblBankDescription.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
+      lblBankDescription.setBackground(SWTResourceManager.getThemeBackground());
+      lblBankDescription.setForeground(SWTResourceManager.getThemeForeground());
       lblBankDescription.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblBankDescription.setToolTipText(DESCRIPTION);
       lblBankDescription.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
@@ -227,8 +227,8 @@ public class AccountAssistantControls {
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       final Composite comButtonBox = new Composite(banksComposite, 2048);
       comButtonBox.setCursor(SWTResourceManager.getCursor(21));
-      comButtonBox.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
-      comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      comButtonBox.setForeground(SWTResourceManager.getThemeForeground());
+      comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
       comButtonBox.setLayoutData(new GridData(4, 16777216, false, false, 1, 1));
       GridLayout gl_comButtonBox = new GridLayout();
       gl_comButtonBox.numColumns = 1;
@@ -239,8 +239,8 @@ public class AccountAssistantControls {
       lblBottonText.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
       lblBottonText.setText(BUTTONTEXT);
       lblBottonText.setFont(SWTResourceManager.getFont(buttonFont, buttonTextSize, 0));
-      lblBottonText.setForeground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_FOREGROUND));
-      lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+      lblBottonText.setForeground(SWTResourceManager.getThemeForeground());
+      lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
       GridData gd_lblButtonText = new GridData(1808);
       gd_lblButtonText.verticalAlignment = 16777216;
       gd_lblButtonText.horizontalAlignment = 16777216;
@@ -305,8 +305,8 @@ public class AccountAssistantControls {
 
          @Override
          public void mouseExit(MouseEvent e) {
-            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
-            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+            lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
+            comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
          }
       });
       comButtonBox.addListener(26, e -> {
@@ -314,8 +314,8 @@ public class AccountAssistantControls {
          comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
       });
       comButtonBox.addListener(27, e -> {
-         lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
-         comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+         lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
+         comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
       });
       comButtonBox.addTraverseListener(new TraverseListener() {
          private String btnText = AccountAssistantControls.BUTTONTEXT;
@@ -427,8 +427,8 @@ public class AccountAssistantControls {
 
          @Override
          public void mouseExit(MouseEvent e) {
-            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
-            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_BACKGROUND));
+            comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
+            lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
          }
       });
       return comButtonBox;
