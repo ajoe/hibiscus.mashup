@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-28.
+<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-29.
      Sie brechen den Build nicht ab (Klasse + Methode/Feld + Fehlerart, ohne Zeilennummern).
      Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
      Nur kürzen (wenn Funde behoben sind), nie von Hand ergänzen. -->

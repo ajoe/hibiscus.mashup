@@ -11,6 +11,7 @@
  */
 package de.derrichter.hibiscus.mashup.crossover.websync.institute.barclays;
 
+import de.derrichter.hibiscus.mashup.crossover.interact.VormerkungenMelder;
 import de.derrichter.finance.websync.connector.BrowserOptions;
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.institute.barclays.WebAuth_Kk;
@@ -32,6 +33,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.WebDriver;
 
@@ -72,6 +74,7 @@ public class Collector_Kk extends KontoSyncHandler {
       List<String> result = super.insertProperties(konto);
       result.add(0, "Erstelle einen Screenshot bei einem Websync-Fehler (true/false)");
       result.add(1, "Erstelle ein Support-Paket bei einem Websync-Fehler (true/false)");
+      result.add(2, VormerkungenMelder.OPTION + " (true/false)"); // Fork 1.0.24
       return result;
    }
 
@@ -113,13 +116,17 @@ public class Collector_Kk extends KontoSyncHandler {
             monitor.log("Rufe Umsatzübersicht auf und starte Abruf des Kontoauszuges ...");
 
             try {
+               // Fork 1.0.24: vorgemerkte Umsätze nur sammeln und melden, wenn für das Konto eingeschaltet
+               List<Map<String, String>> vormerkungen = VormerkungenMelder.isAktiv(konto) ? new ArrayList<>() : null;
                formatedWebSyncList = WebPull_Kk.getTransData(
                   seleniumWebDriver,
                   konto.getKontonummer(),
                   konto.getUnterkonto(),
                   DataWorker.getSimpleFromDate(konto, monitor, ctx_umsatz, 315360000000L),
-                  new SimpleDateFormat("dd.MM.yyyy").format(new Date())
+                  new SimpleDateFormat("dd.MM.yyyy").format(new Date()),
+                  vormerkungen
                );
+               VormerkungenMelder.melde(konto, vormerkungen); // Fork 1.0.24
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(error.getMessage());
@@ -250,6 +257,16 @@ public class Collector_Kk extends KontoSyncHandler {
          } catch (RemoteException supportPackError) {
             Logger.error("Vorausetzungen für SupportPack-Erstellung konnten nicht geprüft werden: ", supportPackError);
             monitor.log("Vorausetzungen für SupportPack-Erstellung konnten nicht geprüft werden: " + supportPackError.getMessage());
+         } finally {
+            // Fork 1.0.24: nach fehlerhaftem Logout blieb der Browser samt Sitzung offen; erst hier beenden,
+            // weil das Support-Paket die letzte Seite noch braucht
+            if (logoutHasErrors) {
+               try {
+                  SeleniumUtils.quitBrowserDriver(seleniumWebDriver);
+               } catch (Exception error) {
+                  Logger.error("SeleniumUtils.quitBrowserDriver fehlerhaft:\n", error);
+               }
+            }
          }
 
          SysUtils.clearSupportPassCache();
