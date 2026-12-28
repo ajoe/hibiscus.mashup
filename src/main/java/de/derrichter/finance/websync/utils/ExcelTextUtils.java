@@ -122,6 +122,23 @@ public class ExcelTextUtils {
       return zelle.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(zelle) ? new DataFormatter().formatCellValue(zelle) : zelle.toString();
    }
 
+   /**
+    * Liest das erste Arbeitsblatt Zelle für Zelle, ohne den Umweg über strichpunkt-getrennten Text. Zellen,
+    * die selbst ein Semikolon, Anführungszeichen, einen Backslash oder Umbruch enthalten, bleiben so eine
+    * Spalte. Am Zeilenende steht wie beim Zerlegen von {@link #getSheetAsText} eine leere Spalte.
+    */
+   public static String[][] getSheetAsMatrix(File datei, Format format) throws Exception {
+      List<List<String>> zellen = format == Format.XLSX && isEigenerLeser() ? XlsxTextLeser.getZellen(datei)
+         : zellenMitPoi(datei, format);
+      String[][] matrix = new String[zellen.size()][];
+      for (int i = 0; i < matrix.length; i++) {
+         List<String> zeile = new ArrayList<>(zellen.get(i));
+         zeile.add("");
+         matrix[i] = zeile.toArray(new String[0]);
+      }
+      return matrix;
+   }
+
    /** Liest mit Apache POI, so wie die Institute es vor dem Fork getan haben. */
    private static List<List<String>> zellenMitPoi(File datei, Format format) throws Exception {
       List<List<String>> blatt = new ArrayList<>();

@@ -1098,6 +1098,12 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+**Semikolon im Buchungstext (1.0.24)**, mit `// Fork 1.0.24` markiert:
+* Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
+  Zelle verschob die folgenden Spalten; ein vorgemerkter Umsatz galt dadurch als gebucht.
+* `WebPull_Kk.getTransData` nimmt die Zellen jetzt direkt aus `ExcelTextUtils.getSheetAsMatrix`. `getSheetAsText` bleibt
+  für die anderen Institute unverändert; dort kann ein Semikolon in einer Zelle die Spalten weiterhin verschieben.
+
 #### easybank / Barclays (Tagesgeld, Festgeld)
 
 **Neue Seiten (1.0.19)**, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35), an nachgebauten Seiten entwickelt, Tagesgeld am

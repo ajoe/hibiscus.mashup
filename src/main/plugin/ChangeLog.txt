@@ -15,6 +15,8 @@ Hibiscus Mashup (inkl. Finance.Websync)
     - Neuanlage: Hinweis, dass es bei C24 keine Anmeldekennung gibt und dort etwas Beliebiges einzutragen ist (InstitutOptions.USERNAME_NOTE). Texte berichtigt: Die 6 Ziffern zeigt die App, eingegeben werden sie im Browserfenster
   - Konto-Dialoge: Farben kommen aus dem Theme statt aus den SWT-Systemfarben (AccountAssistantWizard, AccountAssistantControls, AccountCreator, SWTResourceManager)
   - pom-Version nach dem Release von 1.0.23 auf 1.0.24 angehoben
+  - easybank/Barclays-Kreditkarte: Ein Semikolon im Buchungstext verschob beim Lesen der Excel-Auswertung die Spalten der Zeile. Umsatzart und Verwendungszweck waren dann falsch, und ein vorgemerkter Umsatz wurde als gebucht übernommen, weil sein Status in der falschen Spalte stand. WebPull_Kk.getTransData liest die Zellen jetzt direkt (neue Methode ExcelTextUtils.getSheetAsMatrix) statt über den strichpunkt-getrennten Text. ExcelTextUtils.getSheetAsText und die anderen Institute bleiben unverändert. Neuer Test ExcelMatrixTest
+  - Getestet: mit erfundenen Auswertungen; ohne Semikolon ist das Ergebnis gleich wie bisher. Abruf mit echtem Konto unter Linux in Ordnung (gleiche Änderung auf 1.0.23), dabei kam aber kein Buchungstext mit Semikolon vor
 
 1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:
