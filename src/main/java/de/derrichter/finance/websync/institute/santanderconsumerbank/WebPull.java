@@ -751,10 +751,9 @@ public class WebPull {
                      List<Kartenabrechnung.Umsatz> gelesen = Kartenabrechnung.lies(pdf, billLinks.get(billRound).datum());
                      List<Kartenabrechnung.Umsatz> neue = Kartenabrechnung.ohneBekannte(gelesen, aufKartenseite, gespeichert);
                      Logger.info("[WebSync:Santander] " + nextBillToReadAsText + ": " + gelesen.size() + " Umsätze, davon " + neue.size() + " noch nicht vorhanden");
-                     for (Kartenabrechnung.Umsatz umsatz : neue) {
-                        pdfsTransData = pdfsTransData + umsatz.alsZeile();
-                        transCount++;
-                     }
+                     // Fork 1.0.24: neueste zuerst wie auf der Kartenseite, sonst stimmen Reihenfolge und Zwischensalden nicht (Issue #21)
+                     pdfsTransData = pdfsTransData + Kartenabrechnung.alsZeilen(neue);
+                     transCount += neue.size();
 
                      pdf.close();
                      offeneAbrechnung = null; // Fork 1.0.19

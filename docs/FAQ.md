@@ -161,7 +161,7 @@ wird; Jameica verweigert das Deinstallieren auch („Plugin … benötigt …“
 
 Das alte Repository `scripting-updates.derrichter.de` wird bald abgeschaltet. `hibiscus.scripting.htmlunit` 4.4.0
 bietet dann noch das Repository von SyncusGnampfus an (`https://www.gnampf.cyou/hibiscus`). Bleibt das
-Add-on installiert, können Abrufe von easybank Tagesgeld, Ikano Bank, Consors Finanz, DAB BNP Paribas und PayPal scheitern, weil
+Add-on installiert, können Abrufe von easybank Tagesgeld, Ikano Bank (bis 1.0.23), Consors Finanz, DAB BNP Paribas und PayPal scheitern, weil
 Jameica dann das ältere HtmlUnit lädt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)). Ab 1.0.20 warnt das Plugin beim Abruf davor. Einzelheiten: [Wer braucht die alten Add-ons noch?](Alte-Add-ons-Abhaengigkeiten.md)
 
 Seit 1.0.13 schreibt das Plugin beim Start ins Protokoll (`<Jameica-Ordner>/jameica.log`), welche dieser
@@ -217,7 +217,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
 | Hanseatic Bank (Kreditkarten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 🔧 angepasst, ungetestet; mit SyncusGnampfus funktioniert es (Stand 02/2026) |
-| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | ❌ geht derzeit nicht – neue Anmeldeseite der Bank |
+| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | ❌ geht bis 1.0.23 nicht – neues Portal der Bank, ab 1.0.24 neu geschrieben, ungetestet |
 | ING-DiBa | dieses Plugin (Fork) | ❔ ungetestet |
 | LBB (ADAC Visa, LBB Visa) | dieses Plugin (Fork) | ❔ ungetestet |
 | Miles & More | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
@@ -228,7 +228,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
 | Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
 | Revolut Business | [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | nur Geschäftskonten, über die Revolut-API; erste Fassung (Juni 2026) ohne fertiges Paket, hier nicht geprüft |
-| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro- und Tagesgeldkonten bestätigt; Kreditkarten (ältere Umsätze aus PDF-Abrechnungen) ungetestet |
+| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro- und Tagesgeldkonten bestätigt; Kreditkarten: ältere Umsätze aus PDF-Abrechnungen, richtige Reihenfolge ab 1.0.24 |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | TF Bank | dieses Plugin (Fork) | ❔ ungetestet |
@@ -244,7 +244,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 (siehe [Wer braucht die Plugins aus dem alten Repository noch?](Alte-Add-ons-Abhaengigkeiten.md)).
 SyncusGnampfus und `hibiscus.syncNorthTommy` verlangen weiterhin das Add-on
 `hibiscus.scripting.htmlunit` 4.4.0+; ist es neben diesem Fork installiert, können Abrufe von
-easybank Tagesgeld, Ikano Bank, DAB BNP Paribas und PayPal scheitern
+easybank Tagesgeld, Ikano Bank (bis 1.0.23), DAB BNP Paribas und PayPal scheitern
 (siehe [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting)).
 
 ## Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?

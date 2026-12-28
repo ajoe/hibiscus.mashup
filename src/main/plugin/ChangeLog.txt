@@ -1,6 +1,17 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.24 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - Ikano Bank, Fleks Horten Tagesgeld (Issue #40), mit echtem Konto ungetestet: Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers:
+    - Browser statt HtmlUnit (Collector, WebAuth.loginWithSelenium und .logoutWithSelenium). Ein altes Add-on hibiscus.scripting.htmlunit stört diesen Abruf damit nicht mehr
+    - Anmeldung mit Vertragsnummer (reine Zahl) oder Benutzername. Das Portal tauscht Felder nach der Eingabe aus, deshalb wartet jeder Schritt, bis keine Anfrage mehr offen ist (neue Klasse Portalseite)
+    - Neue Klasse Umsatzseite: Kontostand, Zeitraum, Umsätze nach den Überschriften der Spalten, Gegenkonto mit IBAN und BIC. Zeigt die Bank nur einen Teil der Umsätze, sucht der Abruf ab dort weiter. Nicht lesbares Datum oder nicht lesbarer Betrag bricht ab
+    - Art und Verwendungszweck entstehen wie bisher, damit gespeicherte Umsätze nicht doppelt kommen
+    - Adresse der Anmeldung ohne Werbeparameter (InstitutOptions), WebUtils entfällt. Neuer Test UmsatzseiteTest
+  - Santander-Kreditkarten (Issue #21): Umsätze aus PDF-Abrechnungen standen innerhalb eines Tages in falscher Reihenfolge, dadurch stimmten Zwischensalden nicht. Die Abrechnung beginnt mit dem ältesten Umsatz, DataWorker erwartet den neuesten zuerst (Kartenabrechnung.alsZeilen, aufgerufen in WebPull). Schon gespeicherte Umsätze ändern sich dadurch nicht
+  - Konto-Dialoge: Farben kommen aus dem Theme statt aus den SWT-Systemfarben (AccountAssistantWizard, AccountAssistantControls, AccountCreator, SWTResourceManager)
+  - pom-Version nach dem Release von 1.0.23 auf 1.0.24 angehoben
+
 1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:
     - Bankleitzahl 50024024 statt 10010123 (gehört zu Olinda/Qonto), dazu die BIC (InstitutOptions). Wer ein Konto mit 10010123 angelegt hat, ändert die BLZ in Hibiscus

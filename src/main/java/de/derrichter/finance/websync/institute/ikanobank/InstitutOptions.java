@@ -27,7 +27,7 @@ public class InstitutOptions {
    public static final int MAX_PASS_LENGTH = 30;
    public static final String INSTITUT_CHARACTERISTICS = "";
    public static final long MAX_DATASYNC_TIME = 315360000000L;
-   public static final String LOGIN_URL = "https://www.ikano-storeportal.de/plus-iss/iss/login.xhtml?prodCode=IB1DP&_ga=2.62082665.476520232.1520414199-2052144078.1481700067&&&&&&&&&&&&&&&&&&&&&&source=DE_Br_Brand&searchString=CjwKCAjwtuOlBhBREiwA7agf1iHrS4SgK9a_Rsb9PG2Osxx0CDX-PPKoLbm2Z9vTZKfJXgByU6rxLBoCRZIQAvD_BwE";
+   public static final String LOGIN_URL = "https://www.ikano-storeportal.de/plus-iss/iss/login.xhtml?prodCode=IB1DP"; // Fork 1.0.24: ohne Werbeparameter
    public static final String TRANS_URL = "https://www.ikano-storeportal.de/plus-iss/iss/auth/showTransactions/transactions.xhtml?dswid=531";
    public static final String LOGO_PATH = "institutlogo-ikanobank.png";
    public static final String AD_URL = "http://www.ikanobank.de";

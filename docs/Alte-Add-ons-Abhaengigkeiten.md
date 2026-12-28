@@ -50,7 +50,7 @@ Der Autor von SyncusGnampfus bietet ein Add-on mit gleichem Namen und gleicher V
 
 Ist das Add-on neben diesem Fork installiert, liegen HtmlUnit 4.4.0 und die im Fork enthaltene 5.x im gemeinsamen
 Klassenlader von Jameica, und die ältere Fassung kann gewinnen. Bei einem Nutzer ist das passiert, der Abruf der Ikano Bank scheiterte unter
-anderem daran ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)). Betroffen sind nur Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank,
+anderem daran ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)). Betroffen sind nur Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank (bis 1.0.23),
 Consors Finanz, DAB BNP Paribas und PayPal. Ab 1.0.20 warnt das Plugin beim Abruf davor. Eine Lösung für beide Plugins nebeneinander gibt es noch nicht.
 
 ## Wie geprüft wurde

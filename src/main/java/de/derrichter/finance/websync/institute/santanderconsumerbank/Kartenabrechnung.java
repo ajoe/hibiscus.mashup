@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -180,6 +181,13 @@ final class Kartenabrechnung {
          }
       }
       return false;
+   }
+
+   /** Zeilen für {@code WebPull}. Die Abrechnung beginnt mit dem ältesten Umsatz, die Kartenseite und {@code DataWorker} mit dem neuesten. */
+   static String alsZeilen(List<Umsatz> umsaetze) {
+      List<Umsatz> neuesteZuerst = new ArrayList<>(umsaetze);
+      Collections.reverse(neuesteZuerst);
+      return String.join("", neuesteZuerst.stream().map(Umsatz::alsZeile).toList());
    }
 
    /** Ein Zeilenmuster und wie oft es unmittelbar hintereinander vorkommt. */

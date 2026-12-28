@@ -11,187 +11,78 @@
  */
 package de.derrichter.finance.websync.institute.ikanobank;
 
-import de.derrichter.finance.websync.utils.EntwicklerHinweis;
+import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder;
 import de.willuhn.logging.Logger;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.htmlunit.WebClient;
-import org.htmlunit.html.HtmlAnchor;
-import org.htmlunit.html.HtmlButton;
-import org.htmlunit.html.HtmlInput;
-import org.htmlunit.html.HtmlPage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
 
 public class WebAuth {
-   public static HtmlPage loginWithHTMLUnit(
+   // Fork 1.0.24: Anmeldung auf der neuen Seite im Browser statt mit HtmlUnit (Issue #40)
+   public static WebDriver loginWithSelenium(
       String responseLogin,
       String responsePassword,
-      WebClient syncWebClient,
-      String Unterkonto
+      WebDriver seleniumWebDriver,
+      String optionalOptions
    ) throws Exception {
-      String getLogMethod = "[WebLogin] ";
-      boolean isSelfException = false;
-      HtmlPage pageLogin = null;
-      HtmlButton submitLogin = null;
-      HtmlPage postLoginPage = null;
-      String pageLoginXML = null;
-      String postLoginXML = null;
-
       try {
-         Logger.info(
-            "[WebSync:IkanoBank] "
-               + getLogMethod
-               + "IkanoBank"
-               + "-Login aufrufen ... (GET "
-               + "https://www.ikano-storeportal.de/plus-iss/iss/login.xhtml?prodCode=IB1DP&_ga=2.62082665.476520232.1520414199-2052144078.1481700067&&&&&&&&&&&&&&&&&&&&&&source=DE_Br_Brand&searchString=CjwKCAjwtuOlBhBREiwA7agf1iHrS4SgK9a_Rsb9PG2Osxx0CDX-PPKoLbm2Z9vTZKfJXgByU6rxLBoCRZIQAvD_BwE"
-               + ")"
-         );
-
-         try {
-            pageLogin = (HtmlPage)syncWebClient.getPage(
-               "https://www.ikano-storeportal.de/plus-iss/iss/login.xhtml?prodCode=IB1DP&_ga=2.62082665.476520232.1520414199-2052144078.1481700067&&&&&&&&&&&&&&&&&&&&&&source=DE_Br_Brand&searchString=CjwKCAjwtuOlBhBREiwA7agf1iHrS4SgK9a_Rsb9PG2Osxx0CDX-PPKoLbm2Z9vTZKfJXgByU6rxLBoCRZIQAvD_BwE"
-            );
-            syncWebClient.waitForBackgroundJavaScript(10000L);
-            Logger.debug("[WebSync:IkanoBank] " + getLogMethod + "pageLogin: " + pageLogin);
-            pageLoginXML = pageLogin.asXml();
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         try {
-            WebUtils.checkResponse(pageLoginXML, pageLogin);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("Fehlermeldung der Bank: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         try {
-            boolean isUsername = false;
-
-            try {
-               float error = Float.parseFloat(responseLogin);
-            } catch (NumberFormatException e) {
-               isUsername = true;
-            }
-
-            if (!isUsername) {
-               Logger.trace("[WebSync:IkanoBank] Benutzername ist eine reine Zahl also wohl Vertrags- oder Kartennummer");
-               ((HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginTab:identificationNo')]")).setValue(responseLogin);
-               ((HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginTab:agPassword')]")).setValue(responsePassword);
-               submitLogin = (HtmlButton)pageLogin.getFirstByXPath("//button[contains(@id,'loginTab:submit_idNo')]");
-            } else {
-               Logger.info("[WebSync:IkanoBank] " + getLogMethod + "Tab wird gewechselt ...");
-
-               try {
-                  pageLogin = (HtmlPage)((HtmlAnchor)pageLogin.getFirstByXPath("//a[contains(@href,'loginTab:right')]")).click();
-                  syncWebClient.waitForBackgroundJavaScript(10000L);
-                  Logger.debug("[WebSync:IkanoBank] " + getLogMethod + "pageLogin after tab-change: " + pageLogin);
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-               }
-
-               Logger.trace("[WebSync:IkanoBank] Benutzername enthält auch andere Zeichen also wohl Benutzername");
-               pageLogin = (HtmlPage)((HtmlAnchor)pageLogin.getFirstByXPath("//a[contains(@href,'loginTab:right')]")).click();
-               syncWebClient.waitForBackgroundJavaScript(3000L);
-               ((HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginTab:userName')]")).setValue(responseLogin);
-               ((HtmlInput)pageLogin.getFirstByXPath("//input[contains(@id,'loginTab:agPassword2')]")).setValue(responsePassword);
-               submitLogin = (HtmlButton)pageLogin.getFirstByXPath("//button[contains(@id,'loginTab:submit_userName')]");
-            }
-         } catch (Exception error) {
-            throw new Exception(
-               "Fehler beim Setzen des Login-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
-                  + ExceptionUtils.getStackTrace(error)
-            );
-         }
-
-         Logger.info("[WebSync:IkanoBank] " + getLogMethod + "Login-Form wird abgesendet ...");
-
-         try {
-            postLoginPage = (HtmlPage)submitLogin.click();
-            syncWebClient.waitForBackgroundJavaScript(10000L);
-            Logger.debug("[WebSync:IkanoBank] " + getLogMethod + "postLoginPage: " + postLoginPage);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         if (postLoginPage == null) {
-            throw new Exception("Die Login-Folgeseite konnte nicht aufgerufen werden!");
-         }
-
-         postLoginXML = postLoginPage.asXml();
-
-         try {
-            WebUtils.checkResponse(postLoginXML, postLoginPage);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("Fehlermeldung des Servers: " + error.getMessage());
-         }
-
-         if (postLoginXML.contains("action=\"/plus-iss/iss/login.jsf\"")) {
-            isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
-         } else {
-            return postLoginPage;
-         }
+         Logger.info("[WebSync:IkanoBank] [WebLogin] IkanoBank-Login aufrufen ... (GET " + InstitutOptions.LOGIN_URL + ")");
+         melde(new Portalseite(seleniumWebDriver), InstitutOptions.LOGIN_URL, responseLogin, responsePassword);
+         return seleniumWebDriver;
       } catch (Exception error) {
-         if (isSelfException) {
-            throw new Exception(error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
-         } else {
-            throw new Exception(
-               "Fehlermeldung des Systems: " + ExceptionUtils.getStackTrace(error).replace(responseLogin, "*******").replace(responsePassword, "*******")
-            );
-         }
+         Logger.error(
+            "[WebSync:IkanoBank] [WebLogin] Fehlermeldung/Exception des Systems:\n"
+               + ExceptionUtils.getStackTrace(error).replace(responseLogin, "*******").replace(responsePassword, "*******")
+         );
+         throw new Exception(String.valueOf(error.getMessage()).replace(responseLogin, "*******").replace(responsePassword, "*******"));
       }
    }
 
-   public static void logout(
-      WebClient syncWebClient, String optionalOptions
-   ) throws Exception {
-      String getLogMethod = "[WebLogout] ";
-      boolean isSelfException = false;
+   /** Eine reine Zahl ist wie bisher die Vertragsnummer, alles andere ein Benutzername. */
+   static void melde(Portalseite seite, String adresse, String kennung, String passwort) throws Exception {
+      boolean vertragsnummer = kennung.matches("\\d+");
+      By feld = Portalseite.feld(vertragsnummer ? "identificationNo" : "userName");
+      By knopf = Portalseite.feld(vertragsnummer ? "submitLoginIdNo" : "submitLoginUser");
+      By kennwort = Portalseite.feld("agPassword");
+      WebDriver browser = seite.browser();
 
+      browser.get(adresse);
       try {
-         HtmlPage postLogoutPage = null;
-         String postLogoutPageXML = null;
-         HtmlAnchor logoutLinkButton = (HtmlAnchor)((HtmlPage)syncWebClient.getCurrentWindow().getEnclosedPage())
-            .getFirstByXPath("((//div[@id='menuPanel:menu']//li)[last()])//a");
-         Logger.debug("[WebSync:IkanoBank] " + getLogMethod + "Click " + logoutLinkButton);
-
-         try {
-            postLogoutPage = (HtmlPage)logoutLinkButton.click();
-            syncWebClient.waitForBackgroundJavaScript(5000L);
-            Logger.debug("[WebSync:IkanoBank] " + getLogMethod + "PostLogoutPage: " + postLogoutPage);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+         seite.warten(45L).until(b -> seite.ruht() && !b.findElements(kennwort).isEmpty());
+         if (!vertragsnummer) {
+            Formularfelder.klicke(browser, browser.findElement(Portalseite.feld("loginTypeRadio:1_clone")));
          }
-
-         postLogoutPageXML = postLogoutPage.asXml();
-
-         try {
-            WebUtils.checkResponse(postLogoutPageXML, postLogoutPage);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("Fehlermeldung des Servers: " + error.getMessage());
-         }
-
-         if (!postLogoutPageXML.contains("Du wurdest erfolgreich abgemeldet")
-            && !postLogoutPageXML.contains("Deine Anmeldung ist abgelaufen")
-            && !postLogoutPageXML.contains("Bitte melde Dich erneut an")) {
-            Logger.trace("[WebSync:IkanoBank] " + getLogMethod + "Seite nach Logout-Aufruf unbekannt; Code zur Analyse:\n" + postLogoutPageXML);
-            isSelfException = true;
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
-         }
-
-         Logger.info("[WebSync:IkanoBank] " + getLogMethod + "Logout bei der '" + "Ikano Bank AB (publ)" + "' war erfolgreich");
-      } catch (Exception error) {
-         if (isSelfException) {
-            throw new Exception(error.getMessage());
-         }
-
-         Logger.error("[WebSync:IkanoBank] " + getLogMethod + "WebLogout fehlerhaft! Stacktrace:\n" + ExceptionUtils.getStackTrace(error));
-         throw new Exception("WebLogout fehlerhaft! Fehlermeldung:" + error.getMessage());
+         seite.warten(30L).until(b -> seite.ruht() && !b.findElements(feld).isEmpty() && !b.findElements(knopf).isEmpty());
+      } catch (TimeoutException fehlt) {
+         throw new Exception(seite.hindernis("Die Anmeldeseite der Ikano Bank zeigt nicht die erwarteten Felder."), fehlt);
       }
+
+      seite.fuelle(feld, vertragsnummer ? "Vertragsnummer" : "Benutzername", kennung);
+      // Das Passwortfeld behält den Fokus: Verlässt man es, tauscht die Seite es aus
+      Formularfelder.fuelle(() -> browser.findElement(kennwort), "Passwort", passwort, () -> { });
+      Formularfelder.klicke(browser, browser.findElement(knopf));
+      try {
+         seite.warten(60L).until(b -> seite.ruht() && (seite.istAngemeldet() || !seite.meldung().isEmpty()));
+      } catch (TimeoutException keineAntwort) {
+         throw new Exception(seite.hindernis("Die Ikano Bank hat auf die Anmeldung nicht reagiert."), keineAntwort);
+      }
+      if (!seite.istAngemeldet()) {
+         throw new Exception(seite.hindernis("Die Anmeldung bei der Ikano Bank ist fehlgeschlagen."));
+      }
+   }
+
+   // Fork 1.0.24: Abmeldung auf der neuen Seite (Issue #40)
+   public static void logoutWithSelenium(
+      WebDriver seleniumWebDriver, String optionalOptions
+   ) throws Exception {
+      Portalseite seite = new Portalseite(seleniumWebDriver);
+      seite.waehle("Abmelden");
+      try {
+         seite.warten(30L).until(b -> !seite.istAngemeldet());
+      } catch (TimeoutException unbekannt) {
+         throw new Exception(seite.hindernis("Die Ikano Bank hat die Abmeldung nicht bestätigt."), unbekannt);
+      }
+      Logger.info("[WebSync:IkanoBank] [WebLogout] Logout bei der Ikano Bank war erfolgreich");
    }
 }

@@ -169,6 +169,16 @@ class KartenabrechnungTest {
    }
 
    @Test
+   void schreibtNeuesteUmsaetzeZuerst() {
+      List<String> zeilen = Kartenabrechnung.alsZeilen(Kartenabrechnung.lies(ABRECHNUNG, RECHNUNG)).lines().toList();
+
+      assertEquals(5, zeilen.size());
+      assertTrue(zeilen.get(0).startsWith("23.01.2027;"));
+      assertTrue(zeilen.get(4).startsWith("23.12.2026;"));
+      assertEquals("", Kartenabrechnung.alsZeilen(List.of()));
+   }
+
+   @Test
    void liestUmsaetzeAusEinerPdf() throws Exception {
       try (PDDocument abrechnung = Loader.loadPDF(pdf("SALDOVORTRAG 1,00 H", "2212 SHOP 2312 2,50", "NEUER SALDO IN EURO 1,50"))) {
          assertEquals(new BigDecimal("-2.50"), Kartenabrechnung.lies(abrechnung, RECHNUNG).get(0).betrag());

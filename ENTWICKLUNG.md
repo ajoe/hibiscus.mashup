@@ -691,7 +691,7 @@ American Express und Openbank:
 
 **HtmlUnit aus einem alten Add-on (1.0.20)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.20` markiert:
 * Mit dem Add-on `hibiscus.scripting.htmlunit` 4.4.0 lädt Jameica dessen HtmlUnit statt des mitgelieferten. Methoden fehlen dann
-  (`NoSuchMethodError`), Bankseiten laufen nicht (`CSS.escape`). Betroffen sind die Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank,
+  (`NoSuchMethodError`), Bankseiten laufen nicht (`CSS.escape`). Betroffen sind die Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank (bis 1.0.23),
   Consors Finanz, DAB BNP Paribas und PayPal (API). Neue Klasse `connector/AddonKonflikt`: `HtmlUnitWebClientInit` warnt damit im Protokoll und im
   Fortschritt, der Diagnose-Bericht nennt Fassung und Herkunft von HtmlUnit.
 * Ein solcher `LinkageError` ist keine `Exception` und lief an jeder Fehlerbehandlung vorbei: Der Abruf blieb ohne Meldung hängen.
@@ -1038,12 +1038,23 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
 
 #### Ikano Bank
 
-**Neue Anmeldeseite, noch nicht umgesetzt** ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)), Stand 27.12.2026, gelesen an der öffentlichen Seite:
-* Die Reiter und Felder `loginTab:…` gibt es nicht mehr (PrimeFaces 15). Neu: Auswahl `contentForm:loginTypeRadio` (0 = Vertragsnummer,
-  1 = Benutzername), Felder `contentForm:identificationNo` bzw. `contentForm:userName` und `contentForm:agPassword`, Knöpfe
-  `contentForm:submitLoginIdNo` bzw. `contentForm:submitLoginUser`.
+**Neues Portal (1.0.24)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.24` markiert, mit echtem Konto ungetestet. Gebaut nach dem Rundgang eines Nutzers vom
+28.12.2026 (Tagesgeld, Anmeldung mit Vertragsnummer) und der öffentlichen Anmeldeseite. Klassen in `institute/ikanobank`:
+* **`Portalseite`:** Das Portal läuft mit PrimeFaces 15 und tauscht nach fast jeder Eingabe Teile der Seite aus. Jeder Schritt wartet auf
+  `PrimeFaces.ajax.Queue.isEmpty()`. Fehlermeldungen kommen aus `.ui-messages-error`, `.ui-message-error` und `.ui-growl-error`. Diese Klassen stammen
+  aus PrimeFaces, eine echte Meldung der Bank lag nicht vor.
+* **`WebAuth`:** `contentForm:identificationNo` und `submitLoginIdNo` bei einer reinen Zahl, sonst erst `loginTypeRadio:1_clone` anklicken, dann
+  `userName` und `submitLoginUser`. Das Passwortfeld behält bis zum Absenden den Fokus, weil die Seite es beim Verlassen austauscht. Angemeldet ist, wer
+  unter `/iss/auth/` steht.
+* **`Umsatzseite`:** Kontostand aus `creditinfoMinRepayAmo` (Seite nach der Anmeldung, wie bisher) oder `objgrpBalance`. Umsatzanzeige über das Menü, Zeitraum in
+  `startdate_input` und `enddate_input`, Tabelle `transListDeposit`. Die Zellen enthalten zusätzlich eine ausgeblendete Überschrift (`.ui-column-title`).
+* **Reihenfolge:** Sie wird am ersten und letzten Datum erkannt. Bei nur einem Tag gilt wie bisher „älteste zuerst“.
+* **„zu viele Treffer“:** Diese Meldung stammt aus dem alten Abruf; ob es sie noch gibt, ist offen. Der Abruf sucht dann ab dem Tag der letzten Zeile weiter.
+* Die Tabelle wird nach Überschriften gelesen, eine fehlende Wertstellung ist erlaubt. Damit könnte auch die Rote MasterCard laufen (nicht bekannt).
 * **Nicht mit HtmlUnit weiterführen:** Beim Umschalten auf den Benutzernamen gerät HtmlUnit 5.10 in eine Schleife und schickt in Sekunden
-  hunderte Anfragen an die Bank. Der Abruf muss auf `BrowserFactory` umgestellt werden. Dafür fehlt der Aufbau der Seiten nach der Anmeldung (Rundgang).
+  hunderte Anfragen an die Bank.
+* Geprüft am 28.12.2026 mit Chrome 159 an einem Nachbau: beide Anmeldearten, beide Reihenfolgen, langsame Antworten, zu viele Treffer, Folgeabruf, keine
+  Umsätze, abweichende Anzahl, falsches Passwort, abgelehnter Zeitraum, Abmeldung. Das Eintippen des Datums zusätzlich an der öffentlichen PrimeFaces-Demo.
 
 #### C24 Bank
 
@@ -1162,7 +1173,7 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Rückmeldung zu 1.0.19-test3 (26.12.2026, zwei Nutzer): Karte, Kartenseite, Postbox und Download funktionieren, die erste PDF ist nicht
   lesbar. Seitdem bricht das den Abruf nicht mehr ab: `WebPull` übernimmt die übrigen Umsätze, warnt im Protokoll und schreibt den Aufbau
   der PDF anonym ins Log (`Kartenabrechnung.aufbau`, Ziffern als `#`, Wörter außer Überschriften als `X`).
-* **PDF-Abrechnungen (1.0.20)**, gebaut nach so einem Aufbau (27.12.2026), noch nicht mit echter Abrechnung geprüft:
+* **PDF-Abrechnungen (1.0.20)**, gebaut nach so einem Aufbau (27.12.2026):
   * `Kartenabrechnung.lies`: Umsätze stehen zwischen „SALDOVORTRAG“ und „NEUER SALDO IN EURO“ als `TTMM Text TTMM Betrag [H]`. Das erste
     Datum gilt wie im Original als Valuta, das zweite als Buchungsdatum. Zeilen mit anderem Aufbau (Zwischensumme, Übertrag, Seitenkopf)
     werden übergangen; ob dabei etwas fehlt, zeigt die Summenprobe gegen den neuen Saldo. Zeilen in Fremdwährung kamen im Beispiel nicht
@@ -1171,6 +1182,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
     ließ die vom 23.12. aus, die Umsätze vom 24.11. bis 21.12. hätten gefehlt. Jetzt liest der Abruf jede Abrechnung ab dem Startdatum.
   * Dadurch steht fast jeder Umsatz einmal auf der Kartenseite und später in einer Abrechnung, mit womöglich anderem Text. Der Abgleich in
     `DataWorker` (`needTransDateAndOrValutaFusion`) verlangt gleichen Text, deshalb filtert `ohneBekannte` vorher nach Betrag und Datum.
+  * Reihenfolge (1.0.24): Ein Nutzer hat am 28.12.2026 bestätigt, dass Umsätze ankommen, sie standen innerhalb eines Tages aber falsch herum. Die Abrechnung läuft von
+    alt nach neu, die Kartenseite und `DataWorker` von neu nach alt. `Kartenabrechnung.alsZeilen` dreht deshalb jede Abrechnung um.
   * Geprüft am 27.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData` mit erfundenen PDFs: Überschneidung mit der Kartenseite,
     schon gespeicherter Umsatz, Abrechnung vor dem Startdatum, unlesbare Abrechnung.
 * Geprüft am 26.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData`: erste Abrechnung unlesbar, erste lesbar und zweite nicht,
@@ -1240,8 +1253,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   „05-Dez.-2026“. Mit dem alten Add-on `hibiscus.scripting.poi` gewinnt dessen Fassung im gemeinsamen Klassenlader; `ExcelTextUtils.text`
   formatiert Datumszellen deshalb selbst (1.0.22, gilt auch für Barclays-Kreditkarte und Akbank).
 * Doppelte Umsätze nach der Umstellung ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Hibiscus erkennt Umsätze an einer Prüfsumme über Datum, Valuta, Art, Betrag und
-  Verwendungszweck. Weicht der Text auch nur um ein Leerzeichen ab, gilt der Umsatz als neu. Ursache offen: Entweder schreibt die Bank die Texte jetzt anders,
-  oder es liegt daran, dass der alte Abruf mehrere Leerzeichen zusammenfasste (`StringCharUtils.shrinkString`) und `Umsatzseite` nicht.
+  Verwendungszweck. Die alte Excel-Datei nannte im Verwendungszweck zusätzlich die IBAN des Referenzkontos und bei Einzahlungen Name und Kundenreferenz, die neue nur noch den
+  eingegebenen Text (Auskunft eines Nutzers, 28.12.2026). Das liegt an der Bank, `Umsatzseite` lässt nichts weg. Es passiert nur einmal bei der Umstellung.
 * Abmelden: Knopf mit `aria-label` „Abmelden. …“, danach zeigt die Bank `www.bankofscotland.de/banking/logout-tagesgeld`.
 * Geprüft am 27.12.2026 mit Chrome 159 an einem Nachbau nach dem Rundgang (Anmeldung, Download, Abmeldung) mit erfundener Excel-Datei, gelesen
   mit POI und dem eigenen `.xlsx`-Leser. `WebUtils` und die alten Sicherheitsfragen in `WebAuth` werden nicht mehr gebraucht.
@@ -1319,11 +1332,11 @@ zusammen pflegen.
 | Bank of Scotland (Tagesgeld) | 👍 von zwei Nutzern bestätigt | neues Banking (1.0.20, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung, Kontostand, Umsätze und Abmeldung am 27.12.2026 mit 1.0.20-test2 bestätigt; Kontostand „-“ und Datum mit altem POI-Add-on (1.0.22) am 28.12.2026 bestätigt; Festgeld nicht umgesetzt |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, ungetestet) |
+| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, unbestätigt) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
-| Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite, siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
+| Ikano Bank (Fleks Horten Tagesgeld) | 🔧 ungetestet | neues Portal (1.0.24), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
 | C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, siehe [C24 Bank](#c24-bank) |

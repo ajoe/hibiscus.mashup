@@ -105,13 +105,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_BOXED_PRIMITIVE_FOR_PARSING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="REC_CATCH_EXCEPTION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.ikanobank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.ingdiba.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.ingdiba.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.ingdiba.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
