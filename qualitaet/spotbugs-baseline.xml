@@ -62,14 +62,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.bwbank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.bwbank.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.bwbank.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebAuth"/><Method name="loginWithHTMLUnit"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.crediteuropebank.WebPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.crediteuropebank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.crediteuropebank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>

@@ -416,7 +416,7 @@ Build-Konfiguration:
   HtmlUnit-Artefakts). Das jar enthält ausschließlich `org/htmlunit/jetty/**` (1 281 Klassen) – die
   Jetty-Programmteile, mit denen ein *Seitenskript* in HtmlUnit eine WebSocket-Verbindung aufbaut.
   HtmlUnit selbst bleibt unverändert. Eingeschaltetes JavaScript gibt es nur an vier Stellen:
-  `dabbnpparibas/WebPull` (zwei), `consorsfinanzbnpparibas/WebPull` (eine) und
+  `dabbnpparibas/WebPull` (zwei), `consorsfinanzbnpparibas/WebPull` (eine, bis 1.0.23) und
   `utils/webdrivertools/HTMLUnitUtils` (zwei); die eigentlichen Umsatzabrufe laufen über Formulare, HTTP
   und CSV-/HTML-Dateien, und beim Selenium-Abruf verbindet sich der echte Browser selbst.
   **Restrisiko:** Benutzt eine dieser Bankseiten aus ihrem Skript trotzdem eine WebSocket-Verbindung,
@@ -424,8 +424,8 @@ Build-Konfiguration:
   einen Skriptfehler (`NoClassDefFoundError: org/htmlunit/jetty/http/HttpCookieStore`), das Dokument wird
   danach unverändert gelesen (Titel, DOM, XPath-Auswahl identisch) – nur die Änderung, die das Skript
   nach `new WebSocket(…)` am Dokument vornehmen wollte, bleibt aus. Mit dem jar läuft das Skript an dieser
-  Stelle durch. Die Bankseiten sind ohne Kontozugang nicht prüfbar; meldet DAB BNP Paribas oder Consors
-  Finanz einen Fehler, die `exclusions` in `pom.xml` wieder entfernen.
+  Stelle durch. Die Bankseiten sind ohne Kontozugang nicht prüfbar; meldet DAB BNP Paribas
+  einen Fehler, die `exclusions` in `pom.xml` wieder entfernen.
 * **jsoup (581 kB) ersetzt durch `utils/HtmlTabellenLeser`** (neue Klasse, als Ganzes übernehmbar).
   Benutzt wurde jsoup nur von `openbank/WebPull`, und dort nur für den Download der Bank mit der Endung
   „.xls“, der eine HTML-Tabelle enthält. Der Text einer Zelle entspricht jsoups `Element.text()`:
@@ -691,8 +691,8 @@ American Express und Openbank:
 
 **HtmlUnit aus einem alten Add-on (1.0.20)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.20` markiert:
 * Mit dem Add-on `hibiscus.scripting.htmlunit` 4.4.0 lädt Jameica dessen HtmlUnit statt des mitgelieferten. Methoden fehlen dann
-  (`NoSuchMethodError`), Bankseiten laufen nicht (`CSS.escape`). Betroffen sind die Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank (bis 1.0.23),
-  Consors Finanz, DAB BNP Paribas und PayPal (API). Neue Klasse `connector/AddonKonflikt`: `HtmlUnitWebClientInit` warnt damit im Protokoll und im
+  (`NoSuchMethodError`), Bankseiten laufen nicht (`CSS.escape`). Betroffen sind die Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank und
+  Consors Finanz (beide bis 1.0.23), DAB BNP Paribas und PayPal (API). Neue Klasse `connector/AddonKonflikt`: `HtmlUnitWebClientInit` warnt damit im Protokoll und im
   Fortschritt, der Diagnose-Bericht nennt Fassung und Herkunft von HtmlUnit.
 * Ein solcher `LinkageError` ist keine `Exception` und lief an jeder Fehlerbehandlung vorbei: Der Abruf blieb ohne Meldung hängen.
   `WebSynchronizeJobKontoauszug`, `WebSynchronizeJobSepaUeberweisung` und `Fehlerstelle.beschreibeAufbau` fangen ihn jetzt ab.
@@ -1270,7 +1270,24 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   „ungetestet, bitte Daten übermitteln“ an den Namen, `AccountCreator.open` zeigt vor dem Anlegen den Weg zum Rundgang. Ist die Bank
   angepasst und bestätigt, den Eintrag in `DatenHinweis.ADRESSEN` entfernen.
 * **Passwortfeld (1.0.20):** `WebAuth` suchte auch für das Passwort `loginForm:handle`, das Feld der Kontonummer; jetzt `loginForm:password`.
-* **Offen, braucht einen Rundgang:** Freigabe per AppTAN bei der Anmeldung, Umsatzseite, Abmeldung.
+
+**Neues Portal (1.0.24)**, [#48](https://github.com/ajoe/hibiscus.mashup/issues/48), mit `// Fork 1.0.24` markiert, **mit echtem Konto ungetestet**. Gebaut nach dem
+Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldeseite, Skript und Texte der Angular-Anwendung). Klassen in
+`institute/consorsfinanzbnpparibas`:
+* **`WebAuth`:** Felder `loginForm:handle` und `loginForm:password`; der Knopf `cfg-login-button` bleibt gesperrt, bis beide gültig sind. Fehler stehen in
+  `.login-error-message` und in den Fenstern `alertModalErrorAccountBlocked`, `alertModalErrorSessionExpired` und `alertModalErrorAppTanLogin2FA`.
+  Eine TAN-Eingabe hat die Anmeldeseite nicht. Das letzte Fenster verlangt eine Anmeldung in der App der Bank; sein Text enthält den Gerätenamen,
+  deshalb steht im Protokoll ein eigener Text.
+* **`Portal`:** Die Angular-Anwendung holt alles über `/api/jsonws/invoke`. Gelesen werden die Antworten auf ihre eigenen Anfragen (`NetworkCapture`), das Plugin
+  stellt keine. Die Dienste tragen Versionsnummern im Namen (`hbaccount_1_5/get-account-details`, `hbtransactions_1_0/get-all-transactions`).
+* **`Umsatzdaten`:** `accountBalance` ist der gebuchte Kontostand mit Vorzeichen, `amount` steht in Euro, die Daten sind Millisekunden seit 1970. Übernommen wird
+  nur `status` `BOOKED`. Die CSS-Klasse `pending-transaction` tragen auch gebuchte Umsätze, sie taugt nicht als Merkmal.
+* **Zeitraum:** Die Bank liefert alle Umsätze auf einmal, der Filter der Seite wirkt nur im Browser. Der Abruf begrenzt deshalb selbst.
+* **Umsatzarten:** nur „Belastung“ und „Gutschrift“ nach dem Vorzeichen.
+* Geprüft am 28.12.2026 mit Chrome 159 unter macOS an einem Nachbau: echte Angular-Anwendung der Bank, nachgebaute Anmeldeseite, erfundene Daten. Fälle: Abruf, begrenzter
+  Zeitraum, 3005 Umsätze, keine Umsätze, vorgemerkter Umsatz, falsches Passwort, zu kurze Kontonummer, Anmeldung in der App verlangt, gesperrter Zugang, unbekannte
+  Zwischenseite, falsches Konto in Hibiscus, Fehler des Umsatzdienstes. Der Collector lief dabei nicht mit.
+* **Offen:** alles mit echtem Konto, vor allem die Meldungen der Anmeldung und mehrere Konten unter einem Zugang. Der Eintrag in `DatenHinweis` bleibt bis zur Bestätigung.
 
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
@@ -1343,7 +1360,7 @@ zusammen pflegen.
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
 | C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, siehe [C24 Bank](#c24-bank) |
-| Consors Finanz | ❔ ungetestet | seit 1.0.20 in `MashupChecker` eingetragen und wählbar, mit Bitte um Daten (`DatenHinweis`). Kennungen der Anmeldefelder am 27.12.2026 auf der öffentlichen Seite geprüft, Passwortfeld korrigiert. Die Seite kennt inzwischen eine Freigabe per AppTAN, die der Code nicht behandelt. Ohne `htmlunit-websocket-client` wie DAB BNP Paribas |
+| Consors Finanz | 🔧 ungetestet | neues Portal (1.0.24) nach einem Rundgang, nur am Nachbau geprüft, siehe [Consors Finanz](#consors-finanz). Seit 1.0.20 in `MashupChecker` eingetragen und wählbar, mit Bitte um Daten (`DatenHinweis`) |
 | DAB BNP Paribas | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht
