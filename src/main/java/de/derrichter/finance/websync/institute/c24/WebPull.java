@@ -85,20 +85,9 @@ public class WebPull {
             }
 
             if (targetLink == null) {
-               try {
-                  targetLink = seleniumWebDriver.findElement(
-                     By.xpath("//div[contains(@class,'card') and contains(.,'Konto')]//a[contains(@href,'/detail')]")
-                  );
-               } catch (NoSuchElementException notFound) {
-                  try {
-                     targetLink = seleniumWebDriver.findElement(
-                        By.xpath("//a[contains(@href,'/detail')]")
-                     );
-                  } catch (NoSuchElementException notFound2) {
-                     isSelfException = true;
-                     throw new Exception("Kein Konto-Detail-Link auf der Startseite gefunden. " + EntwicklerHinweis.TEXT);
-                  }
-               }
+               // Fork 1.0.23: Kein Fallback auf erstes Konto - stattdessen Fehler werfen
+               isSelfException = true;
+               throw new Exception("Das angegebene Konto (" + (accountNumber != null ? accountNumber : "unbekannt") + ") wurde nicht gefunden. Bitte prüfen Sie die Kontonummer. " + EntwicklerHinweis.TEXT);
             }
 
             if (targetLink != null) {
@@ -139,11 +128,16 @@ public class WebPull {
          Logger.info("[WebSync:C24] " + getLogMethod + "Transaktionen aus DOM extrahiert: " + transactions.size());
 
          // Erstelle vollständige Struktur mit Header für DataWorker
+         if (domSaldo == null) {
+            isSelfException = true;
+            throw new Exception("Saldo konnte nicht gelesen werden. Bitte prüfen Sie, ob Sie sich erfolgreich eingeloggt haben. " + EntwicklerHinweis.TEXT);
+         }
+
          ArrayList result = StatementWorker.createBankArrayListHeader(
             InstitutOptions.SHORT_NAME,
             kontonummer,
-            domSaldo != null ? domSaldo : 0.0,
-            domSaldo != null ? domSaldo : 0.0,
+            domSaldo,
+            domSaldo,
             0.0,
             fromDateSimple,
             toDateSimple,
@@ -194,10 +188,11 @@ public class WebPull {
       } catch (Exception e) {
          Logger.warn("[WebSync:C24] Fehler beim Auslesen des Saldos aus dem DOM: " + e.getMessage());
       }
+      // Fork 1.0.23: Saldo konnte nicht gelesen werden - null zurückgeben, damit getTransData einen Fehler wirft
       return null;
    }
 
-   private static ArrayList extractTransactionsFromPage(WebDriver seleniumWebDriver, String kontonummer, Double startSaldo) {
+   private static ArrayList extractTransactionsFromPage(WebDriver seleniumWebDriver, String kontonummer, Double startSaldo) throws Exception {
       ArrayList result = new ArrayList();
       try {
          // Warte auf Transaktionsliste
@@ -205,8 +200,8 @@ public class WebPull {
             new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(10))
                .until(ExpectedConditions.presenceOfElementLocated(By.xpath("//app-transaction-list")));
          } catch (TimeoutException timeout) {
-            Logger.warn("[WebSync:C24] Keine <app-transaction-list> auf der Detailseite gefunden.");
-            return result;
+            // Fork 1.0.23: Fehler werfen statt nur zu warnen - Import soll fehlschlagen
+            throw new Exception("Transaktionsliste nicht gefunden. Bitte prüfen Sie die Bankseite. " + EntwicklerHinweis.TEXT);
          }
 
          // Infinite Scroll: Lade weitere Transaktionen
@@ -323,9 +318,9 @@ public class WebPull {
 
          return result;
       } catch (Exception e) {
-         Logger.warn("[WebSync:C24] Fehler beim Auslesen der Transaktionen aus dem DOM: " + e.getMessage());
+         // Fork 1.0.23: Fehler werfen statt nur zu warnen - Import soll fehlschlagen
+         throw new Exception("Fehler beim Auslesen der Transaktionen: " + e.getMessage());
       }
-      return result;
    }
 
    private static LocalDate parseGermanC24Date(String raw, LocalDate previousDate) {

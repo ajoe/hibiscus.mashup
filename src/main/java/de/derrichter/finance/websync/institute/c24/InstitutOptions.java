@@ -17,7 +17,7 @@ public class InstitutOptions {
    public static final String SHORT_NAME = "C24";
    public static final String LONG_NAME = "C24 Bank";
    public static final String LOGIDENT = "[WebSync:C24] ";
-   public static final String BLZ = "10010123";
+   public static final String BLZ = "50024024"; // Fork 1.0.23: Korrekte C24 Bank BLZ (10010123 gehört zu Olinda/Qonto)
    public static final String KONTONUMMER = "";
    public static final String IBAN = "";
    public static final String BIC = "";

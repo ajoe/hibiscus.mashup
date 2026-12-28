@@ -77,9 +77,11 @@ public class Collector extends KontoSyncHandler {
       try {
          monitor.setPercentComplete(3);
 
-         // Browser starten
+         // Browser starten - SICHTBAR für QR-Code Login (nicht headless)
          try {
-            seleniumWebDriver = BrowserFactory.start(new BrowserOptions());
+            BrowserOptions options = new BrowserOptions();
+            options.headless(false); // Fork 1.0.23: Browser sichtbar für QR-Code Scan
+            seleniumWebDriver = BrowserFactory.start(options);
          } catch (Exception webClientError) {
             isSelfException = true;
             throw new Exception("SeleniumWebDriverInit fehlerhaft: " + webClientError.getMessage());
@@ -135,8 +137,8 @@ public class Collector extends KontoSyncHandler {
 
             throw new Exception(error.getMessage());
          } finally {
-            // Logout nur bei Fehlern, nicht bei Erfolg (Session soll erhalten bleiben)
-            if (successfulLogin && syncHasErrors) {
+            // Fork 1.0.23: Immer abmelden nach erfolgreichem Abruf (Sicherheit)
+            if (successfulLogin) {
                monitor.log("Web-Logout der aktuellen Online-Sitzung ...");
                try {
                   WebAuth.logoutWithSelenium(seleniumWebDriver, konto.getKontonummer());
