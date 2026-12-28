@@ -1107,6 +1107,11 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * `Collector_Kk.run` ließ den Browser offen, wenn die Abmeldung fehlschlug, vermutlich damit das Support-Paket die letzte
   Seite aufnehmen kann. Er wird jetzt nach dem Support-Paket beendet (`finally` am Ende von `run`).
 * Übertragbar auf andere Institute mit `if (!logoutHasErrors)` vor `quitBrowserDriver`; sie sind unverändert.
+**Vorgemerkte Umsätze melden (1.0.24)**, mit `// Fork 1.0.24` markiert, Standard aus:
+* Vorgemerkte Umsätze der Auswertung zählt `WebPull_Kk.getTransData` nur und lässt sie aus. Mit der Sync-Option
+  „Vorgemerkte Umsätze an andere Plugins melden“ sammelt es sie zusätzlich, und `VormerkungenMelder` schickt sie als
+  `QueryMessage` an die Queue `hibiscus.mashup.umsatz.vorgemerkt`. Aufbau der Nachricht: Klassenkommentar.
+* Gespeichert wird nichts, damit Dublettenprüfung und Saldo unverändert bleiben.
 
 #### easybank / Barclays (Tagesgeld, Festgeld)
 

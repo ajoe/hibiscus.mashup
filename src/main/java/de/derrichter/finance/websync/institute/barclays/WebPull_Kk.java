@@ -25,9 +25,13 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
@@ -41,12 +45,34 @@ import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebPull_Kk {
+   /** Fork 1.0.24: liest eine vorgemerkte Zeile; eine unlesbare Zeile darf den Abruf nicht stören. */
+   static void addVormerkung(List<Map<String, String>> vormerkungen, String[] zeile) {
+      try {
+         double betrag = Double.parseDouble(StringCharUtils.parseAndFormatAmount(zeile[3].replaceAll("-", "")));
+         if (!StringCharUtils.shrinkString(zeile[3]).contains("+")) {
+            betrag = betrag * -1.0;
+         }
+
+         String[] datum = zeile[1].split("\\.");
+         Map<String, String> umsatz = new HashMap<>();
+         umsatz.put("datum", LocalDate.of(Integer.parseInt(datum[2]), Integer.parseInt(datum[1]), Integer.parseInt(datum[0])).toString());
+         umsatz.put("betrag", Double.toString(betrag));
+         umsatz.put("zweck", StringCharUtils.shrinkString(zeile[4]));
+         umsatz.put("art", StringCharUtils.shrinkString(zeile[5]));
+         umsatz.put("inhaber", StringCharUtils.shrinkString(zeile[11]));
+         vormerkungen.add(umsatz);
+      } catch (Exception e) {
+         Logger.warn("[WebSync:Barclays] vorgemerkter Umsatz nicht lesbar, wird ausgelassen: " + e.getClass().getSimpleName());
+      }
+   }
+
    public static ArrayList getTransData(
       WebDriver seleniumWebDriver,
       String kontonummer,
       String unterkonto,
       String fromDateSimple,
-      String toDateSimple
+      String toDateSimple,
+      List<Map<String, String>> vormerkungen // Fork 1.0.24: nimmt vorgemerkte Umsätze auf; null = nicht gewünscht
    ) throws Exception {
       String getLogMethod = "[getTransData] ";
       boolean isSelfException = false;
@@ -641,6 +667,9 @@ public class WebPull_Kk {
             if (!StringCharUtils.isNullOrEmptyOrNothing(matrixArrayData[i][6]) && matrixArrayData[i][6].toLowerCase().contains("vorgemerkt")) {
                Logger.debug("[WebSync:Barclays] Umsatzzeile beinhaltet einen 'vorgemerkten' Umsatz und wird ausgelassen!");
                unbookedTransCount++;
+               if (vormerkungen != null) { // Fork 1.0.24: vorgemerkte Umsätze auf Wunsch weitergeben
+                  addVormerkung(vormerkungen, matrixArrayData[i]);
+               }
             } else {
                Logger.trace("[WebSync:Barclays] matrixArrayData: OK - diese hat die Kriterien für eine Umsatzzeile und wird nun ausgelesen ...");
 
