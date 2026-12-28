@@ -2,12 +2,11 @@
  * Originalprojekt: The Hibiscus-Mashup Project
  * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
- * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
- * Bestandteil Hibiscus Mashup. Quelltext aus dem Bytecode des Original-Plugins rekonstruiert (Vineflower 1.12.0) und für den
- * gemeinsamen Build angepasst. Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht
- * kommerziell, Urheberschaft siehe oben (Freigabe des Autors vom 04.12.2026, ergänzend zu CC BY-NC-ND 4.0).
- * Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
+ * Neu im Fork (1.0.22): Abruf der C24 Bank, Aufbau wie bei den übernommenen Instituten.
+ * Nach dem C24-Plugin von cinatic (https://github.com/cinatic/SyncusGnampfusCehTwentyFortus), mit Erlaubnis vom 27.12.2026.
+ * Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
  */
 package de.derrichter.hibiscus.mashup.crossover.websync.institute.c24;
 
@@ -20,6 +19,7 @@ import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
+import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.logging.Logger;
@@ -27,14 +27,14 @@ import de.willuhn.util.ApplicationException;
 import de.willuhn.util.ProgressMonitor;
 import java.io.File;
 import java.rmi.RemoteException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.WebDriver;
 
-// Fork 1.0.23: C24 Bank mit QR-Code Login und Session-Persistenz, basiert auf C24-Plugin von cinatic
 public class Collector extends KontoSyncHandler {
    private static WebDriver seleniumWebDriver = null;
    private static Exception LAST_ERROR_EXEPTION = new Exception("");
@@ -77,31 +77,16 @@ public class Collector extends KontoSyncHandler {
       try {
          monitor.setPercentComplete(3);
 
-         // Browser starten - SICHTBAR für QR-Code Login (nicht headless)
+         // Immer sichtbar: Der Nutzer muss den QR-Code scannen und die PIN eingeben
          try {
-            BrowserOptions options = new BrowserOptions();
-            options.headless(false); // Fork 1.0.23: Browser sichtbar für QR-Code Scan
-            seleniumWebDriver = BrowserFactory.start(options);
+            seleniumWebDriver = BrowserFactory.start(new BrowserOptions().headless(false));
          } catch (Exception webClientError) {
             isSelfException = true;
             throw new Exception("SeleniumWebDriverInit fehlerhaft: " + webClientError.getMessage());
          }
 
          try {
-            // Versuchen, gespeicherte Session zu laden (vermeidet QR-Code Scan bei gültiger Session)
-            String kontoId = konto.getKontonummer() != null && !konto.getKontonummer().isBlank()
-               ? konto.getKontonummer()
-               : (konto.getIban() != null ? konto.getIban().replaceAll("\\s+", "") : "default");
-            WebAuth.loadSessionState(seleniumWebDriver, kontoId);
-
-            // C24 verwendet QR-Code Login - direkt WebAuth aufrufen
-            WebAuth.loginWithSelenium(
-               konto.getKundennummer(),
-               "", // Kein Passwort für QR-Code Login
-               seleniumWebDriver,
-               kontoId // Session-ID für Persistenz
-            );
-
+            WebAuth.anmelden(seleniumWebDriver);
             Logger.info(this.getShortName() + "-Login war erfolgreich");
             monitor.log(this.getShortName() + "-Login war erfolgreich");
             successfulLogin = true;
@@ -110,16 +95,20 @@ public class Collector extends KontoSyncHandler {
             Logger.info("Rufe Umsatzübersicht auf und starte Abruf des Kontoauszuges ...");
             monitor.log("Rufe Umsatzübersicht auf und starte Abruf des Kontoauszuges ...");
 
-            // Transaktionen abrufen
+            // Beim ersten Abruf alles laden, danach bis zwei Wochen vor dem letzten Abruf
+            String von = DataWorker.getSimpleFromDate(konto, monitor, ctx_umsatz, InstitutOptions.MAX_DATASYNC_TIME);
             formatedWebSyncList = WebPull.getTransData(
                seleniumWebDriver,
                konto.getKontonummer(),
-               new SimpleDateFormat("dd.MM.yyyy").format(new Date(System.currentTimeMillis() - InstitutOptions.MAX_DATASYNC_TIME)),
-               new SimpleDateFormat("dd.MM.yyyy").format(new Date())
+               konto.getIban(),
+               ctx_umsatz && DataWorker.isToDoFullSync(konto) ? null : LocalDate.parse(von, DateTimeFormatter.ofPattern("dd.MM.yyyy"))
             );
          } catch (Exception error) {
             isSelfException = true;
             syncHasErrors = true;
+
+            // Für den Diagnose-Bericht, vor der Abmeldung; sonst erledigt das Auth.resetPassword
+            Fehlerstelle.halteFest(konto, this.getShortName());
 
             // Screenshot bei Fehler erstellen
             if (konto.getMeta("Erstelle einen Screenshot bei einem Websync-Fehler", "false").equals("true")
@@ -137,11 +126,10 @@ public class Collector extends KontoSyncHandler {
 
             throw new Exception(error.getMessage());
          } finally {
-            // Fork 1.0.23: Immer abmelden nach erfolgreichem Abruf (Sicherheit)
             if (successfulLogin) {
                monitor.log("Web-Logout der aktuellen Online-Sitzung ...");
                try {
-                  WebAuth.logoutWithSelenium(seleniumWebDriver, konto.getKontonummer());
+                  WebAuth.abmelden(seleniumWebDriver);
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
                   Logger.error("Logout fehlerhaft: " + error.getMessage());

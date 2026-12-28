@@ -1044,6 +1044,21 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
 * **Nicht mit HtmlUnit weiterführen:** Beim Umschalten auf den Benutzernamen gerät HtmlUnit 5.10 in eine Schleife und schickt in Sekunden
   hunderte Anfragen an die Bank. Der Abruf muss auf `BrowserFactory` umgestellt werden. Dafür fehlt der Aufbau der Seiten nach der Anmeldung (Rundgang).
 
+#### C24 Bank
+
+**Neu in 1.0.22, neu geschrieben in 1.0.23**, nach dem Plugin [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) von cinatic
+([Erlaubnis](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/issues/1)), ohne Test mit echtem Konto. Klassen in `institute/c24`:
+* **`WebAuth`:** öffnet `https://banking.c24.de` im sichtbaren Browser und wartet 4 Minuten auf QR-Code und PIN. Angemeldet ist, wer einen Kontolink
+  oder den sichtbaren Text „Überweisung“ sieht. Abgemeldet wird über `/logout`. Der Pfad kommt im Seitencode vor, ist aber nicht mit Konto geprüft; die
+  Bank meldet laut Seitencode nach 5 Minuten selbst ab.
+* **`Kontoseite`:** sucht den Link `/konto/intern/<Kontonummer>/detail` zur Nummer aus Hibiscus (ohne führende Nullen, sonst aus der IBAN). Passt keiner,
+  bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. **Nennt die Bank dort keine Kontonummer, muss die Zuordnung angepasst werden**; der
+  Diagnose-Bericht zeigt dann den Aufbau der Übersicht.
+* Adresse und Inhalt wechseln nicht zugleich: Gelesen wird erst, wenn der angeklickte Link verschwunden und `app-transaction-list` da ist.
+* Ältere Umsätze lädt die Seite nach, wenn `app-infinite-loading-anchor` ins Bild kommt. Überschriften ohne Datum gelten als Fehler, außer sie nennen
+  vorgemerkte Umsätze (Beschriftung geraten).
+* Der Seitencode der Bank ist absichtlich verschleiert und wurde nicht entschlüsselt.
+
 #### easybank / Barclays (Kreditkarte)
 
 **Anpassung an die neue easybank-Seite (1.0.12)**, mit `// Fork 1.0.12` markiert. Ein eigener easybank-Zugang
@@ -1307,6 +1322,7 @@ zusammen pflegen.
 | Ikano Bank (Fleks Horten Tagesgeld) | ❌ geht derzeit nicht | neue Anmeldeseite, siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
+| C24 Bank | 🔧 ungetestet | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23 am Nachbau geprüft, siehe [C24 Bank](#c24-bank) |
 | Consors Finanz | ❔ ungetestet | seit 1.0.20 in `MashupChecker` eingetragen und wählbar, mit Bitte um Daten (`DatenHinweis`). Kennungen der Anmeldefelder am 27.12.2026 auf der öffentlichen Seite geprüft, Passwortfeld korrigiert. Die Seite kennt inzwischen eine Freigabe per AppTAN, die der Code nicht behandelt. Ohne `htmlunit-websocket-client` wie DAB BNP Paribas |
 | DAB BNP Paribas | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
@@ -1426,6 +1442,9 @@ Nach Version geordnet.
   Bank of Scotland (Kontostand „-“, Datum mit altem POI-Add-on, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) am Nachbau mit Chrome 159 in sechs Fällen geprüft, noch nicht mit
   echtem Konto und nicht mit POI 5.3.0 selbst.
   Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.
+* **1.0.23, C24 Bank (28.12.2026):** am Nachbau mit Chrome 159 geprüft: späte Kontolinks, Klick ohne Wirkung, langsame Seite, späte Umsätze, langsames Nachladen,
+  typografisches Minus, nicht lesbarer Betrag, falsche Kontonummer, Folgeabruf, Anmeldung und Abmeldung. Der Nachbau folgt den Selektoren der Vorlage. Nicht geprüft:
+  echtes Konto, die Adresse zum Abmelden, Beschriftung vorgemerkter Umsätze, 1.0.23 in Jameica.
 
 ### Noch offen
 
