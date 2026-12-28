@@ -1065,8 +1065,9 @@ bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehr
 * **`WebAuth`:** öffnet `https://banking.c24.de` im sichtbaren Browser und wartet 4 Minuten auf QR-Code und die 6 Ziffern aus der App (Eingabe im Browser). Angemeldet ist, wer einen Kontolink
   oder den sichtbaren Text „Überweisung“ sieht. Die offene Seite meldet laut Seitencode nach 5 Minuten selbst ab.
 * **Seit 1.0.24** ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)): `/logout` ließ einen Nutzer angemeldet. `abmelden` klickt deshalb zuerst auf
-  „Abmelden“, „Ausloggen“ oder Ähnliches (Beschriftung geraten, der Knopf ist nur mit Konto zu sehen) und ruft `/logout` nur noch ersatzweise auf. Abgemeldet ist, wer
-  wieder `app-login` sieht. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen. Mit Konto ungetestet.
+  das Türsymbol oben auf der Seite (`fa-icon` mit `svg[data-icon='arrow-right-from-bracket']`, ohne Text, von einem Nutzer aus dem Browser kopiert) und ruft `/logout` nur
+  noch ersatzweise auf. In 1.0.24-test2 suchte er nur nach dem Text „Abmelden“ und fand nichts. Ob nach dem Klick eine Rückfrage kommt, ist unbekannt. Abgemeldet ist, wer
+  wieder `app-login` sieht oder nach dem Klick weder Symbol noch Konten. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen. Mit Konto ungetestet.
 * **`Kontoseite`:** sucht den Link `/konto/intern/<Kontonummer>/detail` zur Nummer aus Hibiscus (ohne führende Nullen, sonst aus der IBAN). Passt keiner,
   bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer. Ob Unterkonten ebenso verlinkt sind, ist offen.
 * Adresse und Inhalt wechseln nicht zugleich: Gelesen wird erst, wenn der angeklickte Link verschwunden und `app-transaction-list` da ist.

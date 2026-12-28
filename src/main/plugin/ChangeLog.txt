@@ -10,7 +10,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
     - Adresse der Anmeldung ohne Werbeparameter (InstitutOptions), WebUtils entfällt. Neuer Test UmsatzseiteTest
   - Santander-Kreditkarten (Issue #21), mit 1.0.24-test1 von einem Nutzer bestätigt: Umsätze aus PDF-Abrechnungen standen innerhalb eines Tages in falscher Reihenfolge, dadurch stimmten Zwischensalden nicht. Die Abrechnung beginnt mit dem ältesten Umsatz, DataWorker erwartet den neuesten zuerst (Kartenabrechnung.alsZeilen, aufgerufen in WebPull). Schon gespeicherte Umsätze ändern sich dadurch nicht
   - C24 Bank (Issue #43), mit Konto ungetestet:
-    - Abmeldung: Die Adresse /logout ließ einen Nutzer angemeldet. Der Abruf klickt jetzt zuerst auf „Abmelden“ (Beschriftung geraten) und gilt erst als abgemeldet, wenn die Anmeldeseite wieder erscheint. Die Warnung nennt den Grund (WebAuth.abmelden, Collector)
+    - Abmeldung: Die Adresse /logout ließ einen Nutzer angemeldet. Der Abruf klickt jetzt zuerst auf das Türsymbol oben auf der Seite und gilt erst als abgemeldet, wenn die Anmeldeseite wieder erscheint oder das Symbol verschwunden ist. Die Warnung nennt den Grund (WebAuth.abmelden, Collector)
     - Der Cookie-Hinweis vor der Anmeldung wird mit „Nur notwendige Cookies“ geschlossen (WebAuth.anmelden)
     - Neuanlage: Hinweis, dass es bei C24 keine Anmeldekennung gibt und dort etwas Beliebiges einzutragen ist (InstitutOptions.USERNAME_NOTE). Texte berichtigt: Die 6 Ziffern zeigt die App, eingegeben werden sie im Browserfenster
   - Konto-Dialoge: Farben kommen aus dem Theme statt aus den SWT-Systemfarben (AccountAssistantWizard, AccountAssistantControls, AccountCreator, SWTResourceManager)

@@ -16,6 +16,7 @@ import de.willuhn.logging.Logger;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.NoSuchWindowException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
@@ -36,14 +37,20 @@ public class WebAuth {
         if (knopf.textContent.trim() === 'Nur notwendige Cookies' && knopf.getClientRects().length > 0) { knopf.click(); return; }
       }
       """;
-   /** Beschriftung geraten: Der Knopf ist nur mit Konto zu sehen. Liefert, ob einer da war; ein sichtbarer (auch in einer Rückfrage) geht vor. */
+   /** Der Knopf zum Abmelden: ein Türsymbol von Font Awesome ohne Text, steht nur bei angemeldeten Nutzern oben auf der Seite (Issue #43). */
+   private static final By ABMELDEN_SYMBOL = By.cssSelector("fa-icon svg[data-icon='arrow-right-from-bracket']");
+   /**
+    * Klickt in einer offenen Rückfrage auf die Bestätigung (ob eine kommt, ist unbekannt), sonst auf das Türsymbol, sonst auf einen Knopf mit
+    * passendem Text. Liefert, ob etwas zum Klicken da war.
+    */
    private static final String ABMELDEN_KLICKEN = """
-      const woerter = /^(abmelden|ausloggen|log ?out|online-?banking (jetzt )?(schließen|beenden))$/i;
-      const passt = e => [e.textContent, e.getAttribute('aria-label'), e.getAttribute('title')].some(t => woerter.test((t || '').trim()));
-      const treffer = [...document.querySelectorAll('a, button, [role=button], [role=menuitem], li, div, span')].filter(passt);
-      // Das innerste Element: Sein Klick erreicht auch alle umgebenden
-      const innerste = treffer.filter(e => !treffer.some(f => f !== e && e.contains(f)));
-      const knopf = innerste.filter(e => e.getClientRects().length > 0).pop() || innerste[0];
+      const sichtbar = e => e.getClientRects().length > 0;
+      const mitText = (wo, woerter) => [...document.querySelectorAll(wo)].filter(sichtbar)
+        .find(e => [e.textContent, e.getAttribute('aria-label'), e.getAttribute('title')].some(t => woerter.test((t || '').trim())));
+      const symbol = [...document.querySelectorAll("fa-icon svg[data-icon='arrow-right-from-bracket']")].filter(sichtbar)[0];
+      const knopf = mitText('ngb-modal-window button, [role=dialog] button', /^(ja|ok|bestätigen|(ja, )?(abmelden|ausloggen))$/i)
+        || (symbol && symbol.closest('fa-icon'))
+        || mitText('a, button, [role=button]', /^(abmelden|ausloggen|log ?out)$/i);
       if (knopf) { knopf.click(); }
       return Boolean(knopf);
       """;
@@ -96,29 +103,37 @@ public class WebAuth {
       abmelden(browser, InstitutOptions.LOGOUT_URL);
    }
 
-   /** Klickt auf „Abmelden“; hilft das nicht, folgt die Adresse, die bei einem Nutzer aber angemeldet blieb (Issue #43). */
+   /** Klickt auf den Knopf zum Abmelden; hilft das nicht, folgt die Adresse, die bei einem Nutzer aber angemeldet blieb (Issue #43). */
    static void abmelden(WebDriver browser, String adresse) throws Exception {
-      // Zweimal: Nach dem ersten Klick kann eine Rückfrage mit demselben Knopf kommen
+      // Zweimal: Nach dem ersten Klick kann eine Rückfrage kommen
       for (int versuch = 1; versuch <= 2 && Boolean.TRUE.equals(((JavascriptExecutor)browser).executeScript(ABMELDEN_KLICKEN)); versuch++) {
-         Logger.info("[WebSync:C24] [WebLogout] Auf „Abmelden“ geklickt (Versuch " + versuch + ")");
-         if (istAbgemeldet(browser, 5L)) {
+         Logger.info("[WebSync:C24] [WebLogout] Knopf zum Abmelden geklickt (Versuch " + versuch + ")");
+         if (istAbgemeldet(browser, 6L, true)) {
             return;
          }
       }
       Logger.info("[WebSync:C24] [WebLogout] Abmelden aufrufen ... (" + adresse + ")");
       browser.get(adresse);
-      if (!istAbgemeldet(browser, 10L)) {
+      if (!istAbgemeldet(browser, 10L, false)) {
          throw new Exception("Die C24 Bank hat die Abmeldung nicht bestätigt. Das Browserfenster wird trotzdem geschlossen.");
       }
    }
 
-   /** Abgemeldet ist erst, wer wieder die Anmeldeseite mit dem QR-Code sieht, und zwar zweimal hintereinander: Beim Laden kann sie kurz aufblitzen. */
-   private static boolean istAbgemeldet(WebDriver browser, long sekunden) {
+   /**
+    * Abgemeldet ist, wer wieder die Anmeldeseite mit dem QR-Code sieht. Jede Prüfung muss dreimal hintereinander stimmen, denn beim Laden kann die Seite
+    * kurz aufblitzen.
+    *
+    * @param nachKlick nach einem Klick reicht es auch, wenn Türsymbol und Konten verschwunden sind, falls die Bank eine andere Seite zeigt
+    */
+   private static boolean istAbgemeldet(WebDriver browser, long sekunden, boolean nachKlick) {
       int[] gesehen = {0};
       try {
-         return new FluentWait<>(browser).withTimeout(Duration.ofSeconds(sekunden)).pollingEvery(Duration.ofSeconds(1L)).until(b -> {
-            gesehen[0] = b.findElements(ANMELDESEITE).isEmpty() ? 0 : gesehen[0] + 1;
-            return gesehen[0] >= 2;
+         return new FluentWait<>(browser).withTimeout(Duration.ofSeconds(sekunden)).pollingEvery(Duration.ofMillis(700L))
+            .ignoring(StaleElementReferenceException.class, NoSuchElementException.class).until(b -> {
+            boolean abgemeldet = !b.findElements(ANMELDESEITE).isEmpty()
+               || nachKlick && b.findElements(ABMELDEN_SYMBOL).isEmpty() && !istAngemeldet(b) && !b.findElement(By.tagName("body")).getText().isBlank();
+            gesehen[0] = abgemeldet ? gesehen[0] + 1 : 0;
+            return gesehen[0] >= 3;
          });
       } catch (TimeoutException nochAngemeldet) {
          return false;
