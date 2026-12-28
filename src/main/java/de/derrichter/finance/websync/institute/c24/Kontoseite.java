@@ -179,7 +179,7 @@ class Kontoseite {
       }
 
       List<Buchung> buchungen = lies(json(), heute);
-      for (int seite = 1; seite < SEITEN_HOECHSTENS && !reichtBis(buchungen, von) && ladeNach(); seite++) {
+      for (int seite = 1; seite < SEITEN_HOECHSTENS && !reichtBis(buchungen, von) && ladeNach(istVollstaendig(buchungen, saldo) ? 3L : 8L); seite++) {
          buchungen = lies(json(), heute);
          WebProgressMonitor.log("Umsätze der C24 Bank geladen: " + buchungen.size());
       }
@@ -195,8 +195,11 @@ class Kontoseite {
       return String.valueOf(((JavascriptExecutor)browser).executeScript(LIES_UMSAETZE));
    }
 
-   /** @return {@code false}, wenn die Seite keine weiteren Umsätze liefert */
-   private boolean ladeNach() {
+   /**
+    * @param sekunden Wartezeit je Versuch; kürzer, wenn die Umsätze schon den Saldo ergeben und vermutlich nichts mehr kommt
+    * @return {@code false}, wenn die Seite keine weiteren Umsätze liefert
+    */
+   private boolean ladeNach(long sekunden) {
       int bisher = browser.findElements(UMSAETZE).size();
       for (int versuch = 1; versuch <= 2; versuch++) {
          List<WebElement> anker = browser.findElements(ANKER);
@@ -209,7 +212,7 @@ class Kontoseite {
                "const fertig = arguments[1]; window.scrollTo(0, 0); setTimeout(() => { arguments[0].scrollIntoView({block: 'center'}); fertig(); }, 200);",
                anker.get(0)
             );
-            warten(8L).until(b -> b.findElements(UMSAETZE).size() > bisher);
+            warten(sekunden).until(b -> b.findElements(UMSAETZE).size() > bisher);
             return true;
          } catch (StaleElementReferenceException | TimeoutException nichtsNeues) {
             Logger.debug("[WebSync:C24] Nachladen: keine weiteren Umsätze (Versuch " + versuch + ")");

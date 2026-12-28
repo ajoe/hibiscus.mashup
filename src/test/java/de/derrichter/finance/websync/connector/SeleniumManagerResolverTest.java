@@ -18,13 +18,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.net.httpserver.HttpServer;
 import de.derrichter.finance.websync.connector.SeleniumManagerResolver.Plattform;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.Test;
@@ -136,6 +140,71 @@ class SeleniumManagerResolverTest {
       Files.write(datei, "abc".getBytes(StandardCharsets.UTF_8));
 
       assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", SeleniumManagerResolver.sha256(datei.toFile()));
+   }
+
+   @Test
+   void ladenWirdNachAbbruchWiederholt() throws Exception {
+      AtomicInteger anfragen = new AtomicInteger();
+      HttpServer server = server(1, 200, anfragen);
+      try {
+         File archiv = SeleniumManagerResolver.ladeMitWiederholung(adresse(server), "1.0", meldung -> { });
+         assertEquals("Archiv", Files.readString(archiv.toPath()));
+         assertEquals(2, anfragen.get());
+         Files.delete(archiv.toPath());
+      } finally {
+         server.stop(0);
+      }
+   }
+
+   @Test
+   void ladenGibtNachDreiAbbruechenAuf() throws Exception {
+      AtomicInteger anfragen = new AtomicInteger();
+      HttpServer server = server(Integer.MAX_VALUE, 200, anfragen);
+      try {
+         assertThrows(IOException.class, () -> SeleniumManagerResolver.ladeMitWiederholung(adresse(server), "1.0", meldung -> { }));
+         assertEquals(SeleniumManagerResolver.VERSUCHE, anfragen.get());
+      } finally {
+         server.stop(0);
+      }
+   }
+
+   @Test
+   void fehlendesArchivWirdNichtErneutAngefragt() throws Exception {
+      AtomicInteger anfragen = new AtomicInteger();
+      HttpServer server = server(0, 404, anfragen);
+      try {
+         Exception fehler = assertThrows(Exception.class, () -> SeleniumManagerResolver.ladeMitWiederholung(adresse(server), "1.0", meldung -> { }));
+         assertTrue(fehler.getMessage().contains("404"), fehler.getMessage());
+         assertEquals(1, anfragen.get());
+      } finally {
+         server.stop(0);
+      }
+   }
+
+   /** Bricht die ersten Downloads mitten in der Datei ab und zählt die Anfragen nach dem Archiv. */
+   private static HttpServer server(int abbrueche, int status, AtomicInteger anfragen) throws IOException {
+      byte[] archiv = "Archiv".getBytes(StandardCharsets.UTF_8);
+      HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+      server.createContext("/", austausch -> {
+         try (austausch) {
+            if (austausch.getRequestURI().getPath().endsWith(".sha256")) {
+               byte[] summe = "2720743993329847ac3d7493467d158d45c3ee3b2a97d39772194aa858aaf75c".getBytes(StandardCharsets.UTF_8);
+               austausch.sendResponseHeaders(200, summe.length);
+               austausch.getResponseBody().write(summe);
+               return;
+            }
+            boolean abbruch = anfragen.incrementAndGet() <= abbrueche;
+            austausch.sendResponseHeaders(status, archiv.length);
+            austausch.getResponseBody().write(archiv, 0, abbruch ? 2 : archiv.length);
+            austausch.getResponseBody().flush();
+         }
+      });
+      server.start();
+      return server;
+   }
+
+   private static String adresse(HttpServer server) {
+      return "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/";
    }
 
    @Test

@@ -211,7 +211,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
 | BBVA (Girokonto, Tagesgeld, Karten) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | Girokonto funktioniert, Stand 02/2026; Tagesgeld und Karten laut Projekt |
 | BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
-| C24 Bank | dieses Plugin (Fork) **und** [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | 🔀 **mehrere Add-ons:** hier 🔧 ungetestet, ab 1.0.23 (BLZ 50024024); HibiscusC24 neu seit Dezember 2026 (0.1.0, dort BLZ 10010123), hier nicht geprüft. Beide: Anmeldung per QR-Code mit der C24-App |
+| C24 Bank | dieses Plugin (Fork) **und** [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | 🔀 **mehrere Add-ons:** hier 👍 von einem Nutzer bestätigt, ab 1.0.23 (BLZ 50024024); HibiscusC24 neu seit Dezember 2026 (0.1.0, dort BLZ 10010123), hier nicht geprüft. Beide: Anmeldung per QR-Code mit der C24-App |
 | Consors Finanz | dieses Plugin (Fork) | ❔ ungetestet, ab 1.0.20 wählbar; klappt vermutlich noch nicht, bitte [Daten übermitteln](#rundgang-durch-umgebaute-bankseiten) (Adresse `https://olb.consorsfinanz.de`); Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
@@ -337,8 +337,8 @@ Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welc
   * die Datei von Hand in `~/.cache/selenium/manager/<Selenium-Version>/` ablegen (Windows:
     `selenium-manager.exe`, sonst `selenium-manager`) – z. B. aus einem eigenen Build (siehe
     [ENTWICKLUNG.md](../ENTWICKLUNG.md#selenium-manager-im-build)).
-* Ein Fehlversuch behindert den Abruf nicht: Das Plugin schreibt nur einen Hinweis ins Protokoll
-  (`[WebSync:SeleniumManager]`) und überlässt Selenium das Suchen.
+* Bei Netzfehlern versucht es das Plugin bis zu dreimal (ab 1.0.23). Klappt es auch dann nicht, steht der Grund im Protokoll
+  (`[WebSync:SeleniumManager]`), und der Browser startet meist nicht. Oft reicht es, den Abruf erneut zu starten.
 * **Windows 7 und älter wird nicht unterstützt:** Der Selenium Manager startet dort nicht (Abbruch mit
   Exit-Code -1073741819), und aktuelle Versionen von Chrome (seit 110) und Edge gibt es für Windows 7 nicht
   mehr. Das Plugin erkennt Windows 7, lädt den Selenium Manager dann nicht und erklärt die Lage in Protokoll,

@@ -2,17 +2,18 @@ Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.23 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
-  - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), ungetestet mangels Konto:
+  - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:
     - Bankleitzahl 50024024 statt 10010123 (gehört zu Olinda/Qonto), dazu die BIC (InstitutOptions). Wer ein Konto mit 10010123 angelegt hat, ändert die BLZ in Hibiscus
     - Der Browser startet immer sichtbar, sonst ist der QR-Code nicht zu sehen. Wartezeit für Scannen und PIN 4 statt 2 Minuten (WebAuth.anmelden)
     - Anmelde-Cookies werden nicht mehr gespeichert, nach jedem Abruf wird abgemeldet
     - Angemeldet ist, wer einen Kontolink oder den sichtbaren Text „Überweisung“ sieht. Wörter wie „Login“ oder „Fehler“ auf der Seite brechen den Abruf nicht mehr ab. WebUtils entfällt
     - Geöffnet wird nur das Konto mit der Nummer aus Hibiscus, nie ersatzweise das erste. Bleibt der Klick ohne Wirkung, wird derselbe Link erneut geklickt (neue Klasse Kontoseite)
     - Saldo und Umsätze werden erst gelesen, wenn die Seite des Kontos geladen ist; vorher konnte der Saldo eines anderen Kontos ankommen
-    - Ältere Umsätze: Je Nachladen wartet der Abruf bis zu 8 Sekunden statt einer. Beim ersten Abruf lädt er alle und warnt, wenn ihre Summe nicht zum Saldo passt, danach bis zwei Wochen vor dem letzten Abruf
+    - Ältere Umsätze: Je Nachladen wartet der Abruf bis zu 8 Sekunden statt einer. Beim ersten Abruf lädt er alle und warnt, wenn ihre Summe nicht zum Saldo passt, danach bis zwei Wochen vor dem letzten Abruf. Ergeben die Umsätze schon den Saldo, wartet er am Ende der Liste 3 statt 8 Sekunden je Versuch (Kontoseite.ladeNach)
     - Nicht lesbarer Saldo, Betrag oder nicht lesbares Datum bricht den Abruf ab, statt Umsätze auszulassen. Vorgemerkte Umsätze werden nicht übernommen
     - Der Diagnose-Bericht enthält bei einem Fehler den Aufbau der Seite (Collector)
     - Neuer Test KontoseiteTest. Urhebervermerke der C24-Dateien berichtigt: Sie nannten den Code rekonstruiert, er stammt nicht von Sebastian Richter
+  - Browserstart: Das Laden des Selenium Managers beim ersten Browser-Abruf wird bei Netzfehlern bis zu dreimal versucht. Bisher brach der Abruf nach einer einzigen Zeitüberschreitung ab und klappte erst beim zweiten Anlauf (SeleniumManagerResolver.ladeMitWiederholung, von cinatic mit 1.0.23-test1 gemeldet)
   - Logo der C24 Bank auf die Größe der übrigen Logos verkleinert
   - pom-Version nach dem Release von 1.0.22 auf 1.0.23 angehoben
 

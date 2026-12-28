@@ -32,6 +32,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.apache.commons.lang3.StringUtils;
@@ -73,6 +74,9 @@ public final class SeleniumManagerResolver {
 
    /** Umgebung, mit der ein Nutzer ein eigenes Programm festlegt. */
    static final String EIGENSCHAFT_PROGRAMM = "SE_MANAGER_PATH";
+
+   /** So oft wird das Laden versucht: Ein einzelner Aussetzer beim Verbinden soll nicht den ganzen Abruf kosten. */
+   static final int VERSUCHE = 3;
 
    private static final String LOG_PREFIX = "[WebSync:SeleniumManager] ";
 
@@ -140,7 +144,7 @@ public final class SeleniumManagerResolver {
          long anfang = System.currentTimeMillis();
          File archiv = null;
          try {
-            archiv = ladeArchiv(version);
+            archiv = ladeMitWiederholung(downloadAdresse(), version, WebProgressMonitor::log);
             entpacke(archiv, plattform, ziel);
          } finally {
             if (archiv != null && !archiv.delete()) {
@@ -195,7 +199,23 @@ public final class SeleniumManagerResolver {
       return new File(new File(new File(cache, "manager"), version), plattform.dateiname());
    }
 
-   private static File ladeArchiv(String version) throws Exception {
+   /** Lädt das Archiv und versucht es bei Netzfehlern erneut; eine falsche Prüfsumme oder ein HTTP-Fehler gilt sofort. */
+   static File ladeMitWiederholung(String grund, String version, Consumer<String> fortschritt) throws Exception {
+      for (int versuch = 1; ; versuch++) {
+         try {
+            return ladeArchiv(grund, version);
+         } catch (IOException netzfehler) {
+            if (versuch == VERSUCHE) {
+               throw netzfehler;
+            }
+
+            Logger.warn(LOG_PREFIX + "Laden fehlgeschlagen (Versuch " + versuch + " von " + VERSUCHE + "): " + netzfehler);
+            fortschritt.accept("Treiber-Programm: Download klappt noch nicht, neuer Versuch (" + (versuch + 1) + " von " + VERSUCHE + ") ...");
+         }
+      }
+   }
+
+   private static String downloadAdresse() {
       String grund = GRUND_URL;
       try {
          String eingestellt = new Settings(BrowserFactory.class).getString(EIGENSCHAFT_URL, GRUND_URL);
@@ -206,10 +226,10 @@ public final class SeleniumManagerResolver {
          Logger.debug(LOG_PREFIX + "eingestellte Download-Adresse nicht lesbar, Standard wird verwendet: " + e.getMessage());
       }
 
-      if (!grund.endsWith("/")) {
-         grund = grund + "/";
-      }
+      return grund.endsWith("/") ? grund : grund + "/";
+   }
 
+   private static File ladeArchiv(String grund, String version) throws Exception {
       URI archivUrl = URI.create(grund + version + "/selenium-manager-" + version + ".jar");
       Path temporar = Files.createTempFile("selenium-manager-", ".jar");
       try {
@@ -220,6 +240,7 @@ public final class SeleniumManagerResolver {
          HttpClient client = HttpClient.newBuilder()
             .proxy(ProxySelector.getDefault())
             .followRedirects(HttpClient.Redirect.NORMAL)
+            // gilt einschließlich TLS-Aufbau und Zertifikatsprüfung durch Jameica
             .connectTimeout(Duration.ofSeconds(15))
             .build();
 
