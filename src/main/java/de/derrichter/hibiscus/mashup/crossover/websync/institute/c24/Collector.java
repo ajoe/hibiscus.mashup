@@ -133,7 +133,7 @@ public class Collector extends KontoSyncHandler {
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
                   Logger.error("Logout fehlerhaft: " + error.getMessage());
-                  monitor.log("Warnung: " + this.getShortName() + "-Logout war fehlerhaft");
+                  monitor.log("Warnung: " + error.getMessage());
                   logoutHasErrors = true;
                }
             }

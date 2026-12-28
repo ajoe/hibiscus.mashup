@@ -1061,10 +1061,12 @@ bestätigt: Tagesgeld mit zwei Umsätzen, Anmeldung mit Vertragsnummer. Offen: B
 
 **Neu in 1.0.22, neu geschrieben in 1.0.23**, nach dem Plugin [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) von cinatic
 ([Erlaubnis](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/issues/1)). Mit 1.0.23-test1 von cinatic am 28.12.2026 mit einem Konto
-bestätigt (Linux), mehrere Konten und Unterkonten sind offen. Klassen in `institute/c24`:
-* **`WebAuth`:** öffnet `https://banking.c24.de` im sichtbaren Browser und wartet 4 Minuten auf QR-Code und PIN. Angemeldet ist, wer einen Kontolink
-  oder den sichtbaren Text „Überweisung“ sieht. Abgemeldet wird über `/logout`. Der Pfad kommt im Seitencode vor, ist aber nicht mit Konto geprüft; die
-  Bank meldet laut Seitencode nach 5 Minuten selbst ab.
+bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehrere Konten und Unterkonten sind offen. Klassen in `institute/c24`:
+* **`WebAuth`:** öffnet `https://banking.c24.de` im sichtbaren Browser und wartet 4 Minuten auf QR-Code und die 6 Ziffern aus der App (Eingabe im Browser). Angemeldet ist, wer einen Kontolink
+  oder den sichtbaren Text „Überweisung“ sieht. Die offene Seite meldet laut Seitencode nach 5 Minuten selbst ab.
+* **Seit 1.0.24** ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)): `/logout` ließ einen Nutzer angemeldet. `abmelden` klickt deshalb zuerst auf
+  „Abmelden“, „Ausloggen“ oder Ähnliches (Beschriftung geraten, der Knopf ist nur mit Konto zu sehen) und ruft `/logout` nur noch ersatzweise auf. Abgemeldet ist, wer
+  wieder `app-login` sieht. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen. Mit Konto ungetestet.
 * **`Kontoseite`:** sucht den Link `/konto/intern/<Kontonummer>/detail` zur Nummer aus Hibiscus (ohne führende Nullen, sonst aus der IBAN). Passt keiner,
   bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer. Ob Unterkonten ebenso verlinkt sind, ist offen.
 * Adresse und Inhalt wechseln nicht zugleich: Gelesen wird erst, wenn der angeklickte Link verschwunden und `app-transaction-list` da ist.
@@ -1333,7 +1335,7 @@ zusammen pflegen.
 | Bank of Scotland (Tagesgeld) | 👍 von zwei Nutzern bestätigt | neues Banking (1.0.20, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung, Kontostand, Umsätze und Abmeldung am 27.12.2026 mit 1.0.20-test2 bestätigt; Kontostand „-“ und Datum mit altem POI-Add-on (1.0.22) am 28.12.2026 bestätigt; Festgeld nicht umgesetzt |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, unbestätigt) |
+| Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |

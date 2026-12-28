@@ -30,7 +30,7 @@ public class InstitutOptions {
    public static final String TRANSFER_URL = "https://banking.c24.de/transfer";
    public static final String LOGO_PATH = "institutlogo-c24.png";
    public static final String AD_URL = "https://www.c24.bank";
-   public static final String USERNAME_NOTE = "C24 verwendet QR-Code Login. Beim Abruf öffnet sich ein Browserfenster: Bitte scannen Sie den QR-Code darin mit der C24-App und geben Sie dort die 6-stellige PIN ein.";
+   public static final String USERNAME_NOTE = "Die C24 Bank hat keine Anmeldekennung. Tragen Sie hier etwas Beliebiges ein, zum Beispiel C24. Beim Abruf öffnet sich ein Browserfenster: Scannen Sie den QR-Code darin mit der C24-App und geben Sie die 6 Ziffern aus der App im Browserfenster ein.";
    public static final String ACCOUNTNR_NOTE = "Ihre Kontonummer (meist 10-stellig)";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};
    public static final ArrayList<String> BANKNR_LIST = new ArrayList<>() {};
