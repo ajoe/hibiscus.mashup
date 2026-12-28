@@ -1096,6 +1096,12 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+**Vorgemerkte Umsätze melden (1.0.24)**, mit `// Fork 1.0.24` markiert, Standard aus:
+* Vorgemerkte Umsätze der Auswertung zählt `WebPull_Kk.getTransData` nur und lässt sie aus. Mit der Sync-Option
+  „Vorgemerkte Umsätze an andere Plugins melden“ sammelt es sie zusätzlich, und `VormerkungenMelder` schickt sie als
+  `QueryMessage` an die Queue `hibiscus.mashup.umsatz.vorgemerkt`. Aufbau der Nachricht: Klassenkommentar.
+* Gespeichert wird nichts, damit Dublettenprüfung und Saldo unverändert bleiben.
+
 #### easybank / Barclays (Tagesgeld, Festgeld)
 
 **Neue Seiten (1.0.19)**, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35), an nachgebauten Seiten entwickelt, Tagesgeld am
