@@ -10,7 +10,9 @@
  */
 package de.derrichter.finance.websync.utils.webdrivertools;
 
+import de.willuhn.logging.Logger;
 import java.util.function.Supplier;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -54,5 +56,15 @@ public final class Formularfelder {
    /** Löst einen Knopf über die Seite selbst aus; ein darüberliegendes Fenster fängt den Klick dann nicht ab. */
    public static void klicke(WebDriver browser, WebElement knopf) {
       ((JavascriptExecutor) browser).executeScript("arguments[0].click();", knopf);
+   }
+
+   /** Klickt wie ein Nutzer und nur dann über die Seite selbst, wenn etwas den Knopf verdeckt, z. B. eine Fußzeile im kleineren unsichtbaren Fenster. */
+   public static void klickeAuchVerdeckt(WebDriver browser, WebElement knopf) {
+      try {
+         knopf.click();
+      } catch (ElementClickInterceptedException verdeckt) {
+         Logger.info("[WebSync:Formularfelder] Knopf ist verdeckt, Klick über die Seite: " + verdeckt.getMessage().lines().findFirst().orElse(""));
+         klicke(browser, knopf);
+      }
    }
 }

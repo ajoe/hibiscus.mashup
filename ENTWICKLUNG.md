@@ -1098,15 +1098,23 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+**Verdeckte Knöpfe im unsichtbaren Fenster (1.0.24)**, [#42](https://github.com/ajoe/hibiscus.mashup/issues/42), mit `// Fork 1.0.24` markiert:
+* Nach der Eingabe der mTAN lag im unsichtbaren Fenster (1900 × 1000) die Fußzeile über dem Knopf „Weiter“, der Klick brach mit
+  `ElementClickInterceptedException` ab. Im sichtbaren, maximierten Fenster trat das bei einem anderen Nutzer nicht auf.
+* `Formularfelder.klickeAuchVerdeckt` klickt wie bisher und löst den Knopf nur in diesem Fall über die Seite selbst aus. Eingesetzt für alle Knöpfe von
+  Anmeldung, mTAN, Umsatzseite, Export und Abmeldung in `WebAuth_Kk` und `WebPull_Kk`. Am Nachbau geprüft, mit Konto unbestätigt.
+
 **Semikolon im Buchungstext (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
   Zelle verschob die folgenden Spalten; ein vorgemerkter Umsatz galt dadurch als gebucht.
 * `WebPull_Kk.getTransData` nimmt die Zellen jetzt direkt aus `ExcelTextUtils.getSheetAsMatrix`. `getSheetAsText` bleibt
   für die anderen Institute unverändert; dort kann ein Semikolon in einer Zelle die Spalten weiterhin verschieben.
+
 **Browser nach fehlgeschlagener Abmeldung (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * `Collector_Kk.run` ließ den Browser offen, wenn die Abmeldung fehlschlug, vermutlich damit das Support-Paket die letzte
   Seite aufnehmen kann. Er wird jetzt nach dem Support-Paket beendet (`finally` am Ende von `run`).
 * Übertragbar auf andere Institute mit `if (!logoutHasErrors)` vor `quitBrowserDriver`; sie sind unverändert.
+
 **Vorgemerkte Umsätze melden (1.0.24)**, mit `// Fork 1.0.24` markiert, Standard aus:
 * Vorgemerkte Umsätze der Auswertung zählt `WebPull_Kk.getTransData` nur und lässt sie aus. Mit der Sync-Option
   „Vorgemerkte Umsätze an andere Plugins melden“ sammelt es sie zusätzlich, und `VormerkungenMelder` schickt sie als

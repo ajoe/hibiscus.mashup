@@ -21,6 +21,7 @@ import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
+import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder; // Fork 1.0.24
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -193,7 +194,7 @@ public class WebPull_Kk {
 
                   wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(transPagePath)));
                   SeleniumUtils.scrollElementInMiddleOfScreen(seleniumWebDriver, transPagePath);
-                  transPageLink.click();
+                  Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, transPageLink); // Fork 1.0.24: Issue #42
                   SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                   Thread.sleep(2000L);
                } catch (Exception error) {
@@ -291,7 +292,7 @@ public class WebPull_Kk {
 
                try {
                   wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(submitTanPath)));
-                  seleniumWebDriver.findElement(By.xpath(submitTanPath)).click();
+                  Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, seleniumWebDriver.findElement(By.xpath(submitTanPath))); // Fork 1.0.24: Issue #42
                   SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                } catch (Exception error) {
                   isSelfException = true;
@@ -434,7 +435,7 @@ public class WebPull_Kk {
 
             try {
                wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(submitTanPath)));
-               seleniumWebDriver.findElement(By.xpath(submitTanPath)).click();
+               Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, seleniumWebDriver.findElement(By.xpath(submitTanPath))); // Fork 1.0.24: Issue #42
                SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
             } catch (Exception error) {
                isSelfException = true;
@@ -512,7 +513,7 @@ public class WebPull_Kk {
                   jse.executeScript("scroll(0, 0);", new Object[0]);
 
                   try {
-                     downloadDocument.click();
+                     Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, downloadDocument); // Fork 1.0.24: Issue #42
                      SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                   } catch (Exception error) {
                      isSelfException = true;
@@ -528,7 +529,7 @@ public class WebPull_Kk {
                   jse.executeScript("arguments[0].scrollIntoView(true);", new Object[]{downloadButton});
 
                   try {
-                     downloadButton.click();
+                     Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, downloadButton); // Fork 1.0.24: Issue #42
                      SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
                   } catch (Exception error) {
                      isSelfException = true;

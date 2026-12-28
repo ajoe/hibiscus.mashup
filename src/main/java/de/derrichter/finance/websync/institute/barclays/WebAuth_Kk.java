@@ -15,6 +15,7 @@ import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
+import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder; // Fork 1.0.24
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -114,7 +115,7 @@ public class WebAuth_Kk {
          }
 
          try {
-            seleniumWebDriver.findElement(By.id("btn-NextButton")).click();
+            Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, seleniumWebDriver.findElement(By.id("btn-NextButton"))); // Fork 1.0.24: Issue #42
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
             Thread.sleep(2000L);
          } catch (Exception error) {
@@ -180,7 +181,8 @@ public class WebAuth_Kk {
                jse.executeScript("arguments[0].scrollIntoView(true);", new Object[]{submitTan});
 
                try {
-                  submitTan.click();
+                  // Fork 1.0.24: Im unsichtbaren Fenster verdeckt die Fußzeile den Knopf „Weiter“ (Issue #42)
+                  Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, submitTan);
                } catch (Exception error) {
                   isSelfException = true;
                   throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
@@ -247,7 +249,7 @@ public class WebAuth_Kk {
 
       try {
          try {
-            seleniumWebDriver.findElement(By.xpath("(//button[@id='btn-LogoutButtonText'])[1]")).click();
+            Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, seleniumWebDriver.findElement(By.xpath("(//button[@id='btn-LogoutButtonText'])[1]"))); // Fork 1.0.24: Issue #42
             SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
          } catch (Exception error) {
             isSelfException = true;
@@ -262,10 +264,10 @@ public class WebAuth_Kk {
 
             try {
                wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("button[id=btn-NextButton][aria-label=Ja]")));
-               seleniumWebDriver.findElement(By.cssSelector("button[id=btn-NextButton][aria-label=Ja]")).click();
+               Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, seleniumWebDriver.findElement(By.cssSelector("button[id=btn-NextButton][aria-label=Ja]"))); // Fork 1.0.24: Issue #42
             } catch (NoSuchElementException isEng) {
                wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("button[id=btn-NextButton][aria-label=Yes]")));
-               seleniumWebDriver.findElement(By.cssSelector("button[id=btn-NextButton][aria-label=Yes]")).click();
+               Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, seleniumWebDriver.findElement(By.cssSelector("button[id=btn-NextButton][aria-label=Yes]"))); // Fork 1.0.24: Issue #42
             }
          } catch (Exception error) {
             isSelfException = true;
