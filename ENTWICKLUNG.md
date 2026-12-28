@@ -1239,6 +1239,9 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Die Datumsspalten der Excel-Datei sind Datumszellen. `Cell.toString()` liefert sie erst ab POI 6 im Format der Zelle, davor als
   „05-Dez.-2026“. Mit dem alten Add-on `hibiscus.scripting.poi` gewinnt dessen Fassung im gemeinsamen Klassenlader; `ExcelTextUtils.text`
   formatiert Datumszellen deshalb selbst (1.0.22, gilt auch für Barclays-Kreditkarte und Akbank).
+* Doppelte Umsätze nach der Umstellung ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Hibiscus erkennt Umsätze an einer Prüfsumme über Datum, Valuta, Art, Betrag und
+  Verwendungszweck. Weicht der Text auch nur um ein Leerzeichen ab, gilt der Umsatz als neu. Ursache offen: Entweder schreibt die Bank die Texte jetzt anders,
+  oder es liegt daran, dass der alte Abruf mehrere Leerzeichen zusammenfasste (`StringCharUtils.shrinkString`) und `Umsatzseite` nicht.
 * Abmelden: Knopf mit `aria-label` „Abmelden. …“, danach zeigt die Bank `www.bankofscotland.de/banking/logout-tagesgeld`.
 * Geprüft am 27.12.2026 mit Chrome 159 an einem Nachbau nach dem Rundgang (Anmeldung, Download, Abmeldung) mit erfundener Excel-Datei, gelesen
   mit POI und dem eigenen `.xlsx`-Leser. `WebUtils` und die alten Sicherheitsfragen in `WebAuth` werden nicht mehr gebraucht.
@@ -1313,7 +1316,7 @@ zusammen pflegen.
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals sowie neues Tagesgeld-Portal `mein.advanziakonto.com` (1.0.19, [PR 36](https://github.com/ajoe/hibiscus.mashup/pull/36) und [PR 37](https://github.com/ajoe/hibiscus.mashup/pull/37)): vom Autor mit eigenem Konto geprüft (gebührenfrei, Tagesgeld), die Ergänzungen danach ungetestet; free offen; Kreditkarte mit Fremdwährung am 27.12.2026 von einem Nutzer mit 1.0.19 bestätigt ([#2](https://github.com/ajoe/hibiscus.mashup/issues/2)) |
 | Hanseatic Bank | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
 | Miles & More | 🔧 angepasst, ungetestet | Nightly-Änderungen (1.0.5) |
-| Bank of Scotland (Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Banking (1.0.20, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung, Kontostand, Umsätze und Abmeldung am 27.12.2026 mit 1.0.20-test2 bestätigt; Festgeld nicht umgesetzt |
+| Bank of Scotland (Tagesgeld) | 👍 von zwei Nutzern bestätigt | neues Banking (1.0.20, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung, Kontostand, Umsätze und Abmeldung am 27.12.2026 mit 1.0.20-test2 bestätigt; Kontostand „-“ und Datum mit altem POI-Add-on (1.0.22) am 28.12.2026 bestätigt; Festgeld nicht umgesetzt |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 Giro und Tagesgeld von einem Nutzer bestätigt | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, ungetestet) |
@@ -1440,8 +1443,8 @@ Nach Version geordnet.
   Der Kurzname ist auch Teil des Schlüssels gespeicherter Passwörter. Wer ein Institut umbenennt, trägt den alten Namen in `PasswortSchluessel` ein;
   `PasswortSchluesselTest` meldet es sonst.
   Neu: C24 Bank mit QR-Code Login über Banking-App (Fork 1.0.22), ungetestet mangels Testzugang.
-  Bank of Scotland (Kontostand „-“, Datum mit altem POI-Add-on, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) am Nachbau mit Chrome 159 in sechs Fällen geprüft, noch nicht mit
-  echtem Konto und nicht mit POI 5.3.0 selbst.
+  Bank of Scotland (Kontostand „-“, Datum mit altem POI-Add-on, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) am Nachbau mit Chrome 159 in sechs Fällen geprüft und am
+  28.12.2026 von einem Nutzer mit echtem Konto und `hibiscus.scripting.poi` 5.3.0 bestätigt. Einige schon gespeicherte Umsätze kamen bei ihm mit anderem Verwendungszweck erneut an.
   Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.
 * **1.0.23 (28.12.2026), C24 Bank:** am Nachbau mit Chrome 159 geprüft: späte Kontolinks, Klick ohne Wirkung, langsame Seite, späte Umsätze, langsames Nachladen,
   typografisches Minus, nicht lesbarer Betrag, falsche Kontonummer, Folgeabruf, Anmeldung und Abmeldung. Der Nachbau folgt den Selektoren der Vorlage. 1.0.23-test1
