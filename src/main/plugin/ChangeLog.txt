@@ -1,7 +1,7 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
-1.0.23 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:
     - Bankleitzahl 50024024 statt 10010123 (gehört zu Olinda/Qonto), dazu die BIC (InstitutOptions). Wer ein Konto mit 10010123 angelegt hat, ändert die BLZ in Hibiscus
     - Der Browser startet immer sichtbar, sonst ist der QR-Code nicht zu sehen. Wartezeit für Scannen und PIN 4 statt 2 Minuten (WebAuth.anmelden)
@@ -16,6 +16,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
   - Browserstart: Das Laden des Selenium Managers beim ersten Browser-Abruf wird bei Netzfehlern bis zu dreimal versucht. Bisher brach der Abruf nach einer einzigen Zeitüberschreitung ab und klappte erst beim zweiten Anlauf (SeleniumManagerResolver.ladeMitWiederholung, von cinatic mit 1.0.23-test1 gemeldet)
   - Logo der C24 Bank auf die Größe der übrigen Logos verkleinert
   - pom-Version nach dem Release von 1.0.22 auf 1.0.23 angehoben
+  - Getestet: Build mit allen Qualitätswerkzeugen (418 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. C24 Bank mit 1.0.23-test1 von einem Nutzer mit einem Konto bestätigt (Linux, Java 21). Erst danach dazugekommen und nur mit Tests und am Nachbau geprüft: die Wiederholung beim Laden des Selenium Managers und die kürzere Wartezeit am Ende der C24-Umsatzliste. Nicht geprüft: C24 mit mehreren Konten. Kein Test von 1.0.23 beim Maintainer in Jameica vor dem Release
 
 1.0.22 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - Dark-Mode-Support für Non-HBCI-Konto-Dialoge (Fork 1.0.22): Hart codierte Farben in AccountAssistantWizard, AccountAssistantControls, AccountCreator und NotifyDialog durch SWT-Systemfarben ersetzt. Weiße Hintergründe → COLOR_WIDGET_BACKGROUND, schwarze Schrift → COLOR_WIDGET_FOREGROUND, hellrosa/hellblau/grüne Fehler- und Link-Farben → COLOR_WIDGET_FOREGROUND bzw. COLOR_LINK_FOREGROUND. Hover/Fokus-Farben auf Systemfarben umgestellt. Alle Änderungen mit „// Fork 1.0.22“ markiert

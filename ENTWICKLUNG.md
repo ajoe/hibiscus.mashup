@@ -1443,10 +1443,12 @@ Nach Version geordnet.
   Bank of Scotland (Kontostand „-“, Datum mit altem POI-Add-on, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)) am Nachbau mit Chrome 159 in sechs Fällen geprüft, noch nicht mit
   echtem Konto und nicht mit POI 5.3.0 selbst.
   Außerdem: Lizenzdokumentation (URHEBER.md, lib/*_info.xml) und „Über“-Dialog (InfoDialog) angepasst. Build mit allen Qualitätswerkzeugen grün.
-* **1.0.23, C24 Bank (28.12.2026):** am Nachbau mit Chrome 159 geprüft: späte Kontolinks, Klick ohne Wirkung, langsame Seite, späte Umsätze, langsames Nachladen,
+* **1.0.23 (28.12.2026), C24 Bank:** am Nachbau mit Chrome 159 geprüft: späte Kontolinks, Klick ohne Wirkung, langsame Seite, späte Umsätze, langsames Nachladen,
   typografisches Minus, nicht lesbarer Betrag, falsche Kontonummer, Folgeabruf, Anmeldung und Abmeldung. Der Nachbau folgt den Selektoren der Vorlage. 1.0.23-test1
   von cinatic mit echtem Konto bestätigt (Linux, Java 21). Der erste Abruf scheiterte dort an einer Zeitüberschreitung beim Laden des Selenium Managers, der zweite klappte;
   seither wird das Laden wiederholt. Nicht geprüft: mehrere Konten, die Adresse zum Abmelden, Beschriftung vorgemerkter Umsätze.
+  Die Wiederholung beim Laden und die kürzere Wartezeit am Ende der Umsatzliste kamen erst nach der Testversion dazu (nur Unit-Test bzw. Nachbau). Kein Test
+  von 1.0.23 beim Maintainer in Jameica vor dem Release.
 
 ### Noch offen
 
