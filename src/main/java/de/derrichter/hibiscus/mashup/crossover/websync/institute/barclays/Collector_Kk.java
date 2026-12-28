@@ -250,6 +250,16 @@ public class Collector_Kk extends KontoSyncHandler {
          } catch (RemoteException supportPackError) {
             Logger.error("Vorausetzungen für SupportPack-Erstellung konnten nicht geprüft werden: ", supportPackError);
             monitor.log("Vorausetzungen für SupportPack-Erstellung konnten nicht geprüft werden: " + supportPackError.getMessage());
+         } finally {
+            // Fork 1.0.24: nach fehlerhaftem Logout blieb der Browser samt Sitzung offen; erst hier beenden,
+            // weil das Support-Paket die letzte Seite noch braucht
+            if (logoutHasErrors) {
+               try {
+                  SeleniumUtils.quitBrowserDriver(seleniumWebDriver);
+               } catch (Exception error) {
+                  Logger.error("SeleniumUtils.quitBrowserDriver fehlerhaft:\n", error);
+               }
+            }
          }
 
          SysUtils.clearSupportPassCache();

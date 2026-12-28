@@ -1096,6 +1096,11 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   `elementToBeClickable` plus Referenz und `stalenessOf` nach dem Neuladen ersetzen, an der TAN-Stelle den
   festen Feld-Selektor durch den oben beschriebenen dynamischen XPath ersetzen.
 
+**Browser nach fehlgeschlagener Abmeldung (1.0.24)**, mit `// Fork 1.0.24` markiert:
+* `Collector_Kk.run` ließ den Browser offen, wenn die Abmeldung fehlschlug, vermutlich damit das Support-Paket die letzte
+  Seite aufnehmen kann. Er wird jetzt nach dem Support-Paket beendet (`finally` am Ende von `run`).
+* Übertragbar auf andere Institute mit `if (!logoutHasErrors)` vor `quitBrowserDriver`; sie sind unverändert.
+
 #### easybank / Barclays (Tagesgeld, Festgeld)
 
 **Neue Seiten (1.0.19)**, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35), an nachgebauten Seiten entwickelt, Tagesgeld am
