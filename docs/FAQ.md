@@ -161,7 +161,7 @@ wird; Jameica verweigert das Deinstallieren auch („Plugin … benötigt …“
 
 Das alte Repository `scripting-updates.derrichter.de` wird bald abgeschaltet. `hibiscus.scripting.htmlunit` 4.4.0
 bietet dann noch das Repository von SyncusGnampfus an (`https://www.gnampf.cyou/hibiscus`). Bleibt das
-Add-on installiert, können Abrufe von easybank Tagesgeld, Ikano Bank (bis 1.0.23), Consors Finanz, DAB BNP Paribas und PayPal scheitern, weil
+Add-on installiert, können Abrufe von easybank Tagesgeld, Ikano Bank und Consors Finanz (beide bis 1.0.23), DAB BNP Paribas und PayPal scheitern, weil
 Jameica dann das ältere HtmlUnit lädt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)). Ab 1.0.20 warnt das Plugin beim Abruf davor. Einzelheiten: [Wer braucht die alten Add-ons noch?](Alte-Add-ons-Abhaengigkeiten.md)
 
 Seit 1.0.13 schreibt das Plugin beim Start ins Protokoll (`<Jameica-Ordner>/jameica.log`), welche dieser
@@ -212,7 +212,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | BBVA (Girokonto, Tagesgeld, Karten) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | Girokonto funktioniert, Stand 02/2026; Tagesgeld und Karten laut Projekt |
 | BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
 | C24 Bank | dieses Plugin (Fork) **und** [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | 🔀 **mehrere Add-ons:** hier 👍 von einem Nutzer bestätigt, ab 1.0.23 (BLZ 50024024); HibiscusC24 neu seit Dezember 2026 (0.1.0, dort BLZ 10010123), hier nicht geprüft. Beide: Anmeldung per QR-Code mit der C24-App |
-| Consors Finanz | dieses Plugin (Fork) | ❔ ungetestet, ab 1.0.20 wählbar; klappt vermutlich noch nicht, bitte [Daten übermitteln](#rundgang-durch-umgebaute-bankseiten) (Adresse `https://olb.consorsfinanz.de`); Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
+| Consors Finanz | dieses Plugin (Fork) | 🔧 ungetestet, erst ab 1.0.24 an das neue Portal der Bank angepasst; bitte melden, ob der Abruf klappt. Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und den Abruf wiederholen |
 | Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |

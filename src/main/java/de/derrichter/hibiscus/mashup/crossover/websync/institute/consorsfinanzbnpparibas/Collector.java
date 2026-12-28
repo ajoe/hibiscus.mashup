@@ -11,18 +11,19 @@
  */
 package de.derrichter.hibiscus.mashup.crossover.websync.institute.consorsfinanzbnpparibas;
 
-import de.derrichter.finance.websync.connector.HtmlUnitWebClientInit;
+import de.derrichter.finance.websync.connector.BrowserFactory;
+import de.derrichter.finance.websync.connector.BrowserOptions;
+import de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions;
 import de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebAuth;
 import de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.WebPull;
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.FileSysUtils;
-import de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils;
+import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.jameica.hbci.rmi.Konto;
-import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.ProgressMonitor;
@@ -33,14 +34,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.htmlunit.WebClient;
-import org.htmlunit.html.HtmlPage;
+import org.openqa.selenium.WebDriver;
 
 public class Collector extends KontoSyncHandler {
    static final String PROP_CREATE_SCREENSHOT_ON_ERROR = "Erstelle einen Screenshot bei einem Websync-Fehler";
    static final String PROP_CREATE_DEBUGPACK_ON_ERROR = "Erstelle ein Support-Paket bei einem Websync-Fehler";
    static final String PROP_POSTBOX = "Mitteilungen bzw. Postbox abrufen";
-   private static WebClient mashupWebClient = null;
+   private static WebDriver seleniumWebDriver = null; // Fork 1.0.24: Browser statt HtmlUnit (Issue #48)
    private static Exception LAST_ERROR_EXEPTION = new Exception("");
 
    @Override
@@ -78,34 +78,12 @@ public class Collector extends KontoSyncHandler {
 
       try {
          monitor.setPercentComplete(3);
-         boolean appSysProxyUse = Application.getConfig().getUseSystemProxy();
-         String appProxyHost = Application.getConfig().getProxyHost();
-         int appProxyPort = Application.getConfig().getProxyPort();
-         String appHttpsProxyHost = Application.getConfig().getHttpsProxyHost();
-         int appHttpsProxyPort = Application.getConfig().getHttpsProxyPort();
 
          try {
-            mashupWebClient = HtmlUnitWebClientInit.connConfig(
-               false,
-               true,
-               true,
-               false,
-               true,
-               false,
-               false,
-               true,
-               appSysProxyUse,
-               appProxyHost,
-               appProxyPort,
-               appHttpsProxyHost,
-               appHttpsProxyPort,
-               false,
-               "",
-               ""
-            );
+            seleniumWebDriver = BrowserFactory.start(new BrowserOptions()); // Fork 1.0.24
          } catch (Exception webClientError) {
             isSelfException = true;
-            throw new Exception("HtmlUnitWebClientInit fehlerhaft: " + webClientError.getMessage());
+            throw new Exception("SeleniumWebDriverInit fehlerhaft: " + webClientError.getMessage());
          }
 
          boolean successfulLogin = false;
@@ -113,18 +91,18 @@ public class Collector extends KontoSyncHandler {
          ArrayList formatedWebSyncList;
 
          try {
-            HtmlPage postLoginPage = null;
-            postLoginPage = Auth.htmlunitLogin(
+            // Fork 1.0.24: Anmeldung und Abruf im Browser (Issue #48)
+            seleniumWebDriver = Auth.seleniumLogin(
                konto,
                monitor,
-               mashupWebClient,
+               seleniumWebDriver,
                this.getShortName(),
                this.getLogoPath(),
-               "https://olb.consorsfinanz.de/web/homebanking/umsatze",
+               InstitutOptions.LOGIN_URL,
                WebAuth.class,
                konto.getUnterkonto(),
-               5,
-               30
+               InstitutOptions.MIN_PASS_LENGTH,
+               InstitutOptions.MAX_PASS_LENGTH
             );
             Logger.info(this.getShortName() + "-Login war erfolgreich");
             monitor.log(this.getShortName() + "-Login war erfolgreich");
@@ -133,12 +111,10 @@ public class Collector extends KontoSyncHandler {
             Logger.info("Rufe Umsatzübersicht auf und starte Abruf des Kontoauszuges ...");
             monitor.log("Rufe Umsatzübersicht auf und starte Abruf des Kontoauszuges ...");
             formatedWebSyncList = WebPull.getTransData(
-               mashupWebClient,
+               seleniumWebDriver,
                konto.getKontonummer(),
-               konto.getUnterkonto(),
                DataWorker.getSimpleFromDate(konto, monitor, ctx_umsatz, 473040000000L),
-               new SimpleDateFormat("dd.MM.yyyy").format(new Date()),
-               postLoginPage
+               new SimpleDateFormat("dd.MM.yyyy").format(new Date())
             );
          } catch (Exception error) {
             Logger.debug(
@@ -148,13 +124,9 @@ public class Collector extends KontoSyncHandler {
             if (konto.getMeta("Erstelle einen Screenshot bei einem Websync-Fehler", "false").equals("true")
                && !error.getMessage().contains("OperationCanceled")) {
                try {
-                  String fileName = "HibiscusMashup-Fehler_" + this.getShortName() + "-Sync_" + new Date().getTime() + ".html";
-                  String folderName = fileName.substring(0, fileName.lastIndexOf("."));
-                  String folderPath = FileSysUtils.getUsersDesktop() + folderName;
-                  File savePath = new File(folderPath + File.separator + fileName);
-                  HTMLUnitUtils.saveCurrentPageAsScreenshotArchiv(
-                     mashupWebClient, savePath, this.getLogoPath(), this.getShortName()
-                  );
+                  // Fork 1.0.24
+                  String fileName = "HibiscusMashup-Fehler_" + this.getShortName() + "-Sync_" + new Date().getTime();
+                  SeleniumUtils.takeErrorScreenshotOnDesktop(seleniumWebDriver, this.getLogoPath(), this.getShortName(), fileName);
                } catch (Exception errScreenshot) {
                   Logger.error("Screenshot erstellen fehlerhaft:", errScreenshot);
                }
@@ -167,13 +139,9 @@ public class Collector extends KontoSyncHandler {
             if (konto.getMeta("Erstelle ein Support-Paket bei einem Websync-Fehler", "false").equals("true")
                && !error.getMessage().contains("OperationCanceled")) {
                try {
-                  String fileName = "CodeCapture_Runtime_" + this.getShortName() + "-SyncError_" + new Date().getTime() + ".html";
-                  String folderName = fileName.substring(0, fileName.lastIndexOf("."));
-                  String folderPath = SysUtils.SUPPORT_TEMP_PATH + folderName;
-                  File savePath = new File(folderPath + File.separator + fileName);
-                  HTMLUnitUtils.saveCurrentPageAsScreenshot(
-                     mashupWebClient, savePath, this.getLogoPath(), this.getShortName()
-                  );
+                  // Fork 1.0.24
+                  String fileName = "Capture_Runtime_" + this.getShortName() + "-SyncError_" + new Date().getTime();
+                  SeleniumUtils.takeSeleniumSnapshot(seleniumWebDriver, fileName);
                } catch (Exception errScreenshot) {
                   Logger.error("Screenshot erstellen fehlerhaft:", errScreenshot);
                }
@@ -196,7 +164,7 @@ public class Collector extends KontoSyncHandler {
                monitor.log("Web-Logout der aktuellen Online-Sitzung ...");
 
                try {
-                  WebAuth.logout(mashupWebClient, konto.getUnterkonto());
+                  WebAuth.logoutWithSelenium(seleniumWebDriver, null); // Fork 1.0.24
                   monitor.log(this.getShortName() + "-Logout war erfolgreich");
                } catch (Exception error) {
                   Logger.error("Logout fehlerhaft; " + EntwicklerHinweis.TEXT + error.getMessage());
@@ -206,9 +174,7 @@ public class Collector extends KontoSyncHandler {
             }
 
             try {
-               if (!logoutHasErrors) {
-                  mashupWebClient.close();
-               }
+               SeleniumUtils.quitBrowserDriver(seleniumWebDriver); // Fork 1.0.24: auch nach fehlgeschlagener Abmeldung
             } catch (Exception errorQuitWebClient) {
                Logger.error("WebClient beenden fehlerhaft:\n", errorQuitWebClient);
             }
@@ -256,7 +222,7 @@ public class Collector extends KontoSyncHandler {
                && !LAST_ERROR_EXEPTION.getMessage().contains("OperationCanceled")) {
                try {
                   SysUtils.createSupportPack(
-                     mashupWebClient,
+                     seleniumWebDriver,
                      monitor,
                      true,
                      LAST_ERROR_EXEPTION,
