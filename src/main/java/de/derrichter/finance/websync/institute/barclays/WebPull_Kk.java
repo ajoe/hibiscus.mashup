@@ -464,6 +464,7 @@ public class WebPull_Kk {
 
          File downloadedFile = null;
          String doctext = null;
+         String[][] excelZellen = null; // Fork 1.0.24: Zellen direkt lesen, Semikolon im Text verschob die Spalten
          String doctype = "";
          boolean localTest = false;
          if (localTest) {
@@ -573,6 +574,7 @@ public class WebPull_Kk {
                if (!excelText.isEmpty()) {
                   doctext = doctext + excelText;
                }
+               excelZellen = ExcelTextUtils.getSheetAsMatrix(downloadedFile, ExcelTextUtils.Format.XLSX); // Fork 1.0.24
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception("Beim Lesen der hat es Fehler gegeben (siehe Log)\nLog-Eintrag: " + ExceptionUtils.getStackTrace(error));
@@ -605,7 +607,8 @@ public class WebPull_Kk {
                + "\n======================= END DATA =======================\n"
          );
          String[] dataResponse = new String[]{doctext, Double.toString(amount)};
-         String[][] matrixArrayData = StringCharUtils.data2matrixArray(transData.replace("\"", "\\\""), '"', ';');
+         // Fork 1.0.24: heruntergeladene Auswertung nicht mehr über den strichpunkt-getrennten Text zerlegen
+         String[][] matrixArrayData = excelZellen != null ? excelZellen : StringCharUtils.data2matrixArray(transData.replace("\"", "\\\""), '"', ';');
          ArrayList transactionDataList = new ArrayList();
          int arrayRowCount = 0;
          Logger.debug("[WebSync:Barclays] " + getLogMethod + "Auslesen des " + doctype + "-Kontoauszugs im Zeitraum ...");
