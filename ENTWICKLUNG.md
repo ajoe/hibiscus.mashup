@@ -1103,6 +1103,10 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   Zelle verschob die folgenden Spalten; ein vorgemerkter Umsatz galt dadurch als gebucht.
 * `WebPull_Kk.getTransData` nimmt die Zellen jetzt direkt aus `ExcelTextUtils.getSheetAsMatrix`. `getSheetAsText` bleibt
   für die anderen Institute unverändert; dort kann ein Semikolon in einer Zelle die Spalten weiterhin verschieben.
+**Browser nach fehlgeschlagener Abmeldung (1.0.24)**, mit `// Fork 1.0.24` markiert:
+* `Collector_Kk.run` ließ den Browser offen, wenn die Abmeldung fehlschlug, vermutlich damit das Support-Paket die letzte
+  Seite aufnehmen kann. Er wird jetzt nach dem Support-Paket beendet (`finally` am Ende von `run`).
+* Übertragbar auf andere Institute mit `if (!logoutHasErrors)` vor `quitBrowserDriver`; sie sind unverändert.
 
 #### easybank / Barclays (Tagesgeld, Festgeld)
 
