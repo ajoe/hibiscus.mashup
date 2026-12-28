@@ -196,7 +196,7 @@ public class AccountAssistantWizard extends Dialog {
       btnPruefen.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            btnPruefen.setBackground(SWTResourceManager.getThemeBackground());
          }
 
          @Override
@@ -205,7 +205,7 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       btnPruefen.addListener(26, e ->
-         btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
+         btnPruefen.setBackground(SWTResourceManager.getThemeHoverBackground()));
       btnPruefen.addListener(27, e ->
          btnPruefen.setBackground(SWTResourceManager.getThemeBackground()));
       btnPruefen.addTraverseListener(new TraverseListener() {

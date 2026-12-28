@@ -63,6 +63,29 @@ public class SWTResourceManager {
       }
    }
 
+   /** Theme-bewusste Linkfarbe (im Dark Mode aufgehellt), siehe {@link #getThemeBackground()}. */
+   public static Color getThemeLink() {
+      try {
+         return de.willuhn.jameica.gui.util.Color.LINK.getSWTColor();
+      } catch (Throwable e) {
+         return getColor(org.eclipse.swt.SWT.COLOR_LINK_FOREGROUND);
+      }
+   }
+
+   /**
+    * Hintergrund fuer Hover-Zustaende selbst gezeichneter Buttons (Composite-Buttons):
+    * die Eingabefeld-Fuellung der Palette (im Dunkel-Modus abgesetzt, im Hell-Modus
+    * identisch zum Hintergrund). Ersetzt die SWT-System-Schattenfarben, die auf
+    * Cocoa dem Dark Mode nicht folgen.
+    */
+   public static Color getThemeHoverBackground() {
+      try {
+         return new Color(Display.getCurrent(), de.willuhn.jameica.gui.util.ThemeManager.getInputBackgroundRGB());
+      } catch (Throwable e) {
+         return getThemeBackground();
+      }
+   }
+
    public static Color getColor(int r, int g, int b) {
       return getColor(new RGB(r, g, b));
    }

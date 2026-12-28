@@ -230,6 +230,10 @@ public abstract class AbstractDialog<T> {
                         throw new RuntimeException(t);
                      }
 
+                     // Dark Mode: Palette auf alle Shells anwenden (wie in Jameica),
+                     // damit neu geoeffnete Dialoge sofort in der aktuellen Palette sind.
+                     GUI.applyThemeToShell();
+
                      if (AbstractDialog.this.height == -1 && AbstractDialog.this.width == -1) {
                         AbstractDialog.this.shell.pack();
                      } else {

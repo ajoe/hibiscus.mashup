@@ -636,7 +636,7 @@ public class AccountCreator extends Dialog {
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
                // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
-               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
+               styleRange.foreground = SWTResourceManager.getThemeLink();
                lblInfoAccountNr.setStyleRange(styleRange);
                lblInfoAccountNr.setCursor(SWTResourceManager.getCursor(21));
                lblInfoAccountNr.addMouseListener(new MouseAdapter() {
@@ -733,7 +733,7 @@ public class AccountCreator extends Dialog {
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
                // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
-               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
+               styleRange.foreground = SWTResourceManager.getThemeLink();
                lblInfoCreditcardNr.setStyleRange(styleRange);
                lblInfoCreditcardNr.setCursor(SWTResourceManager.getCursor(21));
                lblInfoCreditcardNr.addMouseListener(new MouseAdapter() {
@@ -788,7 +788,7 @@ public class AccountCreator extends Dialog {
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
                // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
-               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
+               styleRange.foreground = SWTResourceManager.getThemeLink();
                lblInfoUsername.setStyleRange(styleRange);
                lblInfoUsername.setCursor(SWTResourceManager.getCursor(21));
                lblInfoUsername.addMouseListener(new MouseAdapter() {
@@ -897,7 +897,7 @@ public class AccountCreator extends Dialog {
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
                // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
-               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
+               styleRange.foreground = SWTResourceManager.getThemeLink();
                lblInfoSubAccount.setStyleRange(styleRange);
                lblInfoSubAccount.setCursor(SWTResourceManager.getCursor(21));
                lblInfoSubAccount.addMouseListener(new MouseAdapter() {
@@ -974,7 +974,7 @@ public class AccountCreator extends Dialog {
                styleRange.length = labelLink.length();
                styleRange.fontStyle = 1;
                // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Hellblau
-               styleRange.foreground = display.getSystemColor(SWT.COLOR_LINK_FOREGROUND);
+               styleRange.foreground = SWTResourceManager.getThemeLink();
                lblInfoExtraAtt.setStyleRange(styleRange);
                lblInfoExtraAtt.setCursor(SWTResourceManager.getCursor(21));
                lblInfoExtraAtt.addMouseListener(new MouseAdapter() {
@@ -1005,7 +1005,7 @@ public class AccountCreator extends Dialog {
                   this.cbxExtraAttributes[extra].addPaintListener(new PaintListener() {
                      @Override
                      public void paintControl(PaintEvent e) {
-                        e.gc.setForeground(e.gc.getDevice().getSystemColor(1));
+                        e.gc.setForeground(SWTResourceManager.getThemeForeground());
                         e.gc.drawText(AccountCreator.this.extraAttributes.get(extranr).replace("(true/false)", "").trim(), 17 + extraPixel, 0, 1073741832);
                      }
                   });
@@ -1047,7 +1047,7 @@ public class AccountCreator extends Dialog {
       btnBack.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            btnBack.setBackground(SWTResourceManager.getThemeBackground());
          }
 
          @Override
@@ -1110,7 +1110,7 @@ public class AccountCreator extends Dialog {
          }
       });
       btnBack.addListener(26, e ->
-         btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
+         btnBack.setBackground(SWTResourceManager.getThemeHoverBackground()));
       btnBack.addListener(27, e ->
          btnBack.setBackground(SWTResourceManager.getThemeBackground()));
       btnBack.setText("zurück");
@@ -1142,13 +1142,13 @@ public class AccountCreator extends Dialog {
          }
       });
       btnCreateAccount.addListener(26, e ->
-         btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
+         btnCreateAccount.setBackground(SWTResourceManager.getThemeHoverBackground()));
       btnCreateAccount.addListener(27, e ->
          btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground()));
       btnCreateAccount.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground());
          }
 
          @Override
