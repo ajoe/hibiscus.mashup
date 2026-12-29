@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import org.apache.commons.lang3.ArrayUtils;
 import org.junit.jupiter.api.Test;
 
 class DiagnoseSammlerPfadTest {
@@ -35,6 +39,15 @@ class DiagnoseSammlerPfadTest {
       assertEquals("/opt/jameica/plugins/hibiscus.mashup", DiagnoseSammler.pfadOhneBenutzerordner("/opt/jameica/plugins/hibiscus.mashup", "/home/hilde"));
       assertEquals("/tmp/x.jar", DiagnoseSammler.pfadOhneBenutzerordner("/tmp/x.jar", ""));
       assertEquals("/tmp/x.jar", DiagnoseSammler.pfadOhneBenutzerordner("/tmp/x.jar", null));
+   }
+
+   @Test
+   void logWirdInJedemZeichensatzGelesen() {
+      String utf8 = "[INFO] Prüfe Konto von Jürgen Muster …\n";
+      String ansi = "[INFO] Synchronisiere „Umsätze“\r\n";
+      byte[] log = ArrayUtils.addAll(utf8.getBytes(StandardCharsets.UTF_8), ansi.getBytes(Charset.forName("windows-1252")));
+
+      assertEquals(List.of(utf8.trim(), ansi.trim()), DiagnoseSammler.zeilen(log));
    }
 
    @Test

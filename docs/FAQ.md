@@ -216,7 +216,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Bank / Konto | Add-on | Hinweise |
 |---|---|---|
 | Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
-| Akbank | dieses Plugin (Fork) | ❔ ungetestet |
+| Akbank | dieses Plugin (Fork) | 🔧 ab 1.0.24 angepasst, noch ungetestet |
 | Amazon VISA (Zinia) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | laut Projekt unterstützt; Anmeldung nur mit SMS erprobt |
 | American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |

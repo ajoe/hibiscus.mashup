@@ -614,7 +614,7 @@ public class WebPull {
                   String kommentar = "";
                   String[] checkString = purp.split(" ");
                   if (StringCharUtils.isIbanCountryStructure(checkString[0])) {
-                     ((ArrayList)transactionDataList.get(arrayRowCount)).add(checkString[0]);
+                     iban = checkString[0]; // Fork 1.0.24: bisher als zusätzliche Spalte eingefügt, alle folgenden waren verschoben (Issue #53)
                   }
 
                   ((ArrayList)transactionDataList.get(arrayRowCount)).add(iban);

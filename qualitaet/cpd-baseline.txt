@@ -13,7 +13,6 @@ de.derrichter.finance.websync.institute.akbank.WebAuth,de.derrichter.finance.web
 de.derrichter.finance.websync.institute.akbank.WebAuth,de.derrichter.finance.websync.institute.crediteuropebank.WebAuth,de.derrichter.finance.websync.institute.onvistabank.WebAuth,de.derrichter.finance.websync.institute.paypal.WebAuth
 de.derrichter.finance.websync.institute.akbank.WebAuth,de.derrichter.finance.websync.institute.hanseaticbank.WebAuth
 de.derrichter.finance.websync.institute.akbank.WebPull,de.derrichter.finance.websync.institute.crediteuropebank.WebPull
-de.derrichter.finance.websync.institute.akbank.WebPull,de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.dabbnpparibas.WebPull,de.derrichter.finance.websync.institute.hanseaticbank.WebPull
 de.derrichter.finance.websync.institute.akbank.WebPull,de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.dabbnpparibas.WebPull,de.derrichter.finance.websync.institute.milesandmore.WebPull
 de.derrichter.finance.websync.institute.akbank.WebPull,de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.hanseaticbank.WebPull,de.derrichter.finance.websync.institute.onvistabank.WebPull
 de.derrichter.finance.websync.institute.akbank.WebUtils,de.derrichter.finance.websync.institute.americanexpress.WebUtils,de.derrichter.finance.websync.institute.crediteuropebank.WebUtils,de.derrichter.finance.websync.institute.hanseaticbank.WebUtils,de.derrichter.finance.websync.institute.onvistabank.WebUtils,de.derrichter.finance.websync.institute.openbank.WebUtils,de.derrichter.finance.websync.institute.tfbank.WebUtils
@@ -44,6 +43,7 @@ de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.web
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.weltsparen.WebPull
 de.derrichter.finance.websync.institute.c24.InstitutOptions,de.derrichter.finance.websync.institute.n26.InstitutOptions
+de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.dabbnpparibas.WebPull,de.derrichter.finance.websync.institute.hanseaticbank.WebPull
 de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.hanseaticbank.WebPull,de.derrichter.finance.websync.institute.onvistabank.WebPull,de.derrichter.finance.websync.institute.openbank.WebPull,de.derrichter.finance.websync.institute.postbanktask.WebPull
 de.derrichter.finance.websync.institute.crediteuropebank.WebUtils
 de.derrichter.finance.websync.institute.dabbnpparibas.WebUtils

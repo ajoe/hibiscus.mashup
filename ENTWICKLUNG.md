@@ -1112,7 +1112,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
   Zelle verschob die folgenden Spalten; ein vorgemerkter Umsatz galt dadurch als gebucht.
 * `WebPull_Kk.getTransData` nimmt die Zellen jetzt direkt aus `ExcelTextUtils.getSheetAsMatrix`. `getSheetAsText` bleibt
-  für die anderen Institute unverändert; dort kann ein Semikolon in einer Zelle die Spalten weiterhin verschieben.
+  für die anderen Institute unverändert. Bank of Scotland (`Umsatzseite`) und Akbank (`Umsatzzeile`, 1.0.24) setzen die Beschreibung
+  danach selbst wieder zusammen.
 
 **Browser nach fehlgeschlagener Abmeldung (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * `Collector_Kk.run` ließ den Browser offen, wenn die Abmeldung fehlschlug, vermutlich damit das Support-Paket die letzte
@@ -1362,6 +1363,18 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
   Zwischenseite, falsches Konto in Hibiscus, Fehler des Umsatzdienstes. Der Collector lief dabei nicht mit.
 * **Offen:** mit echtem Konto die Fehlermeldungen der Anmeldung, die verlangte Anmeldung in der App und mehrere Konten unter einem Zugang.
 
+#### Akbank
+
+**1.0.24**, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53), mit `// Fork 1.0.24` markiert, am Nachbau der Seite geprüft, mit echtem Konto unbestätigt:
+* Der Menüpunkt zur Kontenübersicht heißt „Ersparnisse“ statt „Meine Konten“ (`WebPull`). Ein Nutzer hat den neuen Namen mit seinem Konto erprobt. Der alte
+  gilt nur noch, wenn es den neuen nicht gibt.
+* Die Bank schreibt Semikolons in die Beschreibung (`Kapitalertragsteuer; Acc.No:… // …`). Die Zeile hatte dann zu viele Spalten, der Abruf brach mit
+  `NumberFormatException: empty String` ab. Die neue Klasse `Umsatzzeile` setzt die Beschreibung wieder zusammen: Alle anderen Spalten sind fest, überzählige
+  gehören also zu ihr. Aufruf in `WebPull` direkt vor dem Auslesen der Zeile.
+* Begann die Beschreibung mit einer IBAN, fügte `WebPull` sie als zusätzliche Spalte ein und verschob alle folgenden. Sie wird jetzt als IBAN des Gegenkontos
+  übernommen. Derselbe Fehler steckte in `crediteuropebank/WebPull`. In 1.0.24-test8 hätte er den Abruf abgebrochen, weil `DataWorker` dort die Markierung
+  „gespeichert“ (Spalte 19) ohne Prüfung des Typs las; jetzt mit `Boolean.TRUE.equals`.
+
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
 **Neu in 1.0.19**, mit `// Fork 1.0.19` markiert. Ziel: Eine einzige Meldung soll reichen, um eine geänderte Bankseite anzupassen.
@@ -1428,7 +1441,8 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt) |
-| Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
+| American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | TF Bank (Kreditkarte, Tagesgeld) | 🔧 angepasst, ungetestet | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, ungetestet | neues Institut (1.0.24) nach zwei Rundgängen, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
@@ -1562,6 +1576,10 @@ Nach Version geordnet.
   seither wird das Laden wiederholt. Nicht geprüft: mehrere Konten, die Adresse zum Abmelden, Beschriftung vorgemerkter Umsätze.
   Die Wiederholung beim Laden und die kürzere Wartezeit am Ende der Umsatzliste kamen erst nach der Testversion dazu (nur Unit-Test bzw. Nachbau). Kein Test
   von 1.0.23 beim Maintainer in Jameica vor dem Release.
+
+**Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
+unleserlich, und Namen mit Umlauten hätte `DiagnoseMaskierung` nicht erkannt. `DiagnoseSammler.zeilen` liest jede Zeile als UTF-8 und, wenn das nicht passt, als
+Windows-1252.
 
 ### Noch offen
 

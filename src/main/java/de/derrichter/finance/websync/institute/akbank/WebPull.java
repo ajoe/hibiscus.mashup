@@ -62,7 +62,8 @@ public class WebPull {
             SeleniumUtils.clickElementHandleErrors(
                seleniumWebDriver,
                "accountsLink",
-               "//a[contains(.,'Meine Konten')]",
+               // Fork 1.0.24: Der Menüpunkt heißt jetzt „Ersparnisse“ (Issue #53); der alte Name gilt nur, wenn es den neuen nicht gibt
+               "//a[contains(.,'Ersparnisse')] | //a[contains(.,'Meine Konten') and not(//a[contains(.,'Ersparnisse')])]",
                WebUtils.LOADER_CATCHSTRING,
                WebUtils.LOADER_EXCLUSIONS,
                WebUtils.LOADER_PATH,
@@ -290,6 +291,8 @@ public class WebPull {
                   continue;
                }
 
+               matrixArrayData[i] = Umsatzzeile.mitGanzerBeschreibung(matrixArrayData[i]); // Fork 1.0.24: Semikolon in der Beschreibung (Issue #53)
+
                try {
                   transactionDataList.add(new ArrayList());
                   String[] arraydatum = matrixArrayData[i][0].substring(0, 10).split("\\.");
@@ -382,7 +385,7 @@ public class WebPull {
                   String kommentar = "";
                   String[] checkString = purp.split(" ");
                   if (StringCharUtils.isIbanCountryStructure(checkString[0])) {
-                     ((ArrayList)transactionDataList.get(arrayRowCount)).add(checkString[0]);
+                     iban = checkString[0]; // Fork 1.0.24: bisher als zusätzliche Spalte eingefügt, alle folgenden waren verschoben (Issue #53)
                   }
 
                   ((ArrayList)transactionDataList.get(arrayRowCount)).add(iban);

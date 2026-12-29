@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -57,6 +59,7 @@ public final class DiagnoseSammler {
    static final int MAX_LOG_EINTRAEGE = 20;
    /** Vom Ende des Logs gelesen; genug für mehrere Abrufe auch mit TRACE. */
    private static final int MAX_LOG_BYTES = 4 * 1024 * 1024;
+   private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY);
    private static final DateTimeFormatter DATUM_ZEIT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.GERMANY);
 
@@ -220,12 +223,30 @@ public final class DiagnoseSammler {
             gelesen = kanal.read(puffer);
          } while (gelesen > 0 && puffer.hasRemaining());
 
-         List<String> zeilen = new ArrayList<>(Arrays.asList(new String(puffer.array(), 0, puffer.position(), StandardCharsets.UTF_8).split("\\R")));
+         List<String> zeilen = zeilen(Arrays.copyOf(puffer.array(), puffer.position()));
          if (start > 0 && !zeilen.isEmpty()) {
             zeilen.remove(0);
          }
 
          return zeilen;
       }
+   }
+
+   /**
+    * Zerlegt das Log in Zeilen. Jameica schreibt es im Zeichensatz des Systems, das ist nicht immer UTF-8. Falsch gelesene
+    * Umlaute wären nicht nur unleserlich: Namen mit Umlauten blieben beim Maskieren unerkannt (Issue #53).
+    */
+   static List<String> zeilen(byte[] log) {
+      List<String> zeilen = new ArrayList<>();
+      for (String roh : new String(log, StandardCharsets.ISO_8859_1).split("\r?\n")) {
+         byte[] zeile = roh.getBytes(StandardCharsets.ISO_8859_1);
+         try {
+            zeilen.add(StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(zeile)).toString());
+         } catch (CharacterCodingException keinUtf8) {
+            zeilen.add(new String(zeile, WINDOWS_1252));
+         }
+      }
+
+      return zeilen;
    }
 }
