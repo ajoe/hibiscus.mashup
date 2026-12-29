@@ -9,6 +9,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
     - Art und Verwendungszweck entstehen wie bisher, damit gespeicherte Umsätze nicht doppelt kommen
     - Adresse der Anmeldung ohne Werbeparameter (InstitutOptions), WebUtils entfällt. Neuer Test UmsatzseiteTest
   - Santander-Kreditkarten (Issue #21), mit 1.0.24-test1 von einem Nutzer bestätigt: Umsätze aus PDF-Abrechnungen standen innerhalb eines Tages in falscher Reihenfolge, dadurch stimmten Zwischensalden nicht. Die Abrechnung beginnt mit dem ältesten Umsatz, DataWorker erwartet den neuesten zuerst (Kartenabrechnung.alsZeilen, aufgerufen in WebPull). Schon gespeicherte Umsätze ändern sich dadurch nicht
+  - Santander-Kreditkarten (Issue #21), ungetestet: Der erste Abruf reicht 730 statt 360 Tage zurück, so weit liegen Abrechnungen in der Postbox (InstitutOptions.maxAbrufzeit, Collector). Giro- und Tagesgeldkonten bleiben bei 360 Tagen
   - C24 Bank (Issue #43), mit 1.0.24-test5 von einem Nutzer bestätigt:
     - Abmeldung: Die Adresse /logout ließ einen Nutzer angemeldet. Der Abruf klickt jetzt zuerst auf das Türsymbol oben auf der Seite und gilt erst als abgemeldet, wenn die Anmeldeseite wieder erscheint oder das Symbol verschwunden ist. Die Warnung nennt den Grund (WebAuth.abmelden, Collector)
     - Der Cookie-Hinweis vor der Anmeldung wird mit „Nur notwendige Cookies“ geschlossen (WebAuth.anmelden)

@@ -24,6 +24,13 @@ import org.json.JSONArray;
 import org.junit.jupiter.api.Test;
 
 class NeueKartenseiteTest {
+   @Test
+   void nurKartenReichenZweiJahreZurueck() {
+      assertEquals(730L, java.time.Duration.ofMillis(InstitutOptions.maxAbrufzeit("4111 1111 1111 1111")).toDays());
+      assertEquals(360L, java.time.Duration.ofMillis(InstitutOptions.maxAbrufzeit("Tagesgeldkonto")).toDays());
+      assertEquals(360L, java.time.Duration.ofMillis(InstitutOptions.maxAbrufzeit(null)).toDays());
+   }
+
    private static final String KARTE = "4111111111111111";
 
    /** IDs aller Treffer in der nachgebauten Seite. */

@@ -30,6 +30,7 @@ public class InstitutOptions {
    public static final int MAX_PASS_LENGTH = 99;
    public static final String INSTITUT_CHARACTERISTICS = "needTransDateAndOrValutaFusion";
    public static final long MAX_DATASYNC_TIME = 31104000000L;
+   public static final long MAX_DATASYNC_TIME_KARTE = 63072000000L; // Fork 1.0.24: 730 Tage, so lange stehen Abrechnungen in der Postbox (Issue #21)
    public static final String URL = "https://securebank.santander.de";
    public static final String LOGIN_URL = "https://meine.santander.de/olb";
    public static final String LOGO_PATH = "institutlogo-santanderconsumerbank.png";
@@ -57,4 +58,9 @@ public class InstitutOptions {
    public static final String ACCOUNTTYPE2 = "";
    public static final ArrayList<String> EXTRAATTRIBUTES_LIST = new ArrayList<>() {};
    public static final String EXTRAATTRIBUTES_NOTE = "";
+
+   // Fork 1.0.24: Karten haben wie in WebPull eine 16-stellige Nummer als Unterkonto (Issue #21)
+   public static long maxAbrufzeit(String unterkonto) {
+      return unterkonto != null && unterkonto.replaceAll("\\s+", "").matches("\\d{16}") ? MAX_DATASYNC_TIME_KARTE : MAX_DATASYNC_TIME;
+   }
 }

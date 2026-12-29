@@ -1212,6 +1212,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
     `DataWorker` (`needTransDateAndOrValutaFusion`) verlangt gleichen Text, deshalb filtert `ohneBekannte` vorher nach Betrag und Datum.
   * Reihenfolge (1.0.24): Ein Nutzer hat am 28.12.2026 bestätigt, dass Umsätze ankommen, sie standen innerhalb eines Tages aber falsch herum. Die Abrechnung läuft von
     alt nach neu, die Kartenseite und `DataWorker` von neu nach alt. `Kartenabrechnung.alsZeilen` dreht deshalb jede Abrechnung um.
+  * Zeitraum (1.0.24, ungetestet): Der Komplettabruf einer Karte reicht 730 statt 360 Tage zurück (`InstitutOptions.maxAbrufzeit`, genutzt im `Collector`), denn
+    die Postbox enthält laut einem Nutzer die Abrechnungen von 24 Monaten. Sind ältere anders aufgebaut, endet das Lesen dort mit einer Warnung.
   * Geprüft am 27.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData` mit erfundenen PDFs: Überschneidung mit der Kartenseite,
     schon gespeicherter Umsatz, Abrechnung vor dem Startdatum, unlesbare Abrechnung.
 * Geprüft am 26.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData`: erste Abrechnung unlesbar, erste lesbar und zweite nicht,

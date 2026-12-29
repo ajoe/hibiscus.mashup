@@ -251,7 +251,9 @@ public class Collector extends KontoSyncHandler {
                            seleniumWebDriver,
                            checkkonto.getIban(),
                            checkkonto.getUnterkonto(),
-                           DataWorker.getSimpleFromDate(checkkonto, monitor, ctx_umsatz, 31104000000L),
+                           DataWorker.getSimpleFromDate(
+                              checkkonto, monitor, ctx_umsatz, InstitutOptions.maxAbrufzeit(checkkonto.getUnterkonto()) // Fork 1.0.24: Karten 24 Monate (Issue #21)
+                           ),
                            new SimpleDateFormat("dd.MM.yyyy").format(new Date()),
                            gespeicherteUmsaetze(checkkonto) // Fork 1.0.20
                         );

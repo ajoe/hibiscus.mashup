@@ -229,7 +229,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
 | Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
 | Revolut Business | [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | nur Geschäftskonten, über die Revolut-API; erste Fassung (Juni 2026) ohne fertiges Paket, hier nicht geprüft |
-| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, richtige Reihenfolge ab 1.0.24 |
+| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, ab 1.0.24 in richtiger Reihenfolge und beim Komplettabruf bis zu 24 Monate |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 🔧 ab 1.0.24 umgebaut und mit Kreditkarte, noch ungetestet |
