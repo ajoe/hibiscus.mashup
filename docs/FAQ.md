@@ -7,6 +7,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 **Inhalt**
 
 * [Hilfe bekommen](#hilfe-bekommen) – wo Fehler melden, wo Fragen stellen
+  * [Neue Bank anfragen](#neue-bank-anfragen) – Wunsch nach Unterstützung eines Instituts
 * [Testversion ausprobieren](#testversion-ausprobieren) – eine Korrektur vor dem Release testen
 * [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
   das Support-Paket nicht verschickt werden soll
@@ -52,6 +53,20 @@ es nicht mehr. Heute gilt:
 Fehlermeldungen des Plugins, die noch „das Forum“ nennen, meinen die GitHub-Seite des Forks. Seit 1.0.12
 verweist der Hinweis bei einem Fehler im Abruf auf die neueste Version unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases), die Suche in den Issues und den Diagnose-Bericht.
+
+### Neue Bank anfragen
+
+Ist eine Bank in der [Liste der unterstützten Institute](#welche-bank-behandelt-welches-add-on) nicht dabei,
+kannst du den Wunsch nach Unterstützung als [Issue „Neue Bank“](https://github.com/ajoe/hibiscus.mashup/issues/new?template=neue-bank.yml)
+melden. Für die erste Meldung genügt eine Beschreibung: Bank und öffentliche Anmeldeseite, gewünschte Kontoarten
+(zum Beispiel Giro-, Tagesgeld- oder Kreditkartenkonto) und gewünschte Funktionen (zum Beispiel Saldo, Umsätze oder Depot).
+Ein [Rundgang](#rundgang-durch-umgebaute-bankseiten) kann den Aufbau der Seiten zusätzlich liefern, ist aber nicht
+notwendig.
+
+Für eine bereits unterstützte Bank, die nicht (mehr) funktioniert, nimm stattdessen die Vorlage
+„Fehler beim Abruf“ mit dem [Diagnose-Bericht](#diagnose-bericht-und-support-paket). Bitte keine persönlichen
+Daten posten (Namen, IBAN, Kartennummern, Beträge, Umsätze, Zugangsdaten oder TANs) und **kein Support-Paket**
+hochladen; Details stehen unter [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket).
 
 ## Testversion ausprobieren
 

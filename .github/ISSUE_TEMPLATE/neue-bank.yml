@@ -1,0 +1,62 @@
+name: Neue Bank
+description: Eine noch nicht unterstützte Bank oder ein gewünschtes Konto anfragen.
+title: "[Bank] Support anfragen"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Anfrage! Für viele Banken gibt es keine Testzugänge; deine Angaben helfen,
+        zu prüfen, ob sich das Institut unterstützen lässt.
+
+        **Bitte keine persönlichen Daten** (Namen, IBAN, Kartennummern, Beträge, Umsätze, Zugangsdaten,
+        TANs) posten und **kein Support-Paket** hochladen. Details stehen in der
+        [FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#diagnose-bericht-und-support-paket).
+
+        Für eine bereits unterstützte Bank, die einen Fehler hat, bitte stattdessen die Vorlage
+        *Fehler beim Abruf* mit dem Diagnose-Bericht. Ein [Rundgang](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#rundgang-durch-umgebaute-bankseiten)
+        kann optional den Aufbau der Bankseiten liefern.
+  - type: input
+    id: institut
+    attributes:
+      label: Bank / Institut
+      description: Name der Bank und gegebenenfalls das Produkt oder Konto
+      placeholder: "z. B. Beispiel Bank, Girokonto"
+    validations:
+      required: true
+  - type: input
+    id: anmeldeseite
+    attributes:
+      label: Öffentliche Anmeldeseite
+      description: Adresse der Anmeldeseite, ohne Zugangsdaten
+      placeholder: "https://bank.example/anmeldung"
+    validations:
+      required: true
+  - type: textarea
+    id: kontoarten
+    attributes:
+      label: Gewünschte Kontoarten
+      description: "z. B. Giro-, Tagesgeld-, Kreditkartenkonto oder Depot; falls unklar: „bitte prüfen“"
+    validations:
+      required: true
+  - type: textarea
+    id: funktionen
+    attributes:
+      label: Gewünschte Funktionen
+      description: z. B. Kontostand, Umsätze, Depot oder Dokumente
+    validations:
+      required: true
+  - type: textarea
+    id: rundgang
+    attributes:
+      label: Bericht aus einem Rundgang (optional)
+      description: |
+        Falls vorhanden, hier einfügen. Vorher den Bericht durchsehen: Das Plugin verdeckt viele Daten,
+        aber andere Namen können übrig bleiben. Passwort und TAN nur im Browser eingeben, nicht hier posten.
+      render: text
+  - type: checkboxes
+    id: datenschutz
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Ich habe die Angaben durchgesehen und keine persönlichen Daten oder Zugangsdaten veröffentlicht.
+          required: true

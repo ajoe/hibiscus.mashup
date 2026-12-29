@@ -1388,8 +1388,10 @@ Openbank 1.0.9, Santander 1.0.10) stehen unter [Testvermerke](#testvermerke) bzw
 
 Code-Stellen hinter den Antworten in [docs/FAQ.md](docs/FAQ.md), damit die FAQ ohne Klassennamen auskommt:
 
-* **Hilfe:** Issue-Vorlagen `.github/ISSUE_TEMPLATE/fehler.yml` („Fehler beim Abruf“) und
-  `abruf-funktioniert.yml`; der Hinweis bei einem Fehler im Abruf ist `DiagnoseBericht.HINWEIS_BEI_FEHLER`.
+* **Hilfe:** Issue-Vorlagen `.github/ISSUE_TEMPLATE/fehler.yml` („Fehler beim Abruf“),
+  `abruf-funktioniert.yml` und `neue-bank.yml` („Neue Bank“); der Hinweis bei einem Fehler im Abruf ist
+  `DiagnoseBericht.HINWEIS_BEI_FEHLER`. Der FAQ-Abschnitt „Neue Bank anfragen“ unterscheidet die Anfrage nach
+  einem neuen Institut von einem Fehler bei einem bereits unterstützten Institut.
 * **Umstieg:** Die Konten verweisen per Klassenname auf
   `de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend`; Einstellungsdateien heißen nach den
   Klassen, der Arbeitsordner nach dem Plugin. `finance.websync` wird über Jameicas Löschmarker
