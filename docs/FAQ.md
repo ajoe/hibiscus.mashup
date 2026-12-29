@@ -328,7 +328,11 @@ Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welc
   einmal je Selenium-Version von Maven Central nach `~/.cache/selenium/manager/<Selenium-Version>/`. Dafür
   braucht es nur Zugang zu `repo1.maven.org` (Datei `selenium-manager-<Version>.jar` und deren `.sha256`;
   die Prüfsumme wird kontrolliert). Der in Jameica eingestellte Proxy wird benutzt.
-* **Klappt das Nachladen nicht** (Firewall, kein Zugang zu Maven Central), hilft eines von drei Dingen:
+* Den Treiber lädt der Selenium Manager beim Hersteller des Browsers: für Chrome von `googlechromelabs.github.io` und
+  `storage.googleapis.com`, für Edge von `msedgedriver.microsoft.com`. Nach einem Update des Browsers kann das erneut nötig sein.
+* **Schlägt ein Download fehl**, nennt die Fehlermeldung ab 1.0.24 die Adresse und den Grund. Öffnen Sie die Adresse im
+  Browser: Geht das auch dort nicht, sperrt vermutlich eine Firewall, ein Virenscanner oder ein Proxy den Zugriff.
+* **Kommt der Selenium Manager nicht an** (Firewall, kein Zugang zu Maven Central), hilft eines von drei Dingen:
   * `selenium.manager.url=https://<spiegel>/` in
     `<Jameica-Ordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties` – der Spiegel
     muss die Dateien wie Maven Central enthalten (`<Version>/selenium-manager-<Version>.jar` und dieselbe
@@ -336,10 +340,11 @@ Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welc
   * `SE_MANAGER_PATH=<pfad>` als Umgebungsvariable: Selenium benutzt das dort angegebene Programm direkt,
     das Plugin lädt dann nichts herunter;
   * die Datei von Hand in `~/.cache/selenium/manager/<Selenium-Version>/` ablegen (Windows:
-    `selenium-manager.exe`, sonst `selenium-manager`) – z. B. aus einem eigenen Build (siehe
-    [ENTWICKLUNG.md](../ENTWICKLUNG.md#selenium-manager-im-build)).
-* Bei Netzfehlern versucht es das Plugin bis zu dreimal (ab 1.0.23). Klappt es auch dann nicht, steht der Grund im Protokoll
-  (`[WebSync:SeleniumManager]`), und der Browser startet meist nicht. Oft reicht es, den Abruf erneut zu starten.
+    `selenium-manager.exe`, sonst `selenium-manager`). Sie steckt in der Datei `selenium-manager-<Version>.jar` aus der
+    Fehlermeldung. Diese lässt sich auf einem anderen Rechner laden und wie eine ZIP-Datei öffnen. Das Programm liegt darin unter
+    `org/openqa/selenium/manager/` im Ordner `windows`, `macos`, `linux-x86_64` oder `linux-arm64`.
+* Bei Netzfehlern versucht es das Plugin bis zu dreimal (ab 1.0.23). Klappt es auch dann nicht, steht der Grund in der
+  Fehlermeldung (vor 1.0.24 nur im Protokoll, `[WebSync:SeleniumManager]`), und der Browser startet meist nicht. Oft reicht es, den Abruf erneut zu starten.
 * **Windows 7 und älter wird nicht unterstützt:** Der Selenium Manager startet dort nicht (Abbruch mit
   Exit-Code -1073741819), und aktuelle Versionen von Chrome (seit 110) und Edge gibt es für Windows 7 nicht
   mehr. Das Plugin erkennt Windows 7, lädt den Selenium Manager dann nicht und erklärt die Lage in Protokoll,
@@ -448,8 +453,9 @@ suchen…“) gibt es nicht mehr. Welche Institute zuletzt geprüft wurden, steh
 *Vorher ein Backup anlegen* (Jameica legt im Normalfall selbst eines an).
 
 In Hibiscus in der Kontenliste mit der rechten Maustaste auf das Konto klicken und **Erweitert → Saldo und Datum
-zurücksetzen…** wählen. Der nächste Abruf ist dann ein Komplettabruf. Die gespeicherten Umsätze bleiben erhalten, schon
-vorhandene erkennt das Plugin wieder. Umsätze löschen ist dafür nicht nötig: Was die Bank nicht mehr liefert, käme nicht zurück.
+zurücksetzen…** wählen. Der nächste Abruf ist dann ein Komplettabruf. Die gespeicherten Umsätze bleiben erhalten.
+Vorhandene erkennt das Plugin nur, wenn die Bank sie unverändert liefert. Deshalb danach prüfen, ob etwas doppelt ist, und
+im Zweifel das Backup zurückspielen. Umsätze vorher löschen ist nicht nötig: Was die Bank nicht mehr liefert, käme nicht zurück.
 
 ### Volkswagen Bank: Es fehlen Umsätze
 

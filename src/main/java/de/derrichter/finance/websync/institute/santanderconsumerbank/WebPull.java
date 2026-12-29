@@ -234,6 +234,7 @@ public class WebPull {
          String lastTransDateString = dateNowSimple;
          int transCount = 0;
          List<BekannterUmsatz> aufKartenseite = new ArrayList<>(); // Fork 1.0.20
+         List<BekannterUmsatz> nochGespeichert = new ArrayList<>(gespeichert); // Fork 1.0.24: ohne die schon zugeordneten (Issue #21)
          boolean umsaetzeVollstaendig = false;
          if (isCreditcard) {
             // Fork 1.0.19: Die Kartenseite zeigt zuerst nur die neuesten Umsätze (Issue #21)
@@ -373,6 +374,11 @@ public class WebPull {
                      umsatzartText = "Gutschrift/Einzahlung/Zahlung Lastschrift";
                   }
 
+                  // Fork 1.0.20: Umsätze, die auch in der jüngsten Abrechnung stehen können
+                  LocalDate umsatzdatum = LocalDate.parse(transactionRawDate.substring(0, 10));
+                  BekannterUmsatz kartenumsatz = new BekannterUmsatz(
+                     umsatzdatum, umsatzdatum, new BigDecimal(StringCharUtils.parseAndFormatAmount(euroAmount))
+                  );
                   apiTransData = apiTransData
                      + transactionDate
                      + ";"
@@ -389,11 +395,10 @@ public class WebPull {
                      + foreignExchange
                      + ";"
                      + umsatzartText
+                     + (Kartenabrechnung.istGespeichert(kartenumsatz, nochGespeichert) ? Kartenabrechnung.GESPEICHERT : "") // Fork 1.0.24 (Issue #21)
                      + "\n";
                   lastTransDateString = transactionDate;
-                  // Fork 1.0.20: Umsätze, die auch in der jüngsten Abrechnung stehen können
-                  LocalDate umsatzdatum = LocalDate.parse(transactionRawDate.substring(0, 10));
-                  aufKartenseite.add(new BekannterUmsatz(umsatzdatum, umsatzdatum, new BigDecimal(StringCharUtils.parseAndFormatAmount(euroAmount))));
+                  aufKartenseite.add(kartenumsatz);
                   transCount++;
                }
 
@@ -749,10 +754,14 @@ public class WebPull {
                      Logger.debug("[WebSync:Santander] " + getLogMethod + "[PDDocument.load FILE]: " + pdf);
                      // Fork 1.0.20: Text der PDF lesen statt fester Zeichenfolgen im Rohtext (Issue #21)
                      List<Kartenabrechnung.Umsatz> gelesen = Kartenabrechnung.lies(pdf, billLinks.get(billRound).datum());
-                     List<Kartenabrechnung.Umsatz> neue = Kartenabrechnung.ohneBekannte(gelesen, aufKartenseite, gespeichert);
-                     Logger.info("[WebSync:Santander] " + nextBillToReadAsText + ": " + gelesen.size() + " Umsätze, davon " + neue.size() + " noch nicht vorhanden");
+                     // Fork 1.0.24: gespeicherte Umsätze bleiben mit Kennzeichen in der Liste, sonst stimmen die Zwischensalden der älteren nicht (Issue #21)
+                     List<String> neue = Kartenabrechnung.alsZeilen(Kartenabrechnung.ohneKartenseite(gelesen, aufKartenseite), nochGespeichert);
+                     long bekannte = neue.stream().filter(zeile -> zeile.contains(Kartenabrechnung.GESPEICHERT + "\n")).count();
+                     Logger.info(
+                        "[WebSync:Santander] " + nextBillToReadAsText + ": " + gelesen.size() + " Umsätze, davon " + (neue.size() - bekannte) + " noch nicht vorhanden"
+                     );
                      // Fork 1.0.24: neueste zuerst wie auf der Kartenseite, sonst stimmen Reihenfolge und Zwischensalden nicht (Issue #21)
-                     pdfsTransData = pdfsTransData + Kartenabrechnung.alsZeilen(neue);
+                     pdfsTransData = pdfsTransData + String.join("", neue);
                      transCount += neue.size();
 
                      pdf.close();
@@ -1251,7 +1260,9 @@ public class WebPull {
                            + "][18] hat nun folgenden Inhalt: (Zeilennummer-Auszug) : "
                            + ((ArrayList)transactionDataList.get(arrayRowCount)).get(18)
                      );
-                     ((ArrayList)transactionDataList.get(arrayRowCount)).add(Boolean.FALSE);
+                     // Fork 1.0.24: DataWorker speichert markierte Umsätze nicht, rechnet sie aber in die Zwischensalden ein (Issue #21)
+                     ((ArrayList)transactionDataList.get(arrayRowCount))
+                        .add(isCreditcard && dataResponseMatrixArray[i].length > 9 && Kartenabrechnung.GESPEICHERT.equals(";" + dataResponseMatrixArray[i][9]));
                      Logger.trace(
                         "[WebSync:Santander] "
                            + getLogMethod

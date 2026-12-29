@@ -158,7 +158,9 @@ ein Viertel des Plugin-ZIPs (48,4 MB). Im Build werden diese vier Ordner aus dem
 `~/.cache/selenium/manager/<Selenium-Version>/` – genau dorthin, wo Selenium sie selbst sucht. Geladen
 wird dafür das unveränderte jar (11,0 MB); behalten wird nur das eigene Programm (3,8 MB unter
 Windows). Bei Netzfehlern gibt es bis zu drei Versuche; die 15 Sekunden zum Verbinden schließen den TLS-Aufbau
-und die Zertifikatsprüfung durch Jameica ein. Das geschieht einmal je Selenium-Version – danach bleibt es wie bisher. Das Plugin-ZIP ist
+und die Zertifikatsprüfung durch Jameica ein. Scheitern sie, erklärt `DownloadFehler` das in Fortschritt und Fehlermeldung
+mit Adresse, Grund und Zielordner; ebenso, wenn der Selenium Manager den Treiber nicht laden kann (dessen Grund steht erst in
+der zweiten Zeile der Selenium-Meldung). Das geschieht einmal je Selenium-Version – danach bleibt es wie bisher. Das Plugin-ZIP ist
 damit 36,7 MB groß; die weiteren in 1.0.9 entfallenen Bibliotheken (siehe „Kleinere Bibliotheken“)
 bringen es auf 32,2 MB. `mvn -B package -Dselenium.manager.binaries.mitliefern=true` lässt das jar
 unverändert; die vier Programmteile liegen bei jedem Build unter `target/manager-programmteile/`.
@@ -1209,17 +1211,24 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   * Die Kartenseite zeigte bei dem Nutzer am 27.12. nur Umsätze ab 22.12., die letzten Abrechnungen waren vom 23.12. und 24.11. Das Original
     ließ die vom 23.12. aus, die Umsätze vom 24.11. bis 21.12. hätten gefehlt. Jetzt liest der Abruf jede Abrechnung ab dem Startdatum.
   * Dadurch steht fast jeder Umsatz einmal auf der Kartenseite und später in einer Abrechnung, mit womöglich anderem Text. Der Abgleich in
-    `DataWorker` (`needTransDateAndOrValutaFusion`) verlangt gleichen Text, deshalb filtert `ohneBekannte` vorher nach Betrag und Datum.
+    `DataWorker` (`needTransDateAndOrValutaFusion`) verlangt gleichen Text, deshalb vergleicht `Kartenabrechnung` vorher nach Betrag und Datum.
   * Reihenfolge (1.0.24): Ein Nutzer hat am 28.12.2026 bestätigt, dass Umsätze ankommen, sie standen innerhalb eines Tages aber falsch herum. Die Abrechnung läuft von
     alt nach neu, die Kartenseite und `DataWorker` von neu nach alt. `Kartenabrechnung.alsZeilen` dreht deshalb jede Abrechnung um.
-  * Zeitraum (1.0.24, ungetestet): Der Komplettabruf einer Karte reicht 730 statt 360 Tage zurück (`InstitutOptions.maxAbrufzeit`, genutzt im `Collector`), denn
+  * Gespeicherte Umsätze (1.0.24): Bei einem Komplettabruf mit 1.0.24-test7 kamen die Umsätze der Kartenseite doppelt (29.12.2026). Nur die aus der PDF wurden nach
+    Betrag und Datum verglichen, und `DataWorker` überspringt beim Komplettabruf seinen zweiten Abgleich (`!isFullSync`). Außerdem fielen schon gespeicherte
+    PDF-Umsätze ganz weg, dadurch waren die Zwischensalden älterer Umsätze falsch. Jetzt bekommen gespeicherte Umsätze beider Quellen ein Kennzeichen
+    (`istGespeichert`, `alsZeilen`), `WebPull` setzt dafür Spalte 19 auf `true`. `DataWorker` speichert solche Zeilen nicht, rechnet sie aber in die
+    Zwischensalden ein. Andere Institute setzen die Spalte immer auf `false`, für sie ändert sich nichts. Warum der strenge Vergleich von Hibiscus die Umsätze
+    des Nutzers nicht erkannte, ist nicht geklärt. Geprüft mit `DataWorker` und einer Ersatz-Datenbank im Speicher (Komplettabruf, normaler Abruf).
+  * Zeitraum (1.0.24), am 29.12.2026 mit 1.0.24-test7 von einem Nutzer bestätigt: Der Komplettabruf einer Karte reicht 730 statt 360 Tage zurück (`InstitutOptions.maxAbrufzeit`, genutzt im `Collector`), denn
     die Postbox enthält laut einem Nutzer die Abrechnungen von 24 Monaten. Sind ältere anders aufgebaut, endet das Lesen dort mit einer Warnung.
   * Geprüft am 27.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData` mit erfundenen PDFs: Überschneidung mit der Kartenseite,
     schon gespeicherter Umsatz, Abrechnung vor dem Startdatum, unlesbare Abrechnung.
 * Geprüft am 26.12.2026 mit Chrome 159 am Nachbau über `WebPull.getTransData`: erste Abrechnung unlesbar, erste lesbar und zweite nicht,
   zwei Karten nacheinander, keine Abrechnung, CSV-Datei erst nach dem zweiten Klick und gar nicht.
 * Übertragbar auf anderen Quelltext: im Kreditkarten-Zweig von `WebPull.getTransData` `oeffneKarte`, `ladeUmsaetzeBis`,
-  `gebuchteUmsaetze`, `abrechnungen` und `ladeAbrechnung` einsetzen, die PDF-Auswertung durch `Kartenabrechnung.lies` und `ohneBekannte` ersetzen.
+  `gebuchteUmsaetze`, `abrechnungen` und `ladeAbrechnung` einsetzen, die PDF-Auswertung durch `Kartenabrechnung.lies`,
+  `ohneKartenseite` und `alsZeilen` ersetzen, Kartenumsätze mit `istGespeichert` prüfen und in `DataWorker` Spalte 19 an beiden Stellen mit `contains` beachten.
 
 #### Volkswagen Bank
 

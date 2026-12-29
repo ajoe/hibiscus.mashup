@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
 import java.math.BigDecimal;
@@ -122,7 +123,7 @@ class KartenabrechnungTest {
 
    @Test
    void liestUmsaetzeBisZumNeuenSaldo() {
-      List<String> zeilen = Kartenabrechnung.lies(ABRECHNUNG, RECHNUNG).stream().map(Kartenabrechnung.Umsatz::alsZeile).toList();
+      List<String> zeilen = Kartenabrechnung.lies(ABRECHNUNG, RECHNUNG).stream().map(umsatz -> umsatz.alsZeile(false)).toList();
       assertEquals(
          List.of(
             "23.12.2026;22.12.2026;-1012,34;;BÄCKEREI BEISPIEL MUSTERSTADT;;EUR;;Kauf EURO\n",
@@ -155,27 +156,46 @@ class KartenabrechnungTest {
          """, RECHNUNG);
       LocalDate tag = LocalDate.of(2026, 12, 22);
 
-      // derselbe Kauf auf der Kartenseite und gespeichert: der zweite gleiche bleibt
-      assertEquals(3, Kartenabrechnung.ohneBekannte(gelesen, List.of(bekannt(tag, "-5.0")), List.of(bekannt(tag, "-5.00"))).size());
-      // zwei gespeicherte
-      assertEquals(2, Kartenabrechnung.ohneBekannte(gelesen, List.of(), List.of(bekannt(tag, "-5.00"), bekannt(tag.plusDays(1), "-5.00"))).size());
+      // ein Kauf auf der Kartenseite: der zweite gleiche bleibt
+      assertEquals(3, Kartenabrechnung.ohneKartenseite(gelesen, List.of(bekannt(tag, "-5.0"))).size());
       // gleicher Betrag, anderer Tag
-      List<Kartenabrechnung.Umsatz> rest = Kartenabrechnung.ohneBekannte(gelesen, List.of(bekannt(tag, "-7.00")), List.of());
+      List<Kartenabrechnung.Umsatz> rest = Kartenabrechnung.ohneKartenseite(gelesen, List.of(bekannt(tag, "-7.00")));
       assertEquals(LocalDate.of(2026, 12, 21), rest.get(2).datum());
-      assertEquals(gelesen, Kartenabrechnung.ohneBekannte(gelesen, List.of(bekannt(tag, "7.00")), List.of(bekannt(tag.minusDays(9), "-5.00"))));
+      assertEquals(gelesen, Kartenabrechnung.ohneKartenseite(gelesen, List.of(bekannt(tag, "7.00"))));
+      // zwei gespeicherte bleiben mit Kennzeichen in der Liste
+      assertEquals(2, gespeicherte(gelesen, bekannt(tag, "-5.00"), bekannt(tag.plusDays(1), "-5.00")));
+      assertEquals(0, gespeicherte(gelesen, bekannt(tag.minusDays(9), "-5.00")));
       // erneuter Abruf derselben Abrechnung
-      List<BekannterUmsatz> alle = gelesen.stream().map(u -> new BekannterUmsatz(u.datum(), u.valuta(), u.betrag())).toList();
-      assertTrue(Kartenabrechnung.ohneBekannte(gelesen, List.of(), alle).isEmpty());
+      assertEquals(4, gespeicherte(gelesen, gelesen.stream().map(u -> new BekannterUmsatz(u.datum(), u.valuta(), u.betrag())).toArray(BekannterUmsatz[]::new)));
+   }
+
+   private static long gespeicherte(List<Kartenabrechnung.Umsatz> gelesen, BekannterUmsatz... gespeichert) {
+      List<String> zeilen = Kartenabrechnung.alsZeilen(gelesen, new ArrayList<>(List.of(gespeichert)));
+      assertEquals(gelesen.size(), zeilen.size());
+      return zeilen.stream().filter(zeile -> zeile.endsWith(";gespeichert\n")).count();
+   }
+
+   @Test
+   void erkenntGespeicherteUmsaetzeDerKartenseite() {
+      LocalDate kauf = LocalDate.of(2026, 12, 22);
+      // aus einer Abrechnung gespeichert: anderer Text, anderes Buchungsdatum
+      List<BekannterUmsatz> gespeichert = new ArrayList<>(List.of(new BekannterUmsatz(kauf.plusDays(1), kauf, new BigDecimal("-5.00"))));
+
+      assertFalse(Kartenabrechnung.istGespeichert(bekannt(kauf, "-5.01"), gespeichert));
+      assertFalse(Kartenabrechnung.istGespeichert(bekannt(kauf.minusDays(1), "-5"), gespeichert));
+      assertTrue(Kartenabrechnung.istGespeichert(bekannt(kauf, "-5"), gespeichert));
+      // ein zweiter gleicher Kauf ist neu
+      assertFalse(Kartenabrechnung.istGespeichert(bekannt(kauf, "-5"), gespeichert));
    }
 
    @Test
    void schreibtNeuesteUmsaetzeZuerst() {
-      List<String> zeilen = Kartenabrechnung.alsZeilen(Kartenabrechnung.lies(ABRECHNUNG, RECHNUNG)).lines().toList();
+      List<String> zeilen = Kartenabrechnung.alsZeilen(Kartenabrechnung.lies(ABRECHNUNG, RECHNUNG), new ArrayList<>());
 
       assertEquals(5, zeilen.size());
       assertTrue(zeilen.get(0).startsWith("23.01.2027;"));
       assertTrue(zeilen.get(4).startsWith("23.12.2026;"));
-      assertEquals("", Kartenabrechnung.alsZeilen(List.of()));
+      assertTrue(Kartenabrechnung.alsZeilen(List.of(), new ArrayList<>()).isEmpty());
    }
 
    @Test

@@ -58,6 +58,8 @@ final class Kartenabrechnung {
    /** Umsatzdatum (TTMM), Text, Buchungsdatum (TTMM), Betrag in Euro; „H“ steht bei Gutschriften. */
    private static final Pattern UMSATZ = Pattern.compile("(\\d{4}) (.+) (\\d{4}) " + GELD);
    private static final Pattern FREMDWAEHRUNG = Pattern.compile("(.+) ([A-Z]{3}) (\\d[\\d.]*,\\d{2}) (?:\\d+,\\d+ ?% ?)?(\\d+[.,]\\d+)");
+   /** Letzte Spalte einer Zeile, deren Umsatz schon in Hibiscus steht. */
+   static final String GESPEICHERT = ";gespeichert";
    private static final Pattern OHNE_DATUM = Pattern.compile("(\\D+) " + GELD);
    private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy");
    /** So viele Tage darf ein Umsatz nach dem Datum der Abrechnung liegen, sonst gehört er ins Vorjahr. */
@@ -69,11 +71,11 @@ final class Kartenabrechnung {
    /** Ein Umsatz der Abrechnung; Käufe sind negativ. Fremdbetrag, Währung und Kurs sind bei Umsätzen in Euro leer. */
    record Umsatz(LocalDate datum, LocalDate valuta, BigDecimal betrag, String zweck, String fremdbetrag, String waehrung, String kurs, String art) {
       /** Zeile für {@code WebPull}, Spalten wie bei den Umsätzen der Kartenseite. */
-      String alsZeile() {
+      String alsZeile(boolean gespeichert) {
          return String.join(
             ";", datum.format(DATUM), valuta.format(DATUM), betrag.toPlainString().replace('.', ','), "", zweck.replace(';', ',').replace("\"", ""), fremdbetrag,
             waehrung, kurs, art
-         ) + "\n";
+         ) + (gespeichert ? GESPEICHERT : "") + "\n";
       }
 
       /** Text und genaue Lage der beiden Daten können abweichen, deshalb zählen Betrag und Zeitraum vom Umsatz bis zur Buchung. */
@@ -158,19 +160,19 @@ final class Kartenabrechnung {
       }
    }
 
+   /** Umsätze der Abrechnung, die nicht auch auf der Kartenseite stehen. Jeder zählt nur einmal, zwei gleiche Käufe an einem Tag bleiben also zwei. */
+   static List<Umsatz> ohneKartenseite(List<Umsatz> umsaetze, List<BekannterUmsatz> kartenseite) {
+      List<BekannterUmsatz> uebrig = new ArrayList<>(kartenseite);
+      return umsaetze.stream().filter(umsatz -> !entferneErsten(uebrig.iterator(), umsatz::gleicht)).toList();
+   }
+
    /**
-    * Umsätze der Abrechnung, die weder auf der Kartenseite stehen noch gespeichert sind. Jeder bekannte Umsatz zählt nur einmal,
-    * zwei gleiche Käufe an einem Tag bleiben also zwei.
+    * Sucht einen Umsatz der Kartenseite unter den gespeicherten und nimmt ihn dort heraus, damit er kein zweites Mal zählt. Der Text
+    * zählt nicht: Er kann anders lauten, wenn der gespeicherte Umsatz aus einer Abrechnung stammt oder die Bank ihn geändert hat.
     */
-   static List<Umsatz> ohneBekannte(List<Umsatz> umsaetze, List<BekannterUmsatz> kartenseite, List<BekannterUmsatz> gespeichert) {
-      List<BekannterUmsatz> bekannt = new ArrayList<>(gespeichert);
-      for (BekannterUmsatz neu : kartenseite) {
-         // ein gespeicherter Umsatz, den auch die Kartenseite zeigt, ist nur einer
-         entferneErsten(bekannt.iterator(), alt -> alt.betrag().compareTo(neu.betrag()) == 0
-            && (alt.datum().equals(neu.datum()) || alt.valuta().equals(neu.datum())));
-      }
-      bekannt.addAll(kartenseite);
-      return umsaetze.stream().filter(umsatz -> !entferneErsten(bekannt.iterator(), umsatz::gleicht)).toList();
+   static boolean istGespeichert(BekannterUmsatz neu, List<BekannterUmsatz> gespeichert) {
+      return entferneErsten(gespeichert.iterator(), alt -> alt.betrag().compareTo(neu.betrag()) == 0
+         && (alt.datum().equals(neu.datum()) || alt.valuta().equals(neu.datum())));
    }
 
    private static boolean entferneErsten(Iterator<BekannterUmsatz> bekannt, Predicate<BekannterUmsatz> gesucht) {
@@ -183,11 +185,14 @@ final class Kartenabrechnung {
       return false;
    }
 
-   /** Zeilen für {@code WebPull}. Die Abrechnung beginnt mit dem ältesten Umsatz, die Kartenseite und {@code DataWorker} mit dem neuesten. */
-   static String alsZeilen(List<Umsatz> umsaetze) {
+   /**
+    * Zeilen für {@code WebPull}. Die Abrechnung beginnt mit dem ältesten Umsatz, die Kartenseite und {@code DataWorker} mit dem neuesten.
+    * Schon gespeicherte bleiben mit Kennzeichen erhalten, sonst fehlten ihre Beträge in den Zwischensalden der älteren.
+    */
+   static List<String> alsZeilen(List<Umsatz> umsaetze, List<BekannterUmsatz> gespeichert) {
       List<Umsatz> neuesteZuerst = new ArrayList<>(umsaetze);
       Collections.reverse(neuesteZuerst);
-      return String.join("", neuesteZuerst.stream().map(Umsatz::alsZeile).toList());
+      return neuesteZuerst.stream().map(umsatz -> umsatz.alsZeile(entferneErsten(gespeichert.iterator(), umsatz::gleicht))).toList();
    }
 
    /** Ein Zeilenmuster und wie oft es unmittelbar hintereinander vorkommt. */

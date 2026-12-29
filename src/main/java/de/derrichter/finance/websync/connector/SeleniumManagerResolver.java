@@ -80,16 +80,24 @@ public final class SeleniumManagerResolver {
 
    private static final String LOG_PREFIX = "[WebSync:SeleniumManager] ";
 
+   private static volatile String fehler = "";
+
    private SeleniumManagerResolver() {
+   }
+
+   /** Warum der letzte Aufruf von {@link #bereitstellen} das Programm nicht holen konnte; sonst leer. */
+   static String fehler() {
+      return fehler;
    }
 
    /**
     * Legt das Programm für das aktuelle Betriebssystem in den Selenium-Cache, wenn es dort fehlt.
     * Lässt in jeder Problemsituation (kein Netz, falsche Prüfsumme, unbeschreibbarer Ordner) unverändert
-    * Selenium selbst weitersuchen – nur im Protokoll steht, was zu tun wäre.
+    * Selenium selbst weitersuchen – der Grund steht im Protokoll und in {@link #fehler}.
     * Unter Windows 7 oder älter wird nichts geladen: Der Selenium Manager startet dort nicht (Issue #20).
     */
    public static synchronized void bereitstellen() {
+      fehler = "";
       try {
          String eigenesProgramm = System.getenv(EIGENSCHAFT_PROGRAMM);
          if (StringUtils.isNotBlank(eigenesProgramm)) {
@@ -98,6 +106,7 @@ public final class SeleniumManagerResolver {
             } else {
                Logger.warn(LOG_PREFIX + EIGENSCHAFT_PROGRAMM + " zeigt auf eine fehlende Datei (" + eigenesProgramm
                   + ") – es wird nichts heruntergeladen");
+               WebProgressMonitor.log("Warnung: Die Umgebungsvariable " + EIGENSCHAFT_PROGRAMM + " zeigt auf eine fehlende Datei: " + eigenesProgramm);
             }
 
             return;
@@ -142,10 +151,14 @@ public final class SeleniumManagerResolver {
          WebProgressMonitor.log("Treiber-Programm (Selenium Manager " + version + ") wird zum ersten Mal geladen ...");
 
          long anfang = System.currentTimeMillis();
+         String grund = downloadAdresse();
          File archiv = null;
          try {
-            archiv = ladeMitWiederholung(downloadAdresse(), version, WebProgressMonitor::log);
+            archiv = ladeMitWiederholung(grund, version, WebProgressMonitor::log);
             entpacke(archiv, plattform, ziel);
+         } catch (Exception e) {
+            fehler = DownloadFehler.manager(archivAdresse(grund, version), ziel, e);
+            throw e;
          } finally {
             if (archiv != null && !archiv.delete()) {
                archiv.deleteOnExit();
@@ -156,8 +169,8 @@ public final class SeleniumManagerResolver {
             + " kB, " + (System.currentTimeMillis() - anfang) / 1000 + " s)");
       } catch (Exception e) {
          Logger.warn(LOG_PREFIX + "Selenium Manager konnte nicht vorbereitet werden - Selenium sucht selbst weiter: "
-            + StringUtils.substringBefore(String.valueOf(e), "\n"));
-         WebProgressMonitor.log("Hinweis: Das Treiber-Programm (Selenium Manager) konnte nicht geladen werden - Details im Protokoll");
+            + StringUtils.substringBefore(String.valueOf(e), "\n") + (fehler.isEmpty() ? "" : "\n" + fehler));
+         WebProgressMonitor.log("Warnung: " + (fehler.isEmpty() ? "Der Selenium Manager konnte nicht vorbereitet werden: " + DownloadFehler.grund(e) : fehler));
       }
    }
 
@@ -229,8 +242,12 @@ public final class SeleniumManagerResolver {
       return grund.endsWith("/") ? grund : grund + "/";
    }
 
+   static String archivAdresse(String grund, String version) {
+      return grund + version + "/selenium-manager-" + version + ".jar";
+   }
+
    private static File ladeArchiv(String grund, String version) throws Exception {
-      URI archivUrl = URI.create(grund + version + "/selenium-manager-" + version + ".jar");
+      URI archivUrl = URI.create(archivAdresse(grund, version));
       Path temporar = Files.createTempFile("selenium-manager-", ".jar");
       try {
          // Der HTTP-Client wird erst hier gebaut und nicht schon beim Laden der Klasse.

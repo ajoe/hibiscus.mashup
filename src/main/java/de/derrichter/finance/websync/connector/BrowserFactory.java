@@ -156,16 +156,18 @@ public final class BrowserFactory {
             return driver;
          } catch (Exception e) {
             Logger.error(LOG_PREFIX + browser + " konnte nicht gestartet werden", e);
-            failures.add(browser + ": " + firstLine(e.getMessage()));
+            failures.add(browser + ": " + DownloadFehler.lesbar(e.getMessage())); // Fork 1.0.24: mit Grund und Adresse bei Download-Fehlern
          }
       }
 
+      // Fork 1.0.24: Lag es an einem Download, erklärt die Meldung ihn und nennt die Adresse
+      String download = DownloadFehler.erklaerung(SeleniumManagerResolver.fehler(), failures);
       throw new Exception(
-         "Es konnte kein Browser gestartet werden. Benötigt wird Google Chrome oder Microsoft Edge "
-            + "(der passende Treiber wird automatisch geladen, dafür ist beim ersten Start eine Internetverbindung nötig).\n"
-            + "Fehlt das Treiber-Programm (Selenium Manager), steht weiter oben im Protokoll, was geladen werden sollte;\n"
-            + "siehe auch die Hinweise im README zu selenium.manager.url und SE_MANAGER_PATH.\n"
-            + String.join("\n", failures)
+         "Es konnte kein Browser gestartet werden. "
+            + (download.isEmpty()
+               ? "Benötigt wird Google Chrome oder Microsoft Edge (der passende Treiber wird automatisch geladen, dafür ist beim ersten Start eine Internetverbindung nötig)."
+               : download)
+            + "\n" + String.join("\n", failures)
             // Fork 1.0.13: unter Windows 7 erklärt die Meldung den echten Grund (Issue #20)
             + SeleniumManagerResolver.windows7Hinweis()
       );
@@ -458,14 +460,5 @@ public final class BrowserFactory {
       }
 
       return driver.toString();
-   }
-
-   private static String firstLine(String text) {
-      if (text == null) {
-         return "";
-      }
-
-      int newline = text.indexOf('\n');
-      return newline < 0 ? text : text.substring(0, newline).trim();
    }
 }

@@ -330,7 +330,8 @@ public class DataWorker {
                         newTransToCheckAndSave.setTransactionId((String)((ArrayList)transactionDataList.get(i)).get(17));
                      }
 
-                     if (storedTransactions.contains(newTransToCheckAndSave) != null) {
+                     if ((Boolean)((ArrayList)transactionDataList.get(i)).get(19) // Fork 1.0.24: vom Abruf als gespeichert markiert (Issue #21)
+                        || storedTransactions.contains(newTransToCheckAndSave) != null) {
                         Logger.debug(
                            "newTransToCheck-Umsatz aus Original-Zeile "
                               + ((ArrayList)transactionDataList.get(i)).get(18).toString()
@@ -885,7 +886,8 @@ public class DataWorker {
 
                   Logger.debug("Entwickler-Bugfinder 18): " + ((ArrayList)transactionDataList.get(i)).get(18));
                   Logger.debug("Entwickler-Bugfinder 19): " + ((ArrayList)transactionDataList.get(i)).get(19));
-                  if (storedTransactions.contains(newTransToCheckAndSave) != null) {
+                  if ((Boolean)((ArrayList)transactionDataList.get(i)).get(19) // Fork 1.0.24: siehe oben
+                     || storedTransactions.contains(newTransToCheckAndSave) != null) {
                      Logger.debug(
                         "Umsatz aus Original-Zeile "
                            + ((ArrayList)transactionDataList.get(i)).get(18).toString()
