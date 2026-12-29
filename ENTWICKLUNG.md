@@ -1302,7 +1302,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 #### TF Bank
 
 Umgebaut in 1.0.24 nach dem Rundgang eines Nutzers mit Kreditkarte ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) und dem öffentlichen Skript der Seite, mit
-`// Fork 1.0.24` markiert. **Mit echtem Konto noch ungetestet**, auch das Tagesgeld.
+`// Fork 1.0.24` markiert. Kreditkarte am 29.12.2026 von einem Nutzer mit Testversion bestätigt: Kontostand mit Vorzeichen, alle gebuchten Umsätze, beim
+zweiten Abruf nichts doppelt. **Tagesgeld mit echtem Konto noch ungetestet.**
 
 * **Umsätze:** `WebPull` liest die Antworten mit, die die Startseite nach der Anmeldung selbst lädt: `/api/creditcard/creditcard` und
   `/api/creditcard/transactions`, beim Tagesgeld `/api/deposit/agreement` und `/api/deposit/transactions`. Die Bank liefert alle Umsätze auf
@@ -1443,7 +1444,7 @@ zusammen pflegen.
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt) |
 | Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
 | American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
-| TF Bank (Kreditkarte, Tagesgeld) | 🔧 angepasst, ungetestet | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
+| TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, ungetestet | neues Institut (1.0.24) nach zwei Rundgängen, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |

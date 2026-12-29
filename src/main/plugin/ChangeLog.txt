@@ -43,7 +43,7 @@ Hibiscus Mashup (inkl. Finance.Websync)
   - N26: Der Klick auf den Link zur Download-Seite konnte nie gelingen, weil im XPath die schließende Klammer „]“ fehlte. Jeder Abruf schrieb deshalb eine Warnung ins Protokoll und rief https://app.n26.com/downloads direkt auf. WebPull.getTransData geht jetzt gleich diesen Weg, der Klick entfällt. Dazu die unbenutzte Variable dataResponse entfernt, die SpotBugs dadurch meldet. Am Ablauf ändert sich sonst nichts
   - Getestet: Der direkte Aufruf lief schon bisher bei jedem Abruf, zuletzt am 29.12.2026 mit echtem Konto unter Linux (1.0.23). Diese Änderung selbst lief noch nicht mit echtem Konto
   - Build: Den Schritt „Abhängigkeits-Snapshot übermitteln“ überspringt build.yml jetzt bei Pull Requests. Aus einem Fork fehlt dafür das Schreibrecht, der Lauf wurde deshalb rot (gemeldet in PR 50)
-  - TF Bank (Issue #52), mit Konto unbestätigt: Kreditkarte neu, Abruf für die heutige Seite umgebaut, nach dem Rundgang eines Nutzers:
+  - TF Bank (Issue #52), Kreditkarte mit Testversion von einem Nutzer bestätigt, Tagesgeld ungetestet: Kreditkarte neu, Abruf für die heutige Seite umgebaut, nach dem Rundgang eines Nutzers:
     - Kontostand und alle Umsätze kommen aus den Daten, die die Startseite nach der Anmeldung lädt (WebPull, neue Klasse Kontodaten), für Kreditkarte und Tagesgeld. Bisher klickte sich der Abruf durch ein Menü, das es so nicht mehr gibt
     - Übernommen werden nur gebuchte Umsätze, die Zahl der vorgemerkten steht im Protokoll. Nicht lesbare Werte brechen ab. Meldungen der Bank stehen im Protokoll statt in einem Fenster
     - Cookies werden mit „Alles ablehnen“ geschlossen (WebUtils.COOKIE_ACCEPT_PATH)

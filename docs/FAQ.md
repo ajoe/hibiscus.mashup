@@ -247,7 +247,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, ab 1.0.24 in richtiger Reihenfolge und beim Komplettabruf bis zu 24 Monate |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
-| TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 🔧 ab 1.0.24 umgebaut und mit Kreditkarte, noch ungetestet |
+| TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 👍 Kreditkarte ab 1.0.24, von einem Nutzer bestätigt; Tagesgeld umgebaut, noch ungetestet |
 | Trade Republic (Girokonto) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Stand Mitte April 2026: ok; hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
 | diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots über HBCI/FinTS: [Liste der Banken](https://github.com/littleyoda/hibiscus.depotviewer/blob/master/banken.md); bringt HtmlUnit 5.3.0 selbst mit |
 | diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
