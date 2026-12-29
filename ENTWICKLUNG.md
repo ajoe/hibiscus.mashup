@@ -1321,7 +1321,9 @@ zweiten Abruf nichts doppelt. **Tagesgeld mit echtem Konto noch ungetestet.**
 
 #### Bank Norwegian
 
-Neu in 1.0.24 nach zwei Rundgängen eines Nutzers ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)). **Mit echtem Konto noch ungetestet.** Pakete
+Neu in 1.0.24 nach zwei Rundgängen eines Nutzers ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)). Der Nutzer hat den Abruf
+mit 1.0.24-test6 bestätigt (Kontostand, Vorzeichen, Umsätze bis Januar 2025, nichts doppelt); es fehlten nur die drei neuesten Umsätze.
+**Die Übernahme der vorgemerkten Umsätze ist mit echtem Konto noch ungetestet.** Pakete
 `finance/websync/institute/banknorwegian` und `crossover/websync/institute/banknorwegian`, eingetragen in `MashupChecker`.
 
 * **Anmeldung** (`WebAuth`): Mobilnummer und Geburtsdatum, dann Freigabe in der App (bis zu 4 Minuten). Den Weg per SMS nutzt der Abruf nicht,
@@ -1329,12 +1331,18 @@ Neu in 1.0.24 nach zwei Rundgängen eines Nutzers ([#51](https://github.com/ajoe
 * **Kontostand und Umsätze** (`Portal`, `WebPull`): `/api/mypage/creditcard/`, `/api/v…/savingsaccount/` und
   `/api/v…/transaction/GetTransactionsFromTo`. Die Adressen enthalten Versionsnummern, deshalb liest der Abruf die Anfragen der Seite mit
   (neu: `NetworkCapture.requests`) und stellt sie im Browser mit denselben Kopfzeilen noch einmal, bei den Umsätzen mit eigenem Zeitraum.
-* **Annahmen, noch zu bestätigen:** `getLastDays` und `coreDown` setzt der Abruf auf `false`; ihre Bedeutung ist aus dem Namen erschlossen. Die Seite
-  fragt die Umsätze zweimal ab, die zweite Liste enthält Umsätze ohne `accountTransactionId` und mit anderem Text. Diese gelten als noch nicht
-  endgültig gebucht und werden nur gezählt. Das Protokoll nennt die Werte der Abfrage und den ältesten Umsatz.
+* **Vorgemerkte Umsätze:** Die Seite fragt die Umsätze zweimal ab. Die zweite Liste enthält die neuesten, ohne `accountTransactionId` und mit anderem
+  Text; im Kontostand sind sie schon enthalten, und die Seite zeigt sie wie gebuchte. Der Abruf stellt deshalb beide Anfragen unverändert noch einmal
+  und zusätzlich die erste mit eigenem Zeitraum (`getLastDays` und `coreDown` auf `false`, Bedeutung nur aus dem Namen erschlossen). Umsätze ohne
+  `accountTransactionId` speichert die neue Klasse `crossover/interact/VorgemerkteUmsaetze` wie der HBCI-Abruf von Hibiscus: mit
+  `Umsatz.FLAG_NOTBOOKED` und Saldo 0, vor jedem Abruf gelöscht und danach neu angelegt. So gibt es keine Dubletten, wenn sich Text oder Datum bei der
+  Buchung ändern; Kategorien und Notizen an vorgemerkten Umsätzen gehen dabei verloren. `DataWorker` bekommt den Kontostand ohne die vorgemerkten,
+  damit die Zwischensalden stimmen, danach kommen sie wieder dazu. Schaltet man in Hibiscus den Abruf vorgemerkter Umsätze ab
+  (`umsatz.fetchnotbooked`), werden sie nur gezählt. Das Protokoll nennt die Werte der Abfragen, die Zahl der vorgemerkten und den ältesten Umsatz.
 * **Zuordnung:** Die Kontoart in Hibiscus entscheidet zwischen Karte und Sparkonto; das Sparkonto muss zur IBAN oder Kontonummer passen.
 * **Bankleitzahl** `00000578` ist frei gewählt, in Norwegen gibt es keine. BIC laut Bank `NORWNOK1XXX`.
-* Geprüft am 29.12.2026 mit Chrome 159 an einem Nachbau mit dem echten Anmeldeformular der Bank und erfundenen Daten.
+* Geprüft am 29.12.2026 mit Chrome 159 an einem Nachbau mit dem echten Anmeldeformular der Bank und erfundenen Daten, die vorgemerkten Umsätze
+  zusätzlich über mehrere Abrufe mit dem echten `DataWorker` und einer Ersatz-Datenbank.
 
 #### Consors Finanz
 
@@ -1445,7 +1453,7 @@ zusammen pflegen.
 | Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
 | American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
-| Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, ungetestet | neues Institut (1.0.24) nach zwei Rundgängen, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, teilweise bestätigt | neues Institut (1.0.24); Abruf von einem Nutzer mit 1.0.24-test6 bestätigt, vorgemerkte Umsätze noch ungetestet, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |

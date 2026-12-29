@@ -17,9 +17,9 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -56,8 +56,8 @@ final class Umsatzdaten {
    }
 
    /**
-    * Setzt den Zeitraum in die Adresse einer Umsatzabfrage der Seite ein. „getLastDays“ und „coreDown“ stehen für die Abfrage der letzten
-    * Tage und der noch nicht endgültig gebuchten Umsätze.
+    * Setzt den Zeitraum in die Adresse einer Umsatzabfrage der Seite ein. „getLastDays“ und „coreDown“ gehören zur Abfrage der letzten
+    * Tage und werden deshalb ausgeschaltet.
     */
    static String mitZeitraum(String adresse, LocalDate von, LocalDate bis) {
       return mitTag(mitTag(adresse, "dateFrom", von), "dateTo", bis).replaceAll("(?i)([?&](?:getLastDays|coreDown)=)true", "$1false");
@@ -74,29 +74,52 @@ final class Umsatzdaten {
       return adresse.substring(0, stelle.start(2)) + neu + uhrzeit + adresse.substring(stelle.end(2));
    }
 
-   /** Ohne „accountTransactionId“ hat die Bank einen Umsatz noch nicht endgültig verbucht; sein Text ändert sich danach. */
-   private static boolean istGebucht(JSONObject umsatz) {
-      return umsatz.optBoolean("isBooked") && !umsatz.isNull("accountTransactionId") && !umsatz.optBoolean("isScheduledWithdrawal");
+   /** Geplante Umsätze stehen noch nicht im Kontostand. */
+   private static boolean istGeplant(JSONObject umsatz) {
+      return !umsatz.optBoolean("isBooked") || umsatz.optBoolean("isScheduledWithdrawal");
    }
 
-   static long offene(JSONArray umsaetze) {
-      return IntStream.range(0, umsaetze.length()).filter(i -> !istGebucht(umsaetze.getJSONObject(i))).count();
+   private static boolean istGebucht(JSONObject umsatz) {
+      return !istGeplant(umsatz) && !umsatz.isNull("accountTransactionId");
+   }
+
+   /** Ohne „accountTransactionId“ steht ein Umsatz schon im Kontostand, die Bank hat ihn aber noch nicht endgültig verbucht. */
+   private static boolean istVorgemerkt(JSONObject umsatz) {
+      return !istGeplant(umsatz) && umsatz.isNull("accountTransactionId");
    }
 
    /** @return die gebuchten Umsätze des Zeitraums, neueste zuerst */
    static List<Umsatztabelle.Buchung> gebuchte(JSONArray umsaetze, LocalDate von, LocalDate bis) throws Exception {
+      return Umsatztabelle.zeitraum(buchungen(umsaetze, Umsatzdaten::istGebucht), von, bis);
+   }
+
+   /** @return die vorgemerkten Umsätze aller Listen, neueste zuerst; was in mehreren Listen steht, zählt nur einmal */
+   static List<Umsatztabelle.Buchung> vorgemerkte(List<JSONArray> listen) throws Exception {
+      List<Umsatztabelle.Buchung> alle = new ArrayList<>();
+      for (JSONArray liste : listen) {
+         List<Umsatztabelle.Buchung> bekannt = new ArrayList<>(alle);
+         for (Umsatztabelle.Buchung buchung : buchungen(liste, Umsatzdaten::istVorgemerkt)) {
+            if (!bekannt.remove(buchung)) {
+               alle.add(buchung);
+            }
+         }
+      }
+      return Umsatztabelle.zeitraum(alle, LocalDate.MIN, LocalDate.MAX);
+   }
+
+   private static List<Umsatztabelle.Buchung> buchungen(JSONArray umsaetze, Predicate<JSONObject> auswahl) throws Exception {
       List<Umsatztabelle.Buchung> buchungen = new ArrayList<>();
       for (int i = 0; i < umsaetze.length(); i++) {
          JSONObject umsatz = umsaetze.getJSONObject(i);
          try {
-            if (istGebucht(umsatz)) {
+            if (auswahl.test(umsatz)) {
                buchungen.add(buchung(umsatz));
             }
          } catch (JSONException | DateTimeException unlesbar) {
             throw new Exception("Ein Umsatz der Bank Norwegian ist nicht lesbar (Nummer " + (i + 1) + "). " + EntwicklerHinweis.TEXT, unlesbar);
          }
       }
-      return Umsatztabelle.zeitraum(buchungen, von, bis);
+      return buchungen;
    }
 
    private static Umsatztabelle.Buchung buchung(JSONObject umsatz) {

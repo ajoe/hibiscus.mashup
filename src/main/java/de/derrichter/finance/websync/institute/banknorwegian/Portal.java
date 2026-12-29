@@ -11,9 +11,12 @@ package de.derrichter.finance.websync.institute.banknorwegian;
 
 import de.derrichter.finance.websync.connector.NetworkCapture;
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
+import de.willuhn.logging.Logger;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import org.json.JSONException;
 import org.json.JSONTokener;
@@ -30,6 +33,7 @@ import org.openqa.selenium.support.ui.FluentWait;
  */
 class Portal {
    private static final long HOECHSTENS = 60L;
+   private static final long NACHZUEGLER = 15L;
    private static final int OK = 200;
    private static final String HOLE = """
       const fertig = arguments[arguments.length - 1];
@@ -79,6 +83,22 @@ class Portal {
       } catch (TimeoutException fehlt) {
          throw new Exception(fehler + " " + EntwicklerHinweis.TEXT, fehlt);
       }
+   }
+
+   /** @return die verschiedenen Anfragen der Seite an diese Adresse; die zweite kommt oft erst nach der Antwort auf die erste */
+   List<NetworkCapture.Request> beideAnfragen(Predicate<String> adresse, String fehler) throws Exception {
+      anfrage(adresse, fehler);
+      Map<String, NetworkCapture.Request> verschiedene = new LinkedHashMap<>();
+      try {
+         warten(NACHZUEGLER).until(b -> {
+            anfragen.addAll(NetworkCapture.requests(b, a -> a.startsWith(start.replaceFirst("(://[^/]+/).*", "$1"))));
+            anfragen.stream().filter(anfrage -> adresse.test(anfrage.getUrl())).forEach(anfrage -> verschiedene.putIfAbsent(anfrage.getUrl(), anfrage));
+            return verschiedene.size() > 1;
+         });
+      } catch (TimeoutException nurEine) {
+         Logger.info(InstitutOptions.LOGIDENT + "Die Seite hat die Umsätze nur einmal abgefragt");
+      }
+      return new ArrayList<>(verschiedene.values());
    }
 
    /** @return JSONObject oder JSONArray */

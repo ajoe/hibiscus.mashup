@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openqa.selenium.WebDriver;
@@ -31,15 +32,25 @@ public final class WebPull {
    private WebPull() {
    }
 
-   /** @param karte Kreditkarte statt Sparkonto; ein Zugang kann beides enthalten */
-   public static ArrayList<Object> getTransData(
-      WebDriver browser, boolean karte, String kontonummer, String iban, String von, String bis
-   ) throws Exception {
-      return auszug(new Portal(browser, InstitutOptions.LOGIN_URL), karte, kontonummer, iban, von, bis, WebProgressMonitor::log);
+   /**
+    * @param zeilen      Kopf und gebuchte Umsätze für {@code DataWorker}
+    * @param vorgemerkte vorgemerkte Umsätze, neueste zuerst. Der Kontostand in den Zeilen enthält sie nicht.
+    */
+   public record Auszug(ArrayList<Object> zeilen, List<Umsatztabelle.Buchung> vorgemerkte) {
    }
 
-   static ArrayList<Object> auszug(
-      Portal portal, boolean karte, String kontonummer, String iban, String von, String bis, Consumer<String> fortschritt
+   /**
+    * @param karte          Kreditkarte statt Sparkonto; ein Zugang kann beides enthalten
+    * @param mitVorgemerkten ohne sie bleibt die Liste leer und der Kontostand der der Bank
+    */
+   public static Auszug getTransData(
+      WebDriver browser, boolean karte, String kontonummer, String iban, String von, String bis, boolean mitVorgemerkten
+   ) throws Exception {
+      return auszug(new Portal(browser, InstitutOptions.LOGIN_URL), karte, kontonummer, iban, von, bis, mitVorgemerkten, WebProgressMonitor::log);
+   }
+
+   static Auszug auszug(
+      Portal portal, boolean karte, String kontonummer, String iban, String von, String bis, boolean mitVorgemerkten, Consumer<String> fortschritt
    ) throws Exception {
       JSONObject konto = karte ? karte(portal) : sparkonto(portal, iban, kontonummer);
       BigDecimal verfuegbar = Umsatzdaten.betrag(konto, "amountAvailable");
@@ -48,22 +59,31 @@ public final class WebPull {
          saldo = Umsatztabelle.kartensaldo(saldo, verfuegbar, Umsatzdaten.betrag(konto, "limit"), BigDecimal.ZERO);
       }
 
-      JSONArray umsaetze = umsaetze(
+      List<JSONArray> listen = umsaetze(
          portal, karte ? "creditcard/transactions/" : "savingsaccount/transactions/?accountNumber=" + kodiert(konto.getString("accountNumber")),
          LocalDate.parse(von, Umsatztabelle.DATUM), LocalDate.parse(bis, Umsatztabelle.DATUM)
       );
       List<Umsatztabelle.Buchung> buchungen = Umsatzdaten.gebuchte(
-         umsaetze, LocalDate.parse(von, Umsatztabelle.DATUM), LocalDate.parse(bis, Umsatztabelle.DATUM)
+         listen.get(0), LocalDate.parse(von, Umsatztabelle.DATUM), LocalDate.parse(bis, Umsatztabelle.DATUM)
       );
-      long offene = Umsatzdaten.offene(umsaetze);
+      List<Umsatztabelle.Buchung> vorgemerkte = Umsatzdaten.vorgemerkte(listen);
       Logger.info(
-         InstitutOptions.LOGIDENT + "Umsätze der Bank: " + umsaetze.length() + ", davon noch nicht endgültig gebucht: " + offene + ", gebucht im Zeitraum: "
+         InstitutOptions.LOGIDENT + "Umsätze der Bank: " + listen.stream().map(liste -> String.valueOf(liste.length())).collect(Collectors.joining(" / "))
+            + ", vorgemerkt: " + vorgemerkte.size() + ", gebucht im Zeitraum: "
             + buchungen.size() + (buchungen.isEmpty() ? "" : ", ältester vom " + buchungen.get(buchungen.size() - 1).datum())
       );
-      if (offene > 0) {
-         fortschritt.accept("Noch nicht endgültig gebuchte Umsätze: " + offene + ". Sie werden übernommen, sobald die Bank Norwegian sie gebucht hat");
+      if (!vorgemerkte.isEmpty()) {
+         fortschritt.accept(
+            "Vorgemerkte Umsätze: " + vorgemerkte.size()
+               + (mitVorgemerkten ? ". Sie werden bei jedem Abruf ersetzt, bis die Bank Norwegian sie gebucht hat" : ". Laut Hibiscus-Einstellung werden sie nicht übernommen")
+         );
       }
-      return Umsatztabelle.auszug(InstitutOptions.SHORT_NAME, kontonummer, saldo, verfuegbar, von, bis, buchungen);
+      List<Umsatztabelle.Buchung> uebernommen = mitVorgemerkten ? vorgemerkte : List.of();
+      return new Auszug(
+         Umsatztabelle.auszug(
+            InstitutOptions.SHORT_NAME, kontonummer, saldo.subtract(Umsatztabelle.summe(uebernommen)), verfuegbar, von, bis, buchungen
+         ), uebernommen
+      );
    }
 
    private static JSONObject karte(Portal portal) throws Exception {
@@ -81,12 +101,18 @@ public final class WebPull {
       return Umsatzdaten.sparkonto(antwort.optJSONArray("list", new JSONArray()), iban, kontonummer);
    }
 
-   private static JSONArray umsaetze(Portal portal, String unterseite, LocalDate von, LocalDate bis) throws Exception {
+   /** @return zuerst die Umsätze des Zeitraums, dann die Listen der Seite; nur dort stehen die vorgemerkten */
+   private static List<JSONArray> umsaetze(Portal portal, String unterseite, LocalDate von, LocalDate bis) throws Exception {
       portal.oeffne(unterseite);
-      NetworkCapture.Request anfrage = portal.anfrage(adresse -> adresse.contains("/transaction/GetTransactionsFromTo?"), UMSAETZE_FEHLEN);
-      // Nur diese Angaben, die Adresse enthält auch die Kontonummer
-      Logger.info(InstitutOptions.LOGIDENT + "Umsatzabfrage der Seite:" + anfrage.getUrl().replaceAll(".*?[?&]((?:getLastDays|dateFrom|dateTo|coreDown|includeFuture)=[^&]*)|.+", " $1"));
-      return (JSONArray) portal.hole(Umsatzdaten.mitZeitraum(anfrage.getUrl(), von, bis), anfrage, UMSAETZE_FEHLEN);
+      List<NetworkCapture.Request> anfragen = portal.beideAnfragen(adresse -> adresse.contains("/transaction/GetTransactionsFromTo?"), UMSAETZE_FEHLEN);
+      List<JSONArray> listen = new ArrayList<>();
+      listen.add((JSONArray) portal.hole(Umsatzdaten.mitZeitraum(anfragen.get(0).getUrl(), von, bis), anfragen.get(0), UMSAETZE_FEHLEN));
+      for (NetworkCapture.Request anfrage : anfragen) {
+         // Nur diese Angaben, die Adresse enthält auch die Kontonummer
+         Logger.info(InstitutOptions.LOGIDENT + "Umsatzabfrage der Seite:" + anfrage.getUrl().replaceAll(".*?[?&]((?:getLastDays|dateFrom|dateTo|coreDown|includeFuture)=[^&]*)|.+", " $1"));
+         listen.add((JSONArray) portal.hole(anfrage.getUrl(), anfrage, UMSAETZE_FEHLEN));
+      }
+      return listen;
    }
 
    private static String kodiert(String wert) {

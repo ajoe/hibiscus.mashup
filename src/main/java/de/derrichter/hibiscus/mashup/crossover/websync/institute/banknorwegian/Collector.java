@@ -18,6 +18,7 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
+import de.derrichter.hibiscus.mashup.crossover.interact.VorgemerkteUmsaetze;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.KontoType;
@@ -27,7 +28,6 @@ import de.willuhn.util.ProgressMonitor;
 import java.rmi.RemoteException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import org.openqa.selenium.WebDriver;
 
@@ -71,10 +71,16 @@ public class Collector extends KontoSyncHandler {
       try {
          monitor.setPercentComplete(3);
          browser = BrowserFactory.start(new BrowserOptions());
-         ArrayList<Object> auszug = rufeAb(browser, konto, monitor, ctx_umsatz);
+         WebPull.Auszug auszug = rufeAb(browser, konto, monitor, ctx_umsatz);
          monitor.setPercentComplete(60);
          melde(monitor, "Kontoauszug erfolgreich. Importiere Daten ...");
-         DataWorker.syncDataAndAccount(auszug, konto, monitor, ctx_saldo, ctx_umsatz, this.getShortName(), InstitutOptions.INSTITUT_CHARACTERISTICS);
+         if (ctx_umsatz) {
+            VorgemerkteUmsaetze.entferne(konto);
+         }
+         DataWorker.syncDataAndAccount(auszug.zeilen(), konto, monitor, ctx_saldo, ctx_umsatz, this.getShortName(), InstitutOptions.INSTITUT_CHARACTERISTICS);
+         if (ctx_umsatz) {
+            VorgemerkteUmsaetze.speichere(konto, auszug.vorgemerkte());
+         }
       } catch (Exception error) { // NOPMD - jeder Fehler beendet den Abruf mit seiner Meldung
          fehler = error;
          Logger.error(this.getShortName() + "-Collector verursachte einen Fehler", error);
@@ -87,7 +93,7 @@ public class Collector extends KontoSyncHandler {
       }
    }
 
-   private ArrayList<Object> rufeAb(WebDriver browser, Konto konto, ProgressMonitor monitor, boolean mitUmsaetzen) throws Exception {
+   private WebPull.Auszug rufeAb(WebDriver browser, Konto konto, ProgressMonitor monitor, boolean mitUmsaetzen) throws Exception {
       boolean angemeldet = false;
       try {
          Auth.seleniumLogin(
@@ -101,7 +107,7 @@ public class Collector extends KontoSyncHandler {
          return WebPull.getTransData(
             browser, konto.getAccountType() == KontoType.KREDITKARTE.getValue(), konto.getKontonummer(), konto.getIban(),
             DataWorker.getSimpleFromDate(konto, monitor, mitUmsaetzen, InstitutOptions.MAX_DATASYNC_TIME),
-            LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+            LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")), mitUmsaetzen && VorgemerkteUmsaetze.isErwuenscht()
          );
       } catch (Exception error) { // NOPMD - vor der Abmeldung, solange die Seite mit dem Fehler noch offen ist
          erstelleBildschirmfoto(browser, konto, monitor, error);

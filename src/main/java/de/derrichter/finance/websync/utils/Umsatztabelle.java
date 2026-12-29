@@ -32,6 +32,10 @@ public final class Umsatztabelle {
    private Umsatztabelle() {
    }
 
+   public static BigDecimal summe(List<Buchung> buchungen) {
+      return buchungen.stream().map(Buchung::betrag).reduce(BigDecimal.ZERO, BigDecimal::add);
+   }
+
    /** @return der Tag einer Angabe wie {@code 2026-12-29T00:00:00} */
    public static LocalDate tag(String zeitpunkt) {
       return LocalDate.parse(zeitpunkt.length() > TAG_LAENGE ? zeitpunkt.substring(0, TAG_LAENGE) : zeitpunkt);

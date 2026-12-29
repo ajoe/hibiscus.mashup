@@ -39,7 +39,7 @@ class UmsatzdatenTest {
    }
 
    @Test
-   void liestNurEndgueltigGebuchte() throws Exception {
+   void liestGebuchteOhneVorgemerkteUndGeplante() throws Exception {
       JSONArray umsaetze = liste(OHNE_NUMMER, GEPLANT, KAUF, EINZAHLUNG);
 
       assertEquals(
@@ -53,7 +53,18 @@ class UmsatzdatenTest {
          ),
          Umsatzdaten.gebuchte(umsaetze, VON, BIS)
       );
-      assertEquals(2, Umsatzdaten.offene(umsaetze));
+   }
+
+   @Test
+   void liestVorgemerkteAusAllenListenNurEinmal() throws Exception {
+      Umsatztabelle.Buchung tankstelle = new Umsatztabelle.Buchung(
+         LocalDate.of(2026, 12, 28), LocalDate.of(2026, 12, 28), new BigDecimal("-5"), "", "Tankstelle", "", ""
+      );
+
+      assertEquals(List.of(tankstelle), Umsatzdaten.vorgemerkte(List.of(liste(GEPLANT, KAUF), liste(OHNE_NUMMER), liste(KAUF, OHNE_NUMMER))));
+      // zwei gleiche Käufe am selben Tag sind zwei Umsätze
+      assertEquals(List.of(tankstelle, tankstelle), Umsatzdaten.vorgemerkte(List.of(liste(OHNE_NUMMER), liste(OHNE_NUMMER, OHNE_NUMMER))));
+      assertEquals(List.of(), Umsatzdaten.vorgemerkte(List.of(liste(KAUF), liste())));
    }
 
    @Test
