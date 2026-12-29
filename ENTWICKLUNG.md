@@ -1066,8 +1066,9 @@ bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehr
   oder den sichtbaren Text „Überweisung“ sieht. Die offene Seite meldet laut Seitencode nach 5 Minuten selbst ab.
 * **Seit 1.0.24** ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)): `/logout` ließ einen Nutzer angemeldet. `abmelden` klickt deshalb zuerst auf
   das Türsymbol oben auf der Seite (`fa-icon` mit `svg[data-icon='arrow-right-from-bracket']`, ohne Text, von einem Nutzer aus dem Browser kopiert) und ruft `/logout` nur
-  noch ersatzweise auf. In 1.0.24-test2 suchte er nur nach dem Text „Abmelden“ und fand nichts. Ob nach dem Klick eine Rückfrage kommt, ist unbekannt. Abgemeldet ist, wer
-  wieder `app-login` sieht oder nach dem Klick weder Symbol noch Konten. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen. Mit Konto ungetestet.
+  noch ersatzweise auf. In 1.0.24-test2 suchte er nur nach dem Text „Abmelden“ und fand nichts. Eine Rückfrage nach dem Klick würde er bestätigen. Abgemeldet ist, wer
+  wieder `app-login` sieht oder nach dem Klick weder Symbol noch Konten. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen.
+  Abruf und Abmeldung mit 1.0.24-test5 am 29.12.2026 vom Melder bestätigt.
 * **`Kontoseite`:** sucht den Link `/konto/intern/<Kontonummer>/detail` zur Nummer aus Hibiscus (ohne führende Nullen, sonst aus der IBAN). Passt keiner,
   bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer. Ob Unterkonten ebenso verlinkt sind, ist offen.
 * Adresse und Inhalt wechseln nicht zugleich: Gelesen wird erst, wenn der angeklickte Link verschwunden und `app-transaction-list` da ist.
@@ -1291,11 +1292,12 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
   (`getWebSyncInstituteParameter`, `getPinTanWebSyncCollectors`). Im Original war der Code vorhanden, aber nicht eingetragen.
 * **Bitte um Daten:** neue Klasse `gui/wizards/DatenHinweis`. `AccountAssistantControls.getAccountDescriptionLabel` hängt die Zeile
-  „ungetestet, bitte Daten übermitteln“ an den Namen, `AccountCreator.open` zeigt vor dem Anlegen den Weg zum Rundgang. Ist die Bank
-  angepasst und bestätigt, den Eintrag in `DatenHinweis.ADRESSEN` entfernen.
+  „ungetestet, bitte Daten übermitteln“ an den Namen, `AccountCreator.open` zeigt vor dem Anlegen den Weg zum Rundgang. Seit 1.0.24 ist
+  Consors Finanz bestätigt und `DatenHinweis.ADRESSEN` leer. Fehlen wieder einmal Daten zu einer Bank, genügt dort ein Eintrag.
 * **Passwortfeld (1.0.20):** `WebAuth` suchte auch für das Passwort `loginForm:handle`, das Feld der Kontonummer; jetzt `loginForm:password`.
 
-**Neues Portal (1.0.24)**, [#48](https://github.com/ajoe/hibiscus.mashup/issues/48), mit `// Fork 1.0.24` markiert, **mit echtem Konto ungetestet**. Gebaut nach dem
+**Neues Portal (1.0.24)**, [#48](https://github.com/ajoe/hibiscus.mashup/issues/48), mit `// Fork 1.0.24` markiert. Am 29.12.2026 von einem
+Nutzer bestätigt: Anmeldung ohne zweiten Faktor, Kontostand, Umsätze mit Datum und Vorzeichen, nichts doppelt beim zweiten Abruf. Gebaut nach dem
 Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldeseite, Skript und Texte der Angular-Anwendung). Klassen in
 `institute/consorsfinanzbnpparibas`:
 * **`WebAuth`:** Felder `loginForm:handle` und `loginForm:password`; der Knopf `cfg-login-button` bleibt gesperrt, bis beide gültig sind. Fehler stehen in
@@ -1311,7 +1313,7 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
 * Geprüft am 28.12.2026 mit Chrome 159 unter macOS an einem Nachbau: echte Angular-Anwendung der Bank, nachgebaute Anmeldeseite, erfundene Daten. Fälle: Abruf, begrenzter
   Zeitraum, 3005 Umsätze, keine Umsätze, vorgemerkter Umsatz, falsches Passwort, zu kurze Kontonummer, Anmeldung in der App verlangt, gesperrter Zugang, unbekannte
   Zwischenseite, falsches Konto in Hibiscus, Fehler des Umsatzdienstes. Der Collector lief dabei nicht mit.
-* **Offen:** alles mit echtem Konto, vor allem die Meldungen der Anmeldung und mehrere Konten unter einem Zugang. Der Eintrag in `DatenHinweis` bleibt bis zur Bestätigung.
+* **Offen:** mit echtem Konto die Fehlermeldungen der Anmeldung, die verlangte Anmeldung in der App und mehrere Konten unter einem Zugang.
 
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
@@ -1383,8 +1385,8 @@ zusammen pflegen.
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank | 🔧 angepasst, ungetestet | Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
-| C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, siehe [C24 Bank](#c24-bank) |
-| Consors Finanz | 🔧 ungetestet | neues Portal (1.0.24) nach einem Rundgang, nur am Nachbau geprüft, siehe [Consors Finanz](#consors-finanz). Seit 1.0.20 in `MashupChecker` eingetragen und wählbar, mit Bitte um Daten (`DatenHinweis`) |
+| C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, Abmeldung mit 1.0.24-test5, siehe [C24 Bank](#c24-bank) |
+| Consors Finanz | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24) nach einem Rundgang, am 29.12.2026 mit Testversion bestätigt, siehe [Consors Finanz](#consors-finanz) ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)). Seit 1.0.20 in `MashupChecker` eingetragen und wählbar |
 | DAB BNP Paribas | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht

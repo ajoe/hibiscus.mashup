@@ -113,8 +113,8 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Bank of Scotland (Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.22 – neues Banking (seit 1.0.20) und Konten ohne angezeigten Kontostand ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)), beides bestätigt |
 | Hanseatic Bank, Miles & More, Openbank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
-| Consors Finanz | 🔧 ungetestet | erst ab 1.0.24 – neues Portal der Bank, nach dem Rundgang eines Nutzers angepasst ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)); bitte melden, ob der Abruf klappt |
-| C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt, mehrere Konten offen; Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion |
+| Consors Finanz | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)) |
+| C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt, mehrere Konten offen; Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion; ab 1.0.24 klappt auch die Abmeldung ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)) |
 | Akbank, American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –

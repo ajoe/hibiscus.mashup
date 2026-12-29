@@ -52,7 +52,7 @@ public class MashupChecker {
          // Fork 1.0.22: C24 Bank
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.c24.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_Tg.class);
-         // Fork 1.0.20: Consors Finanz wählbar, mit Hinweis auf fehlende Daten (DatenHinweis)
+         // Fork 1.0.20: Consors Finanz wählbar
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.crediteuropebank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.dabbnpparibas.InstitutOptions.class);

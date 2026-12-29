@@ -9,7 +9,6 @@
  */
 package de.derrichter.hibiscus.mashup.gui.wizards;
 
-import de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
@@ -17,8 +16,8 @@ import java.util.Map;
 
 /** Ist ein Institut angepasst und bestätigt, entfällt nur sein Eintrag in {@link #ADRESSEN}. */
 public final class DatenHinweis {
-   /** Adresse der Anmeldeseite für den Rundgang. */
-   private static final Map<Class<?>, String> ADRESSEN = Map.of(InstitutOptions.class, "https://olb.consorsfinanz.de");
+   /** Institut und Adresse seiner Anmeldeseite für den Rundgang. Seit 1.0.24 leer, Consors Finanz ist bestätigt. */
+   private static final Map<Class<?>, String> ADRESSEN = Map.of();
 
    private DatenHinweis() {
    }

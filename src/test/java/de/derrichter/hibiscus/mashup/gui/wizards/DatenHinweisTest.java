@@ -25,11 +25,10 @@ class DatenHinweisTest {
    }
 
    @Test
-   void nurConsorsFinanzWeistAufFehlendeDatenHin() {
+   void keinInstitutWeistAufFehlendeDatenHin() {
       for (Class<?> institut : MashupChecker.getWebSyncInstituteParameter()) {
-         boolean erwartet = institut == InstitutOptions.class;
-         assertEquals(erwartet, DatenHinweis.text(institut).contains("Daten zu dieser Bank übermitteln"), institut.getName());
-         assertEquals(erwartet, !DatenHinweis.zusatz(institut).isEmpty(), institut.getName());
+         assertEquals("", DatenHinweis.text(institut), institut.getName());
+         assertEquals("", DatenHinweis.zusatz(institut), institut.getName());
       }
    }
 }

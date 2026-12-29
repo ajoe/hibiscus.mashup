@@ -212,7 +212,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | BBVA (Girokonto, Tagesgeld, Karten) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | Girokonto funktioniert, Stand 02/2026; Tagesgeld und Karten laut Projekt |
 | BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
 | C24 Bank | dieses Plugin (Fork) **und** [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | 🔀 **mehrere Add-ons:** hier 👍 von einem Nutzer bestätigt, ab 1.0.23 (BLZ 50024024); HibiscusC24 neu seit Dezember 2026 (0.1.0, dort BLZ 10010123), hier nicht geprüft. Beide: Anmeldung per QR-Code mit der C24-App |
-| Consors Finanz | dieses Plugin (Fork) | 🔧 ungetestet, erst ab 1.0.24 an das neue Portal der Bank angepasst; bitte melden, ob der Abruf klappt. Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und den Abruf wiederholen |
+| Consors Finanz | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und den Abruf wiederholen |
 | Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
 | DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |

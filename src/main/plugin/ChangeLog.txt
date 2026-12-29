@@ -9,16 +9,17 @@ Hibiscus Mashup (inkl. Finance.Websync)
     - Art und Verwendungszweck entstehen wie bisher, damit gespeicherte Umsätze nicht doppelt kommen
     - Adresse der Anmeldung ohne Werbeparameter (InstitutOptions), WebUtils entfällt. Neuer Test UmsatzseiteTest
   - Santander-Kreditkarten (Issue #21), mit 1.0.24-test1 von einem Nutzer bestätigt: Umsätze aus PDF-Abrechnungen standen innerhalb eines Tages in falscher Reihenfolge, dadurch stimmten Zwischensalden nicht. Die Abrechnung beginnt mit dem ältesten Umsatz, DataWorker erwartet den neuesten zuerst (Kartenabrechnung.alsZeilen, aufgerufen in WebPull). Schon gespeicherte Umsätze ändern sich dadurch nicht
-  - C24 Bank (Issue #43), mit Konto ungetestet:
+  - C24 Bank (Issue #43), mit 1.0.24-test5 von einem Nutzer bestätigt:
     - Abmeldung: Die Adresse /logout ließ einen Nutzer angemeldet. Der Abruf klickt jetzt zuerst auf das Türsymbol oben auf der Seite und gilt erst als abgemeldet, wenn die Anmeldeseite wieder erscheint oder das Symbol verschwunden ist. Die Warnung nennt den Grund (WebAuth.abmelden, Collector)
     - Der Cookie-Hinweis vor der Anmeldung wird mit „Nur notwendige Cookies“ geschlossen (WebAuth.anmelden)
     - Neuanlage: Hinweis, dass es bei C24 keine Anmeldekennung gibt und dort etwas Beliebiges einzutragen ist (InstitutOptions.USERNAME_NOTE). Texte berichtigt: Die 6 Ziffern zeigt die App, eingegeben werden sie im Browserfenster
-  - Consors Finanz (Issue #48), mit echtem Konto ungetestet: Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers und den öffentlichen Dateien der Anmeldeseite:
+  - Consors Finanz (Issue #48), mit Testversion von einem Nutzer bestätigt: Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers und den öffentlichen Dateien der Anmeldeseite:
     - Browser statt HtmlUnit (Collector, WebAuth.loginWithSelenium und .logoutWithSelenium). Ein altes Add-on hibiscus.scripting.htmlunit stört diesen Abruf damit nicht mehr
     - Anmeldung mit Kontonummer (5 bis 10 Ziffern) und Passwort (5 bis 32 Zeichen, bisher höchstens 30). Der Abruf meldet falsche Zugangsdaten und einen gesperrten Zugang. Verlangt die Bank eine Anmeldung in ihrer App, bricht er mit einem Hinweis darauf ab
     - Kontostand und Umsätze kommen aus den Antworten der Bank, die ihre eigene Seite lädt (neue Klassen Portal und Umsatzdaten). Übernommen werden nur gebuchte Umsätze, die Zahl der vorgemerkten steht im Protokoll
     - Gehört die Sitzung nicht zum Konto in Hibiscus oder ist ein Umsatz nicht lesbar, bricht der Abruf ab
     - Neue Adressen und neuer Hinweis zur Anmeldekennung (InstitutOptions), WebUtils entfällt. Neuer Test UmsatzdatenTest
+    - Der Zusatz „ungetestet, bitte Daten übermitteln“ in der Bankliste und der Hinweis vor dem Anlegen entfallen (DatenHinweis.ADRESSEN ist leer)
   - Konto-Dialoge: Farben kommen aus dem Theme statt aus den SWT-Systemfarben (AccountAssistantWizard, AccountAssistantControls, AccountCreator, SWTResourceManager)
   - pom-Version nach dem Release von 1.0.23 auf 1.0.24 angehoben
   - easybank/Barclays-Kreditkarte (Issue #42), mit Konto unbestätigt: Im unsichtbaren Browser verdeckte die Fußzeile der Bank den Knopf „Weiter“ nach der mTAN, der Abruf brach ab. Verdeckte Knöpfe löst jetzt die Seite selbst aus (neue Methode Formularfelder.klickeAuchVerdeckt, eingesetzt in WebAuth_Kk und WebPull_Kk)
