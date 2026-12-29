@@ -191,7 +191,8 @@ jobs:
       # gemeldet werden die Bibliotheken aus Maven Central – die, die auch Dependabots Versionsvorschläge
       # betreffen.
       - name: Abhängigkeits-Snapshot übermitteln
-        if: matrix.basis == 'aktuell' && !inputs.version # Fork 1.0.17: nicht für Testversionen
+        # Fork 1.0.17: nicht für Testversionen; Fork 1.0.24: nicht für Pull Requests, aus einem Fork fehlt dafür das Schreibrecht
+        if: matrix.basis == 'aktuell' && !inputs.version && github.event_name != 'pull_request'
         uses: advanced-security/maven-dependency-submission-action@v6.0.1
         with:
           maven-args: "-B -ntp -Djameica.home=${{ env.JAMEICA_HOME }} -Dhibiscus.home=${{ env.HIBISCUS_HOME }}"

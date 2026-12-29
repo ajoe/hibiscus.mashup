@@ -30,7 +30,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebUtils {
    static String COOKIE_DETECT_PATH = "//div[@id='CybotCookiebotDialog' and not(contains(@style,'display: none')) and not(contains(@style,'display:none'))]";
-   static String COOKIE_ACCEPT_PATH = "//a[contains(@id,'AllowAll')]";
+   static String COOKIE_ACCEPT_PATH = "//button[contains(@id,'ButtonDecline')]"; // Fork 1.0.24: Knöpfe statt Links, „Alles ablehnen“ (Issue #52)
    static String LOADER_CATCHSTRING = "DummyCatchString";
    static String LOADER_EXCLUSIONS = "DummyExclutionCatchString";
    static String LOADER_PATH = "//div[@id='circle-spinner']";

@@ -115,7 +115,9 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Consors Finanz | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)) |
 | C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt, mehrere Konten offen; Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion; ab 1.0.24 klappt auch die Abmeldung ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)) |
-| Akbank, American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
+| TF Bank (Kreditkarte, Tagesgeld) | 🔧 ungetestet | erst ab 1.0.24 – Kreditkarte neu, Abruf für die heutige Seite umgebaut ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 ungetestet | neu ab 1.0.24, Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).

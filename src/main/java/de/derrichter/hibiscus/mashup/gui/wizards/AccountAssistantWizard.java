@@ -335,7 +335,8 @@ public class AccountAssistantWizard extends Dialog {
 
          Logger.debug("Anzahl der festen Unterkonto-Angaben: " + fixSubAccount.size());
          if (!StringCharUtils.isNullOrEmptyOrNothing(accountType2) && fixSubAccount.size() == 0) {
-            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 1, display);
+            // Fork 1.0.24: 3 statt 1, sonst trägt der zweite Knopf den Namen der ersten Kontoart (bisher nutzte kein Institut ACCOUNTTYPE2)
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 3, display);
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {

@@ -31,6 +31,20 @@ Hibiscus Mashup (inkl. Finance.Websync)
   - easybank/Barclays-Kreditkarte: Neue Sync-Option am Konto „Vorgemerkte Umsätze an andere Plugins melden“, Standard aus. Vorgemerkte Umsätze werden weiterhin nicht als Umsatz gespeichert. Ist die Option an, schickt die neue Klasse crossover/interact/VormerkungenMelder sie als QueryMessage an die Jameica-Queue hibiscus.mashup.umsatz.vorgemerkt (Name: ID des Kontos, Daten: Liste mit datum, betrag, zweck, art, inhaber; immer der vollständige Stand, auch leer). WebPull_Kk.getTransData hat dafür einen weiteren Parameter; null heißt aus. Neuer Test VormerkungenTest
   - Qualitätswerkzeuge: ArchUnit-Liste neu eingefroren; die sechs bekannten festen Pausen in WebPull_Kk.getTransData stehen wegen des weiteren Parameters unter einer neuen Signatur, keine ist dazugekommen. CPD-Baseline neu erzeugt (mvn verify -Pbaseline-neu, BaselineErzeugen), bekannte Kopien stehen in anderen Gruppen
   - Getestet: Abruf mit echtem Konto unter Linux, 6 vorgemerkte Umsätze gemeldet (gleiche Änderung auf 1.0.23). Bei ausgeschalteter Option sind die übernommenen Umsätze mit erfundenen Auswertungen gleich wie bisher
+  - N26: Der Klick auf den Link zur Download-Seite konnte nie gelingen, weil im XPath die schließende Klammer „]“ fehlte. Jeder Abruf schrieb deshalb eine Warnung ins Protokoll und rief https://app.n26.com/downloads direkt auf. WebPull.getTransData geht jetzt gleich diesen Weg, der Klick entfällt. Dazu die unbenutzte Variable dataResponse entfernt, die SpotBugs dadurch meldet. Am Ablauf ändert sich sonst nichts
+  - Getestet: Der direkte Aufruf lief schon bisher bei jedem Abruf, zuletzt am 29.12.2026 mit echtem Konto unter Linux (1.0.23). Diese Änderung selbst lief noch nicht mit echtem Konto
+  - Build: Den Schritt „Abhängigkeits-Snapshot übermitteln“ überspringt build.yml jetzt bei Pull Requests. Aus einem Fork fehlt dafür das Schreibrecht, der Lauf wurde deshalb rot (gemeldet in PR 50)
+  - TF Bank (Issue #52), mit Konto unbestätigt: Kreditkarte neu, Abruf für die heutige Seite umgebaut, nach dem Rundgang eines Nutzers:
+    - Kontostand und alle Umsätze kommen aus den Daten, die die Startseite nach der Anmeldung lädt (WebPull, neue Klasse Kontodaten), für Kreditkarte und Tagesgeld. Bisher klickte sich der Abruf durch ein Menü, das es so nicht mehr gibt
+    - Übernommen werden nur gebuchte Umsätze, die Zahl der vorgemerkten steht im Protokoll. Nicht lesbare Werte brechen ab. Meldungen der Bank stehen im Protokoll statt in einem Fenster
+    - Cookies werden mit „Alles ablehnen“ geschlossen (WebUtils.COOKIE_ACCEPT_PATH)
+    - Neuanlage: Kreditkartenkonto als zweite Kontoart, eigene statt fester Kontonummer (InstitutOptions). AccountAssistantWizard beschriftet den Knopf der zweiten Kontoart jetzt richtig
+    - Neuer Test KontodatenTest
+  - Neu: Bank Norwegian, Kreditkarte und Sparkonto (Issue #51), mit Konto unbestätigt, nach zwei Rundgängen eines Nutzers. Anmeldung mit Mobilnummer und Geburtsdatum, Freigabe in der App der Bank. Neue Klassen InstitutOptions, WebAuth, Portal, WebPull, Umsatzdaten und Collector (banknorwegian), Registrierung in MashupChecker, neuer Test UmsatzdatenTest
+  - Neue Klasse utils/Umsatztabelle: Ausgabe für StatementWorker und Vorzeichen des Kartensaldos, genutzt von TF Bank und Bank Norwegian. NetworkCapture.requests liest Anfragen der Seite samt Kopfzeilen mit. Neuer Test UmsatztabelleTest
+  - FAQ „Alle Umsätze neu abrufen“ berichtigt: Hibiscus hat dafür in der Kontenliste den Punkt „Erweitert → Saldo und Datum zurücksetzen…“, Umsätze löschen ist nicht nötig (Issue #21)
+  - Qualitätswerkzeuge: Baselines neu erzeugt (mvn verify -Pbaseline-neu, BaselineErzeugen); es sind nur Einträge von TF Bank und N26 weggefallen
+  - Getestet: TF Bank und Bank Norwegian nur an Nachbauten mit erfundenen Daten in Chrome 159
 
 1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:

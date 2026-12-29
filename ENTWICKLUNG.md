@@ -1287,6 +1287,42 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Geprüft am 27.12.2026 mit Chrome 159 an einem Nachbau nach dem Rundgang (Anmeldung, Download, Abmeldung) mit erfundener Excel-Datei, gelesen
   mit POI und dem eigenen `.xlsx`-Leser. `WebUtils` und die alten Sicherheitsfragen in `WebAuth` werden nicht mehr gebraucht.
 
+#### TF Bank
+
+Umgebaut in 1.0.24 nach dem Rundgang eines Nutzers mit Kreditkarte ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) und dem öffentlichen Skript der Seite, mit
+`// Fork 1.0.24` markiert. **Mit echtem Konto noch ungetestet**, auch das Tagesgeld.
+
+* **Umsätze:** `WebPull` liest die Antworten mit, die die Startseite nach der Anmeldung selbst lädt: `/api/creditcard/creditcard` und
+  `/api/creditcard/transactions`, beim Tagesgeld `/api/deposit/agreement` und `/api/deposit/transactions`. Die Bank liefert alle Umsätze auf
+  einmal, die Umsatzseite zeigt nur drei Monate mit je zehn Zeilen. Das Menü braucht der Abruf nicht mehr.
+* **Karte oder Tagesgeld:** Eine Kundennummer gehört zu genau einem Vertrag; die Karte erkennt `Kontodaten` am Feld `creditLimit`.
+* **Karte:** Betrag ist `invoiceAmount` (mit Vorzeichen), Datum `bookingDate`, Valuta `transactionDate`. `isBlockedAuthorization` heißt vorgemerkt,
+  wird gezählt und nicht übernommen. Der Name aus `consumerClarity` bleibt weg, er kann sich nachträglich ändern.
+* **Saldo der Karte:** Die Seite zeigt ihn ohne Vorzeichen. `Umsatztabelle.kartensaldo` leitet es aus verfügbarem Betrag, Rahmen und
+  reserviertem Betrag ab.
+* **Tagesgeld:** Datum, Art und Zweck wie bisher von der Seite, damit gespeicherte Umsätze nicht doppelt kommen.
+* **Cookies:** Die Knöpfe sind keine Links mehr; `WebUtils.COOKIE_ACCEPT_PATH` trifft jetzt „Alles ablehnen“.
+* **Neuanlage:** Kreditkarte als zweite Kontoart. Dafür musste `AccountAssistantWizard` den zweiten Knopf mit Kontoart 3 statt 1 anlegen, sonst trug er
+  den Namen der ersten; vorher nutzte kein Institut `ACCOUNTTYPE2`. Die feste Kontonummer und die feste IBAN entfallen.
+* Geprüft am 29.12.2026 mit Chrome 159: Cookie-Knopf und Anmeldefelder auf der öffentlichen Anmeldeseite, Abruf an einem Nachbau mit erfundenen Daten.
+
+#### Bank Norwegian
+
+Neu in 1.0.24 nach zwei Rundgängen eines Nutzers ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)). **Mit echtem Konto noch ungetestet.** Pakete
+`finance/websync/institute/banknorwegian` und `crossover/websync/institute/banknorwegian`, eingetragen in `MashupChecker`.
+
+* **Anmeldung** (`WebAuth`): Mobilnummer und Geburtsdatum, dann Freigabe in der App (bis zu 4 Minuten). Den Weg per SMS nutzt der Abruf nicht,
+  weil die Bank danach keine Umsätze zeigt. Mobilnummern mit +49, 0049 oder führender Null werden umgeformt.
+* **Kontostand und Umsätze** (`Portal`, `WebPull`): `/api/mypage/creditcard/`, `/api/v…/savingsaccount/` und
+  `/api/v…/transaction/GetTransactionsFromTo`. Die Adressen enthalten Versionsnummern, deshalb liest der Abruf die Anfragen der Seite mit
+  (neu: `NetworkCapture.requests`) und stellt sie im Browser mit denselben Kopfzeilen noch einmal, bei den Umsätzen mit eigenem Zeitraum.
+* **Annahmen, noch zu bestätigen:** `getLastDays` und `coreDown` setzt der Abruf auf `false`; ihre Bedeutung ist aus dem Namen erschlossen. Die Seite
+  fragt die Umsätze zweimal ab, die zweite Liste enthält Umsätze ohne `accountTransactionId` und mit anderem Text. Diese gelten als noch nicht
+  endgültig gebucht und werden nur gezählt. Das Protokoll nennt die Werte der Abfrage und den ältesten Umsatz.
+* **Zuordnung:** Die Kontoart in Hibiscus entscheidet zwischen Karte und Sparkonto; das Sparkonto muss zur IBAN oder Kontonummer passen.
+* **Bankleitzahl** `00000578` ist frei gewählt, in Norwegen gibt es keine. BIC laut Bank `NORWNOK1XXX`.
+* Geprüft am 29.12.2026 mit Chrome 159 an einem Nachbau mit dem echten Anmeldeformular der Bank und erfundenen Daten.
+
 #### Consors Finanz
 
 * **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
@@ -1379,7 +1415,9 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt) |
-| Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank, TF Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Akbank, American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| TF Bank (Kreditkarte, Tagesgeld) | 🔧 angepasst, ungetestet | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, ungetestet | neues Institut (1.0.24) nach zwei Rundgängen, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |

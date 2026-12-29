@@ -206,6 +206,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
+| Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 🔧 neu ab 1.0.24, noch ungetestet. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
 | Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
 | Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
@@ -231,7 +232,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, richtige Reihenfolge ab 1.0.24 |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
-| TF Bank | dieses Plugin (Fork) | ❔ ungetestet |
+| TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 🔧 ab 1.0.24 umgebaut und mit Kreditkarte, noch ungetestet |
 | Trade Republic (Girokonto) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Stand Mitte April 2026: ok; hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
 | diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots über HBCI/FinTS: [Liste der Banken](https://github.com/littleyoda/hibiscus.depotviewer/blob/master/banken.md); bringt HtmlUnit 5.3.0 selbst mit |
 | diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
@@ -446,9 +447,9 @@ suchen…“) gibt es nicht mehr. Welche Institute zuletzt geprüft wurden, steh
 
 *Vorher ein Backup anlegen* (Jameica legt im Normalfall selbst eines an).
 
-Einen eigenen Menüpunkt zum Zurücksetzen gibt es nicht; den auf der alten Projektseite beschriebenen Punkt
-„Erweitert → Saldo und Datum zurücksetzen…“ enthält das Plugin nicht. Stattdessen die Umsätze des Kontos in
-Hibiscus löschen: Der nächste Abruf ist dann automatisch ein Komplettabruf.
+In Hibiscus in der Kontenliste mit der rechten Maustaste auf das Konto klicken und **Erweitert → Saldo und Datum
+zurücksetzen…** wählen. Der nächste Abruf ist dann ein Komplettabruf. Die gespeicherten Umsätze bleiben erhalten, schon
+vorhandene erkennt das Plugin wieder. Umsätze löschen ist dafür nicht nötig: Was die Bank nicht mehr liefert, käme nicht zurück.
 
 ### Volkswagen Bank: Es fehlen Umsätze
 

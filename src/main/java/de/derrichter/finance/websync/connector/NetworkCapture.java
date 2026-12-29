@@ -67,7 +67,43 @@ public final class NetworkCapture {
       }
    }
 
+   /** Eine Anfrage der Seite. */
+   public static final class Request {
+      private final String url;
+      private final JSONObject headers;
+
+      Request(String url, JSONObject headers) {
+         this.url = url;
+         this.headers = headers;
+      }
+
+      public String getUrl() {
+         return this.url;
+      }
+
+      /** Kopfzeilen, die die Seite selbst gesetzt hat. */
+      public JSONObject getHeaders() {
+         return this.headers;
+      }
+   }
+
    private NetworkCapture() {
+   }
+
+   /** Liefert die GET-Anfragen seit dem letzten Aufruf (bzw. {@link #reset}), deren URL den Filter erfüllt, ohne auf die Antwort zu warten. */
+   public static List<Request> requests(WebDriver driver, Predicate<String> urlFilter) {
+      List<Request> result = new ArrayList<>();
+      for (LogEntry entry : driver.manage().logs().get(LogType.PERFORMANCE)) {
+         JSONObject message = new JSONObject(entry.getMessage()).optJSONObject("message");
+         if (message != null && "Network.requestWillBeSent".equals(message.optString("method"))) {
+            JSONObject request = message.getJSONObject("params").getJSONObject("request");
+            if ("GET".equals(request.optString("method")) && urlFilter.test(request.optString("url"))) {
+               result.add(new Request(request.optString("url"), request.optJSONObject("headers", new JSONObject())));
+            }
+         }
+      }
+
+      return result;
    }
 
    /** Verwirft alle bisher protokollierten Netzwerk-Ereignisse (Beginn eines neuen Mitschnitts). */

@@ -171,29 +171,10 @@ public class WebPull {
          String submitDownloadPath = null;
          String downloadResponse = null;
          if (!localTest) {
-            String downloadsXpath = "//a[contains(@href,'download')";
-
-            try {
-               wait3.until(ExpectedConditions.presenceOfElementLocated(By.xpath(downloadsXpath)));
-               SeleniumUtils.clickElementHandleErrors(
-                  seleniumWebDriver,
-                  "gotoDownloads",
-                  downloadsXpath,
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT,
-                  true
-               );
-            } catch (Exception error) {
-               Logger.warn("[WebSync:N26] " + getLogMethod + "Click on Xpath fail or no Element: " + downloadsXpath);
-               Logger.info("[WebSync:N26] " + getLogMethod + "Direct-Call Page: " + "https://app.n26.com/downloads");
-               seleniumWebDriver.get("https://app.n26.com/downloads");
-               SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
-               Logger.debug(
-                  "[WebSync:N26] " + getLogMethod + "downloads-page: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
-               );
-            }
+            // Fork 1.0.24: gleich die Adresse der Download-Seite; der Klick auf den Link davor konnte nie gelingen (XPath ohne „]“, PR 50)
+            seleniumWebDriver.get("https://app.n26.com/downloads");
+            SeleniumUtils.waitForPageLoading(seleniumWebDriver, WebUtils.LOADER_PATH, WebUtils.LOADER_TEXT, true);
+            Logger.debug("[WebSync:N26] " + getLogMethod + "downloads-page: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode());
 
             String pageDownlodsResponse = seleniumWebDriver.getPageSource();
 
@@ -427,7 +408,6 @@ public class WebPull {
                }
             }
 
-            String[] dataResponse = new String[]{csvResponse, String.valueOf(amount)};
             String[][] matrixArrayDataCSV = StringCharUtils.data2matrixArray(csvResponse, '"', ',');
             ArrayList transactionDataList = new ArrayList();
             int arrayRowCount = 0;
