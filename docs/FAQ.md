@@ -249,7 +249,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank) |
 | ING (früher ING-DiBa) | Hibiscus selbst (FinTS); dieses Plugin (Fork) nur für Überweisungen | Saldo und Umsätze gehen über FinTS. Das Plugin liest nur den Saldo und führt Überweisungen aus, ❔ ungetestet, siehe [Überweisungen](#überweisungen-und-die-empfängerprüfung) |
 | LBB (ADAC Visa, LBB Visa) | – | ❌ Die LBB hat das Kreditkartengeschäft abgegeben, die ADAC-Karte betreut seit 2024 Solaris; ab 1.0.24 nicht mehr wählbar |
-| Miles & More | – | ❌ Die Karte kommt seit Oktober 2025 von der Deutschen Bank statt von der DKB, die alte Anmeldeseite gibt es nicht mehr; ab 1.0.24 nicht mehr wählbar. Für die neue Karte bitte eine [neue Bank anfragen](#neue-bank-anfragen) |
+| Miles & More | Hibiscus selbst (FinTS) | 👍 von einem Nutzer bestätigt ([#59](https://github.com/ajoe/hibiscus.mashup/issues/59)). Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026. Bankzugang (PIN/TAN) mit BLZ 50070439 und Adresse `fints.miles-and-more-kreditkarte.com` anlegen, Benutzerkennung ist die Deutsche Bank ID, Freigabe mit BestSign. In diesem Plugin ab 1.0.24 nicht mehr wählbar |
 | N26 | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | onvista bank | – | Geschäftsbetrieb eingestellt, Guthaben und Depots liegen bei comdirect; nicht wählbar |
 | Openbank (früher Santander Consumer Bank) | dieses Plugin (Fork) | im Assistenten „Santander“ wählen, siehe Santander Consumer Bank |
