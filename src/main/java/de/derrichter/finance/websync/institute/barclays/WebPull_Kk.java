@@ -228,7 +228,7 @@ public class WebPull_Kk {
          } catch (TimeoutException | NoSuchElementException openTransPage) {
             isSelfException = true;
             throw new Exception(
-               "Link von Umsatzübersicht kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen, ansonsten im Forum melden.\n"
+               "Link von Umsatzübersicht kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen. Ist dort nichts zu sehen: " + EntwicklerHinweis.TEXT + "\n" // Fork 1.0.24: GitHub statt Forum
                   + ExceptionUtils.getStackTrace(openTransPage)
             );
          }

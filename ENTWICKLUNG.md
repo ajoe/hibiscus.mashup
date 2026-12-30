@@ -613,8 +613,12 @@ sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
   `hibiscus/mashup/crossover/websync/institute/americanexpress/Collector` wird eine Anmelde-Meldung mit
   `error.getMessage().replace(…)` umgeschrieben – Suchtext und Ersatztext enthalten beide
   `EntwicklerHinweis.TEXT`. Nur eine der beiden Seiten zu ändern, lässt den `replace` ins Leere laufen.
-* Bewusst **nicht** geändert: Hinweise, die nur allgemein „ansonsten im Forum melden“ sagen (neun Stellen, u. a.
-  `americanexpress/WebPull`, `dkbvisa/WebPull`) und die internen Log-Zeilen
+* Seit 1.0.24 nennen auch die Hinweise, die nur allgemein „ansonsten im Forum melden“ sagten, `EntwicklerHinweis.TEXT` (sieben Stellen:
+  `americanexpress/WebPull` drei, `dkbvisa/WebPull` zwei, `barclays/WebPull_Kk` und `volkswagenfinancialservices/WebPull` je eine,
+  mit `// Fork 1.0.24` markiert).
+* Ebenfalls in 1.0.24: `WebSynchronizeBackend` nennt bei unverträglichen alten Plugins nicht mehr „(Weitere Informationen im Forum)“, und
+  `hibiscus/mashup/utils/JameicaNewVersion` verweist bei veraltetem Jameica auf willuhn.de statt auf das „Rundum-Sorglos-Paket“ (zwei Stellen).
+* Bewusst **nicht** geändert: die internen Log-Zeilen
   („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
   weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
 

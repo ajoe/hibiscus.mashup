@@ -172,10 +172,10 @@ public class WebPull {
             Logger.warn(
                "[WebSync:DKB-Visa] "
                   + getLogMethod
-                  + "Link von Kartendetails nicht gefunden. Auslesen von 'Kreditlimit' nicht möglich, wird daher zurückgesetzt! Karte vermutlich gesperrt, ansonsten bitte im Forum melden."
+                  + "Link von Kartendetails nicht gefunden. Auslesen von 'Kreditlimit' nicht möglich, wird daher zurückgesetzt! Karte vermutlich gesperrt. Falls nicht: " + EntwicklerHinweis.TEXT // Fork 1.0.24: GitHub statt Forum
             );
             WebProgressMonitor.log(
-               "Info-Warnung: Link von Kartendetails nicht gefunden. Auslesen von 'Kreditlimit' nicht möglich, wird daher zurückgesetzt! Karte vermutlich gesperrt, ansonsten bitte im Forum melden."
+               "Info-Warnung: Link von Kartendetails nicht gefunden. Auslesen von 'Kreditlimit' nicht möglich, wird daher zurückgesetzt! Karte vermutlich gesperrt. Falls nicht: " + EntwicklerHinweis.TEXT // Fork 1.0.24: GitHub statt Forum
             );
          }
 
