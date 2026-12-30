@@ -46,8 +46,9 @@ public class Collector extends KontoSyncHandler {
       if (konto == null || !InstitutOptions.BLZ.equals(konto.getBLZ())) {
          return false;
       }
-      // Bausparkonten kennt SysUtils.hasRightKontoType nicht; Offline-Konten bleiben ausgenommen
-      return SysUtils.hasRightKontoType(konto) || !konto.hasFlag(Konto.FLAG_OFFLINE) && KontoType.find(konto.getAccountType()) == KontoType.BAUSPAR;
+      // Bausparkonten und Darlehen kennt SysUtils.hasRightKontoType nicht; Offline-Konten bleiben ausgenommen
+      KontoType art = KontoType.find(konto.getAccountType());
+      return SysUtils.hasRightKontoType(konto) || !konto.hasFlag(Konto.FLAG_OFFLINE) && (art == KontoType.BAUSPAR || art == KontoType.DARLEHEN);
    }
 
    @Override
