@@ -200,7 +200,7 @@ public class WebPull {
             Logger.debug(WebUtils.getLogIdent(blz) + getLogMethod + "OK: Kontonummer mit xPath '" + accountPath + "' gefunden");
          } catch (Exception linkerror) {
             isSelfException = true;
-            throw new Exception("Angegebene Kontonummer oder Kontodetails-Link nicht gefunden, prüfen Sie Ihre Angaben oder melden Sie den Fehler im Forum");
+            throw new Exception("Angegebene Kontonummer oder Kontodetails-Link nicht gefunden, prüfen Sie Ihre Angaben. Sind sie richtig: " + EntwicklerHinweis.TEXT); // Fork 1.0.24: GitHub statt Forum
          }
 
          double amount = Double.NaN;

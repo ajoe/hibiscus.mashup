@@ -57,6 +57,7 @@ public class Collector extends KontoSyncHandler {
       result.add(2, "Erstelle einen Screenshot bei einem Websync-Fehler (true/false)");
       result.add(3, "Erstelle ein Support-Paket bei einem Websync-Fehler (true/false)");
       result.add(4, "Punktestand aus Kontoauszug als Notiz eintragen (true/false)");
+      result.add(0, CsvAbruf.OPTION + " (true/false)"); // Fork 1.0.24: Anmeldung im eigenen Browser (Issue #55)
       return result;
    }
 
@@ -104,6 +105,16 @@ public class Collector extends KontoSyncHandler {
 
    @Override
    public void run(Konto konto, ProgressMonitor monitor, boolean ctx_saldo, boolean ctx_umsatz) throws ApplicationException {
+      // Fork 1.0.24: Umsätze aus einer CSV-Datei statt mit dem gesteuerten Browser, wenn am Konto eingestellt (Issue #55)
+      try {
+         if (CsvAbruf.isAktiv(konto)) {
+            CsvAbruf.run(konto, monitor, ctx_saldo, ctx_umsatz);
+            return;
+         }
+      } catch (RemoteException error) {
+         throw new ApplicationException("Synchronisierungsoptionen des Kontos nicht lesbar", error);
+      }
+
       boolean isSelfException = false;
       boolean syncHasErrors = false;
       boolean logoutHasErrors = false;
@@ -211,7 +222,7 @@ public class Collector extends KontoSyncHandler {
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(
-                  error.getMessage()
+                  CsvAbruf.mitHinweis(error.getMessage()) // Fork 1.0.24: Ausweg nennen (Issue #55)
                      .replace(
                         "aktivieren Sie den Camouflage-Modus. Ansonsten: " + EntwicklerHinweis.TEXT,
                         "aktivieren Sie den Camouflage-Modus. Ansonsten: " + EntwicklerHinweis.TEXT + "\n(In den Synchronisierungsoptionen des Kontos die Checkbox aktivieren)"

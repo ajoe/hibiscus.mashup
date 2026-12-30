@@ -21,6 +21,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+* [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
+* [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
 * [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
   * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
@@ -32,6 +34,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
   * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
   * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
+  * [American Express: Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
   * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
@@ -109,6 +112,11 @@ Schritte des Plugins und der **Aufbau** der Seite und der heruntergeladenen Date
 Seite mit ihren technischen Kennungen und Überschriften, keine Inhalte. Das Plugin merkt sich das in der Datei
 `mashup-fehlerstellen.txt` im Jameica-Benutzerordner, damit der Bericht auch nach einem Neustart vollständig ist.
 
+Seit 1.0.24 stehen auch die Schritte der letzten fünf Abrufe **ohne** Fehlermeldung im Bericht, mit Zeitraum und Anzahl der übernommenen
+Umsätze. Fehlen Umsätze, sind sie doppelt oder falsch, obwohl der Abruf durchlief: das betroffene Konto noch einmal einzeln abrufen, gleich
+danach den Bericht über das Menü öffnen und im Issue mit eigenen Worten beschreiben, was nicht stimmt. Scheitert erst der Import nach
+Hibiscus, enthält der Bericht den Aufbau der heruntergeladenen Datei.
+
 **Was verdeckt wird:** In den Log-Zeilen sind IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der
 Benutzername des Rechners ersetzt, seit 1.0.19 auch Inhaber, Konto- und Kundennummer der Mashup-Konten. Andere Namen in
 Fehlermeldungen kann das Plugin nicht erkennen – deshalb den Bericht vor dem Absenden durchsehen; „Wort überall entfernen“
@@ -140,7 +148,7 @@ einem Fehler ein ZIP auf dem Desktop ab. Es enthält ein Bildschirmfoto bzw. den
 das vollständige Log – also Namen, IBAN und Umsätze; ersetzt werden nur Benutzername und Passwort der
 Bank. Auf den Bildschirmfotos des Plugins (auch beim Fehler-Foto auf dem Desktop) erscheinen Eingabefelder
 seit 1.0.17 nur als Punkte, der Anmeldename ist also nicht zu lesen; Namen, Umsätze und andere Inhalte der Seite
-schon. Die Meldung im Plugin nennt „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
+schon. Bis 1.0.23 nannte die Meldung im Plugin „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
 im Fork nicht. Nützlich ist das Paket trotzdem: selbst hineinschauen (An welcher Stelle blieb der Abruf
 stehen?) und das Ergebnis mit eigenen Worten ins Issue schreiben. Danach das Log-Level wieder auf INFO
 stellen.
@@ -221,8 +229,8 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 |---|---|---|
 | Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
 | Akbank | dieses Plugin (Fork) | 🔧 ab 1.0.24 angepasst, noch ungetestet |
-| Amazon VISA (Zinia) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | laut Projekt unterstützt; Anmeldung nur mit SMS erprobt |
-| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
+| Amazon VISA (Zinia) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#amazon-visa-zinia-einrichten)); syncNorthTommy laut Projekt unterstützt, für Umsätze älter als 90 Tage mit SMS-Code |
+| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet, ab 1.0.24 auch [aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei); SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
@@ -254,7 +262,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 👍 Kreditkarte ab 1.0.24, von einem Nutzer bestätigt; Tagesgeld umgebaut, noch ungetestet |
-| Trade Republic (Girokonto) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Stand Mitte April 2026: ok; hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
+| Trade Republic (Konto, Depot) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#trade-republic-konto-und-depot-einrichten)); syncNorthTommy ruft das Konto ab und wird gepflegt (Stand Dezember 2026); hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
 | diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots über HBCI/FinTS: [Liste der Banken](https://github.com/littleyoda/hibiscus.depotviewer/blob/master/banken.md); bringt HtmlUnit 5.3.0 selbst mit |
 | diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
 
@@ -473,6 +481,36 @@ Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
 **Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
 Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
 
+## Trade Republic: Konto und Depot einrichten
+
+Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
+
+1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
+2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
+3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer.
+
+**Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
+verlangten Code ein. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
+sich im Browserfenster selbst an.
+
+**Wertpapiere:** Hibiscus kennt nur den Gesamtwert des Depots. Einzelne Wertpapiere, Käufe und Verkäufe zeigt das Plugin
+[hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten **vor** dem ersten Abruf. Kommt es erst
+später dazu, setzen Sie beim Depot-Konto Saldo und Datum zurück ([Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)), damit auch die früheren
+Käufe ankommen. Für Werte ohne aktuellen Kurs (z. B. Private Markets) zählt der durchschnittliche Kaufkurs.
+
+**Umstieg von hibiscus.syncNorthTommy:** Die Umsätze haben dort andere Nummern. Prüfen Sie nach dem ersten Abruf den Übergangszeitraum auf
+doppelte Umsätze und legen Sie vorher ein Backup an.
+
+## Amazon VISA (Zinia) einrichten
+
+Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
+
+* **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
+* **Kontonummer** sind die letzten 4 Ziffern der Karte. Nach einem Kartentausch tragen Sie dort die neuen Ziffern ein.
+* Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
+* **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
+  den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
+
 ## Umstieg von den originalen Einzel-Plugins
 
 Der Umstieg von den getrennten Original-Plugins (Hibiscus Mashup 0.9.48 und Finance.Websync) läuft **ohne
@@ -596,6 +634,29 @@ Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmel
 * **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
 * **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
 * **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
+
+### American Express: Umsätze aus einer CSV-Datei
+
+American Express lässt den Browser, den das Plugin steuert, oft nicht zur Anmeldung zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)).
+Das Plugin umgeht diese Prüfung bewusst nicht. Ab Version 1.0.24 können Sie sich stattdessen in Ihrem eigenen Browser anmelden und dem Plugin
+die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet; Rückmeldungen sind willkommen.
+
+**Einmal einrichten:** In Hibiscus das Amex-Konto öffnen, *Synchronisierungsoptionen* anklicken und
+„Umsätze aus einer CSV-Datei übernehmen (Anmeldung im eigenen Browser)“ aktivieren.
+
+**Bei jedem Abruf:**
+
+1. Konto wie gewohnt synchronisieren. Es öffnet sich ein Fenster mit der Anleitung.
+2. *Seite der Bank öffnen*, anmelden, bei den Umsätzen der Karte den genannten Zeitraum wählen und als CSV herunterladen, am besten **mit allen Details**.
+3. *CSV-Datei auswählen …*: Das Fenster zeigt, wie viele Umsätze aus welchem Zeitraum darin stehen.
+4. Auf Wunsch den offenen Betrag der Karte eintragen, dann *Umsätze übernehmen*.
+
+* **Kontostand:** Die Datei enthält keinen. Ohne Eintrag rechnet das Plugin mit dem bisherigen Kontostand weiter. Beim ersten Import sollten Sie den
+  offenen Betrag eintragen, sonst beginnt der Kontostand bei null. Ein Guthaben tragen Sie mit Minus ein.
+* **Doppelte Umsätze:** Schon gespeicherte erkennt das Plugin, die Zeiträume dürfen sich also überschneiden.
+* **Partnerkarten:** Ihre Umsätze kommen zur Hauptkarte. Hat die Partnerkarte ein eigenes Konto in Hibiscus, werden sie bei der Hauptkarte übergangen;
+  rufen Sie dann beide Konten ab. Das klappt nur mit allen Details, weil sonst keine Kartennummer in der Datei steht.
+* **Datei löschen:** Das Plugin lässt die Datei liegen. Sie enthält Ihre Umsätze, löschen Sie sie, wenn Sie sie nicht mehr brauchen.
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 

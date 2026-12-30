@@ -41,11 +41,12 @@ public final class DiagnoseBericht {
     * @param umgebung Bezeichnung → Wert (Versionen, Betriebssystem, Einstellungen), in dieser Reihenfolge
     * @param konten eine Zeile je Mashup-Konto (ohne Bezeichnung, Kontonummer, Inhaber)
     * @param fehlerstellen Beschreibungen der letzten fehlgeschlagenen Abrufe ({@link Fehlerstelle}), neueste zuerst
+    * @param gelungeneAbrufe maskierte Schritte der letzten Abrufe ohne Fehler, ältester zuerst
     * @param logEintraege maskierte Warnungen und Fehler des Plugins, älteste zuerst
     * @return der Bericht als Text
     */
    public static String text(
-      String erstellt, Map<String, String> umgebung, List<String> konten, List<String> fehlerstellen, List<String> logEintraege
+      String erstellt, Map<String, String> umgebung, List<String> konten, List<String> fehlerstellen, List<String> gelungeneAbrufe, List<String> logEintraege
    ) {
       StringBuilder sb = new StringBuilder(4096);
       sb.append("Diagnose-Bericht Hibiscus Mashup (erstellt ").append(erstellt).append(")\n")
@@ -66,6 +67,9 @@ public final class DiagnoseBericht {
       for (String fehlerstelle : fehlerstellen) {
          sb.append("\n== Fehlgeschlagener Abruf\n").append(fehlerstelle).append('\n');
       }
+
+      sb.append("\n== Letzte Abrufe ohne Fehlermeldung (").append(gelungeneAbrufe.size()).append(")\n");
+      sb.append(gelungeneAbrufe.isEmpty() ? "keine im Log (Log-Level INFO nötig)" : String.join("\n\n", gelungeneAbrufe)).append('\n');
 
       sb.append("\n== Warnungen und Fehler des Plugins aus jameica.log (").append(logEintraege.size()).append(")\n");
       if (logEintraege.isEmpty()) {

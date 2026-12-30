@@ -57,6 +57,9 @@ import org.openqa.selenium.BuildInfo;
 public final class DiagnoseSammler {
    /** So viele Warnungen und Fehler kommen höchstens in den Bericht. */
    static final int MAX_LOG_EINTRAEGE = 20;
+   /** So viele gelungene Abrufe kommen höchstens in den Bericht, mit höchstens so vielen Schritten. */
+   private static final int MAX_ABRUFE = 5;
+   private static final int MAX_SCHRITTE = 40;
    /** Vom Ende des Logs gelesen; genug für mehrere Abrufe auch mit TRACE. */
    private static final int MAX_LOG_BYTES = 4 * 1024 * 1024;
    private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
@@ -74,16 +77,21 @@ public final class DiagnoseSammler {
    public static String erstellen() {
       Set<String> woerter = woerter();
       List<String> log = new ArrayList<>();
+      List<String> gelungene = new ArrayList<>();
       try {
-         for (String eintrag : DiagnoseLogAuszug.auszug(logZeilen(), MAX_LOG_EINTRAEGE)) {
+         List<String> zeilen = logZeilen();
+         for (String eintrag : DiagnoseLogAuszug.auszug(zeilen, MAX_LOG_EINTRAEGE)) {
             log.add(DiagnoseMaskierung.maskieren(eintrag, woerter));
+         }
+         for (String abruf : DiagnoseLogAuszug.gelungeneAbrufe(zeilen, MAX_ABRUFE, MAX_SCHRITTE)) {
+            gelungene.add(DiagnoseMaskierung.maskieren(abruf, woerter));
          }
       } catch (IOException e) {
          Logger.error("Diagnose-Bericht: jameica.log nicht lesbar", e);
          log.add("jameica.log nicht lesbar: " + e.getClass().getSimpleName());
       }
 
-      return DiagnoseBericht.text(LocalDateTime.now().format(DATUM_ZEIT), umgebung(), konten(), Fehlerstelle.letzte(), log);
+      return DiagnoseBericht.text(LocalDateTime.now().format(DATUM_ZEIT), umgebung(), konten(), Fehlerstelle.letzte(), gelungene, log);
    }
 
    /** Bericht zu einem Rundgang durch die Seiten einer Bank. */

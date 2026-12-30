@@ -80,7 +80,8 @@ Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choo
 **Diagnose-Bericht** mitschicken:
 
 1. Abruf wie gewohnt starten, bis der Fehler auftritt. Ab 1.0.19 erscheint ein Fenster mit dem Knopf **„Problem melden…“**
-   (auch später: Menü **Mashup → Diagnose-Bericht**).
+   (auch später: Menü **Mashup → Diagnose-Bericht**). Bei falschen Umsätzen ohne Fehlermeldung (ab 1.0.24): das Konto einzeln
+   abrufen und danach den Bericht über das Menü öffnen.
 2. Den Bericht **durchsehen**: IBAN, Beträge und Kontoinhaber sind verdeckt, andere Namen kann das Plugin übersehen.
 3. **„Kopieren und neu melden“** öffnet das Formular auf GitHub mit Institut und Versionen. Dort den Bericht in das Feld
    „Diagnose-Bericht“ einfügen; von selbst gesendet wird nichts.
@@ -116,10 +117,13 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Consors Finanz | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)) |
 | C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt, mehrere Konten offen; Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion; ab 1.0.24 klappt auch die Abmeldung ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)) |
 | Akbank | 🔧 ungetestet | erst ab 1.0.24 – neuer Menüpunkt und Semikolon in der Beschreibung ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)) |
-| American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
+| American Express | ❔ ungetestet | Amex lässt den Browser des Plugins oft nicht zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)). Erst ab 1.0.24 – [Umsätze aus einer CSV-Datei](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei), mit echter Datei noch ungetestet |
+| BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
 | ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54), [FAQ](docs/FAQ.md#welche-bank-behandelt-welches-add-on)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“ |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Kontostand, Umsätze offen); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Trade Republic (Konto, Depot) | 🔧 ungetestet | neu ab 1.0.24; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
+| Amazon VISA (Zinia) | 🔧 ungetestet | neu ab 1.0.24 ([Einrichten](docs/FAQ.md#amazon-visa-zinia-einrichten)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neu ab 1.0.24, Bausparverträge und Darlehen, auch mehrere ([Unterkonto](docs/FAQ.md#bausparkasse-schwäbisch-hall-umstellung-von-mahoe)); Code bei der Anmeldung noch ungetestet |
 | BBVA (Girokonto) | 🔧 ungetestet | neu ab 1.0.24, höchstens 89 Tage zurück; Anmeldung im sichtbaren Browserfenster, einen SMS-Code geben Sie dort ein |
 | Revolut Business (nur Geschäftskonten) | 🔧 ungetestet | neu ab 1.0.24, über die API von Revolut mit eigenem API-Schlüssel ([Einrichten und Umstieg von HibiscusRevolut](docs/FAQ.md#revolut-business-einrichten)) |

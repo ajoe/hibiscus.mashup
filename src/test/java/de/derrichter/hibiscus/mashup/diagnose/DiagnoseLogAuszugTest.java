@@ -132,11 +132,13 @@ class DiagnoseLogAuszugTest {
       umgebung.put("Hibiscus Mashup", "1.0.12");
       umgebung.put("Java", "21");
 
-      String bericht = DiagnoseBericht.text("16.12.2026 14:00", umgebung, List.of("BLZ 10000000, Girokonto, letzter Saldo nie"), List.of("Institut: Beispielbank"), List.of());
+      String bericht = DiagnoseBericht.text("16.12.2026 14:00", umgebung, List.of("BLZ 10000000, Girokonto, letzter Saldo nie"), List.of("Institut: Beispielbank"),
+         List.of("Abruf vom X\nSchritt 1", "Abruf vom Y\nSchritt 2"), List.of());
 
       assertTrue(bericht.startsWith("Diagnose-Bericht Hibiscus Mashup (erstellt 16.12.2026 14:00)\n"), bericht);
       assertTrue(bericht.contains("\n== Umgebung\nHibiscus Mashup: 1.0.12\nJava: 21\n"), bericht);
       assertTrue(bericht.contains("\n== Mashup-Konten (1)\nBLZ 10000000, Girokonto, letzter Saldo nie\n"), bericht);
+      assertTrue(bericht.contains("\n== Letzte Abrufe ohne Fehlermeldung (2)\nAbruf vom X\nSchritt 1\n\nAbruf vom Y\nSchritt 2\n"), bericht);
       assertTrue(bericht.endsWith("\n== Warnungen und Fehler des Plugins aus jameica.log (0)\nkeine\n"), bericht);
    }
 }

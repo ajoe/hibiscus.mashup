@@ -54,7 +54,17 @@ public final class VorgemerkteUmsaetze {
       entferne(konto, VorgemerkteUmsaetze::sende);
    }
 
+   /** Wie {@link #entferne(Konto)} für Banken, deren Kontostand die vorgemerkten Umsätze nicht enthält: Der Kontostand bleibt, wie er ist. */
+   public static void entferneOhneSaldo(Konto konto) throws RemoteException, ApplicationException {
+      loesche(konto, VorgemerkteUmsaetze::sende);
+   }
+
    static void entferne(Konto konto, Consumer<Message> melder) throws RemoteException, ApplicationException {
+      aendereSaldo(konto, loesche(konto, melder).negate());
+   }
+
+   /** @return Summe der gelöschten Umsätze */
+   static BigDecimal loesche(Konto konto, Consumer<Message> melder) throws RemoteException, ApplicationException {
       List<Umsatz> alte = new ArrayList<>();
       DBIterator<?> umsaetze = konto.getUmsaetze();
       while (umsaetze.hasNext()) {
@@ -71,7 +81,7 @@ public final class VorgemerkteUmsaetze {
          umsatz.delete();
          melder.accept(new ObjectDeletedMessage(umsatz, id));
       }
-      aendereSaldo(konto, summe.negate());
+      return summe;
    }
 
    /** Speichert die aktuellen vorgemerkten Umsätze (neueste zuerst) und nimmt sie in den Kontostand auf. */
@@ -79,16 +89,27 @@ public final class VorgemerkteUmsaetze {
       speichere(konto, vorgemerkte, Settings.getDBService(), VorgemerkteUmsaetze::sende);
    }
 
+   /** Wie {@link #speichere(Konto, List)} für Banken, deren Kontostand die vorgemerkten Umsätze nicht enthält. */
+   public static void speichereOhneSaldo(Konto konto, List<Umsatztabelle.Buchung> vorgemerkte) throws RemoteException, ApplicationException {
+      lege(konto, vorgemerkte, Settings.getDBService(), VorgemerkteUmsaetze::sende);
+   }
+
    static void speichere(
+      Konto konto, List<Umsatztabelle.Buchung> vorgemerkte, DBService datenbank, Consumer<Message> melder
+   ) throws RemoteException, ApplicationException {
+      lege(konto, vorgemerkte, datenbank, melder);
+      if (aendereSaldo(konto, Umsatztabelle.summe(vorgemerkte))) {
+         melder.accept(new SaldoMessage(konto));
+      }
+   }
+
+   static void lege(
       Konto konto, List<Umsatztabelle.Buchung> vorgemerkte, DBService datenbank, Consumer<Message> melder
    ) throws RemoteException, ApplicationException {
       for (int i = vorgemerkte.size() - 1; i >= 0; i--) {
          Umsatz umsatz = fuelle((Umsatz)datenbank.createObject(Umsatz.class, null), konto, vorgemerkte.get(i));
          umsatz.store();
          melder.accept(new ImportMessage(umsatz));
-      }
-      if (aendereSaldo(konto, Umsatztabelle.summe(vorgemerkte))) {
-         melder.accept(new SaldoMessage(konto));
       }
       Logger.info("Vorgemerkte Umsätze gespeichert: " + vorgemerkte.size());
    }

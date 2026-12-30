@@ -99,7 +99,7 @@ public class JameicaNewVersion {
                      + newJameicaVer
                      + " ist verfügbar.\n(Ihre derzeitige Version ist "
                      + currentJameicaVer
-                     + ")\n\n\nEs wird empfohlen ein Upgrade mit dem Rundum-Sorglos-Paket durchzuführen.\nDieses können Sie unter https://hibiscus-mashup.derrichter.de/index.php/download für die meisten Plattformen herunterladen."
+                     + ")\n\n\nEs wird empfohlen, Jameica zu aktualisieren.\nDie aktuelle Version finden Sie unter https://www.willuhn.de/products/jameica/download.php" // Fork 1.0.24: Rundum-Sorglos-Paket gibt es nicht mehr
                );
                d.open();
             }
@@ -132,7 +132,7 @@ public class JameicaNewVersion {
                      + currentJameicaVer
                      + ", aber vom "
                      + new SimpleDateFormat("dd.MM.yyyy").format(currentJameicaReleaseDateObject)
-                     + " und damit älter!)\n\n\nEs wird empfohlen ein Upgrade mit dem Rundum-Sorglos-Paket durchzuführen.\nDieses können Sie unter https://hibiscus-mashup.derrichter.de/index.php/download für die meisten Plattformen herunterladen."
+                     + " und damit älter!)\n\n\nEs wird empfohlen, Jameica zu aktualisieren.\nDie aktuelle Version finden Sie unter https://www.willuhn.de/products/jameica/download.php" // Fork 1.0.24: Rundum-Sorglos-Paket gibt es nicht mehr
                );
                d.open();
             }

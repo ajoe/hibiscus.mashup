@@ -13,6 +13,7 @@ package de.derrichter.hibiscus.mashup.crossover.interact;
 
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
+import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle; // Fork 1.0.24
 import de.derrichter.hibiscus.mashup.tools.MigrationTools;
 import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.jameica.hbci.HBCIProperties;
@@ -1771,6 +1772,7 @@ public class DataWorker {
          Logger.debug("Entwickler-Info: aktueller Stand der Meta-Notiz von kontoHasRightSaldo zum Ende: " + kontoHasRightSaldo);
          Logger.debug("Entwickler-Info: aktueller Stand des Kontosaldo: " + givenKontoSaldo);
       } catch (Exception error) {
+         Fehlerstelle.halteDateiFest(konto, institutAlias); // Fork 1.0.24: Aufbau der Datei für den Diagnose-Bericht, bevor sie gelöscht wird
          if (isSelfException) {
             throw new ApplicationException(error.getMessage());
          } else {

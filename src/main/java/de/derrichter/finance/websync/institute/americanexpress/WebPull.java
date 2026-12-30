@@ -146,7 +146,7 @@ public class WebPull {
             String cardOverviewXML = seleniumWebDriver.getPageSource();
             Logger.trace("[WebSync:AMEX] " + getLogMethod + "cardOverviewXML (Seite): \n" + cardOverviewXML);
             throw new Exception(
-               "Link von Kartenübersicht kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen, ansonsten im Forum melden.\n"
+               "Link von Kartenübersicht kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen. Ist dort nichts zu sehen: " + EntwicklerHinweis.TEXT + "\n" // Fork 1.0.24: GitHub statt Forum
                   + ExceptionUtils.getStackTrace(openTransPage)
             );
          }
@@ -428,7 +428,7 @@ public class WebPull {
                String cardOverviewXML = seleniumWebDriver.getPageSource();
                Logger.trace("[WebSync:AMEX] " + getLogMethod + "cardOverviewXML (Seite): \n" + cardOverviewXML);
                throw new Exception(
-                  "Link von Kartenübersicht kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen, ansonsten im Forum melden.\n"
+                  "Link von Kartenübersicht kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen. Ist dort nichts zu sehen: " + EntwicklerHinweis.TEXT + "\n" // Fork 1.0.24: GitHub statt Forum
                      + ExceptionUtils.getStackTrace(openTransPage)
                );
             }
@@ -574,7 +574,7 @@ public class WebPull {
             String cardHomePageXML = seleniumWebDriver.getPageSource();
             Logger.trace("[WebSync:AMEX] " + getLogMethod + "cardHomePageXML (Seite): \n" + cardHomePageXML);
             throw new Exception(
-               "Link von Hauptseite der Karte kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen, ansonsten im Forum melden.\n"
+               "Link von Hauptseite der Karte kann nicht gefunden werden. Vermutlich unbekannte Meldung auf der Homepage. Bitte im Online-Banking prüfen. Ist dort nichts zu sehen: " + EntwicklerHinweis.TEXT + "\n" // Fork 1.0.24: GitHub statt Forum
                   + ExceptionUtils.getStackTrace(openTransPage)
             );
          }

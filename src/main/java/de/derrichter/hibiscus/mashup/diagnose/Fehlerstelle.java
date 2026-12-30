@@ -78,6 +78,22 @@ public final class Fehlerstelle {
       }
    }
 
+   /** Nach einem Fehler beim Import: Der Browser ist dann schon zu, die heruntergeladene Datei liegt noch da. Wirft nie. */
+   public static void halteDateiFest(Konto konto, String institut) {
+      if (AUFBAU.get() == null) {
+         AUFBAU.set(beschreibeDatei(konto, institut));
+      }
+   }
+
+   private static String beschreibeDatei(Konto konto, String institut) {
+      try {
+         return "Fehler beim Import, Seite nicht mehr geöffnet\n\n" + datei(new Anonym(List.of(institut), DiagnoseSammler.woerter(konto)));
+      } catch (RemoteException | RuntimeException | LinkageError fehler) { // NOPMD - die eigentliche Fehlermeldung darf dadurch nicht verloren gehen
+         Logger.debug("Datei nicht beschrieben: " + fehler.getClass().getName());
+         return "Fehler beim Import, Datei nicht lesbar (" + fehler.getClass().getSimpleName() + ")";
+      }
+   }
+
    private static String beschreibeAufbau(Konto konto, String institut) {
       try {
          Anonym anonym = new Anonym(List.of(institut), DiagnoseSammler.woerter(konto));
@@ -110,7 +126,11 @@ public final class Fehlerstelle {
 
    /** Die neueste Datei aus dem Download-Ordner oder aus dem Ordner, in den die Institute sie nach dem Lesen kopieren. */
    private static String datei(Anonym anonym) {
-      Optional<File> neueste = Stream.of(BrowserFactory.downloadDir(), SysUtils.SUPPORT_TEMP_PATH).map(ordner -> Path.of(ordner).toFile().listFiles(File::isFile))
+      return datei(anonym, BrowserFactory.downloadDir(), SysUtils.SUPPORT_TEMP_PATH);
+   }
+
+   static String datei(Anonym anonym, String... ordnerListe) {
+      Optional<File> neueste = Stream.of(ordnerListe).map(ordner -> Path.of(ordner).toFile().listFiles(File::isFile))
          .filter(dateien -> dateien != null).flatMap(Stream::of)
          .filter(datei -> datei.lastModified() >= beginn && datei.getName().toLowerCase(Locale.ROOT).matches(".*\\.(" + DATEIARTEN + ")"))
          .filter(datei -> !datei.getName().startsWith("Capture_")).max(Comparator.comparingLong(File::lastModified));

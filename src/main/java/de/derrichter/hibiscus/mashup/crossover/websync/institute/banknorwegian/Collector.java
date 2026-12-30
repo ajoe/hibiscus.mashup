@@ -111,7 +111,9 @@ public class Collector extends KontoSyncHandler {
          );
       } catch (Exception error) { // NOPMD - vor der Abmeldung, solange die Seite mit dem Fehler noch offen ist
          erstelleBildschirmfoto(browser, konto, monitor, error);
-         setzePasswortZurueck(konto, monitor);
+         if (!String.valueOf(error.getMessage()).contains(ABBRUCH)) { // nach „Abbrechen“ ist das Passwort nicht falsch
+            setzePasswortZurueck(konto, monitor);
+         }
          throw error;
       } finally {
          if (angemeldet) {

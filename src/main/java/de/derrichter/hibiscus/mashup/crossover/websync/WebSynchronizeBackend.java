@@ -278,7 +278,7 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                            + plugin.getManifest().getName()
                            + "' ("
                            + plugin.getManifest().getDescription()
-                           + ") ist mit Hibiscus Mashup nicht kompatibel! und muss vorher deinstalliert werden. (Weitere Informationen im Forum)"
+                           + ") ist mit Hibiscus Mashup nicht kompatibel! und muss vorher deinstalliert werden." // Fork 1.0.24: ohne Verweis auf das eingestellte Forum
                      );
                   }
                }

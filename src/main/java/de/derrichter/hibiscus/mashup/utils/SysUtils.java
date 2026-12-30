@@ -68,7 +68,7 @@ public class SysUtils extends Auth {
    ) throws Exception {
       if (!Application.getConfig().getLogLevel().toUpperCase().equals("TRACE") && includeLogs) {
          WebDialogs.notifyError(
-            "Abbruch:\nEs ist zwar eingestellt, dass ein Support-Paket auf dem Desktop abgelegt werden soll,\naber das Log-Level ist nicht auf TRACE eingstellt!\n\nStellen Sie zuerst in den Jameica-Einstellungen das Log-Level auf den Modus TRACE ein und wiederholen Sie dann den Abruf.\nDas Erstellen des Support-Pakets wurde daher abgebrochen!\n\nVergessen Sie nach dem Versand des Support-Pakets nicht das Log-Level wieder auf INFO zu stellen!\n\n\n(Dieses Verhalten kann in den Synchronisierungsoptionen des Kontos deaktiviert werden)",
+            "Abbruch:\nEs ist zwar eingestellt, dass ein Support-Paket auf dem Desktop abgelegt werden soll,\naber das Log-Level ist nicht auf TRACE eingstellt!\n\nStellen Sie zuerst in den Jameica-Einstellungen das Log-Level auf den Modus TRACE ein und wiederholen Sie dann den Abruf.\nDas Erstellen des Support-Pakets wurde daher abgebrochen!\n\nVergessen Sie danach nicht das Log-Level wieder auf INFO zu stellen!\n\n\n(Dieses Verhalten kann in den Synchronisierungsoptionen des Kontos deaktiviert werden)", // Fork 1.0.24: „danach“ statt „nach dem Versand des Support-Pakets“
             logoPath
          );
          monitor.log("WARNUNG: Erstellen von Support-Paket abgebrochen, da das Log-Level nicht auf TRACE eingstellt ist!");
@@ -185,7 +185,8 @@ public class SysUtils extends Auth {
                + fileName
                + ".zip\n(Pfad: "
                + FileSysUtils.getUsersDesktop()
-               + ")\n\nACHTUNG: Poste dieses Paket niemals öffentlich im Forum,\nsondern immer nur persönlich an den Entwickler.\n\n\n(Dieses Verhalten kann in den Synchronisierungsoptionen des Kontos deaktiviert werden)",
+               // Fork 1.0.24: Paket nicht verschicken (bisher „immer nur persönlich an den Entwickler“), dafür Verweis auf den Diagnose-Bericht
+               + ")\n\nACHTUNG: Bitte verschicken oder veröffentlichen Sie dieses Paket nicht.\nEs enthält Namen, IBAN und Umsätze und ist nur für Sie selbst gedacht.\n\nZum Melden des Fehlers nutzen Sie bitte den Diagnose-Bericht\n(Menü Mashup -> Diagnose-Bericht).\n\n\n(Dieses Verhalten kann in den Synchronisierungsoptionen des Kontos deaktiviert werden)",
             logoPath
          );
          FileSysUtils.forceDeleteTarget(new File(SUPPORT_TEMP_PATH));

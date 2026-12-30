@@ -13,9 +13,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.derrichter.finance.websync.utils.aufbau.Anonym;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class FehlerstelleTest {
    private static final String JOB = "de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeJobKontoauszug.execute";
@@ -43,6 +50,69 @@ class FehlerstelleTest {
       assertEquals("12:10:03 Seite: https://bank.example.org/a?… (offen)", schritte.get(1));
       assertEquals("12:10:05 WARN kein Saldo", schritte.get(2));
       assertEquals(1, DiagnoseLogAuszug.schritte(log, 1).size());
+   }
+
+   private static List<String> abruf(String stunde, String... meldungen) {
+      List<String> log = new ArrayList<>();
+      log.add(zeile(stunde + ":00:00", "INFO", JOB, "Synchronisierung der 'Umsätze/Kontoauszug' gestartet über Backend: X"));
+      for (String meldung : meldungen) {
+         log.add(zeile(stunde + ":00:01", "INFO", INSTITUT, meldung));
+      }
+      return log;
+   }
+
+   @Test
+   void gelungeneAbrufeOhneFehlgeschlagene() {
+      List<String> log = new ArrayList<>(abruf("10", "erster", "Ergebnis des Sync: Keine neuen Umsätze vorhanden"));
+      log.addAll(abruf("11", "gescheitert"));
+      log.addAll(abruf("12", "zweiter", "Ergebnis des Sync: Es wurden drei Umsätze übernommen"));
+      log.add(zeile("13:00:00", "INFO", "de.derrichter.hibiscus.mashup.HibiscusMashup.init", "Neustart"));
+
+      List<String> abrufe = DiagnoseLogAuszug.gelungeneAbrufe(log, 5, 40);
+
+      assertEquals(2, abrufe.size(), abrufe.toString());
+      assertTrue(abrufe.get(0).startsWith("Abruf vom Wed Dec 16 10:00:00 CET 2026\n") && abrufe.get(0).contains("erster"), abrufe.get(0));
+      assertTrue(abrufe.get(1).endsWith("12:00:01 zweiter\n12:00:01 Ergebnis des Sync: Es wurden drei Umsätze übernommen"), abrufe.get(1));
+      assertEquals(List.of(abrufe.get(1)), DiagnoseLogAuszug.gelungeneAbrufe(log, 1, 40));
+      assertEquals(List.of(), DiagnoseLogAuszug.gelungeneAbrufe(abruf("11", "gescheitert"), 5, 40));
+   }
+
+   @Test
+   void einzelneUmsaetzeZusammengefasstUndKontobezeichnungEntfernt() {
+      String abruf = DiagnoseLogAuszug.gelungeneAbrufe(abruf(
+         "12", "Konto 'Haushalt Tante Erna, Beispielbank wird synchronisiert ...", "[s3] Speichere Umsatz aus Original-Zeile 3. des Kontoauszuges ... vom Tag Montag",
+         "[s3] Speichere Umsatz aus Original-Zeile 2. des Kontoauszuges ... vom Tag Dienstag", "Fusion: Umsatz aus Original-Zeile 1. des Kontoauszuges wurde fusioniert ...",
+         "Ergebnis des Sync: Es wurden zwei Umsätze übernommen"
+      ), 5, 40).get(0);
+
+      assertTrue(abruf.endsWith("12:00:01 Konto … wird synchronisiert ...\n12:00:01 Speichere Umsatz: 2-mal\n12:00:01 Fusion: Umsatz: 1-mal\n"
+         + "12:00:01 Ergebnis des Sync: Es wurden zwei Umsätze übernommen"), abruf);
+   }
+
+   /** Der Zeitraum steht am Anfang und das Ergebnis am Ende, beides muss auch bei vielen Schritten stehen bleiben. */
+   @Test
+   void langerAbrufBehaeltAnfangUndEnde() {
+      List<String> meldungen = new ArrayList<>(List.of("Suche Umsätze im Zeitraum vom 01.12.2026 bis 16.12.2026"));
+      IntStream.range(0, 100).forEach(i -> meldungen.add("Schritt " + i));
+      meldungen.add("Ergebnis des Sync: Keine neuen Umsätze vorhanden");
+
+      String[] zeilen = DiagnoseLogAuszug.gelungeneAbrufe(abruf("12", meldungen.toArray(new String[0])), 5, 40).get(0).split("\n");
+
+      assertEquals(42, zeilen.length); // Zeitpunkt, 40 Schritte und der Hinweis auf die ausgelassenen
+      assertEquals("12:00:01 Suche Umsätze im Zeitraum vom 01.12.2026 bis 16.12.2026", zeilen[2]);
+      assertEquals("… 63 Schritte ausgelassen", zeilen[11]);
+      assertTrue(zeilen[41].contains("Ergebnis des Sync"), zeilen[41]);
+   }
+
+   @Test
+   void neuesteDateiOhneInhalte(@TempDir Path ordner) throws IOException {
+      Anonym anonym = new Anonym(List.of("Beispielbank"), List.of());
+      assertEquals("Keine Datei heruntergeladen", Fehlerstelle.datei(anonym, ordner.resolve("fehlt").toString(), ordner.toString()));
+
+      Files.writeString(ordner.resolve("umsaetze.csv"), "Datum;Betrag;Verwendungszweck\n16.12.2026;-12,34;Geschenk Erna\n");
+      String text = Fehlerstelle.datei(anonym, ordner.resolve("fehlt").toString(), ordner.toString());
+      assertTrue(text.contains("Datum;Betrag;Verwendungszweck"), text);
+      assertFalse(text.contains("Erna") || text.contains("12,34") || text.contains("16.12.2026"), text);
    }
 
    @Test

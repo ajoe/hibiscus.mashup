@@ -613,9 +613,12 @@ sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
   `hibiscus/mashup/crossover/websync/institute/americanexpress/Collector` wird eine Anmelde-Meldung mit
   `error.getMessage().replace(…)` umgeschrieben – Suchtext und Ersatztext enthalten beide
   `EntwicklerHinweis.TEXT`. Nur eine der beiden Seiten zu ändern, lässt den `replace` ins Leere laufen.
-* Bewusst **nicht** geändert: Hinweise, die nur allgemein „ansonsten im Forum melden“ sagen (neun Stellen, u. a.
-  `americanexpress/WebPull`, `dkbvisa/WebPull`), der Hinweis zum Support-Paket in `hibiscus/mashup/utils/SysUtils`
-  („niemals öffentlich im Forum, sondern immer nur persönlich an den Entwickler“) und die internen Log-Zeilen
+* Seit 1.0.24 nennen auch die Hinweise, die nur allgemein „ansonsten im Forum melden“ sagten, `EntwicklerHinweis.TEXT` (sieben Stellen:
+  `americanexpress/WebPull` drei, `dkbvisa/WebPull` zwei, `barclays/WebPull_Kk` und `volkswagenfinancialservices/WebPull` je eine,
+  mit `// Fork 1.0.24` markiert).
+* Ebenfalls in 1.0.24: `WebSynchronizeBackend` nennt bei unverträglichen alten Plugins nicht mehr „(Weitere Informationen im Forum)“, und
+  `hibiscus/mashup/utils/JameicaNewVersion` verweist bei veraltetem Jameica auf willuhn.de statt auf das „Rundum-Sorglos-Paket“ (zwei Stellen).
+* Bewusst **nicht** geändert: die internen Log-Zeilen
   („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
   weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
 
@@ -681,6 +684,11 @@ nachgebauten Seite in Chrome geprüft.
   wird nie gesetzt. Kopiert wird jetzt die Datei `chromedriver.log`, die der Browser-Start im
   Jameica-Arbeitsordner anlegt (wie `BrowserFactory`), und nur wenn sie existiert. Betrifft alle Institute mit
   Selenium-Snapshot.
+
+**Hinweis zum Support-Paket (1.0.24)**, mit `// Fork 1.0.24` markiert (`hibiscus/mashup/utils/SysUtils.createSupportPack`):
+* Die Meldung nach dem Erstellen bat, das Paket „immer nur persönlich an den Entwickler“ zu schicken. Diesen Weg gibt es im Fork nicht. Sie bittet jetzt,
+  das Paket nicht zu verschicken oder zu veröffentlichen, nennt den Grund (Namen, IBAN, Umsätze) und verweist auf den Diagnose-Bericht.
+* In der Meldung zum fehlenden Log-Level TRACE steht „danach“ statt „nach dem Versand des Support-Pakets“. Am Inhalt des Pakets ändert sich nichts.
 
 **Browserstart im Camouflage-Modus (1.0.20)**, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34), mit `// Fork 1.0.20` markiert, betrifft Raisin,
 American Express und Openbank:
@@ -1365,6 +1373,42 @@ ein gebuchter ohne Dublette wird. Pakete
 * Geprüft am 29.12.2026 mit Chrome 159 an einem Nachbau mit dem echten Anmeldeformular der Bank und erfundenen Daten, die vorgemerkten Umsätze
   zusätzlich über mehrere Abrufe mit dem echten `DataWorker` und einer Ersatz-Datenbank.
 
+* **Freigabe:** Seit 1.0.24 zeigt `WebAuth.warteAufFreigabe` das Fenster `AppFreigabeHinweis`. Ein Abbruch lässt das gespeicherte Passwort stehen.
+
+#### Trade Republic
+
+Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/institute/traderepublic` und
+`crossover/websync/institute/traderepublic`, eingetragen in `MashupChecker`. Ablauf und Formate stammen aus der öffentlichen Webseite der Bank
+(`app.traderepublic.com`) und aus dem Lesen anderer offener Projekte, u. a. hibiscus.syncNorthTommy (GPL). Code wurde nicht übernommen.
+
+* **Anmeldung** (`WebAuth`): normale Seite im **sichtbaren** Browser. Einem unsichtbaren Browser liefert die Bank statt der Skripte HTML, die Seite
+  bleibt leer. Das wird nicht umgangen. `STAND` liest im Browser, welchen Schritt die Seite zeigt (Formular, App, Authenticator, SMS, Meldung). Die
+  Nummer wird ohne +49 getippt, das Pluszeichen verwirft die Seite. Lehnt die Bank die PIN ab, wird sie vergessen (Sperre nach Fehlversuchen).
+* **Umsätze** (`WebPull.export`, `Exportzeile`, `Umsatzdaten`): CSV-Export `/api/v1/portfolio-analytics/transactions/export/` mit `request`,
+  `status` und `download`, aus der Seite heraus per `fetch` abgerufen. Spalten werden über ihren Namen gelesen. Wirkung auf das Konto ist
+  `amount + fee + tax`; Zeilen ohne Wirkung entfallen, unbekannte Arten werden gebucht. `transaction_id` ist die Transaktions-ID in Hibiscus.
+* **Kontostand und Bestand** (`Depotdaten`, `Seite.frage`): WebSocket `wss://api.traderepublic.com`, Themen `accountPairs`, `cash`,
+  `compactPortfolioByTypeV2`, `homeInstrumentExchange` und `ticker`. Anleihen stehen in Prozent und werden durch 100 geteilt, ohne
+  Inflationsfaktor. Ohne Kurs zählt `averageBuyIn`. Fehlt der Bestand, bricht der Abruf ab, denn der Depot-Viewer ersetzt den alten vollständig.
+* **Depot-Viewer** (`DepotMelder`): Queues `depotviewer.transaction` und `depotviewer.portfolio`. Der Kurswert (`kosten`) ist beim Kauf negativ,
+  Gebühren und Steuern sind als Abzug positiv. Die Umsätze des Depot-Kontos legt der Depot-Viewer selbst an.
+* **Eine Anmeldung für alle Konten:** `crossover/websync/GemeinsameAnmeldung` rund um `AbrufRunde`.
+* Geprüft am 30.12.2026 mit Chrome 159 auf der echten Seite, ohne Anmeldung: Eingabe bis zum PIN-Feld, beide Schnittstellen antworten mit 401, Kurse
+  einer Aktie und eines Kryptowerts im erwarteten Format. Offen: Freigabe, Codes, Export, Kontostand, Bestand, Abmeldung.
+
+#### Amazon VISA (Zinia)
+
+Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/institute/amazonzinia` und
+`crossover/websync/institute/amazonzinia`. Der Ablauf der Schnittstelle wurde in hibiscus.syncNorthTommy (GPL) nachgelesen, Code nicht übernommen.
+
+* **Ohne Browser:** `Verbindung` stellt die Anfragen mit `java.net.http` an `api.prod.cb.amazon.zinia.de`, für Tests austauschbar.
+* **Anmeldung** (`JsonAuth`): Die Bank fragt nach Stellen der PIN. Dass sie bei der Anmeldung einen SMS-Code verlangen kann, ist angenommen und nicht
+  beobachtet. Die Gerätekennung ist aus der E-Mail-Adresse abgeleitet, damit sie gleich bleibt.
+* **Umsätze** (`JsonPull`): seitenweise bis zum Startdatum. Meldet die Bank `hasPendingRecords`, gibt es ältere nur mit SMS-Code; danach beginnt die
+  Liste von vorn. Buchungsdatum ist `dateTime`, Valuta `settlementDate`, Transaktions-ID `id` (wie in hibiscus.syncNorthTommy).
+* **Kontostand:** `currentBalance` ist die Schuld. Vorgemerkte (`AUTHORIZED`) sind nach dem Feld `currentAmountAuthorized` offenbar nicht enthalten und
+  ändern ihn deshalb nicht; das ist mit einem echten Konto zu prüfen.
+
 #### Bausparkasse Schwäbisch Hall
 
 Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/institute/schwaebischhall` und
@@ -1498,6 +1542,24 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
   übernommen. Derselbe Fehler steckte in `crediteuropebank/WebPull`. In 1.0.24-test8 hätte er den Abruf abgebrochen, weil `DataWorker` dort die Markierung
   „gespeichert“ (Spalte 19) ohne Prüfung des Typs las; jetzt mit `Boolean.TRUE.equals`.
 
+#### American Express
+
+**Umsätze aus einer CSV-Datei (1.0.24)**, [#55](https://github.com/ajoe/hibiscus.mashup/issues/55), mit `// Fork 1.0.24` markiert, **mit echter Datei ungetestet**. Amex erkennt den
+gesteuerten Browser oft schon vor der Anmeldung, auch im Rundgang. Das Plugin umgeht solche Prüfungen nicht. Stattdessen meldet sich der Nutzer in seinem eigenen
+Browser an und lädt die Umsätze herunter. Die Spalten stammen aus öffentlichen Programmen, die diese Datei lesen, nicht aus einer eigenen Datei.
+* **Einstieg:** Sync-Option am Konto (`CsvAbruf.OPTION`, Standard aus), abgefragt als Erstes in `Collector.run`. Ist sie an, startet kein Browser. Im Servermodus und
+  beim Abruf nur des Kontostands gibt es eine Meldung statt eines Fensters. Scheitert die Anmeldung im bisherigen Abruf, ergänzt `CsvAbruf.mitHinweis` die Meldung.
+* **Fenster:** `gui/dialogs/CsvAuswahlDialog` kennt Amex nicht: Anleitung, Adresse, Prüfung der Datei und Leser des Betrags bekommt es übergeben. Es ist nicht modal.
+* **Datei:** `UmsatzCsv` sucht die Spalten nach der Überschrift. Nötig sind „Datum“, „Beschreibung“ und „Betrag“; „Konto #“, „Betreff“ und „Erscheint auf Ihrer Abrechnung
+  als“ gibt es nur mit allen Details. Vorzeichen, Umsatzart und Verwendungszweck entstehen wie im alten `WebPull`. Der liest nach der Position der Spalte und blieb unverändert,
+  weil er sich nicht testen lässt. Gelesen wird mit `RFC4180Parser`: `StringCharUtils.csvfile2array` behandelt `\` in einer Adresse als Steuerzeichen.
+* **Karte:** „Konto #“ enthält die letzten fünf Ziffern, verglichen mit den Stellen 11 bis 15 des Unterkontos. Umsätze anderer Karten bleiben beim Konto, außer diese Karte
+  hat selbst ein aktives Amex-Konto in Hibiscus.
+* **Doppelte:** zuerst nach „Betreff“ (Transaktions-ID), dann nach Betrag und Tag. Jeder gespeicherte Umsatz zählt nur einmal. Treffer bekommen in Spalte 19 die Markierung
+  „gespeichert“.
+* **Kontostand:** Die Datei nennt keinen. Trägt der Nutzer den offenen Betrag ein, gilt dieser mit umgekehrtem Vorzeichen. Sonst gilt der bisherige Kontostand plus die neuen
+  Umsätze ab dem Tag des letzten gespeicherten; ältere rechnet auch `DataWorker` nicht ein.
+
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
 **Neu in 1.0.19**, mit `// Fork 1.0.19` markiert. Ziel: Eine einzige Meldung soll reichen, um eine geänderte Bankseite anzupassen.
@@ -1510,6 +1572,13 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
   von `WebSynchronizeJobKontoauszug` und `WebSynchronizeJobSepaUeberweisung`; ein Abbruch durch den Nutzer („OperationCanceled“) zählt nicht.
   `BrowserFactory` und `HtmlUnitWebClientInit` merken sich dafür den zuletzt gestarteten Browser. Kopien der Dateien
   finden sich im Download-Ordner oder in `SysUtils.SUPPORT_TEMP_PATH`.
+* **Fehler beim Import (1.0.24):** Dann ist der Browser schon zu und `Auth.resetPassword` nicht gelaufen. `DataWorker.syncDataAndAccount` ruft deshalb am Anfang
+  des äußeren `catch` `Fehlerstelle.halteDateiFest` auf (`// Fork 1.0.24`), bevor die Kopie der Datei gelöscht wird. Institute ohne Datei (JSON-Antworten,
+  PayPal-API) haben dort nur „Keine Datei heruntergeladen“.
+* **Abrufe ohne Fehlermeldung (1.0.24):** `DiagnoseLogAuszug.gelungeneAbrufe` liest die letzten fünf Abrufe, die bis zu „Ergebnis des Sync“ kamen, aus
+  `jameica.log`. Am übernommenen Code ist dafür nichts geändert; ändern sich die Meldungen von `DataWorker`, die Muster dort anpassen. Je Abruf höchstens
+  40 Schritte. „Speichere Umsatz …“ und „Fusion …“ werden gezählt, die Kontobezeichnung (Santander, DKB) wird entfernt. Hat Jameica das Log
+  inzwischen gepackt, fehlen ältere Abrufe.
 * **Fenster** (`gui/dialogs/`): `FehlerFenster` und `BerichtFenster`, nicht modal; `MeldeAdresse` füllt die Felder von `fehler.yml` vor. Werden dort
   Feld-IDs umbenannt, die Klasse anpassen. In der Adresse stehen nur Institut und Versionen, nie der Bericht.
 * **Rundgang** (`RundgangFenster`, `aufbau/Rundgang`): sichtbarer Browser, Abfrage jede Sekunde in einem eigenen Thread. Klicks merkt sich ein Skript im
@@ -1566,10 +1635,13 @@ zusammen pflegen.
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
 | Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
-| American Express, BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
+| BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Trade Republic (Konto, Depot) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur ohne Anmeldung geprüft (30.12.2026), siehe [Trade Republic](#trade-republic) |
+| Amazon VISA (Zinia) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur mit erfundenen Daten geprüft, siehe [Amazon VISA (Zinia)](#amazon-visa-zinia) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
 | BBVA (Girokonto) | 🔧 neu, ungetestet | neues Institut (1.0.24), Anmeldeseite geöffnet, alles Weitere nur am Nachbau geprüft, siehe [BBVA](#bbva) |
 | Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
