@@ -597,11 +597,11 @@ public class WebPull_Kk {
                // Barclays-Kreditkarte liest ohne shrinkString. doctext ist hier noch null – der
                // Originalcode hat "doctext = doctext + …" gerechnet, die Ausgabe beginnt deshalb bis
                // heute mit dem Wort "null". Genau so bleibt es.
-               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, ExcelTextUtils.Format.XLSX, false);
+               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, false);
                if (!excelText.isEmpty()) {
                   doctext = doctext + excelText;
                }
-               excelZellen = ExcelTextUtils.getSheetAsMatrix(downloadedFile, ExcelTextUtils.Format.XLSX); // Fork 1.0.24
+               excelZellen = ExcelTextUtils.getSheetAsMatrix(downloadedFile); // Fork 1.0.24
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception("Beim Lesen der hat es Fehler gegeben (siehe Log)\nLog-Eintrag: " + ExceptionUtils.getStackTrace(error));

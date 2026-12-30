@@ -54,11 +54,8 @@ Für sie gelten ausschließlich ihre eigenen Lizenzen; die Freigabe vom 04.12.20
 | `org.eclipse.wb.swt.SWTResourceManager` (im JAR) | Google, Inc. (Eclipse WindowBuilder) | EPL 1.0 |
 | `lib/selenium-*` | Selenium Project (SeleniumHQ) | Apache 2.0 |
 | `lib/htmlunit-*`, `lib/neko-htmlunit` | HtmlUnit-Projekt | Apache 2.0 |
-| `lib/poi-*`, `lib/xmlbeans`, `lib/SparseBitSet` | Apache Software Foundation | Apache 2.0 |
-| `lib/curvesapi` (Abhängigkeit von POI) | curvesapi (virtuald) | BSD 3-Clause |
-| `lib/commons-io`, `commons-compress`, `commons-lang3`, `commons-text`, `commons-codec`, `commons-collections4` | Apache Software Foundation | Apache 2.0 |
+| `lib/commons-io`, `commons-compress`, `commons-lang3`, `commons-text`, `commons-codec` | Apache Software Foundation | Apache 2.0 |
 | `lib/httpclient`, `httpcore`, `httpmime` | Apache Software Foundation | Apache 2.0 |
-| `lib/log4j-api` | Apache Software Foundation | Apache 2.0 |
 | `lib/json-*.jar` (org.json; Lizenztext in `lib/json-java/`) | JSON-java-Projekt (org.json) | Public Domain |
 | `lib/opencsv` | opencsv-Projekt | Apache 2.0 |
 | `lib/iban-commons` (ab 1.0.8) | SpeedBanking (SpeedBankingDe) | Apache 2.0 |

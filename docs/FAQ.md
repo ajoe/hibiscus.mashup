@@ -162,7 +162,7 @@ Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
 
 | Komponente | nötig? | wofür |
 |---|---|---|
-| Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 und POI 6 brauchen Java 17, Jameica selbst seit 2.12) |
+| Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 braucht Java 17, Jameica selbst seit 2.12) |
 | Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava und PDFBox mit |
 | Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting) |

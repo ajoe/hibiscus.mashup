@@ -72,16 +72,9 @@ class UmsatzseiteTest {
          new Buchung(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 11, 30), "Zinsen", "", new BigDecimal("1.5")),
          new Buchung(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 11, 30), "Steuer", "", new BigDecimal("-0.38"))
       );
-      for (String eigenerLeser : List.of("false", "true")) {
-         System.setProperty(ExcelTextUtils.KEY_XLSX_EIGENER_LESER, eigenerLeser);
-         try {
-            List<Buchung> gelesen = Umsatzseite.lies(ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLSX, true));
-            assertEquals(erwartet.toString().replace("100.0", "100"), gelesen.toString().replace("100.0", "100").replaceAll("-1\\.23456789E\\+?6", "-1234567.89"));
-            assertEquals(0, gelesen.get(1).betrag().compareTo(erwartet.get(1).betrag()));
-         } finally {
-            System.clearProperty(ExcelTextUtils.KEY_XLSX_EIGENER_LESER);
-         }
-      }
+      List<Buchung> gelesen = Umsatzseite.lies(ExcelTextUtils.getSheetAsText(datei, true));
+      assertEquals(erwartet.toString().replace("100.0", "100"), gelesen.toString().replace("100.0", "100").replaceAll("-1\\.23456789E\\+?6", "-1234567.89"));
+      assertEquals(0, gelesen.get(1).betrag().compareTo(erwartet.get(1).betrag()));
    }
 
    @Test

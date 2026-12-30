@@ -120,7 +120,7 @@ hibiscus.mashup/
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
 │                                 Programmteile für vier Betriebssysteme – siehe „Selenium Manager
-│                                 im Build“), HtmlUnit 5.10, Apache POI 6.0, commons-lang3/-text/-io/
+│                                 im Build“), HtmlUnit 5.10, commons-lang3/-text/-io/
 │                                 -compress, json, opencsv u. a. (37 JARs)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
@@ -344,12 +344,12 @@ Build-Konfiguration:
 ### Bibliotheken
 
 **Stufe 2 – Bibliotheken und Browser**
-* Selenium, HtmlUnit, POI und alle kleinen Bibliotheken liegen in `lib/` des Plugins (bis 1.0.6
+* Selenium, HtmlUnit, POI (bis 1.0.24) und alle kleinen Bibliotheken liegen in `lib/` des Plugins (bis 1.0.6
   gleiche Versionen wie in den bisherigen Add-ons; ab 1.0.7 neuere, siehe unten).
 * Ab 1.0.7 auf aktuelle Versionen angehoben (Stand 15.12.2026): Selenium 4.31 → 4.55,
   HtmlUnit 4.4 → 5.9 (ab 1.0.18: 5.10), POI 5.3 → 6.0.1, dazu commons-lang3/-text/-codec/-io/-compress,
-  json und opencsv. Die transitiven Abhängigkeiten (u. a. curvesapi, xmlbeans, SparseBitSet,
-  httpclient/httpcore/httpmime, log4j-api und commons-collections4) kommen mit. Dafür ist jetzt Java 17 nötig
+  json und opencsv. Die transitiven Abhängigkeiten (u. a. httpclient/httpcore/httpmime,
+  bis 1.0.24 auch curvesapi, xmlbeans, SparseBitSet, log4j-api und commons-collections4) kommen mit. Dafür ist jetzt Java 17 nötig
   (HtmlUnit 5, POI 6). `commons-validator`, `jsoup`, `word-wrap` und `guava-mini` entfallen ab 1.0.9 wieder –
   siehe „Kleinere Bibliotheken“.
   Einzige Codeänderung: In `ZipFileUtils` ist `ArchiveException` ab commons-compress 1.28 eine
@@ -386,7 +386,7 @@ Build-Konfiguration:
 
 **Lizenzdokumentation und „Über“-Dialog (1.0.22)**
 * `URHEBER.md` listet die aktuell mitgelieferten Bibliotheken und ihre Lizenzen. Die neuen Dateien
-  `selenium_info.xml`, `poi_info.xml`, `curvesapi_info.xml`, `commons_info.xml`, `json_info.xml`,
+  `selenium_info.xml`, `poi_info.xml` und `curvesapi_info.xml` (beide bis 1.0.24), `commons_info.xml`, `json_info.xml`,
   `opencsv_info.xml` und `annotationen_info.xml` ergänzen die Angaben im Lizenzfenster; `LicenseControl`
   liest sie wie die bisherigen `lib/*info.xml`-Dateien ein.
 * Für das mitgelieferte `org.json:json:20261213` nennen Jar-POM und Upstream **Public Domain**. Daher sind
@@ -534,33 +534,34 @@ Build-Konfiguration:
   anderen Quelltext: an der Stelle, an der der Browser seine Startargumente bekommt, `--headless`
   abhängig von einer globalen Einstellung weglassen.
 
-**Eigener .xlsx-Leser als Vorschau (1.0.9)**:
-* Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest
-  das erste Blatt einer `.xlsx` deshalb mit Mitteln des JDK (`java.util.zip` und StAX) – ohne poi-ooxml. Der
-  Text jeder Zelle entspricht `Cell.toString()` von Apache POI: Formeltext statt Ergebnis, `TRUE`/`FALSE`,
-  Fehlertext wie `#DIV/0!`, leere Zelle leer, ein Datum nur bei Datumsformat *und* gültigem Excel-Datum,
-  sonst der reine Zahlenwert. Für die Datums- und Zahlenformate benutzt die Klasse den poi-Kern
-  (`DateUtil`, `DataFormatter`, `HSSFDataFormat`, `ErrorEval`), der wegen `.xls` (Bank of Scotland) ohnehin
-  mitgeliefert wird. Entbehrlich wären poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi – zusammen 10,1 MB
-  roh, 8,8 MB im gepackten ZIP.
-* Einschaltbar unter *Datei → Einstellungen → Mashup* mit „Auswertung ohne die großen Excel-Bibliotheken
-  lesen (experimentell)“, gespeichert als `xlsx.eigener.leser=true` in
-  `<Benutzerordner>/cfg/de.derrichter.finance.websync.utils.ExcelTextUtils.properties`; alternativ beim Start
-  von Jameica mit `-Dxlsx.eigener.leser=true` (eine gespeicherte Einstellung überwiegt). Standard ist aus,
-  bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank; der Text im
-  Einstellungs-Verweis bittet um das Ergebnis in Issue [#22](https://github.com/ajoe/hibiscus.mashup/issues/22)).
-  Die `.xls`-Auswertung der Bank of Scotland liest weiterhin POI (seit 1.0.20 liefert auch diese Bank `.xlsx`).
-  Stand 30.12.2026: Akbank von einem Nutzer mit 1.0.24-test9 bestätigt; Barclays-Kreditkarte und Bank of Scotland offen.
-* Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
-  25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
-  Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
-  Instituts-Ausgabe, jetzt auch mit eingeschaltetem eigenem Leser).
-* Bewusste, im Code kommentierte Abweichungen von POI: eine Formel ohne eigenen Formeltext liefert den in der
-  Datei gespeicherten Wert (POI würde sie umrechnen) und meldet das im Log, und ein Datum nach ISO 8601
-  (`t="d"`) liefert dessen Text statt der Ausnahme, die POI an dieser Stelle wirft.
+**Eigener .xlsx-Leser (Vorschau ab 1.0.9, fest ab 1.0.25)**:
+* Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest das erste Blatt einer `.xlsx` deshalb mit Mitteln
+  des JDK (`java.util.zip` und StAX). Der Text jeder Zelle entspricht `Cell.toString()` von Apache POI 6: Formeltext statt Ergebnis, `TRUE`/`FALSE`, Fehlertext
+  wie `#DIV/0!`, leere Zelle leer, ein Datum nur bei Datumsformat *und* gültigem Excel-Datum, sonst der reine Zahlenwert.
+* `utils/ExcelDatum` gibt Datumswerte im Format der Zelle aus, mit `java.time`: erkennt Datumsformate, rechnet die Zahl um (Tage ab 1900 mit dem erfundenen
+  29.02.1900 oder ab 1904) und setzt die Bausteine des Formats ein.
+* Bis 1.0.24 war der Leser eine Vorschau zum Einschalten (`xlsx.eigener.leser`). **Seit 1.0.25 liest er jede `.xlsx`** (Issue
+  [#22](https://github.com/ajoe/hibiscus.mashup/issues/22)); der Schalter ist weg, eine gespeicherte Einstellung bleibt ohne Wirkung. **Apache POI ist nicht mehr
+  im Plugin**, nur noch `poi-ooxml` als Testabhängigkeit zum Vergleich. Entfallen sind poi, poi-ooxml, poi-ooxml-lite, xmlbeans, curvesapi, SparseBitSet,
+  log4j-api und commons-collections4 (in `opencsv` nur für das ungenutzte Bean-Mapping, dort ausgeschlossen).
+* Das alte Add-on `hibiscus.scripting.poi` kann das Lesen damit nicht mehr stören; die Zeile „Apache POI“ im Diagnose-Bericht ist entfallen.
+* Banken mit `.xlsx`: Akbank (`SeleniumUtils.downloadStatementAndConvert`), Barclays-/easybank-Kreditkarte (`WebPull_Kk`) und Bank of Scotland (`WebPull`), dazu
+  die Beschreibung von Dateien im Diagnose-Bericht und Rundgang (`Dateiaufbau`).
+* Das alte Format `.xls` liefert keine Bank mehr, das Lesen ist seit 1.0.25 entfernt: `downloadStatementAndConvert` bricht bei einer unbekannten Dateiart mit
+  einer Meldung ab (vorher kam ein Abruf ohne Umsätze heraus), `Dateiaufbau` nennt eine `.xls` nur noch mit Namen, ohne Inhalt. Die „.xls“ der Openbank war eine
+  HTML-Tabelle (`HtmlTabellenLeser`).
+* Stand 30.12.2026: Der Leser ist mit echtem Konto nur bei der Akbank bestätigt (1.0.24-test9, damals noch mit dem poi-Kern für Datumswerte).
+  Barclays-/easybank-Kreditkarte und Bank of Scotland sind mit erfundenen Auszügen geprüft, `ExcelDatum` ist mit keinem echten Konto geprüft.
+* Vor der Umstellung im Vergleich mit POI gefunden und behoben (1.0.25): Datumswerte ab 1904 lagen vier Jahre daneben, maskierte Zeichen wie `_x000D_` blieben im
+  Text stehen, eine Zelle mit leerem `<v>` brach den Abruf ab, `t="n"` ohne `<v>` ergab „0.0“ statt leer.
+* Tests: `XlsxTextLeserTest` (alle Zellarten und Formate gegen POI, von Hand geschriebene Dateien), `XlsxBankauszugTest` (erfundene Auszüge im Aufbau der drei
+  Banken, auch in den Schreibweisen anderer Programme), `ExcelDatumTest` (über 40 Formate mit je rund 2000 Werten gegen POI) und `ExcelTextAusgabeTest` (festgehaltene
+  Ausgabe für die Institute). Einmalig zusätzlich mit LibreOffice neu gespeichert und verglichen (30.12.2026): gleich.
+* Bewusste Abweichungen von POI: eine Formel ohne eigenen Formeltext liefert den gespeicherten Wert und meldet das im Log; ein Datum nach ISO 8601 (`t="d"`) liefert
+  dessen Text statt einer Ausnahme; in `ExcelDatum` die Fälle, in denen POI falsch rechnet oder das Format nicht erkennt (`ExcelDatumTest.abweichungenVonPoi`).
 * Übertragbar auf anderen Quelltext: Wo ein Institut ein Arbeitsblatt in Text umwandelt, den zentralen
   Helfer `ExcelTextUtils.getSheetAsText(File, Format, boolean)` aufrufen (Stufe 0) und dort `.xlsx`
-  wahlweise von `XlsxTextLeser` lesen lassen.
+  von `XlsxTextLeser` lesen lassen.
 
 **Diagnose-Bericht (1.0.12)** – neue Klassen in `hibiscus/mashup/diagnose/` und
 `gui/action/DiagnoseKopieren`, Menüpunkt in `plugin.xml`; der übernommene Code ist unverändert. Erzeugt
@@ -1320,8 +1321,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   (nicht bestätigt; das Skript des Portals ist nur angemeldet abrufbar). `Umsatzseite.leiteHer` rechnet dann mit Gesamtsaldo und Summe der
   Umsätze: null, wenn einer der Werte null ist, sonst nur bei Gleichheit, sonst Abbruch.
 * Die Datumsspalten der Excel-Datei sind Datumszellen. `Cell.toString()` liefert sie erst ab POI 6 im Format der Zelle, davor als
-  „05-Dez.-2026“. Mit dem alten Add-on `hibiscus.scripting.poi` gewinnt dessen Fassung im gemeinsamen Klassenlader; `ExcelTextUtils.text`
-  formatiert Datumszellen deshalb selbst (1.0.22, gilt auch für Barclays-Kreditkarte und Akbank).
+  „05-Dez.-2026“. Mit dem alten Add-on `hibiscus.scripting.poi` gewann dessen Fassung im gemeinsamen Klassenlader; `ExcelTextUtils.text`
+  formatierte Datumszellen deshalb selbst (1.0.22). Seit 1.0.25 gibt `ExcelDatum` sie aus, ohne POI.
 * Doppelte Umsätze nach der Umstellung ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Hibiscus erkennt Umsätze an einer Prüfsumme über Datum, Valuta, Art, Betrag und
   Verwendungszweck. Die alte Excel-Datei nannte im Verwendungszweck zusätzlich die IBAN des Referenzkontos und bei Einzahlungen Name und Kundenreferenz, die neue nur noch den
   eingegebenen Text (Auskunft eines Nutzers, 28.12.2026). Das liegt an der Bank, `Umsatzseite` lässt nichts weg. Es passiert nur einmal bei der Umstellung.
@@ -1814,11 +1815,8 @@ Windows-1252.
 * Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,
-  `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). Größter Rest ist
-  POI mit OOXML-Teil (≈ 13 MB für die Excel-Auszüge von Akbank, Barclays und Bank of Scotland), dann
-  HtmlUnit. Der OOXML-Teil davon (poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi, zusammen 10,1 MB) ist
-  seit 1.0.9 abschaltbar – siehe
-  „Eigener .xlsx-Leser als Vorschau“ weiter oben; aus dem ZIP genommen wird er, wenn der Weg bestätigt ist.
+  `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). 1.0.25 hat Apache POI samt
+  Begleitbibliotheken entfernt (siehe „Eigener .xlsx-Leser“), seitdem rund 21 MB.
 * Geprüft, aber nicht gemacht: `org.jetbrains:annotations` (30 kB) bleibt, weil 351 Selenium-Klassen auf
   `org.jetbrains.annotations.ApiStatus$Internal` verweisen und die Bibliotheksprüfung jede Lücke meldet;
   `opencsv` (237 kB) und `org.json` (89 kB, PayPal-Antworten) durch andere Bibliotheken zu ersetzen würde

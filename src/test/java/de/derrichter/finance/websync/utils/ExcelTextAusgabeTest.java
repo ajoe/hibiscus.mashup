@@ -4,10 +4,10 @@
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
  * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
- * Neu im Fork: Goldene Ausgabe für das Auslesen von Excel-Kontoauszügen (.xls/.xlsx) mit Apache POI.
+ * Neu im Fork: Goldene Ausgabe für das Auslesen von Excel-Kontoauszügen (.xlsx) mit XlsxTextLeser.
  * Drei Institute wandeln das erste Arbeitsblatt in Text um und parsen diesen Text weiter:
- * bankofscotland/WebPull.java (HSSF, mit shrinkString), SeleniumUtils.downloadStatementAndConvert
- * (HSSF/XSSF, mit shrinkString, von Akbank benutzt) und barclays/WebPull_Kk.java (XSSF, ohne
+ * bankofscotland/WebPull.java (mit shrinkString), SeleniumUtils.downloadStatementAndConvert
+ * (mit shrinkString, von Akbank benutzt) und barclays/WebPull_Kk.java (ohne
  * shrinkString). Der Test hält die exakte Textausgabe von POI 6 für alle heiklen Zelltypen fest,
  * damit ein Upgrade von POI – oder ein späterer Ersatz der Bibliothek – nachweisbar denselben Text
  * und damit dieselben Buchungen liefert. Alle Testdaten sind erfunden. Nutzung, Veränderung und
@@ -23,11 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Iterator;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.DataFormat;
@@ -38,8 +36,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class ExcelTextAusgabeTest {
 
@@ -64,12 +60,8 @@ class ExcelTextAusgabeTest {
    @TempDir
    Path tmp;
 
-   private Workbook leereArbeitsmappe(String endung) {
-      return endung.equals("xls") ? new HSSFWorkbook() : new XSSFWorkbook();
-   }
-
-   private File auszugSchreiben(String endung) throws Exception {
-      Workbook workbook = leereArbeitsmappe(endung);
+   private File auszugSchreiben() throws Exception {
+      Workbook workbook = new XSSFWorkbook();
       try {
          DataFormat formate = workbook.createDataFormat();
          CellStyle datumFormat = workbook.createCellStyle();
@@ -114,7 +106,7 @@ class ExcelTextAusgabeTest {
          letzter.createCell(1).setCellValue("Sonder\"preis");
          letzter.createCell(2).setCellValue("Ähnlichöde  übermäßig");
 
-         File datei = tmp.resolve("auszug." + endung).toFile();
+         File datei = tmp.resolve("auszug.xlsx").toFile();
          try (FileOutputStream fos = new FileOutputStream(datei)) {
             workbook.write(fos);
          }
@@ -132,7 +124,7 @@ class ExcelTextAusgabeTest {
    private String textAuslesenMitPoi(File datei, boolean gekuerzt) throws Exception {
       Workbook workbook;
       try (FileInputStream fis = new FileInputStream(datei)) {
-         workbook = datei.getName().endsWith(".xls") ? new HSSFWorkbook(fis) : new XSSFWorkbook(fis);
+         workbook = new XSSFWorkbook(fis);
       }
       try {
          StringBuilder doctext = new StringBuilder();
@@ -152,11 +144,7 @@ class ExcelTextAusgabeTest {
 
    /** So lesen die Institute heute: über den zentralen Helfer ExcelTextUtils. */
    private String textAuslesen(File datei, boolean gekuerzt) throws Exception {
-      return ExcelTextUtils.getSheetAsText(datei, format(datei), gekuerzt);
-   }
-
-   private static ExcelTextUtils.Format format(File datei) {
-      return datei.getName().endsWith(".xls") ? ExcelTextUtils.Format.XLS : ExcelTextUtils.Format.XLSX;
+      return ExcelTextUtils.getSheetAsText(datei, gekuerzt);
    }
 
    /**
@@ -172,10 +160,9 @@ class ExcelTextAusgabeTest {
       return doctext;
    }
 
-   @ParameterizedTest(name = "{0}: POI liefert die erwartete Textausgabe")
-   @ValueSource(strings = {"xls", "xlsx"})
-   void textAusgabeDerZelltypen(String endung) throws Exception {
-      String doctext = textAuslesen(auszugSchreiben(endung), true);
+   @Test
+   void textAusgabeDerZelltypen() throws Exception {
+      String doctext = textAuslesen(auszugSchreiben(), true);
 
       assertEquals("05.12.2026", spalte(doctext, 1, 0), "datumsformatierte Zahl -> Text des Datumsformats");
       assertEquals("-1234.56", spalte(doctext, 1, 1), "Betrag mit Format -> Double.toString, kein Tausenderpunkt");
@@ -190,10 +177,9 @@ class ExcelTextAusgabeTest {
       assertEquals(ERWARTET_GEKURZT, doctext, "vollständige Textausgabe");
    }
 
-   @ParameterizedTest(name = "{0}: Barclays-Kreditkarte liest ohne shrinkString")
-   @ValueSource(strings = {"xls", "xlsx"})
-   void barclaysKreditkarteLaesstOhneShrinkString(String endung) throws Exception {
-      File datei = auszugSchreiben(endung);
+   @Test
+   void barclaysKreditkarteLaesstOhneShrinkString() throws Exception {
+      File datei = auszugSchreiben();
       String roh = textAuslesen(datei, false);
 
       assertEquals(ERWARTET_ROH, roh, "ohne shrinkString bleiben Leerlauf und Tab in der Zelle");
@@ -202,93 +188,34 @@ class ExcelTextAusgabeTest {
    }
 
    @Test
-   void xlsUndXlsxLiefernDieselbeTextausgabe() throws Exception {
-      String xls = textAuslesen(auszugSchreiben("xls"), true);
-      String xlsx = textAuslesen(auszugSchreiben("xlsx"), true);
-
-      assertEquals(xls, xlsx, "HSSF und XSSF müssen für denselben Inhalt denselben Text liefern");
-   }
-
-   @ParameterizedTest(name = "{0}: der zentral Helfer liefert denselben Text wie POI allein")
-   @ValueSource(strings = {"xls", "xlsx"})
-   void excelTextUtilsLiefertDenselbenTextWiePoi(String endung) throws Exception {
-      File datei = auszugSchreiben(endung);
+   void excelTextUtilsLiefertDenselbenTextWiePoi() throws Exception {
+      File datei = auszugSchreiben();
 
       assertEquals(textAuslesenMitPoi(datei, true), textAuslesen(datei, true), "mit shrinkString");
       assertEquals(textAuslesenMitPoi(datei, false), textAuslesen(datei, false), "ohne shrinkString");
    }
 
-   /**
-    * Der eigene .xlsx-Leser (ohne die großen Excel-Bibliotheken) muss an der goldenen Ausgabe nichts
-    * ändern: derselbe Text wie mit POI, mit und ohne shrinkString, in der Schreibweise der Institute.
-    */
    @Test
-   void eigenerLeserLiefertDieGoldeneTextausgabeEbenso() throws Exception {
-      File datei = auszugSchreiben("xlsx");
-      File leer = leereAuswertungSchreiben("xlsx");
-
-      String gekuerztMitPoi = textAuslesen(datei, true);
-      String rohMitPoi = textAuslesen(datei, false);
-
-      System.setProperty("xlsx.eigener.leser", "true");
-      try {
-         assertEquals(gekuerztMitPoi, textAuslesen(datei, true), "mit shrinkString");
-         assertEquals(rohMitPoi, textAuslesen(datei, false), "ohne shrinkString");
-         assertEquals(ERWARTET_GEKURZT, textAuslesen(datei, true), "gekürzte Gold-Ausgabe");
-         assertEquals(ERWARTET_ROH, textAuslesen(datei, false), "Rohe Gold-Ausgabe");
-         assertEquals("null" + ERWARTET_GEKURZT, wieDieInstitute(textAuslesen(datei, true)),
-            "auch mit dem eigenen Leser beginnt die Instituts-Ausgabe mit \"null\"");
-         assertEquals("", textAuslesen(leer, true), "leere Auswertung bleibt leer");
-      } finally {
-         System.clearProperty("xlsx.eigener.leser");
-      }
-   }
-
-   @ParameterizedTest(name = "{0}: die Instituts-Klassen stellen den Text aus null zusammen")
-   @ValueSource(strings = {"xls", "xlsx"})
-   void institutsRechnungBeginntMitDemWortNull(String endung) throws Exception {
-      String excelText = textAuslesen(auszugSchreiben(endung), true);
+   void institutsRechnungBeginntMitDemWortNull() throws Exception {
+      String excelText = textAuslesen(auszugSchreiben(), true);
 
       assertEquals("null" + ERWARTET_GEKURZT, wieDieInstitute(excelText),
          "doctext ist in den Instituten noch null – die Ausgabe beginnt bis heute mit \"null\"");
    }
 
-   @ParameterizedTest(name = "{0}: leere Auswertung liefert leeren Text")
-   @ValueSource(strings = {"xls", "xlsx"})
-   void leereAuswertungLiefertLeerenText(String endung) throws Exception {
-      String leer = textAuslesen(leereAuswertungSchreiben(endung), true);
+   @Test
+   void leereAuswertungLiefertLeerenText() throws Exception {
+      String leer = textAuslesen(leereAuswertungSchreiben(), true);
 
       assertEquals("", leer, "ohne Zeilen auch kein Text");
       assertNull(wieDieInstitute(leer), "bei leerem Text lassen die Institute doctext weiterhin null");
    }
 
-   /** Fork 1.0.22 (Issue #38): POI bis 5 gibt ein Datum mit toString immer als „05-Dez.-2026“ aus, gleich in welchem Format die Zelle steht. */
-   @Test
-   void datumHaengtNichtVonDerGeladenenPoiFassungAb() throws Exception {
-      try (Workbook workbook = new XSSFWorkbook()) {
-         Row zeile = workbook.createSheet().createRow(0);
-         CellStyle datumFormat = workbook.createCellStyle();
-         datumFormat.setDataFormat(workbook.createDataFormat().getFormat("dd.mm.yyyy"));
-         zeile.createCell(0).setCellValue(LocalDateTime.of(2026, 12, 5, 0, 0));
-         zeile.getCell(0).setCellStyle(datumFormat);
-         zeile.createCell(1).setCellValue(-1234.56);
-
-         assertEquals("05.12.2026", ExcelTextUtils.text(wieVorPoi6(zeile.getCell(0), "05-Dez.-2026")));
-         assertEquals("-1234.56", ExcelTextUtils.text(wieVorPoi6(zeile.getCell(1), "-1234.56")));
-      }
-   }
-
-   private static Cell wieVorPoi6(Cell zelle, String alsText) {
-      return (Cell) Proxy.newProxyInstance(
-         Cell.class.getClassLoader(), new Class<?>[]{Cell.class}, (proxy, methode, werte) -> methode.getName().equals("toString") ? alsText : methode.invoke(zelle, werte)
-      );
-   }
-
-   private File leereAuswertungSchreiben(String endung) throws Exception {
-      Workbook workbook = leereArbeitsmappe(endung);
+   private File leereAuswertungSchreiben() throws Exception {
+      Workbook workbook = new XSSFWorkbook();
       try {
          workbook.createSheet("Blatt1");
-         File datei = tmp.resolve("leer." + endung).toFile();
+         File datei = tmp.resolve("leer.xlsx").toFile();
          try (FileOutputStream fos = new FileOutputStream(datei)) {
             workbook.write(fos);
          }
@@ -298,10 +225,9 @@ class ExcelTextAusgabeTest {
       }
    }
 
-   @ParameterizedTest(name = "{0}: der Parse-Schritt der Institute")
-   @ValueSource(strings = {"xls", "xlsx"})
-   void weiterParsingEntferntAnfuehrungszeichenUndSchaerftSpalten(String endung) throws Exception {
-      String doctext = textAuslesen(auszugSchreiben(endung), true);
+   @Test
+   void weiterParsingEntferntAnfuehrungszeichenUndSchaerftSpalten() throws Exception {
+      String doctext = textAuslesen(auszugSchreiben(), true);
       // so rufen es bankofscotland/WebPull.java und barclays/WebPull_Kk.java auf
       String[][] matrix = StringCharUtils.data2matrixArray(doctext.replace("\"", ""), '"', ';');
 

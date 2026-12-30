@@ -338,18 +338,6 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>org.apache.poi</groupId>
-      <artifactId>poi-ooxml</artifactId>
-      <version>${poi.version}</version>
-      <exclusions>
-        <!-- Nur für die Berechnung von Excel-Formeln nötig; das Plugin liest nur Zellwerte. -->
-        <exclusion>
-          <groupId>org.apache.commons</groupId>
-          <artifactId>commons-math3</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-lang3</artifactId>
       <version>3.22.0</version>
@@ -411,6 +399,11 @@
           <groupId>commons-beanutils</groupId>
           <artifactId>commons-beanutils</artifactId>
         </exclusion>
+        <!-- Fork 1.0.25: ebenso; bis 1.0.24 brauchte es auch Apache POI -->
+        <exclusion>
+          <groupId>org.apache.commons</groupId>
+          <artifactId>commons-collections4</artifactId>
+        </exclusion>
       </exclusions>
     </dependency>
     <!-- Fork 1.0.8: IBAN zerlegen (Land, BLZ, Kontonummer) statt OBanToo, das Hibiscus seit 2.14.0 durch
@@ -431,6 +424,13 @@
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <version>6.1.3</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Fork 1.0.25: nur noch zum Vergleich mit XlsxTextLeser und ExcelDatum, die .xlsx ohne POI lesen -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
       <scope>test</scope>
     </dependency>
     <!-- Fork 1.0.10: Architekturregeln (src/test/java/de/derrichter/build/ArchitekturTest.java) -->

@@ -47,7 +47,7 @@ class UmsatzzeileTest {
       }
 
       // derselbe Weg wie in WebPull
-      String text = ExcelTextUtils.getSheetAsText(datei.toFile(), ExcelTextUtils.Format.XLSX, true);
+      String text = ExcelTextUtils.getSheetAsText(datei.toFile(), true);
       String[][] matrix = StringCharUtils.data2matrixArray(text, '"', ';');
       assertEquals(11, matrix[0].length);
       assertArrayEquals(

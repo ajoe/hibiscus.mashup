@@ -56,8 +56,7 @@ public final class Dateiaufbau {
             case "csv", "txt", "sta", "mt940", "qif" -> text(datei, maxZeichen);
             case "json" -> json(lies(datei), maxZeichen);
             case "pdf" -> pdf(datei, maxZeichen);
-            case "xls" -> zeilen(ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLS, false), maxZeichen);
-            case "xlsx" -> zeilen(ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLSX, false), maxZeichen);
+            case "xlsx" -> zeilen(ExcelTextUtils.getSheetAsText(datei, false), maxZeichen);
             default -> "Inhalt wird für diese Art nicht beschrieben";
          };
          return kopf + "\n" + inhalt;

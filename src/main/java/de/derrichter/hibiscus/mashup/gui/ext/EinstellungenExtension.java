@@ -13,7 +13,6 @@ package de.derrichter.hibiscus.mashup.gui.ext;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.institute.advanziabank.WebUtils;
-import de.derrichter.finance.websync.utils.ExcelTextUtils;
 import de.derrichter.hibiscus.mashup.gui.dialogs.FehlerFenster;
 import de.willuhn.jameica.gui.extension.Extendable;
 import de.willuhn.jameica.gui.extension.Extension;
@@ -75,24 +74,7 @@ public class EinstellungenExtension implements Extension {
             true
          );
 
-         tab.addHeadline("Excel-Auswertung (.xlsx)");
-
-         CheckboxInput eigenerLeser = new CheckboxInput(ExcelTextUtils.isEigenerLeser());
-         tab.addCheckbox(eigenerLeser, "Auswertung ohne die großen Excel-Bibliotheken lesen (experimentell)");
-         tab.addText(
-            "Gilt nur für .xlsx-Auswertungen, zum Beispiel von Barclays-Kreditkarte und Akbank; .xls-Dateien wie "
-               + "die der Bank of Scotland bleiben unverändert. Die heruntergeladene Datei wird dann von einer "
-               + "eigenen, kleinen Klasse gelesen statt von Apache POI – am Abruf und an den Buchungen ändert "
-               + "sich nichts. Der Weg ist eine Vorschau: Erst wenn er sich mit echten Auswertungen bestätigt "
-               + "hat, können die Bibliotheken poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi entfallen "
-               + "(zusammen 10 MB, das Plugin-ZIP wird rund 9 MB kleiner). Bis dahin werden sie noch mit "
-               + "ausgeliefert. Bitte Ergebnis im Github-Issue #22 melden"
-               + " (https://github.com/ajoe/hibiscus.mashup/issues/22); durch Deaktivieren gilt "
-               + "wieder das bisherige Verhalten.",
-            true
-         );
-
-         MessageConsumer consumer = new SpeichernConsumer(visible, eigenerLeser, fehlerFenster, loginMethode);
+         MessageConsumer consumer = new SpeichernConsumer(visible, fehlerFenster, loginMethode);
          Application.getMessagingFactory().registerMessageConsumer(consumer);
          tab.getComposite().addDisposeListener(e -> Application.getMessagingFactory().unRegisterMessageConsumer(consumer));
       } catch (Exception e) {
@@ -103,14 +85,12 @@ public class EinstellungenExtension implements Extension {
    /** Übernimmt die Werte des Reiters, wenn die Einstellungen gespeichert oder zurückgesetzt werden. */
    private static final class SpeichernConsumer implements MessageConsumer {
       private final CheckboxInput visible;
-      private final CheckboxInput eigenerLeser;
       private final CheckboxInput fehlerFenster;
       private final SelectInput loginMethode;
 
-      private SpeichernConsumer(CheckboxInput visible, CheckboxInput eigenerLeser, CheckboxInput fehlerFenster, SelectInput loginMethode) {
+      private SpeichernConsumer(CheckboxInput visible, CheckboxInput fehlerFenster, SelectInput loginMethode) {
          this.fehlerFenster = fehlerFenster;
          this.visible = visible;
-         this.eigenerLeser = eigenerLeser;
          this.loginMethode = loginMethode;
       }
 
@@ -123,7 +103,6 @@ public class EinstellungenExtension implements Extension {
       public void handleMessage(Message message) throws Exception {
          if (message instanceof SettingsRestoredMessage) {
             this.visible.setValue(Boolean.FALSE);
-            this.eigenerLeser.setValue(Boolean.FALSE);
             this.fehlerFenster.setValue(Boolean.TRUE);
             this.loginMethode.setValue(WebUtils.LoginMethode.SMS);
          }
@@ -140,10 +119,6 @@ public class EinstellungenExtension implements Extension {
          boolean browserSichtbar = Boolean.TRUE.equals(this.visible.getValue());
          BrowserFactory.setVisible(browserSichtbar);
          Logger.info(LOG_PREFIX + "Browser sichtbar starten: " + browserSichtbar);
-
-         boolean ohnePoi = Boolean.TRUE.equals(this.eigenerLeser.getValue());
-         ExcelTextUtils.setEigenerLeser(ohnePoi);
-         Logger.info(LOG_PREFIX + "Excel-Auswertung (.xlsx) ohne die großen Excel-Bibliotheken lesen: " + ohnePoi);
       }
 
       @Override

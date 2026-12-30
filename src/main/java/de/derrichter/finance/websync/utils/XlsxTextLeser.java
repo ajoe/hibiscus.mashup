@@ -5,13 +5,11 @@
  * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
  * Neu im Fork: Liest das erste Arbeitsblatt einer .xlsx-Auswertung ohne die großen
- * Excel-Bibliotheken poi-ooxml, poi-ooxml-lite, xmlbeans und curvesapi (zusammen rund 10 MB im
- * Plugin). Eine .xlsx ist ein ZIP-Paket mit XML-Teilen; gelesen werden mit Mitteln des JDK
+ * Excel-Bibliotheken, also ohne Apache POI (seit 1.0.25 nicht mehr im Plugin). Eine .xlsx ist ein ZIP-Paket mit XML-Teilen; gelesen werden mit Mitteln des JDK
  * (java.util.zip und StAX) genau die Teile, die für den Text des ersten Blatts nötig sind. Die
  * Zelltexte entsprechen Cell.toString() von Apache POI, denn genau diesen Text verarbeiten die
- * Institute weiter – verglichen und festgehalten in ExcelTextAusgabeTest. Für Datums- und
- * Zahlenformate werden weiterhin DateUtil, DataFormatter, HSSFDataFormat und ErrorEval aus dem
- * poi-Kern benutzt; der wird für .xls sowieso mit ausgeliefert.
+ * Institute weiter – verglichen in XlsxTextLeserTest und XlsxBankauszugTest. Datumswerte
+ * gibt ExcelDatum aus; Apache POI wird nicht mehr gebraucht.
  * Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell
  * (siehe LICENSE.md und URHEBER.md).
  */
@@ -27,16 +25,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
-import org.apache.poi.hssf.usermodel.HSSFDataFormat;
-import org.apache.poi.ss.formula.eval.ErrorEval;
-import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.usermodel.DateUtil;
 
 /**
  * Liest das erste Arbeitsblatt einer .xlsx ohne die großen Excel-Bibliotheken. Der Text einer Zelle
@@ -60,8 +56,7 @@ public class XlsxTextLeser {
    /** Namensraum der Beziehungs-Attribute (r:id). */
    private static final String NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
-   /** Eingebaute Zellformate; der Listenindex ist die Formatnummer aus der Datei (0 = "General"). */
-   private static final List<String> EINGEBAUTE_FORMATE = HSSFDataFormat.getBuiltinFormats();
+   private static final Pattern MASKIERT = Pattern.compile("_x([0-9A-Fa-f]{4})_");
 
    private XlsxTextLeser() {
       /* nur statische Methoden */
@@ -81,6 +76,7 @@ public class XlsxTextLeser {
          String blatt = erstesArbeitsblatt(zip);
          List<String> wortliste = liesWortliste(zip);
          Formate formate = liesFormate(zip);
+         formate.ab1904 = zaehltAb1904(zip); // Fork 1.0.25
          return liesBlatt(zip, blatt, wortliste, formate);
       } catch (XMLStreamException e) {
          throw new IOException("Die Auswertung ließ sich nicht als .xlsx lesen: " + e.getMessage(), e);
@@ -154,6 +150,27 @@ public class XlsxTextLeser {
          throw new IOException("Das erste Arbeitsblatt \"" + blattname + "\" fehlt in der Auswertung (" + teil + ")");
       }
       return teil;
+   }
+
+   /** Ob die Mappe ihre Datumswerte ab 1904 statt ab 1900 zählt (Fork 1.0.25; Excel für Mac hat das lange so gespeichert). */
+   private static boolean zaehltAb1904(ZipFile zip) throws IOException, XMLStreamException {
+      ZipEntry eintrag = eintrag(zip, "xl/workbook.xml");
+      if (eintrag == null) {
+         return false;
+      }
+      XMLStreamReader leser = oeffne(zip, eintrag);
+      try {
+         while (leser.hasNext()) {
+            leser.next();
+            if (startElement(leser, "workbookPr")) {
+               String ab1904 = attribut(leser, "date1904");
+               return "1".equals(ab1904) || "true".equals(ab1904);
+            }
+         }
+         return false;
+      } finally {
+         leser.close();
+      }
    }
 
    /** Ziel einer Beziehung (z. B. "worksheets/sheet1.xml") als Pfad im ZIP ("xl/worksheets/sheet1.xml"). */
@@ -259,6 +276,9 @@ public class XlsxTextLeser {
       /** Zusätzliche Formate aus {@code <numFmts>} nach ihrer Nummer. */
       final Map<Integer, String> eigene = new HashMap<>();
 
+      /** Datumswerte zählen ab 1904 statt ab 1900. */
+      boolean ab1904;
+
       /** Formatnummer des Zellformats mit dem gegebenen Index; "General", wenn es das nicht gibt. */
       int nummer(int index) {
          return index >= 0 && index < zellen.size() ? zellen.get(index).intValue() : 0;
@@ -270,13 +290,7 @@ public class XlsxTextLeser {
          if (kette != null) {
             return kette;
          }
-         if (formatnummer >= 0 && formatnummer < EINGEBAUTE_FORMATE.size()) {
-            String einbauen = EINGEBAUTE_FORMATE.get(formatnummer);
-            if (einbauen != null) {
-               return einbauen;
-            }
-         }
-         return "General";
+         return ExcelDatum.eingebautesFormat(formatnummer);
       }
    }
 
@@ -410,45 +424,46 @@ public class XlsxTextLeser {
       }
 
       if (typ == null) {
-         return wert == null ? "" : zahl(stil, wert, formate);
+         return zahlOderLeer(stil, wert, formate);
       }
       switch (typ) {
          case "s" :
             return gemeinsameText(wert, wortliste);
          case "inlineStr" :
-            return wert == null ? "" : wert;
+            return entschluesselt(wert);
          case "b" :
             return bool(wert);
-         case "e" :
-            return fehler(wert);
          case "str" :
-            return wert == null ? "" : wert;
+            return entschluesselt(wert);
+         case "e" : // Fehlertext, zum Beispiel #DIV/0!
          case "d" :
             // Datum als Text nach ISO 8601 – Apache POI kann damit nicht umgehen und wirft. Da solche
             // Dateien in Kontoauszügen nicht vorkommen, wird hier der Text genommen.
             return wert == null ? "" : wert;
          default :
-            // Zahl ohne Wert ist für Apache POI die Null – auch dann, wenn das Format ein Datum ist.
-            return zahl(stil, wert == null || wert.isEmpty() ? "0" : wert, formate);
+            return zahlOderLeer(stil, wert, formate);
       }
+   }
+
+   /** Wie Apache POI: ohne {@code <v>} ist die Zelle leer, mit leerem {@code <v>} steht dort die Null (Fork 1.0.25). */
+   private static String zahlOderLeer(int stil, String wert, Formate formate) {
+      if (wert == null) {
+         return "";
+      }
+      return zahl(stil, wert.isEmpty() ? "0" : wert, formate);
+   }
+
+   /** Löst maskierte Zeichen auf, zum Beispiel {@code _x000D_} für einen Wagenrücklauf (Fork 1.0.25). */
+   private static String entschluesselt(String text) {
+      if (text == null) {
+         return "";
+      }
+      return MASKIERT.matcher(text).replaceAll(treffer -> Matcher.quoteReplacement(String.valueOf((char) Integer.parseInt(treffer.group(1), 16))));
    }
 
    /** Wahrheitswert als Text, so wie Apache POI ihn schreibt. */
    private static String bool(String wert) {
       return wert != null && !wert.isEmpty() && wert.charAt(0) == '1' ? "TRUE" : "FALSE";
-   }
-
-   /** Fehlertext einer Fehlerzelle; die Datei kennt den Code als Zahl (7 ist zum Beispiel #DIV/0!). */
-   private static String fehler(String wert) {
-      if (wert == null) {
-         return "";
-      }
-      try {
-         return ErrorEval.getText((int) Double.parseDouble(wert.trim()));
-      } catch (NumberFormatException e) {
-         // Manche Programme schreiben den Fehlertext direkt – dann ist er auch unsere Ausgabe.
-         return wert;
-      }
    }
 
    /** Gemeinsamen Text zu seiner Nummer. */
@@ -468,12 +483,12 @@ public class XlsxTextLeser {
          throw new IllegalStateException(
             "In der Auswertung verweist eine Zelle auf Text Nummer " + nummer + ", den es nicht gibt");
       }
-      return wortliste.get(nummer);
+      return entschluesselt(wortliste.get(nummer));
    }
 
    /** Zahl mit ihrem Zellformat: ein Datumsformat ergibt den Datumstext, sonst der reine Wert. */
    private static String zahl(int stil, String wert, Formate formate) {
-      double zahl;
+      final double zahl;
       try {
          zahl = Double.parseDouble(wert.trim());
       } catch (NumberFormatException e) {
@@ -481,14 +496,8 @@ public class XlsxTextLeser {
          throw new IllegalStateException("In der Auswertung steht keine Zahl: " + wert, e);
       }
 
-      int nummer = formate.nummer(stil);
-      String kette = formate.kette(nummer);
-      // Apache POI formatted nur dann als Datum, wenn die Zahl überhaupt ein gültiges Excel-Datum ist
-      // (DateUtil.isCellDateFormatted). Negative Zahlen bleiben deshalb ihr reiner Wert.
-      if (DateUtil.isADateFormat(nummer, kette) && DateUtil.isValidExcelDate(zahl)) {
-         return new DataFormatter().formatRawCellContents(zahl, nummer, kette);
-      }
-      return Double.toString(zahl);
+      // Als Datum gilt eine Zahl nur, wenn sie eines sein kann. Negative Zahlen bleiben deshalb ihr reiner Wert.
+      return ExcelDatum.text(zahl, formate.kette(formate.nummer(stil)), formate.ab1904).orElseGet(() -> Double.toString(zahl));
    }
 
    // --------------------------------------------------------------------------------------------

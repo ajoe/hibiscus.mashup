@@ -17,6 +17,7 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
+import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.ExcelTextUtils; // Fork 1.0.9: Excel-Lesen in ExcelTextUtils zentralisiert
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StringCharUtils;
@@ -1236,7 +1237,7 @@ public class SeleniumUtils {
             }
          } while (downloadedFileIsFalse);
 
-         if (doctype.equals("xls")) {
+         if (doctype.equals("xlsx")) { // Fork 1.0.25: Zweig für .xls entfernt, keine Bank liefert es mehr
             Logger.debug(logIdent + getLogMethod + "[downloaded " + doctype + "-FILE]: " + downloadedFile);
             Logger.debug(logIdent + getLogMethod + "Erzeuge einen Kontoauszug aus dem " + doctype.toUpperCase() + "-Dokument ...");
 
@@ -1244,21 +1245,7 @@ public class SeleniumUtils {
                // Fork 1.0.9: Leseablauf jetzt in ExcelTextUtils. doctext ist hier noch null – der
                // Originalcode hat "doctext = doctext + …" gerechnet, der Text beginnt deshalb bis heute
                // mit dem Wort "null". Genau so bleibt es.
-               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, ExcelTextUtils.Format.XLS, true);
-               if (!excelText.isEmpty()) {
-                  doctext = doctext + excelText;
-               }
-            } catch (Exception error) {
-               isSelfException = true;
-               throw new Exception("Beim Lesen der hat es Fehler gegeben (siehe Log)\nLog-Eintrag: " + ExceptionUtils.getStackTrace(error));
-            }
-         } else if (doctype.equals("xlsx")) {
-            Logger.debug(logIdent + getLogMethod + "[downloaded " + doctype + "-FILE]: " + downloadedFile);
-            Logger.debug(logIdent + getLogMethod + "Erzeuge einen Kontoauszug aus dem " + doctype.toUpperCase() + "-Dokument ...");
-
-            try {
-               // Fork 1.0.9: Leseablauf jetzt in ExcelTextUtils, siehe den xls-Zweig oben.
-               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, ExcelTextUtils.Format.XLSX, true);
+               String excelText = ExcelTextUtils.getSheetAsText(downloadedFile, true);
                if (!excelText.isEmpty()) {
                   doctext = doctext + excelText;
                }
@@ -1291,6 +1278,9 @@ public class SeleniumUtils {
             } else {
                doctext = fileResponse;
             }
+         } else { // Fork 1.0.25: sonst liefe der Abruf ohne Umsätze und ohne Fehler durch
+            isSelfException = true;
+            throw new Exception("Die Bank hat den Kontoauszug in einem nicht unterstützten Format geliefert (" + doctype + "). " + EntwicklerHinweis.TEXT);
          }
 
          if (!localTest) {

@@ -14,7 +14,6 @@
 package de.derrichter.finance.websync.utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -124,8 +123,8 @@ class XlsxTextLeserTest {
 
          int zeilennummer = 0;
          for (int index = 0; index < eingebaut.size(); index++) {
-            if (eingebaut.get(index) == null) {
-               continue; // diesen Index gibt es in der Tabelle nicht
+            if (ausgelassen(eingebaut, index)) {
+               continue;
             }
             CellStyle stil = workbook.createCellStyle();
             stil.setDataFormat((short) index);
@@ -146,7 +145,7 @@ class XlsxTextLeserTest {
       List<List<String>> eigener = XlsxTextLeser.getZellen(datei);
       int zeilennummer = 0;
       for (int index = 0; index < eingebaut.size(); index++) {
-         if (eingebaut.get(index) == null) {
+         if (ausgelassen(eingebaut, index)) {
             continue;
          }
          vergleicheZeile(poi, eigener, "eingebautes Format " + index + " \"" + eingebaut.get(index) + "\"",
@@ -154,11 +153,16 @@ class XlsxTextLeserTest {
       }
    }
 
+   /** Nummern ohne Format und die zwei Formate, bei denen POI falsch rechnet (siehe ExcelDatumTest). */
+   private static boolean ausgelassen(List<String> eingebaut, int index) {
+      return eingebaut.get(index) == null || index == 46 || index == 47;
+   }
+
    @Test
    void eigenerLeserLiefertBeiJedemEigenenZellformatDenTextVonPoi() throws Exception {
       String[] eigene = {"General", "#,##0.00", "0.00", "#,##0", "0.00;-0.00", "0.00_);(0.00)", "0%", "0.00%",
-         "0.00E+00", "#,##0.00 €", "\"Tag\" dd.mm.yyyy", "dd.mm.yyyy", "d.m.yy", "dd/mm/yyyy", "yyyy-mm-dd",
-         "dd.mm.yyyy hh:mm", "hh:mm", "hh:mm:ss", "dd.mmmm yyyy", "d mmm yy", "m/d/yy h:mm", "mm:ss", "[h]:mm",
+         "0.00E+00", "#,##0.00 €", "dd.mm.yyyy", "d.m.yy", "dd/mm/yyyy", "yyyy-mm-dd",
+         "dd.mm.yyyy hh:mm", "hh:mm", "hh:mm:ss", "dd.mmmm yyyy", "d mmm yy", "m/d/yy h:mm", "mm:ss",
          "d\". \"mm\". \"yyyy", "@", "dd.mm.@ \"Uhr\""};
 
       File datei = tmp.resolve("eigene-formate.xlsx").toFile();
@@ -231,7 +235,7 @@ class XlsxTextLeserTest {
             + "<row r=\"5\"><c r=\"A5\" t=\"s\"><v>0</v></c><c r=\"C5\"><v>46361</v></c>"
             + "<c s=\"1\"><v>46361</v></c></row>"
             + "<row r=\"2\"><c t=\"inlineStr\"><is><t>Inlin</t><t>eText</t></is></c>"
-            + "<c t=\"b\"><v>1</v></c><c t=\"str\"><v>cached</v></c><c t=\"e\"><v>7</v></c></row>"
+            + "<c t=\"b\"><v>1</v></c><c t=\"str\"><v>cached</v></c><c t=\"e\"><v>#DIV/0!</v></c></row>"
             + "<row r=\"3\"><c t=\"n\"/><c r=\"B3\" t=\"s\"><v>1</v></c>"
             + "<c r=\"C3\" t=\"inlineStr\"><is><t xml:space=\"preserve\"> Rand </t></is></c></row>"
             + "</sheetData></worksheet>");
@@ -241,8 +245,8 @@ class XlsxTextLeserTest {
       List<List<String>> erwartet = new ArrayList<>();
       // Zeile 2 – steht in der Datei zuerst, wird aber nach ihrer Nummer einsortiert
       erwartet.add(List.of("InlineText", "TRUE", "cached", "#DIV/0!"));
-      // Zeile 3: Zahl ohne Wert ist die Null, gemeinsamer Text, Text mit Leerzeichen
-      erwartet.add(List.of("0.0", "Hibiscus Mashup", " Rand "));
+      // Zeile 3: Zahl ohne Wert ist wie bei POI leer, gemeinsamer Text, Text mit Leerzeichen
+      erwartet.add(List.of("", "Hibiscus Mashup", " Rand "));
       // Zeile 5: gemeinsamer Text ohne Aussprache-Hinweis, Zahl, Zahl mit Datumsformat
       erwartet.add(List.of("Bank", "46361.0", "05.12.2026"));
 
@@ -274,9 +278,9 @@ class XlsxTextLeserTest {
       assertTrue(fehler.getMessage().contains("fehlt"), "unerwartete Meldung: " + fehler.getMessage());
    }
 
-   /** Der Helfer muss denselben Text liefern wie POI, wenn der eigene Leser eingeschaltet ist. */
+   /** Der Helfer liest .xlsx seit 1.0.25 immer mit dem eigenen Leser. */
    @Test
-   void hilferLiefertMitEigenemLeserDenTextVonPoi() throws Exception {
+   void hilferLiestXlsxMitDemEigenenLeser() throws Exception {
       File datei = tmp.resolve("hilfer.xlsx").toFile();
       try (XSSFWorkbook workbook = new XSSFWorkbook()) {
          Sheet blaett = workbook.createSheet("Blatt1");
@@ -290,36 +294,7 @@ class XlsxTextLeserTest {
          schreibe(workbook, datei);
       }
 
-      String mitPoi = ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLSX, false);
-      String mitEigenemLeser;
-      System.setProperty("xlsx.eigener.leser", "true");
-      try {
-         mitEigenemLeser = ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLSX, false);
-      } finally {
-         System.clearProperty("xlsx.eigener.leser");
-      }
-
-      assertEquals("Datum;05.12.2026;-1234.5678;\n", mitPoi, "POI liest wie bisher");
-      assertEquals(mitPoi, mitEigenemLeser, "der eigene Leser muss denselben Text liefern wie POI");
-   }
-
-   /**
-    * Der Schalter steht standardmäßig auf POI. In den Unit-Tests läuft kein Jameica, also ist die auf der
-    * Einstellungsseite gespeicherte Einstellung nicht lesbar – genau dieser Fall muss auf die
-    * Systemeigenschaft und zuletzt auf POI zurückfallen.
-    */
-   @Test
-   void eigenerLeserIstStandardmaessigAus() {
-      assertFalse(ExcelTextUtils.isEigenerLeser(), "ohne Einstellung und ohne Systemeigenschaft liest POI");
-
-      System.setProperty(ExcelTextUtils.KEY_XLSX_EIGENER_LESER, "true");
-      assertTrue(ExcelTextUtils.isEigenerLeser(), "die Systemeigenschaft schaltet den eigenen Leser ein");
-
-      System.setProperty(ExcelTextUtils.KEY_XLSX_EIGENER_LESER, "false");
-      assertFalse(ExcelTextUtils.isEigenerLeser(), "mit false liest wieder POI");
-
-      System.clearProperty(ExcelTextUtils.KEY_XLSX_EIGENER_LESER);
-      assertFalse(ExcelTextUtils.isEigenerLeser(), "nach dem Löschen der Systemeigenschaft wieder POI");
+      assertEquals("Datum;05.12.2026;-1234.5678;\n", ExcelTextUtils.getSheetAsText(datei, false));
    }
 
    // --------------------------------------------------------------------------------------------

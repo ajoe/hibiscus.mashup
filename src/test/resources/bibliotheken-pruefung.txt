@@ -29,22 +29,6 @@ basis javax/annotation/               javax.annotation-api aus Jameica
 mitgeliefert de/speedbanking/         iban-commons: in Hibiscus erst ab 2.14.0 (statt OBanToo, Issue #14), bleibt im Plugin, solange Hibiscus 2.12 unterstützt wird
 
 # ---- Optionale Teile mitgelieferter Bibliotheken (absichtlich nicht enthalten) ----
-# Apache POI: das Plugin liest nur Zellwerte aus .xlsx-Dateien (poi-ooxml-lite genügt)
-optional org/openxmlformats/schemas/      POI: vollständige OOXML-Schemas (poi-ooxml-full), nur für seltene Dokumentteile
-optional com/microsoft/schemas/           POI: VML-/Office-Schemas aus poi-ooxml-full
-optional org/etsi/uri/                    POI: XAdES-Signaturen
-optional org/w3/x2000/                    POI: XML-Signaturen
-optional org/apache/xml/security/         POI: Signieren von Dokumenten (xmlsec)
-optional org/apache/jcp/xml/              POI: Signieren von Dokumenten (xmlsec)
-optional org/apache/batik/                POI: SVG-Ausgabe
-optional org/w3c/dom/svg/                 POI: SVG-Ausgabe (Batik)
-optional de/rototor/pdfbox/               POI: PDF-Ausgabe von Folien
-optional org/apache/commons/math3/        POI: Berechnung von Excel-Formeln, ausgeschlossen seit 1.0.3
-optional net/sf/saxon/                    xmlbeans: XPath/XQuery über Saxon
-optional com/github/javaparser/           xmlbeans: Schema-Compiler
-optional org/apache/tools/ant/            xmlbeans: Ant-Task des Schema-Compilers
-optional org/apache/maven/                xmlbeans: Maven-Plugin des Schema-Compilers
-optional com/sun/org/apache/xml/internal/resolver/   xmlbeans: XML-Katalog des Schema-Compilers
 # Selenium
 optional net/bytebuddy/                   Selenium: nur Augmenter/WebDriverDecorator, ausgeschlossen seit 1.0.3
 optional io/opentelemetry/                Selenium: die 11 OpenTelemetry-Artefakte sind seit 1.0.8 ausgeschlossen; die 8 Tracing-Klassen von selenium-remote-driver bleiben im Jar, werden aber nur im enableTracing-Zweig von RemoteWebDriver(URL,...) geladen, den das Plugin mit lokalen Chrome-/Edge-Treibern nie erreicht
@@ -59,3 +43,4 @@ optional org/brotli/dec/                  commons-compress: Brotli, nur bei .br-
 # Erst entfernen, wenn der Hinweis mit allen unterstützten Basen erscheint (Mindestversion ab 2.14).
 optional org/objectweb/asm/               commons-compress: Pack200 (ab Jameica 2.14 dort vorhanden)
 optional org/apache/commons/beanutils/    opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen
+optional org/apache/commons/collections4/ opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen seit 1.0.25

@@ -36,7 +36,7 @@ class ExcelMatrixTest {
          mappe.write(aus);
       }
 
-      String[][] matrix = ExcelTextUtils.getSheetAsMatrix(datei, ExcelTextUtils.Format.XLSX);
+      String[][] matrix = ExcelTextUtils.getSheetAsMatrix(datei);
 
       assertArrayEquals(new String[][]{{"R1", "A; B", "sagt \"Hallo\"", "C\\D", "Zeile 1\nZeile 2", "Vorgemerkt", ""}}, matrix);
    }

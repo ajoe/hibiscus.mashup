@@ -40,7 +40,7 @@ public class WebPull {
       File datei = seite.ladeExcel(() -> FileSysUtils.lastFileModified(BrowserFactory.downloadDir()));
       Logger.debug("[WebSync:BankOfScotland] downloaded file: " + datei.getAbsolutePath());
       FileUtils.copyFileToDirectory(datei, Path.of(SysUtils.SUPPORT_TEMP_PATH).toFile());
-      List<Umsatzseite.Buchung> buchungen = Umsatzseite.lies(ExcelTextUtils.getSheetAsText(datei, ExcelTextUtils.Format.XLSX, true));
+      List<Umsatzseite.Buchung> buchungen = Umsatzseite.lies(ExcelTextUtils.getSheetAsText(datei, true));
       FileSysUtils.forceDeleteTarget(datei);
 
       Logger.info("[WebSync:BankOfScotland] Umsätze laut Seite: " + anzahl + ", in der Excel-Datei: " + buchungen.size());
