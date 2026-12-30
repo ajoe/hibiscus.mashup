@@ -26,7 +26,9 @@ import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.FluentWait;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
  * Im Hintergrund meldet das Plugin mit dem Passwort aus Hibiscus an, höchstens einmal je Abruf: Nach drei falschen Eingaben sperrt die
@@ -133,7 +135,8 @@ public class WebAuth {
       }
       sichtbar(browser, "#signInName").sendKeys(kennung);
       sichtbar(browser, "#password").sendKeys(passwort);
-      sichtbar(browser, "#next").click();
+      // Fork 1.0.24: Azure gibt „Anmelden“ teils verzögert frei, erst dann klicken
+      new WebDriverWait(browser, Duration.ofSeconds(20L)).until(ExpectedConditions.elementToBeClickable(By.id("next"))).click();
 
       for (int eingabe = 0; eingabe <= 2; eingabe++) {
          Zustand zustand = warteAuf(browser, 25L, b -> zustand(b, rechner));

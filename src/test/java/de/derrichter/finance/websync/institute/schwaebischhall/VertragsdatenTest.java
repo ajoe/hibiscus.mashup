@@ -66,14 +66,39 @@ class VertragsdatenTest {
    @Test
    void vertragWirdNurUeberDieNummerGefunden() throws Exception {
       String zwei = vertraege(vertrag("12345678", "12 345 678 A 01", "a"), vertrag("87654321", "87 654 321 A 01", "b"));
-      assertEquals("a", Vertragsdaten.vertrag(zwei, "12345678"));
-      assertEquals("b", Vertragsdaten.vertrag(zwei, "0087654321"));
-      assertEquals("b", Vertragsdaten.vertrag(zwei, "87 654 321 01"));
-      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(zwei, "2345678"));
-      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(zwei, ""));
+      assertEquals("a", Vertragsdaten.vertrag(zwei, "12345678", ""));
+      assertEquals("b", Vertragsdaten.vertrag(zwei, "0087654321", ""));
+      assertEquals("b", Vertragsdaten.vertrag(zwei, "87 654 321 01", ""));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(zwei, "2345678", ""));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(zwei, "", ""));
       String gleich = vertraege(vertrag("1", "12 345 678 A 01", "a"), vertrag("2", "12 345 678 A 02", "b"));
-      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(gleich, "12345678"));
-      assertEquals("b", Vertragsdaten.vertrag(gleich, "1234567802"));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(gleich, "12345678", ""));
+      assertEquals("b", Vertragsdaten.vertrag(gleich, "1234567802", ""));
+   }
+
+   @Test
+   void unterkontoWaehltDenVertrag() throws Exception {
+      String alle = vertraege(
+         vertragMit("T", "03", "12345678 T 03", "Bausparvertrag Darlehensphase", "t3"),
+         vertragMit("T", "04", "12345678 T 04", "Bausparvertrag Sparphase", "t4"),
+         vertragMit("K", "01", "23456789 K 01", "Bausparvertrag Sparphase", "k1"),
+         vertragMit("K", "01", "23456789 K 01", "Tilgungsaussetzungsdarlehen", "k5")
+      );
+      assertEquals("t4", Vertragsdaten.vertrag(alle, "12345678", "T04%Bausparvertrag Sparphase"));
+      assertEquals("t4", Vertragsdaten.vertrag(alle, "12345678", "t 04"));
+      assertEquals("t4", Vertragsdaten.vertrag(alle, "12345678", "T04%bausparvertrag SPARPHASE"));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(alle, "12345678", "T04%Sparphase"));
+      assertEquals("t3", Vertragsdaten.vertrag(alle, "12345678", "T03%Bausparvertrag Darlehensph"));
+      assertEquals("k1", Vertragsdaten.vertrag(alle, "23456789", "K01%Bausparvertrag"));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(alle, "23456789", "K01%Bausparvertrag Spar Ende"));
+      assertEquals("k5", Vertragsdaten.vertrag(alle, "23456789", "K01%Tilgungsaussetzungsdarlehen"));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(alle, "12345678", ""));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(alle, "23456789", "K01"));
+      assertThrows(Exception.class, () -> Vertragsdaten.vertrag(alle, "12345678", "T05%"));
+   }
+
+   private static JSONObject vertragMit(String buchstabe, String nummer, String bsn, String typ, String vtn) {
+      return vertrag(nummer, bsn, vtn).put("contractletter", buchstabe).put("type", typ);
    }
 
    @Test
@@ -93,6 +118,22 @@ class VertragsdatenTest {
       assertEquals("20260301/50.00/1", tabelle.get(0).get(17));
       assertEquals("Entgelt für Konto", tabelle.get(2).get(6), "Verwendungszweck");
       assertEquals("", tabelle.get(2).get(9), "Gegenkonto-Name");
+   }
+
+   @Test
+   void umsatzOhneBetragWirdAusgelassen() throws Exception {
+      JSONObject ohneBetrag = new JSONObject().put("day", 2).put("amount", JSONObject.NULL).put("subject", "Ohne Betrag");
+      Vertragsdaten.Auszug auszug = Vertragsdaten.auszug(auszug("0,00", jahr(2026, "0,00", monat("März", ohneBetrag, zeile(1, "1,00", "Gutschrift")))), VTN);
+      assertEquals(List.of(new Vertragsdaten.Buchung(LocalDate.of(2026, 3, 1), new BigDecimal("1.00"), "Gutschrift", "20260301/1.00/1")), auszug.buchungen());
+   }
+
+   @Test
+   void leererSaldoOhneUmsaetzeZaehltAlsNull() throws Exception {
+      Vertragsdaten.Auszug auszug = Vertragsdaten.auszug(
+         auszug("11.000,00", jahr(2026, "&#43; 11.000,00", monat("Dezember", zeile(30, "&#43; 11.000,00", "Umbuchung"))), jahr(2025, ""), jahr(2024, "")), VTN
+      );
+      assertTrue(auszug.stimmig());
+      assertFalse(Vertragsdaten.auszug(auszug("11.000,00", jahr(2026, "&#43; 11.000,00", monat("Dezember", zeile(30, "&#43; 11.000,00", "Umbuchung"))), jahr(2025, "&#43; 5,00")), VTN).stimmig());
    }
 
    @Test
@@ -130,7 +171,7 @@ class VertragsdatenTest {
 
    @Test
    void meldungNenntDieStellen() {
-      Exception fehler = assertThrows(Exception.class, () -> Vertragsdaten.vertrag(vertraege(vertrag("1", "12 345 678 A 01", "a")), "5"));
+      Exception fehler = assertThrows(Exception.class, () -> Vertragsdaten.vertrag(vertraege(vertrag("1", "12 345 678 A 01", "a")), "5", ""));
       assertTrue(fehler.getMessage().contains("8 Ziffern"));
    }
 }

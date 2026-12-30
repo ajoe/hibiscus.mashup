@@ -17,6 +17,7 @@ import de.derrichter.hibiscus.mashup.utils.SWTUtil;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.datasource.rmi.DBObject;
+import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.server.HBCIDBServiceImpl;
 import de.willuhn.jameica.system.Application;
@@ -36,6 +37,23 @@ public class Migration {
    public static void runOnDBobjects() throws Exception {
       Logger.debug("Hibiscus-Scripting-Konten werden zu Hibiscus-Mashup-Konten migriert ...");
       migrateBankAccounts();
+      migrateSchwaebischHallAccounts();
+   }
+
+   // Fork 1.0.24: Konten der Bausparkasse Schwäbisch Hall (früher Mahoe) behalten Konto, Vertragsnummer und Umsätze;
+   // nur das Sync-Backend wechselt. Bereits umgestellte Konten haben ein anderes Backend und werden übersprungen.
+   private static void migrateSchwaebischHallAccounts() throws Exception {
+      DBIterator kontolist = Settings.getDBService().createList(Konto.class);
+      while (kontolist.hasNext()) {
+         Konto konto = (Konto)kontolist.next();
+         if (!"62220000".equals(konto.getBLZ()) || !"de.frankmuenster.mahoe.MahoeSynchronizeBackend".equals(konto.getBackendClass())) {
+            continue;
+         }
+
+         Logger.info("Konto '" + konto.getLongName() + "' wird von Mahoe auf Mashup umgestellt, Umsätze bleiben erhalten");
+         konto.setBackendClass("de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend");
+         konto.store();
+      }
    }
 
    private static void migrateBankAccounts() {

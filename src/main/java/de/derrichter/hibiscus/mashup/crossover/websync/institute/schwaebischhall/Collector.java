@@ -101,7 +101,7 @@ public class Collector extends KontoSyncHandler {
          angemeldet = true;
          monitor.setPercentComplete(15);
          monitor.log("Anmeldung erkannt. Lese Kontostand und Umsätze ...");
-         return WebPull.getTransData(browser, konto.getKontonummer(), ab);
+         return WebPull.getTransData(browser, konto.getKontonummer(), konto.getUnterkonto(), ab);
       } catch (Exception fehler) { // NOPMD - für den Diagnose-Bericht, vor der Abmeldung
          Fehlerstelle.halteFest(konto, this.getShortName());
          if (String.valueOf(fehler.getMessage()).contains(WebAuth.ABGELEHNT)) {

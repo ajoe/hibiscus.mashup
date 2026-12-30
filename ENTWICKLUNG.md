@@ -1365,6 +1365,14 @@ Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/ins
   Zahlungen eines Tages erhalten bleiben.
 * **Kontoassistent:** Die Bausparnummer steht nicht in einer IBAN mit der BLZ 62220000. Das Feld IBAN entfällt deshalb (`ASK_IBAN`), die Kontonummer heißt dort
   „Vertragsnummer“ (`ACCOUNTNR_LABEL`). Beide Angaben sind freiwillig, `AccountCreator.freiwilligeAngabe` liest sie.
+* **Anmelde-Knopf:** `WebAuth.imHintergrund` klickt „Anmelden“ erst, wenn `#next` klickbar ist (`WebDriverWait` mit `elementToBeClickable`). Azure gibt den Knopf teils verzögert frei.
+* **Vertragswahl über das Unterkonto:** Die Kernnummer (Kontonummer) passt auf mehrere Verträge (z. B. `12345678 T 03`, `T 04`, `T 05`). Das Unterkonto
+  `T04%Bausparvertrag Sparphase` wählt den Vertrag: Code vor dem `%` gegen `contractletter` + `contractnumber`, Typ dahinter als Anfang von `type` (ohne Groß-/Kleinschreibung), weil das Unterkonto-Feld kurz ist (z. B. `T03%Bausparvertrag Darlehensph` für „Bausparvertrag Darlehensphase“). Die VTN (`vtn`) ist eine
+  interne Kennung der Bank und wird nicht eingetragen. `Vertragsdaten.vertrag` und `WebPull.getTransData` nehmen das Unterkonto als Parameter.
+* **Umsätze ohne Betrag:** `Vertragsdaten.auszug` überspringt sie mit Warnung (Test `umsatzOhneBetragWirdAusgelassen`), statt den ganzen Abruf abzubrechen.
+* **Migration von Mahoe:** `Migration.migrateSchwaebischHallAccounts` stellt Konten der BLZ 62220000 mit Backend `de.frankmuenster.mahoe.MahoeSynchronizeBackend`
+  auf `WebSynchronizeBackend` um. Konto, Vertragsnummer und Umsätze bleiben erhalten; bereits umgestellte Konten werden übersprungen.
+  Die Änderung ist mit `// Fork 1.0.24` markiert.
 * Das Logo ist selbst gezeichnet und nicht das der Bausparkasse.
 * Geprüft am 30.12.2026 mit Chrome 159: mit eigenem Konto (Linux, ein Vertrag, gleicher Code auf 1.0.23) und an einem
   Nachbau mit erfundenen Daten: falsches Passwort, Code richtig, einmal und zweimal falsch, Abbruch, unbekannte Seite, zwei Verträge.

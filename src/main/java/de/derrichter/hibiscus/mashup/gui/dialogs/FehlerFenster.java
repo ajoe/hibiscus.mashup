@@ -24,7 +24,7 @@ import org.eclipse.swt.widgets.Shell;
 /** Scheitern mehrere Abrufe nacheinander, nennt ein einziges Fenster alle. */
 public final class FehlerFenster {
    private static final Settings EINSTELLUNGEN = new Settings(FehlerFenster.class);
-   private static final int BREITE = 460;
+   private static final int BREITE = 760;
    private static final int MAX_MELDUNG = 300;
 
    private static Shell offen;
