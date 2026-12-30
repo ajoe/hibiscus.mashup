@@ -1399,7 +1399,8 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
 * **Fenster** (`gui/dialogs/`): `FehlerFenster` und `BerichtFenster`, nicht modal; `MeldeAdresse` füllt die Felder von `fehler.yml` vor. Werden dort
   Feld-IDs umbenannt, die Klasse anpassen. In der Adresse stehen nur Institut und Versionen, nie der Bericht.
 * **Rundgang** (`RundgangFenster`, `aufbau/Rundgang`): sichtbarer Browser, Abfrage jede Sekunde in einem eigenen Thread. Klicks merkt sich ein Skript im
-  `sessionStorage`, JSON-Antworten liefert `NetworkCapture`.
+  `sessionStorage`, JSON-Antworten liefert `NetworkCapture`. Seit 1.0.24 beendet ein einzelner geschlossener Reiter den Rundgang nicht mehr
+  (`weiterMitAnderemReiter`): PDF-Downloads und Anmeldungen im eigenen Fenster schließen ihn von selbst. Erst wenn kein Fenster mehr offen ist, folgt der Bericht.
 * Getestet am 27.12.2026 auf macOS mit Chrome 159 an einer erfundenen Bankseite: Fehlerpunkt mit Chrome und HtmlUnit, alle Fenster, Rundgang mit
   Anmeldung, Download und selbst geschlossenem Browser. Noch nicht in einem laufenden Jameica und nicht mit einer echten Bank.
 
