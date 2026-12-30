@@ -253,7 +253,12 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
 2. **Issues** (nur mit Zustimmung des Maintainers): in den Issues, die das Release betrifft, kurz schreiben, was
    geändert ist, und um eine Rückmeldung bitten (Vorlage „Abruf funktioniert“ bzw. „Fehler beim Abruf“ mit
    Diagnose-Bericht). Keine persönlichen Daten zitieren.
-3. **Nächste Version:** mit der ersten Änderung danach Schritt 1 (Version im `pom.xml`, neuer ChangeLog-Abschnitt).
+3. **Tabelle im Jameica-Wiki** (Maintainer, mit eigenem Zugang): In
+   [Unterstützte Banken via Scripting](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
+   die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand, „ab X.Y.Z“), mit den
+   Angaben aus „Stand der Institute“ im README. Neue Institute ergänzen, nicht mehr wählbare mit ❌ kennzeichnen.
+   Die FAQ verweist nur noch auf diese Tabelle. Bestätigt ein Nutzer später ein Institut, auch dort nachtragen.
+4. **Nächste Version:** mit der ersten Änderung danach Schritt 1 (Version im `pom.xml`, neuer ChangeLog-Abschnitt).
 
 ## Testversion für einzelne Nutzer
 

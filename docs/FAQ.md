@@ -13,14 +13,15 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   das Support-Paket nicht verschickt werden soll
 * [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
   * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
-* [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Institute dieses Plugins
-  und fremde Add-ons (SyncusGnampfus, syncNorthTommy, depotviewer, PSD2 …)
+* [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Tabelle im
+  Jameica-Wiki, Add-ons, die sich nicht vertragen
 * [Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie) –
   Links zu allen bekannten Add-ons und ihren Repositories
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+* [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
 * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
 * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
 * [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
@@ -63,7 +64,7 @@ verweist der Hinweis bei einem Fehler im Abruf auf die neueste Version unter
 
 ### Neue Bank anfragen
 
-Ist eine Bank in der [Liste der unterstützten Institute](#welche-bank-behandelt-welches-add-on) nicht dabei,
+Ist eine Bank in der [Tabelle der unterstützten Banken](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting) nicht dabei,
 kannst du den Wunsch nach Unterstützung als [Issue „Neue Bank“](https://github.com/ajoe/hibiscus.mashup/issues/new?template=neue-bank.yml)
 melden. Für die erste Meldung genügt eine Beschreibung: Bank und öffentliche Anmeldeseite, gewünschte Kontoarten
 (zum Beispiel Giro-, Tagesgeld- oder Kreditkartenkonto) und gewünschte Funktionen (zum Beispiel Saldo, Umsätze oder Depot).
@@ -211,63 +212,17 @@ deinstalliert und Jameica neu gestartet werden.
 
 ## Welche Bank behandelt welches Add-on?
 
-Stand: 27.12.2026. Die Liste der fremden Add-ons folgt der
-[Wiki-Seite „Unterstützte Banken via Scripting“](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
-(zum 7.7.2026 geändert) und der Prüfung der `plugin.xml`-Dateien in
-[Wer braucht die Plugins aus dem alten Repository noch?](Alte-Add-ons-Abhaengigkeiten.md), ergänzt um
-Angaben aus den Projekten selbst. Links und Repository-Adressen aller Add-ons:
-[Welche Add-ons für Hibiscus gibt es?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie).
-Der Fork ersetzt das Original-`hibiscus.mashup` (seit Anfang 2025 nicht mehr im Wiki gelistet, weil der
-Originalautor nicht mehr auf Bugreports antwortet) und bündelt `hibiscus.mashup` und `finance.websync` in
-einem Plugin – die Institute unten sind daher über ein und dasselbe Add-on erreichbar.
+Die Tabelle mit allen Banken steht im Jameica-Wiki:
+**[Unterstützte Banken via Scripting bzw. Hibiscus-Addons](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)**.
+Sie nennt zu jeder Bank das passende Add-on (dieses Plugin, SyncusGnampfus, hibiscus.syncNorthTommy,
+hibiscus.depotviewer, hibiscus.ly.psd2 …), den Stand und Besonderheiten. Dieses Plugin heißt dort „Hibiscus Mashup (Fork)“.
+Die Tabelle gilt für die neueste Version; „ab 1.0.x“ heißt, dass ältere Versionen das noch nicht können.
 
-Die Institute dieses Plugins stehen im Assistenten zum Anlegen eines non-HBCI-Kontos zur Auswahl.
-Der Stand ist der aus dem [README → Stand der Institute](../README.md#stand-der-institute);
-Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
+Nur die Institute dieses Plugins: [README → Stand der Institute](../README.md#stand-der-institute),
+Einzelheiten in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
+Sie stehen im Assistenten zum Anlegen eines non-HBCI-Kontos zur Auswahl.
 
-| Bank / Konto | Add-on | Hinweise |
-|---|---|---|
-| Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
-| Akbank | dieses Plugin (Fork) | 🔧 ab 1.0.24 angepasst, noch ungetestet |
-| Amazon VISA (Zinia) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#amazon-visa-zinia-einrichten)); syncNorthTommy laut Projekt unterstützt, für Umsätze älter als 90 Tage mit SMS-Code |
-| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet, ab 1.0.24 auch [aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei); SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
-| Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
-| Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
-| Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
-| Bausparkasse Schwäbisch Hall | dieses Plugin (Fork) | 👍 von zwei Nutzern bestätigt, erst ab 1.0.24 (BLZ 62220000); bei mehreren Verträgen mit derselben Nummer das [Unterkonto](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) eintragen. Kontonummer ist die Bausparnummer, nur die Ziffern vor dem Buchstaben; Kundenkennung ist die E-Mail-Adresse oder Online-Kundennummer von MEIN KONTO (nicht der VR-Login). Zeigt das laufende Jahr und die zwei davor |
-| Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
-| Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
-| Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
-| BBVA (Girokonto, Tagesgeld, Karten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier nur das Girokonto, 🔧 ungetestet, erst ab 1.0.24, höchstens 89 Tage zurück; ein Browserfenster öffnet sich, einen SMS-Code geben Sie dort ein. Mit SyncusGnampfus funktioniert das Girokonto (Stand 02/2026), Tagesgeld und Karten laut Projekt |
-| BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
-| C24 Bank | dieses Plugin (Fork) **und** [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | 🔀 **mehrere Add-ons:** hier 👍 von einem Nutzer bestätigt, ab 1.0.23 (BLZ 50024024); HibiscusC24 neu seit Dezember 2026 (0.1.0, dort BLZ 10010123), hier nicht geprüft. Beide: Anmeldung per QR-Code mit der C24-App |
-| Consors Finanz | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und den Abruf wiederholen |
-| Credit Europe Bank | dieses Plugin (Fork) | ❔ ungetestet |
-| DAB BNP Paribas | dieses Plugin (Fork) | ❔ ungetestet; Abruf kann am HtmlUnit-Konflikt mit `hibiscus.scripting.htmlunit` scheitern |
-| DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
-| Hanseatic Bank (Kreditkarten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 🔧 angepasst, ungetestet; mit SyncusGnampfus funktioniert es (Stand 02/2026) |
-| Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank) |
-| ING (früher ING-DiBa) | Hibiscus selbst (FinTS); dieses Plugin (Fork) nur für Überweisungen | Saldo und Umsätze gehen über FinTS. Das Plugin liest nur den Saldo und führt Überweisungen aus, ❔ ungetestet, siehe [Überweisungen](#überweisungen-und-die-empfängerprüfung) |
-| LBB (ADAC Visa, LBB Visa) | – | ❌ Die LBB hat das Kreditkartengeschäft abgegeben, die ADAC-Karte betreut seit 2024 Solaris; ab 1.0.24 nicht mehr wählbar |
-| Miles & More | Hibiscus selbst (FinTS) | 👍 von einem Nutzer bestätigt ([#59](https://github.com/ajoe/hibiscus.mashup/issues/59)). Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026. Bankzugang (PIN/TAN) mit BLZ 50070439 und Adresse `fints.miles-and-more-kreditkarte.com` anlegen, Benutzerkennung ist die Deutsche Bank ID, Freigabe mit BestSign. In diesem Plugin ab 1.0.24 nicht mehr wählbar |
-| N26 | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
-| onvista bank | – | Geschäftsbetrieb eingestellt, Guthaben und Depots liegen bei comdirect; nicht wählbar |
-| Openbank (früher Santander Consumer Bank) | dieses Plugin (Fork) | im Assistenten „Santander“ wählen, siehe Santander Consumer Bank |
-| Openbank S.A. (spanische Bank, Zweigniederlassung Deutschland) | – | ❌ Das Online-Banking hat seit dem 15.07.2026 eine neue Adresse, der Abruf passt nicht mehr; ab 1.0.24 nicht mehr wählbar |
-| PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
-| Postbank | dieses Plugin (Fork) | ❔ ungetestet |
-| Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt, [einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder) ab 1.0.24 ungetestet; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
-| Revolut Business | dieses Plugin (Fork) | 🔧 ungetestet, erst ab 1.0.24; nur Geschäftskonten, über die API von Revolut ([Einrichten und Umstieg von HibiscusRevolut](#revolut-business-einrichten)) |
-| Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, ab 1.0.24 in richtiger Reihenfolge und beim Komplettabruf bis zu 24 Monate |
-| Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
-| Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
-| TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 👍 Kreditkarte ab 1.0.24, von einem Nutzer bestätigt; Tagesgeld umgebaut, noch ungetestet |
-| Trade Republic (Konto, Depot) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#trade-republic-konto-und-depot-einrichten)); syncNorthTommy ruft das Konto ab und wird gepflegt (Stand Dezember 2026); hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
-| diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots über HBCI/FinTS: [Liste der Banken](https://github.com/littleyoda/hibiscus.depotviewer/blob/master/banken.md); bringt HtmlUnit 5.3.0 selbst mit |
-| diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
-
-✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht
-(🔀 = mehrere Add-ons möglich; welches verwendet wird, hängt davon ab, welches Add-on bei der Anlage des Kontos gewählt wurde)
+Gibt es für eine Bank mehrere Add-ons, hängt es davon ab, welches beim Anlegen des Kontos gewählt wurde.
 
 `hibiscus.docmanager` (holt Dokumente der Baader Bank, DKB und DekaBank, keine Umsätze) und die Bibliothek
 `hibiscus.ly.toolkit` verlangen die alten Plugins `hibiscus.mashup`/`finance.websync` und laufen deshalb mit diesem Fork nicht mehr
@@ -294,7 +249,7 @@ Fehler bitte beim jeweiligen Projekt melden.
 
 ### Umsätze und Depots abrufen
 
-Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welches-add-on).
+Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting).
 
 | Add-on | wofür | Repository für Jameica |
 |---|---|---|
@@ -466,6 +421,7 @@ nicht eindeutig, bricht er mit einem Hinweis ab.
 
 **Kontonummer:** Es ist die Bausparnummer ohne den Buchstaben und die Ziffern dahinter, also nur die Ziffern vor dem
 Buchstaben. Die Kundenkennung ist die E-Mail-Adresse oder die Online-Kundennummer aus MEIN KONTO, nicht der VR-Login.
+Die BLZ ist 62220000. Der Abruf geht erst ab 1.0.24 und zeigt das laufende Jahr und die zwei davor.
 
 **Wenn ein Konto nicht abgerufen werden kann:** Die anderen Konten derselben Anmeldung werden trotzdem abgerufen. Die
 Fehlermeldung erscheint nur bei dem Konto, das nicht geklappt hat. Typische Ursache: falsches Unterkonto oder eine
@@ -480,6 +436,15 @@ Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
 
 **Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
 Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
+
+## Miles & More über FinTS einrichten
+
+Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Hibiscus ruft sie selbst über FinTS ab; in diesem Plugin ist
+sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](https://github.com/ajoe/hibiscus.mashup/issues/59)).
+
+1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
+2. In Hibiscus einen Bankzugang (PIN/TAN) mit BLZ `50070439` und Adresse `fints.miles-and-more-kreditkarte.com` anlegen.
+3. Benutzerkennung ist die Deutsche Bank ID, die Freigabe läuft über BestSign.
 
 ## Trade Republic: Konto und Depot einrichten
 

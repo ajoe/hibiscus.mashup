@@ -119,7 +119,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Akbank | 🔧 ungetestet | erst ab 1.0.24 – neuer Menüpunkt und Semikolon in der Beschreibung ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)) |
 | American Express | ❔ ungetestet | Amex lässt den Browser des Plugins oft nicht zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)). Erst ab 1.0.24 – [Umsätze aus einer CSV-Datei](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei), mit echter Datei noch ungetestet |
 | BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
-| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54), [FAQ](docs/FAQ.md#welche-bank-behandelt-welches-add-on)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“. Miles & More ruft Hibiscus selbst über FinTS ab, siehe FAQ |
+| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“. Miles & More ruft Hibiscus selbst über FinTS ab ([Einrichten](docs/FAQ.md#miles--more-über-fints-einrichten)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Kontostand, Umsätze offen); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Trade Republic (Konto, Depot) | 🔧 ungetestet | neu ab 1.0.24; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
@@ -130,8 +130,8 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
-Welche Bank sonst noch von welchem fremden Add-on behandelt wird (SyncusGnampfus, syncNorthTommy,
-depotviewer, PSD2): [FAQ → Welche Bank behandelt welches Add-on?](docs/FAQ.md#welche-bank-behandelt-welches-add-on)
+Alle Banken, auch mit fremden Add-ons (SyncusGnampfus, syncNorthTommy, depotviewer, PSD2):
+[Tabelle im Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
 Links zu allen bekannten Add-ons: [FAQ → Welche Add-ons für Hibiscus gibt es?](docs/FAQ.md#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie)
 
 ## Was ist neu?
