@@ -1699,6 +1699,8 @@ Nach Version geordnet.
   eine beim Anlegen gespeicherte Prüfsumme aus u. a. Art und Verwendungszweck erkennt, passt der
   N26-Abruf vorhandene Umsätze des Kontos einmalig an (Art, Verwendungszweck, Prüfsumme –
   `N26Altbuchungen`). **Ungetestet** mit echtem N26-Konto; vorher Backup anlegen.
+* **N26 (1.0.25):** Die Download-Seite zeigt das Formular manchmal erst nach dem Rest der Seite. `WebPull.getTransData`
+  suchte `#start-date-picker` nur einmal und brach dann ab; jetzt wartet es bis zu 30 Sekunden auf beide Datumsfelder.
 * **Nightly-Änderungen (1.0.5):** DKB-VISA, Hanseatic Bank, Miles & More, Bank of Scotland und
   Barclays Tagesgeld sowie die allgemeinen Selenium-Verbesserungen sind aus den Nightlies übernommen,
   aber **ungetestet** (kein Zugang). Nicht übernommen: Firefox für DKB-VISA (Firefox ist im Fork

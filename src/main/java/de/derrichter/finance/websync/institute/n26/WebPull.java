@@ -186,7 +186,10 @@ public class WebPull {
             }
 
             try {
-               WebElement fromDate = seleniumWebDriver.findElement(By.id("start-date-picker"));
+               // Fork 1.0.25: Das Formular erscheint manchmal erst nach dem Rest der Seite
+               WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
+               wait30.until(ExpectedConditions.presenceOfElementLocated(By.id("end-date-picker")));
+               WebElement fromDate = wait30.until(ExpectedConditions.elementToBeClickable(By.id("start-date-picker")));
                Logger.debug("[WebSync:N26] " + getLogMethod + "fromDate: " + fromDate);
                WebElement toDate = seleniumWebDriver.findElement(By.id("end-date-picker"));
                Logger.debug("[WebSync:N26] " + getLogMethod + "toDate: " + toDate);
