@@ -440,11 +440,18 @@ Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
 
 ## DKB-VISA über FinTS abrufen
 
-Hibiscus kann die Karte inzwischen selbst über FinTS abrufen, ohne Browser und Anti-Roboter-Prüfung. Ein Nutzer hat das gemeldet
-([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)).
+Hibiscus kann die Karte inzwischen selbst über FinTS abrufen, ohne Browser und Anti-Roboter-Prüfung. Ein Nutzer hat so
+umgestellt ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)).
 
 1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
-2. Nach dem Update den Bankzugang (PIN/TAN) der DKB in Hibiscus einmal neu synchronisieren.
+2. Backup anlegen: *Datei → Backups verwalten*.
+3. Den Bankzugang (PIN/TAN) der DKB in Hibiscus einmal neu synchronisieren. Hibiscus legt für die Karte ein neues Konto an, das Sie wie
+   gewohnt abrufen.
+4. Bisherige Umsätze übernehmen: aus dem alten Konto exportieren und in das neue importieren. Danach auf doppelte Umsätze prüfen, vor
+   allem im Zeitraum, den beide Konten enthalten.
+5. Das alte Konto deaktivieren, sonst ruft das Plugin es weiter ab.
+
+Das alte Konto selbst auf FinTS umzustellen, klappte bei dem Nutzer nicht, es kam immer eine Fehlermeldung.
 
 Mit älteren Hibiscus-Versionen geht der Abruf weiter über dieses Plugin.
 

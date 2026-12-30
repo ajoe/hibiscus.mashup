@@ -864,7 +864,8 @@ App am 27.12.2026 mit 1.0.20-test3 von ihm bestätigt, mit `// Fork 1.0.20` mark
 
 **Abruf auch über FinTS (gemeldet 30.12.2026, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26#issuecomment-8237015816)):** Hibiscus ruft Kreditkarten seit der Nightly vom 21.12.2026 per HKKKU/HKKKS ab
 ([willuhn/hibiscus#169](https://github.com/willuhn/hibiscus/pull/169)). Das Institut bleibt im Plugin, solange die Mindestversion von Hibiscus das nicht kann;
-danach prüfen, ob es aus der Auswahl genommen wird.
+danach prüfen, ob es aus der Auswahl genommen wird. Umstellung laut Nutzer: Bankzugang neu synchronisieren, Hibiscus legt ein neues Kartenkonto an, Umsätze
+per Export und Import übernehmen; das alte Konto auf FinTS umzustellen scheiterte (Fehlermeldung nicht bekannt).
 
 **Friendly Captcha (1.0.8)**, ungetestet mangels Konto, mit `// Fork 1.0.8` markiert:
 * **DKB-VISA**, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1): Die Anmeldeseite prüft per Friendly
