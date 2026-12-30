@@ -1,6 +1,10 @@
 Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.25 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - Doku (kein Plugin-Code geändert): Die Dokumentation schreibt den Namen jetzt „Hibiscus.Mashup“ statt „Hibiscus Mashup“ (README, FAQ, ENTWICKLUNG, AGENTS, Release-Anleitung, Issue-Vorlagen, Text der Testversionen, Berichtsseite der Qualitätswerkzeuge, Titel dieser Datei). Unverändert sind Namen, die so im Programm, im Plugin-Repository oder im Zertifikat stehen, sowie Lizenz- und Urhebertexte
+  - Doku (kein Plugin-Code geändert): Neue Vorlage docs/Wiki-Banken-Tabelle.txt für die Banken-Tabelle im Jameica-Wiki. Die Release-Anleitung beschreibt, wie sie gepflegt und mit dem Wiki verglichen wird
+
 1.0.24 (Fork hibiscus.mashup-finance.websync, 30.12.2026)
   - Getestet: Build mit allen Qualitätswerkzeugen (585 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. Mit Testversionen von Nutzern bestätigt: Ikano Bank, Santander-Kreditkarten, C24-Abmeldung, Consors Finanz, TF Bank (Kreditkarte), Bank Norwegian, Bausparkasse Schwäbisch Hall, Ayvens Bank. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA, Revolut Business, Raisin-Anlagen, Amex-CSV, TF Bank Tagesgeld, Akbank. Kein Test von 1.0.24 in Jameica vor dem Release
   - Ikano Bank, Fleks Horten Tagesgeld (Issue #40), mit 1.0.24-test1 von einem Nutzer bestätigt (Vertragsnummer, zwei Umsätze): Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers:
