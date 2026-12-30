@@ -17,7 +17,7 @@ body:
   - type: input
     id: plugin
     attributes:
-      label: Version von Hibiscus Mashup
+      label: Version von Hibiscus.Mashup
       placeholder: "1.0.8"
     validations:
       required: true

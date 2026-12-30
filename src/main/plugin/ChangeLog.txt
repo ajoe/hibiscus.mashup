@@ -1,4 +1,4 @@
-Hibiscus Mashup (inkl. Finance.Websync)
+Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.24 (Fork hibiscus.mashup-finance.websync, 30.12.2026)

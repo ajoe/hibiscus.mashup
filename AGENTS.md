@@ -1,6 +1,6 @@
 # Hinweise für die Arbeit an diesem Projekt (Menschen und KI-Assistenten)
 
-Fork von **Hibiscus Mashup** und **Finance.Websync** (Sebastian Richter) als ein gemeinsames
+Fork von **Hibiscus.Mashup** und **Finance.Websync** (Sebastian Richter) als ein gemeinsames
 Jameica-Plugin. Projektsprache ist Deutsch (Commits, Kommentare, ChangeLog, README) – mit
 korrekten Umlauten.
 

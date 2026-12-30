@@ -1,4 +1,4 @@
-# Hibiscus Mashup (inkl. Finance.Websync) – ein Jameica-Plugin
+# Hibiscus.Mashup (inkl. Finance.Websync) – ein Jameica-Plugin
 
 > **Originalprojekt:** The Hibiscus-Mashup Project
 > **Gründer und ursprünglicher Hauptentwickler:** Sebastian Richter
@@ -7,7 +7,7 @@
 >
 > Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
 
-Hibiscus Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
+Hibiscus.Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
 etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in Hibiscus. Dieser Fork vereint die
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
 (Version 1.0.x, aktuell 1.0.24); zusätzliche Add-ons sind nicht mehr nötig.
@@ -28,18 +28,18 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
    ```
 
 3. Auf den Reiter **„Verfügbare Plugins“** wechseln, bei Bedarf oben das Repository auswählen und bei
-   **Hibiscus Mashup** auf **„Installieren…“** bzw. **„Aktualisieren…“** klicken.
+   **Hibiscus.Mashup** auf **„Installieren…“** bzw. **„Aktualisieren…“** klicken.
 4. Jameica zeigt beim ersten Mal das Zertifikat des Repositorys und fragt, ob es ihm vertrauen soll. Den
    Fingerabdruck mit dem in der [FAQ](docs/FAQ.md#zertifikat-des-plugin-repositorys) vergleichen und bestätigen.
    Bei der Installation prüft Jameica dann die Signatur des Plugins.
 5. Jameica neu starten.
 
-Wer vom alten Hibiscus Mashup 0.9.48 umsteigt, beachtet bitte auch den
+Wer vom alten Hibiscus.Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
 **Ohne Repository:** `hibiscus.mashup-1.0.24.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
-Plugins* beim Eintrag **Hibiscus Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
+Plugins* beim Eintrag **Hibiscus.Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Plugin manuell installieren…“).
 
 ## Voraussetzungen für den Bank-Abruf

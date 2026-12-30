@@ -60,7 +60,7 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 * **ChangeLog vollständig**: jede Änderung seit dem letzten Release, verständlich ohne den Fork-Code
   (was, wo, warum); ungetestete Änderungen als „ungetestet“ gekennzeichnet.
 * **Test in Jameica** (macht der Maintainer selbst, Zugangsdaten gibt nur er ein): ZIP aus dem aktuellen
-  Stand bauen (Schritt 4) und über *Datei → Einstellungen → Plugins → Hibiscus Mashup →
+  Stand bauen (Schritt 4) und über *Datei → Einstellungen → Plugins → Hibiscus.Mashup →
   „Manuell aktualisieren…“* einspielen, Jameica neu starten, PayPal abrufen. Danach im `jameica.log`
   (im Jameica-Arbeitsordner: `~/.jameica`, macOS `~/Library/jameica`, Windows `C:\Users\<Name>\.jameica`)
   nachsehen:
@@ -144,11 +144,11 @@ bitte als Issue.
 
 ## Installation
 - **Empfohlen – aus dem Plugin-Repository:** *Datei → Einstellungen → Plugins* → Reiter
-  **„Verfügbare Plugins“** → Repository „Hibiscus Mashup“ (`https://ajoe.github.io/hibiscus.mashup/`) → **Hibiscus Mashup**
+  **„Verfügbare Plugins“** → Repository „Hibiscus Mashup“ (`https://ajoe.github.io/hibiscus.mashup/`) → **Hibiscus.Mashup**
   aktualisieren → Jameica neu starten. Beim ersten Mal zeigt Jameica das Zertifikat des Repositorys; den
   Fingerabdruck mit der [FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#zertifikat-des-plugin-repositorys)
   vergleichen.
-- **Ohne Repository:** beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…"** klicken →
+- **Ohne Repository:** beim Eintrag **Hibiscus.Mashup** auf **„Manuell aktualisieren…"** klicken →
   `hibiscus.mashup-X.Y.Z.zip` von hier wählen → Jameica neu starten. (Nicht „Plugin manuell installieren…" –
   das lehnt Jameica für ein installiertes Plugin ab.)
 - Vor dem Update ein Backup anlegen: *Datei → Backups verwalten*.

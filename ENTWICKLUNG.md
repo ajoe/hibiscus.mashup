@@ -1,4 +1,4 @@
-# Entwicklung – Hibiscus Mashup (inkl. Finance.Websync)
+# Entwicklung – Hibiscus.Mashup (inkl. Finance.Websync)
 
 > **Originalprojekt:** The Hibiscus-Mashup Project
 > **Gründer und ursprünglicher Hauptentwickler:** Sebastian Richter
@@ -137,7 +137,7 @@ Programmteilen aller vier Betriebssysteme mitliefern) und `bibliotheken-pruefung
 ## Plugin lokal testen
 
 1. ZIP bauen (`./mvnw -B verify`, schneller mit `-DskipTests`).
-2. In Jameica unter *Datei → Einstellungen → Plugins* beim Eintrag **Hibiscus Mashup** „Manuell
+2. In Jameica unter *Datei → Einstellungen → Plugins* beim Eintrag **Hibiscus.Mashup** „Manuell
    aktualisieren…“ wählen und `target/hibiscus.mashup-<version>.zip` einspielen; Jameica neu starten.
 3. Protokoll: `<Jameica-Ordner>/jameica.log`. Mehr Einzelheiten mit dem Log-Level DEBUG oder TRACE in den
    Jameica-Einstellungen (danach wieder auf INFO).
@@ -1804,7 +1804,7 @@ Windows-1252.
   und (ab 1.0.13) „Fehler melden“ (Issue-Liste https://github.com/ajoe/hibiscus.mashup/issues) sowie
   „Support (Forum)“ (https://homebanking-hilfe.de/forum/index.php?f=33). Der „Über“-Dialog verlinkt
   ebenfalls die GitHub-Seite des Forks und nennt, bis zu welcher Version Sebastian Richter die
-  Original-Plugins entwickelt hat (Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
+  Original-Plugins entwickelt hat (Hibiscus.Mashup 0.9.48 bzw. Finance.Websync 0.9.83).
 * Die mitgelieferten Bibliotheken sind seit 1.0.7 auf dem Stand vom 15.12.2026 (siehe „Bibliotheken“); neue Versionen meldet Dependabot.
 * Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
   (siehe „Signatur des Plugin-Repositorys“). Die Installation aus dem signierten Repository ist in Jameica

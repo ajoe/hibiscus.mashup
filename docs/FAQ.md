@@ -1,4 +1,4 @@
-# Häufige Fragen (FAQ) zu Hibiscus Mashup (inkl. Finance.Websync)
+# Häufige Fragen (FAQ) zu Hibiscus.Mashup (inkl. Finance.Websync)
 
 Hier stehen die Einzelheiten zur Kurzfassung im [README](../README.md). Die FAQ beruht auf der FAQ der
 ursprünglichen Projektseite und ist für den Fork aktualisiert (Herkunft und Lizenz: [Anhang](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)).
@@ -85,7 +85,7 @@ Plugin-Repository angeboten.
 
 1. Backup anlegen (*Datei → Backups verwalten*).
 2. Das ZIP unter „Assets“ herunterladen, nicht entpacken.
-3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus Mashup** auf **„Manuell aktualisieren…“** klicken und das
+3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus.Mashup** auf **„Manuell aktualisieren…“** klicken und das
    ZIP wählen. Testversionen sind nicht signiert. Der Knopf *Plugin manuell installieren…* geht nicht, er meldet „Das Plugin
    ist bereits installiert.“
 4. Jameica neu starten, abrufen und das Ergebnis im Issue melden, auch wenn alles klappt. Bei einem Fehler bitte mit
@@ -215,7 +215,7 @@ deinstalliert und Jameica neu gestartet werden.
 Die Tabelle mit allen Banken steht im Jameica-Wiki:
 **[Unterstützte Banken via Scripting bzw. Hibiscus-Addons](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)**.
 Sie nennt zu jeder Bank das passende Add-on (dieses Plugin, SyncusGnampfus, hibiscus.syncNorthTommy,
-hibiscus.depotviewer, hibiscus.ly.psd2 …), den Stand und Besonderheiten. Dieses Plugin heißt dort „Hibiscus Mashup (Fork)“.
+hibiscus.depotviewer, hibiscus.ly.psd2 …), den Stand und Besonderheiten. Dieses Plugin heißt dort „Hibiscus.Mashup (Fork)“.
 Die Tabelle gilt für die neueste Version; „ab 1.0.x“ heißt, dass ältere Versionen das noch nicht können.
 
 Nur die Institute dieses Plugins: [README → Stand der Institute](../README.md#stand-der-institute),
@@ -253,7 +253,7 @@ Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.will
 
 | Add-on | wofür | Repository für Jameica |
 |---|---|---|
-| [Hibiscus Mashup (inkl. Finance.Websync)](https://github.com/ajoe/hibiscus.mashup) | dieses Plugin | `https://ajoe.github.io/hibiscus.mashup/` |
+| [Hibiscus.Mashup (inkl. Finance.Websync)](https://github.com/ajoe/hibiscus.mashup) | dieses Plugin | `https://ajoe.github.io/hibiscus.mashup/` |
 | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | American Express, BBVA, Hanseatic Bank, Raisin, Scalable Capital | `https://www.gnampf.cyou/hibiscus` |
 | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Amazon VISA (Zinia), Trade Republic | `https://northtommy.linkpc.net/hibiscus/` |
 | [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | C24 Bank | keines, [ZIP](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/releases); braucht `Playwright` und `org.json` aus dem Repository von SyncusGnampfus |
@@ -367,7 +367,7 @@ automatisch aktualisieren; ohne Signatur geht das nicht.
 
 ## Revolut Business einrichten
 
-Ab 1.0.24 ruft Hibiscus Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
+Ab 1.0.24 ruft Hibiscus.Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
 solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
 
 **Voraussetzung** ist ein Tarif mit Zugriff auf die Business API. Laut Revolut sind das Grow, Scale und Enterprise, nicht Basic.
@@ -397,7 +397,7 @@ als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neu
 
 1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
 2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus Mashup)*.
-3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus Mashup das Konto.
+3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus.Mashup das Konto.
 4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
 
 Hat das Konto schon Umsätze, zum Beispiel aus einem CSV-Import, können sie beim ersten Abruf doppelt erscheinen. Legen Sie in dem Fall besser
@@ -406,7 +406,7 @@ ein neues Konto an.
 ## Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
 
 Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
-Hibiscus Mashup. Beim Start fragt Hibiscus Mashup, ob die bestehenden Konten umgestellt werden sollen:
+Hibiscus.Mashup. Beim Start fragt Hibiscus.Mashup, ob die bestehenden Konten umgestellt werden sollen:
 
 * **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
 * **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
@@ -478,7 +478,7 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
 ## Umstieg von den originalen Einzel-Plugins
 
-Der Umstieg von den getrennten Original-Plugins (Hibiscus Mashup 0.9.48 und Finance.Websync) läuft **ohne
+Der Umstieg von den getrennten Original-Plugins (Hibiscus.Mashup 0.9.48 und Finance.Websync) läuft **ohne
 Migration der Daten**: Jameica behandelt ihn wie ein normales Update. Die Kurzfassung steht im
 [README](../README.md#umstieg-für-bestehende-nutzer-migration).
 
@@ -498,7 +498,7 @@ Ablauf:
    installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen eine dieser Möglichkeiten:
    * aus dem [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
      (Reiter *Verfügbare Plugins*),
-   * unter *Datei → Einstellungen → Plugins* das installierte **Hibiscus Mashup** auswählen,
+   * unter *Datei → Einstellungen → Plugins* das installierte **Hibiscus.Mashup** auswählen,
      **„Manuell aktualisieren…“** klicken und die ZIP-Datei der aktuellen Version von den
      [Releases](https://github.com/ajoe/hibiscus.mashup/releases) wählen,
    * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Jameica-Ordner>/updates/` kopieren.
