@@ -230,7 +230,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
 | Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
-| BBVA (Girokonto, Tagesgeld, Karten) | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | Girokonto funktioniert, Stand 02/2026; Tagesgeld und Karten laut Projekt |
+| BBVA (Girokonto, Tagesgeld, Karten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier nur das Girokonto, 🔧 ungetestet, erst ab 1.0.24, höchstens 89 Tage zurück; ein Browserfenster öffnet sich, einen SMS-Code geben Sie dort ein. Mit SyncusGnampfus funktioniert das Girokonto (Stand 02/2026), Tagesgeld und Karten laut Projekt |
 | BW-Bank (MercedesCard, PAYBACK Visa) | dieses Plugin (Fork) | ❔ ungetestet |
 | C24 Bank | dieses Plugin (Fork) **und** [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | 🔀 **mehrere Add-ons:** hier 👍 von einem Nutzer bestätigt, ab 1.0.23 (BLZ 50024024); HibiscusC24 neu seit Dezember 2026 (0.1.0, dort BLZ 10010123), hier nicht geprüft. Beide: Anmeldung per QR-Code mit der C24-App |
 | Consors Finanz | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und den Abruf wiederholen |

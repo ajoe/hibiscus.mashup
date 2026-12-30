@@ -49,6 +49,8 @@ public class MashupChecker {
          // Fork 1.0.24: Bank Norwegian (Issue #51)
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.banknorwegian.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions.class);
+         // Fork 1.0.24: BBVA
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.bbva.InstitutOptions.class);
          // Fork 1.0.22: C24 Bank
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.c24.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_Tg.class);
@@ -93,6 +95,8 @@ public class MashupChecker {
          // Fork 1.0.24: Bank Norwegian (Issue #51)
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.banknorwegian.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.bankofscotland.Collector());
+         // Fork 1.0.24: BBVA
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.bbva.Collector());
          // Fork 1.0.22: C24 Bank
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.c24.Collector());
          PinTanWebCollectors.add(new Collector_Kk());

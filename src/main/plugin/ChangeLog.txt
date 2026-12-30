@@ -92,6 +92,13 @@ Hibiscus Mashup (inkl. Finance.Websync)
     - Auch Konten mit anderer Bankleitzahl, aber einer BIC von Revolut (REVO…) werden abgerufen, z. B. bisherige Konten von HibiscusRevolut
     - Diagnose-Bericht: API-Schlüssel (sk_…) werden ersetzt (DiagnoseMaskierung)
     - Neue Tests SignaturschluesselTest (öffentliches Beispiel von Revolut), ApiAbrufTest, UmsatzdatenTest, CollectorTest, ApiSchluesselDialogTest
+  - Neues Institut BBVA (Girokonto, BLZ 50031900), noch ungetestet mit einem echten Zugang. Neue Pakete finance/websync/institute/bbva und crossover/websync/institute/bbva, eingetragen in MashupChecker (getWebSyncInstituteParameter, getPinTanWebSyncCollectors)
+    - Anmeldung im sichtbaren Browserfenster (WebAuth). Der Abruf gibt Benutzername und Passwort genau einmal ein; einen SMS-Code oder andere Rückfragen der Bank beantwortet der Nutzer im Fenster, dafür hat er 4 Minuten
+    - Kontostand und Umsätze (Portal, WebPull, Umsatzdaten): Der Abruf öffnet die Umsatzsuche der Seite für den Zeitraum und liest deren JSON-Antworten mit, in beiden Formaten, zwischen denen die Bank umschaltet. Weitere Umsätze lädt er durch Rollen nach. Fehlt ein Teil oder ist ein Umsatz nicht lesbar, bricht er ab
+    - Höchstens 89 Tage zurück, für ältere Umsätze verlangt die Bank einen SMS-Code
+    - Passen Beträge nicht zu den Kontoständen nach jedem Umsatz, erscheint eine Warnung
+    - Neue Klasse connector/Antwortsammler: liefert Antworten der Seite erst, wenn sie vollständig geladen sind, auch über mehrere Aufrufe (dafür NetworkCapture.gelesen)
+    - Getestet: Anmeldeseite der Bank in Chrome 159 geöffnet und ausgefüllt, aber nicht abgesendet; der Rest an einem Nachbau mit erfundenen Daten. Neue Tests UmsatzdatenTest und AntwortsammlerTest
 
 1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:
