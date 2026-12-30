@@ -22,8 +22,8 @@
 # Fork 1.0.14: Abhängigkeits-Snapshot (GitHub-Abhängigkeitsgraph) im Lauf „aktuell“. GitHub hatte dafür die
 # Funktion „Automatic dependency submission“ an, die bei jedem Push ein nacktes `mvn validate` auf dem Runner
 # ausführt – ohne die Basis von willuhn.de und ohne .mvn/maven.config (die nicht in Git ist). Sie scheiterte
-# deshalb dauerhaft an den systemPath-Angaben im pom.xml. Die Funktion ist in den Repository-Einstellungen
-# ausgeschaltet (Settings → Security and quality → Advanced Security → Dependency graph →
+# deshalb dauerhaft an den nicht auflösbaren lokalen Basis-Artefakten im pom.xml. Die Funktion ist in den
+# Repository-Einstellungen ausgeschaltet (Settings → Security and quality → Advanced Security → Dependency graph →
 # Automatic dependency submission → Disabled); der Snapshot entsteht jetzt hier, wo die Basis bekannt ist.
 name: Build
 
@@ -162,6 +162,29 @@ jobs:
             echo "- $HIBISCUS"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Fork 1.0.25: Die provided-Abhängigkeiten brauchen Artefakte im lokalen Maven-Repository.
+      # install-file läuft hier bewusst ohne Projekt-POM: Sonst löst Maven die noch nicht registrierten
+      # Abhängigkeiten schon beim Lesen der pom.xml auf und meldet „POM missing“. Der Wrapper wird deshalb
+      # aus einem Ordner ohne Projekt-POM aufgerufen; die Pfade zur Installation kommen aus dem vorherigen Schritt.
+      - name: Basis-Jars im Maven-Repository registrieren
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          registriere() {
+            sh "$GITHUB_WORKSPACE/mvnw" -B -ntp \
+              org.apache.maven.plugins:maven-install-plugin:3.2.0:install-file \
+              "-Dfile=$1" "-DgroupId=$2" "-DartifactId=$3" \
+              -Dversion=local -Dpackaging=jar
+          }
+          registriere "$JAMEICA_HOME/jameica.jar" de.willuhn.jameica jameica
+          registriere "$JAMEICA_HOME/lib/de_willuhn_util/de_willuhn_util.jar" de.willuhn de_willuhn_util
+          registriere "$JAMEICA_HOME/lib/de_willuhn_ds/de_willuhn_ds.jar" de.willuhn de_willuhn_ds
+          registriere "$JAMEICA_HOME/lib/swt/win64/swt.jar" org.eclipse swt
+          registriere "$JAMEICA_HOME/lib/swt/org.eclipse.jface-3.28.0.jar" org.eclipse jface
+          registriere "$JAMEICA_HOME/lib/swt/org.eclipse.ui.forms_3.6.100.v20140422-1825.jar" org.eclipse ui.forms
+          registriere "$HIBISCUS_HOME/hibiscus.jar" de.willuhn.jameica hibiscus
+
       # Fork 1.0.17: nur für Testversionen. Steht nach den Cache-Schritten, damit deren Schlüssel (hashFiles) gleich bleiben
       - name: Version der Testversion setzen
         if: inputs.version
@@ -187,9 +210,8 @@ jobs:
       # Fork 1.0.14: Abhängigkeitsgraph für Dependabot füllen (nur im Lauf „aktuell“, damit der Snapshot
       # nicht zweimal entsteht). Die Aktion ruft denselben Maven Wrapper auf; die -D-Argumente müssen sein,
       # sonst gelten die Windows-Pfade aus pom.xml als nicht absolut und das pom lässt sich nicht lesen.
-      # Jameica und Hibiscus bleiben als system-Scope außerhalb des Graphen (kein Dependabot-Ökosystem),
-      # gemeldet werden die Bibliotheken aus Maven Central – die, die auch Dependabots Versionsvorschläge
-      # betreffen.
+      # Jameica und Hibiscus werden vor dem Build als provided-Artefakte registriert. Gemeldet werden
+      # die Bibliotheken aus Maven Central – die, die auch Dependabots Versionsvorschläge betreffen.
       - name: Abhängigkeits-Snapshot übermitteln
         # Fork 1.0.17: nicht für Testversionen; Fork 1.0.24: nicht für Pull Requests, aus einem Fork fehlt dafür das Schreibrecht
         if: matrix.basis == 'aktuell' && !inputs.version && github.event_name != 'pull_request'

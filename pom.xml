@@ -10,8 +10,9 @@
   Build:   mvn package
   Ergebnis: target/hibiscus.mashup-<version>.zip  (Jameica-Plugin-ZIP, Ordner "hibiscus.mashup/")
 
-  Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central. Sie werden zum Kompilieren
-  direkt aus einer lokalen Installation gelesen. Pfade über -D... oder .mvn/maven.config setzen:
+  Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central. Ihre Jars müssen vor dem ersten Build
+  einmalig mit install:install-file aus einer lokalen Installation registriert werden (der GitHub-Workflow
+  macht das automatisch). Pfade über -D... oder .mvn/maven.config setzen:
     jameica.home  = Programmordner von Jameica (enthält jameica.jar und lib/)
     hibiscus.home = Plugin-Ordner von Hibiscus (enthält hibiscus.jar und lib/)
 -->
@@ -41,12 +42,13 @@
     <plugin.homepage>https://github.com/ajoe/hibiscus.mashup</plugin.homepage>
     <maven.build.timestamp.format>yyyyMMdd</maven.build.timestamp.format>
 
-    <!-- Lokale Jameica/Hibiscus-Installation (nur zum Kompilieren) -->
+    <!-- Lokale Jameica/Hibiscus-Installation: Registrierung der Basis-Jars (Fork 1.0.25) und Bibliotheksprüfung -->
     <jameica.home>C:/Program Files/jameica</jameica.home>
     <hibiscus.home>${user.home}/.jameica/plugins/hibiscus</hibiscus.home>
-    <!-- Fork 1.0.20: SWT-Ordner unter lib/swt der Jameica-Installation. Es zählt das Jameica-Paket, nicht das Betriebssystem:
-         Die GitHub-Builds nutzen unter Linux das win64-Paket. Andere Pakete: -Dswt.platform=linux64, linux-arm64, macos64,
-         macos-aarch64 oder win-aarch64, am besten in .mvn/maven.config -->
+    <!-- Fork 1.0.20/1.0.25: SWT-Ordner unter lib/swt der Jameica-Installation für die Registrierung.
+         Es zählt das Jameica-Paket, nicht das Betriebssystem: Die GitHub-Builds nutzen unter Linux das win64-Paket.
+         Andere Pakete: -Dswt.platform=linux64, linux-arm64, macos64, macos-aarch64 oder win-aarch64,
+         am besten in .mvn/maven.config -->
     <swt.platform>win64</swt.platform>
     <!-- Fork 1.0.8: Standardwert für die Bibliotheksprüfung, -DskipTests überspringt Tests und Prüfung -->
     <skipTests>false</skipTests>
@@ -87,55 +89,49 @@
   </properties>
 
   <dependencies>
-    <!-- ============ Jameica / Hibiscus (lokale Installation, provided) ============ -->
+    <!-- Fork 1.0.25: Jameica/Hibiscus und die SWT-Jars vor dem ersten lokalen Build mit
+         install:install-file im Maven-Repository registrieren; der GitHub-Workflow macht das automatisch. -->
     <dependency>
       <groupId>de.willuhn.jameica</groupId>
       <artifactId>jameica</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${jameica.home}/jameica.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>de.willuhn</groupId>
       <artifactId>de_willuhn_util</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${jameica.home}/lib/de_willuhn_util/de_willuhn_util.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>de.willuhn</groupId>
       <artifactId>de_willuhn_ds</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${jameica.home}/lib/de_willuhn_ds/de_willuhn_ds.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.eclipse</groupId>
       <artifactId>swt</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${jameica.home}/lib/swt/${swt.platform}/swt.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.eclipse</groupId>
       <artifactId>jface</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${jameica.home}/lib/swt/org.eclipse.jface-3.28.0.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.eclipse</groupId>
       <artifactId>ui.forms</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${jameica.home}/lib/swt/org.eclipse.ui.forms_3.6.100.v20140422-1825.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>de.willuhn.jameica</groupId>
       <artifactId>hibiscus</artifactId>
       <version>local</version>
-      <scope>system</scope>
-      <systemPath>${hibiscus.home}/hibiscus.jar</systemPath>
+      <scope>provided</scope>
     </dependency>
 
     <!-- ============ Laufzeit von Jameica/Hibiscus bereitgestellt (provided) ============ -->
@@ -531,9 +527,6 @@
                 <compileSourceRoot>${project.basedir}/src/main/updates</compileSourceRoot>
               </compileSourceRoots>
               <outputDirectory>${project.build.directory}/updates</outputDirectory>
-              <additionalClasspathElements>
-                <additionalClasspathElement>${project.build.outputDirectory}</additionalClasspathElement>
-              </additionalClasspathElements>
             </configuration>
           </execution>
         </executions>
@@ -569,7 +562,7 @@
       </plugin>
 
       <!-- Mitgelieferte Bibliotheken samt Abhängigkeiten nach target/lib kopieren
-           (provided/system - also Jameica und Hibiscus - bleiben außen vor) -->
+           (provided - also Jameica und Hibiscus - bleiben außen vor) -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>

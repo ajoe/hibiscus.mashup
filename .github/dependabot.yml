@@ -19,7 +19,7 @@ updates:
       - dependency-name: org.apache.pdfbox:*
       - dependency-name: javax.xml.bind:*
       - dependency-name: javax.annotation:*
-      # Jars aus der lokalen Jameica-/Hibiscus-Installation (scope system)
+      # Jars aus der lokalen Jameica-/Hibiscus-Installation (scope provided, vor dem Build registriert)
       - dependency-name: de.willuhn*
       - dependency-name: de.jost-net*
       - dependency-name: org.eclipse:*
