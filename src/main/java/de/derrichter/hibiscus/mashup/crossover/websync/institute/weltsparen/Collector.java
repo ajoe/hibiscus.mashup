@@ -21,6 +21,8 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
+import de.derrichter.hibiscus.mashup.crossover.websync.AbrufRunde;
+import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.logging.Logger;
@@ -31,7 +33,9 @@ import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.WebDriver;
 
@@ -83,8 +87,76 @@ public class Collector extends KontoSyncHandler {
       return true;
    }
 
+   // Fork 1.0.24: Eine Anmeldung reicht für das Raisin-Konto und alle Anlagen mit derselben Kundenkennung, sonst käme je Konto eine mTAN
+   private boolean istSchonAbgerufen(Konto konto, ProgressMonitor monitor) throws ApplicationException {
+      try {
+         AbrufRunde runde = AbrufRunde.aktuelle();
+         if (runde.istOffen(konto)) {
+            return false;
+         }
+         String fehler = runde.fehlerVon(konto);
+         if (fehler != null) {
+            throw new ApplicationException(fehler);
+         }
+         Logger.info("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
+         monitor.log("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
+         return true;
+      } catch (RemoteException fehler) {
+         throw new ApplicationException("Das Konto ist nicht lesbar: " + fehler.getMessage(), fehler);
+      }
+   }
+
+   private static ArrayList leseAuszug(Konto konto, ProgressMonitor monitor, boolean mitUmsatz) throws Exception {
+      return WebPull.getTransData(
+         seleniumWebDriver,
+         konto.getKontonummer(),
+         konto.getUnterkonto(),
+         DataWorker.getSimpleFromDate(konto, monitor, mitUmsatz, 473040000000L),
+         new SimpleDateFormat("dd.MM.yyyy").format(new Date())
+      );
+   }
+
+   /** Liest die übrigen offenen Konten in derselben Sitzung. Scheitert eines, laufen die anderen weiter; sein Fehler erscheint bei seinem Abruf. */
+   private Map<Konto, ArrayList> leseWeitere(Konto konto, ProgressMonitor monitor) throws Exception {
+      AbrufRunde runde = AbrufRunde.aktuelle();
+      Map<Konto, ArrayList> auszuege = new LinkedHashMap<>();
+      for (Konto weiteres : runde.offeneKonten(konto, this)) {
+         if (weiteres.getID().equals(konto.getID())) {
+            continue;
+         }
+         try {
+            monitor.log("Rufe in derselben Anmeldung auch das Konto „" + weiteres.getBezeichnung() + "“ ab ...");
+            auszuege.put(weiteres, leseAuszug(weiteres, monitor, runde.mitUmsatz(weiteres)));
+         } catch (Exception fehler) { // NOPMD - ein Konto darf die übrigen nicht verhindern
+            Fehlerstelle.halteFest(weiteres, this.getShortName());
+            Logger.error(this.getShortName() + ": Kontoauszug eines weiteren Kontos fehlgeschlagen", fehler);
+            runde.fehlgeschlagen(weiteres, String.valueOf(fehler.getMessage()));
+         }
+      }
+      return auszuege;
+   }
+
+   private void importiereWeitere(Map<Konto, ArrayList> auszuege, ProgressMonitor monitor) throws RemoteException {
+      AbrufRunde runde = AbrufRunde.aktuelle();
+      for (Map.Entry<Konto, ArrayList> eintrag : auszuege.entrySet()) {
+         Konto weiteres = eintrag.getKey();
+         try {
+            monitor.log("Importiere Daten für das Konto „" + weiteres.getBezeichnung() + "“ ...");
+            DataWorker.syncDataAndAccount(eintrag.getValue(), weiteres, monitor, runde.mitSaldo(weiteres), runde.mitUmsatz(weiteres), this.getShortName(), "");
+            runde.erledigt(weiteres);
+         } catch (Exception fehler) { // NOPMD - ein Konto darf die übrigen nicht verhindern
+            Logger.error(this.getShortName() + ": Import eines weiteren Kontos fehlgeschlagen", fehler);
+            runde.fehlgeschlagen(weiteres, String.valueOf(fehler.getMessage()));
+         }
+      }
+   }
+
    @Override
    public void run(Konto konto, ProgressMonitor monitor, boolean ctx_saldo, boolean ctx_umsatz) throws ApplicationException {
+      if (istSchonAbgerufen(konto, monitor)) { // Fork 1.0.24
+         return;
+      }
+
       boolean isSelfException = false;
       boolean syncHasErrors = false;
       boolean logoutHasErrors = false;
@@ -104,6 +176,7 @@ public class Collector extends KontoSyncHandler {
          boolean successfulLogin = false;
 
          ArrayList formatedWebSyncList;
+         Map<Konto, ArrayList> weitereAuszuege; // Fork 1.0.24
 
          try {
             try {
@@ -124,12 +197,9 @@ public class Collector extends KontoSyncHandler {
             monitor.log("Rufe Umsatzübersicht auf und starte Abruf des Kontoauszuges ...");
 
             try {
-               formatedWebSyncList = WebPull.getTransData(
-                  seleniumWebDriver,
-                  konto.getKontonummer(),
-                  DataWorker.getSimpleFromDate(konto, monitor, ctx_umsatz, 473040000000L),
-                  new SimpleDateFormat("dd.MM.yyyy").format(new Date())
-               );
+               // Fork 1.0.24: auch einzelne Anlagen, danach die übrigen Raisin-Konten
+               formatedWebSyncList = leseAuszug(konto, monitor, ctx_umsatz);
+               weitereAuszuege = leseWeitere(konto, monitor);
             } catch (Exception error) {
                isSelfException = true;
                throw new Exception(error.getMessage());
@@ -209,7 +279,10 @@ public class Collector extends KontoSyncHandler {
          monitor.log("Kontoauszug erfolgreich. Importiere Daten ...");
 
          try {
+            // Fork 1.0.24: erst die übrigen Konten, denn ein Fehler beim Import dieses Kontos beendet den Abruf
+            importiereWeitere(weitereAuszuege, monitor);
             DataWorker.syncDataAndAccount(formatedWebSyncList, konto, monitor, ctx_saldo, ctx_umsatz, this.getShortName(), "");
+            AbrufRunde.aktuelle().erledigt(konto);
          } catch (Exception error) {
             syncHasErrors = true;
             isSelfException = true;

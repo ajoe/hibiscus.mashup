@@ -28,6 +28,8 @@ class DiagnoseMaskierungTest {
       // gekürzte IBAN aus der Kontobezeichnung
       "Konto Giro, IBAN DE8937..013000 [Musterbank] wird | Konto Giro, IBAN [IBAN] [Musterbank] wird",
       "Konto DE89 3704 … 3000 und DE89****3000    | Konto [IBAN] und [IBAN]",
+      // API-Schlüssel
+      "Bearer sk_rev_prod_Erfunden-123_abc        | Bearer [entfernt]",
       // E-Mail
       "Login als max.muster@example.org fehlgeschlagen | Login als [E-Mail] fehlgeschlagen",
       // Beträge in deutscher und englischer Schreibweise, auch als Double aus Java
@@ -38,6 +40,9 @@ class DiagnoseMaskierungTest {
       "Karte 4111 1111 1111 1111 abgelehnt         | Karte [Nummer] abgelehnt",
       "Kontonummer 1234567890                     | Kontonummer [Nummer]",
       "Kunde 12-34-56                             | Kunde [Nummer]",
+      // Kennung einer Anlage bei Raisin, auch in der Adresse der Seite
+      "details/?depositId=ABC_111_222_333_444 lädt | details/?depositId=[Nummer] lädt",
+      "Unterkonto ABC111222333444                 | Unterkonto [Nummer]",
    })
    void maskiert(String eingabe, String erwartet) {
       assertEquals(erwartet, DiagnoseMaskierung.maskieren(eingabe, null));

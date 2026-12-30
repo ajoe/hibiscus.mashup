@@ -1050,6 +1050,22 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
   Abruf über den Kontostand und die zweite mTAN bis zur Umsatzdatei. Mit 1.0.19 am
   27.12.2026 läuft er durch; ein schon vorhandener alter Umsatz kam beim ersten Abruf ein zweites Mal, danach nichts Doppeltes mehr.
 
+**Einzelne Tages- und Festgelder (1.0.24)**, mit `// Fork 1.0.24` markiert, **mit echtem Konto ungetestet**. Adressen, Felder und Umsatzarten stammen aus den
+öffentlichen Skripten von raisin.com. Dass es über die Unterkontonummer geht, zeigt [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus); dessen Code steht
+unter der GPL 2.0 und wurde deshalb nicht übernommen.
+* **Auswahl:** `WebPull.getTransData` mit dem weiteren Parameter `unterkonto`. `Einlagendaten.kennung` macht aus `ABC111222333444` die Kennung `ABC_111_222_333_444`
+  (Hibiscus erlaubt im Feld „Unterkonto“ keine Unterstriche). Leer oder ohne Ziffern: Raisin-Konto wie bisher. Alles andere bricht ab.
+* **Laden:** `NeueSeite.ladeAnlage` öffnet `/deposits/details/?depositId=…`, bestätigt bei Bedarf und liest mit `NetworkCapture` die Antwort auf
+  `…/dbff/…/deposits/<Kennung>`. Fertig ist die Seite mit `#deposit-transactions-section`; fehlt der Bereich nach 45 Sekunden, zählt trotzdem die Antwort. Bei einer
+  unbekannten Kennung zeigt Raisin keine Meldung, deshalb dauert dieser Fehler so lange.
+* **Auswerten:** `Einlagendaten.lies` nimmt `accounting.balance`, `available_balance` und `transactions`. Datum ist `value_date`, weil Raisin nur dieses anzeigt. Für den
+  Zeitraum zählt der spätere Tag aus `value_date` und `creation_datetime`, sonst fehlten spät gebuchte Zinsen. `transaction_id` wird zur Transaktions-ID.
+* **Vorzeichen:** Nicht bekannt ist, ob Abgänge mit Minus kommen. Ergibt die Summe wie geliefert den Kontostand, bleibt sie so; sonst wird sie mit Vorzeichen nach
+  Umsatzart geprüft. Passt beides nicht, gelten gelieferte Minuszeichen, sonst die Umsatzart, jeweils mit Warnung. Unklare Arten brechen dann ab.
+* **Eine Anmeldung:** `Collector.leseWeitere` liest nach dem ersten Konto alle offenen Konten derselben Kundenkennung (`AbrufRunde`). Deren Fehler erscheinen bei ihrem Konto.
+* Geprüft am 30.12.2026 mit Chrome 159 an einem Nachbau: Abruf, mTAN vor der Anlage, unbekannte Kennung, Seite ohne Umsatzbereich, zweite Anlage in derselben Sitzung.
+  **Offen:** echte Antwort, Vorzeichen, Verlängerung eines Festgelds, mehrere Konten in einem Abruf in Jameica.
+
 #### Ikano Bank
 
 **Neues Portal (1.0.24)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.24` markiert. Mit 1.0.24-test1 am 28.12.2026 von einem Nutzer
@@ -1396,6 +1412,32 @@ Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/ins
   Nachbau mit erfundenen Daten: falsches Passwort, Code richtig, einmal und zweimal falsch, Abbruch, unbekannte Seite, zwei Verträge.
   Offen: echte Abfrage eines Codes, mehrere Verträge, Verträge in der Darlehensphase.
 
+#### Revolut Business
+
+Neu in 1.0.24, noch mit keinem echten Zugang getestet. Grundlage ist die
+[offizielle Beschreibung der API](https://github.com/revolut-engineering/revolut-openapi) (`json/business.json`). Pakete
+`finance/websync/institute/revolut` und `crossover/websync/institute/revolut`, eingetragen in `MashupChecker` (`getWebSyncInstituteParameter`,
+`getApiWebSyncCollectors`). Aus [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) ist kein Code übernommen (GPL 3, andere Anmeldung).
+
+* **Anmeldung** (`Zugang`, `Signaturschluessel`): API-Schlüssel als `Authorization: Bearer`. Die frühere Anmeldung über OAuth führt Revolut als veraltet.
+  Schlüssel mit Zugriff auf Konten verlangen eine Signatur je Anfrage: Ed25519 über Zeitstempel (Millisekunden), Methode, Pfad ab `/api` und Abfrage
+  ohne `?`, in den Köpfen `Revolut-Api-Timestamp` und `Revolut-Api-Signature`. `SignaturschluesselTest` rechnet das öffentliche Beispiel von Revolut nach.
+* **Schlüssel im Wallet:** `mashup.revolut.<MD5 der Kundennummer>.signatur` und `.api`, für die Testumgebung mit `sandbox.` davor. Der Signaturschlüssel wird vor
+  der Anzeige gespeichert, der API-Schlüssel nach der ersten Anfrage, außer Revolut lehnt ihn ab (HTTP 401). Ein gespeicherter Schlüssel wird nie
+  automatisch gelöscht, weil Revolut ihn nur einmal anzeigt. Die Option „API-Schlüssel neu eingeben“ ersetzt ihn.
+* **Abruf** (`ApiAbruf`): `/accounts`, `/accounts/{id}/bank-details` und `/transactions`, nur `GET`. Zeiträume in Stücken von 180 Tagen, weil Revolut zu große mit
+  HTTP 504 beantwortet; je Seite 1000 Umsätze, die nächste endet beim letzten gelesenen `created_at` plus einer Mikrosekunde, doppelte fallen über die `id` weg.
+* **Buchungstag:** Revolut filtert nach `created_at`, Hibiscus zeigt `completed_at`. Der Abruf beginnt deshalb 31 Tage früher und wählt danach nach dem Tag der Buchung aus.
+* **Umwandlung** (`Umsatzdaten`): nur `state` = `completed` und nur der Teil (`leg`) des eigenen Kontos. Kennung ist `id/leg_id`, damit wiederholte Abrufe nichts doppeln.
+  Kontostand ist `current_balance`, verfügbar ist `balance`.
+* **Gebühr:** Ob `amount` die `fee` enthält, sagt die Beschreibung nicht. In ihrem Beispiel enthält er sie nicht, deshalb wird sie ein eigener Umsatz (Kennung mit
+  `/fee`). `istGebuehrImBetrag` vergleicht das mit den Zwischensalden (`balance` je `leg`) und bricht ab, wenn sie überwiegend dagegen sprechen.
+* **Konto:** je Währung ein Konto, Kryptowährungen fehlen. Die ID steht in der Option „Konto-ID bei Revolut“; Leeren führt zu einer neuen Auswahl.
+* **Bankleitzahl** `00032500` ist die litauische 32500 mit Nullen davor. `isSupported` nimmt auch jede BIC, die mit `REVO` beginnt.
+* Das Logo ist selbst gesetzt und nicht das von Revolut.
+* Geprüft am 30.12.2026 nur mit Unit-Tests, die Anfragen gegen einen lokalen Server mit erfundenen Daten.
+  Offen: Abruf mit echtem Schlüssel, Gebühren, Testumgebung von Revolut.
+
 #### Consors Finanz
 
 * **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
@@ -1435,6 +1477,24 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
 * Begann die Beschreibung mit einer IBAN, fügte `WebPull` sie als zusätzliche Spalte ein und verschob alle folgenden. Sie wird jetzt als IBAN des Gegenkontos
   übernommen. Derselbe Fehler steckte in `crediteuropebank/WebPull`. In 1.0.24-test8 hätte er den Abruf abgebrochen, weil `DataWorker` dort die Markierung
   „gespeichert“ (Spalte 19) ohne Prüfung des Typs las; jetzt mit `Boolean.TRUE.equals`.
+
+#### American Express
+
+**Umsätze aus einer CSV-Datei (1.0.24)**, [#55](https://github.com/ajoe/hibiscus.mashup/issues/55), mit `// Fork 1.0.24` markiert, **mit echter Datei ungetestet**. Amex erkennt den
+gesteuerten Browser oft schon vor der Anmeldung, auch im Rundgang. Das Plugin umgeht solche Prüfungen nicht. Stattdessen meldet sich der Nutzer in seinem eigenen
+Browser an und lädt die Umsätze herunter. Die Spalten stammen aus öffentlichen Programmen, die diese Datei lesen, nicht aus einer eigenen Datei.
+* **Einstieg:** Sync-Option am Konto (`CsvAbruf.OPTION`, Standard aus), abgefragt als Erstes in `Collector.run`. Ist sie an, startet kein Browser. Im Servermodus und
+  beim Abruf nur des Kontostands gibt es eine Meldung statt eines Fensters. Scheitert die Anmeldung im bisherigen Abruf, ergänzt `CsvAbruf.mitHinweis` die Meldung.
+* **Fenster:** `gui/dialogs/CsvAuswahlDialog` kennt Amex nicht: Anleitung, Adresse, Prüfung der Datei und Leser des Betrags bekommt es übergeben. Es ist nicht modal.
+* **Datei:** `UmsatzCsv` sucht die Spalten nach der Überschrift. Nötig sind „Datum“, „Beschreibung“ und „Betrag“; „Konto #“, „Betreff“ und „Erscheint auf Ihrer Abrechnung
+  als“ gibt es nur mit allen Details. Vorzeichen, Umsatzart und Verwendungszweck entstehen wie im alten `WebPull`. Der liest nach der Position der Spalte und blieb unverändert,
+  weil er sich nicht testen lässt. Gelesen wird mit `RFC4180Parser`: `StringCharUtils.csvfile2array` behandelt `\` in einer Adresse als Steuerzeichen.
+* **Karte:** „Konto #“ enthält die letzten fünf Ziffern, verglichen mit den Stellen 11 bis 15 des Unterkontos. Umsätze anderer Karten bleiben beim Konto, außer diese Karte
+  hat selbst ein aktives Amex-Konto in Hibiscus.
+* **Doppelte:** zuerst nach „Betreff“ (Transaktions-ID), dann nach Betrag und Tag. Jeder gespeicherte Umsatz zählt nur einmal. Treffer bekommen in Spalte 19 die Markierung
+  „gespeichert“.
+* **Kontostand:** Die Datei nennt keinen. Trägt der Nutzer den offenen Betrag ein, gilt dieser mit umgekehrtem Vorzeichen. Sonst gilt der bisherige Kontostand plus die neuen
+  Umsätze ab dem Tag des letzten gespeicherten; ältere rechnet auch `DataWorker` nicht ein.
 
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
@@ -1511,13 +1571,15 @@ zusammen pflegen.
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
 | Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
-| American Express, BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
+| BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
+| Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) ungetestet |
-| Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
+| Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank S.A. (Spanien) | ❌ nicht wählbar | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |
