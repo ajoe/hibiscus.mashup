@@ -45,7 +45,8 @@ public class WebAuth {
 
    private static String frageCode(String text) throws Exception {
       try {
-         return WebDialogs.askTAN("mobileTAN", text, "institutlogo-leaseplanbank.png");
+         // Fork 1.0.24: Die Bank verschickt jetzt 8 statt 6 Stellen, askTAN lässt nur 6 zu
+         return WebDialogs.askSecCode("mobileTAN", text, 6, 10, "institutlogo-leaseplanbank.png");
       } catch (OperationCanceledException abbruch) {
          throw new Exception("Abbruch der mobileTAN-Eingabe durch Benutzer (OperationCanceledException)", abbruch);
       }
