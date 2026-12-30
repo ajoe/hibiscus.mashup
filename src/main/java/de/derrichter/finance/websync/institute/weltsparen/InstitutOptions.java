@@ -32,7 +32,8 @@ public class InstitutOptions {
    public static final String LOGO_PATH = "institutlogo-weltsparen.png";
    public static final String AD_URL = "https://www.raisin.com/de-de/";
    public static final String USERNAME_NOTE = "Ihre E-Mail-Adresse für den Login auf der Webseite des Online-Banking";
-   public static final String ACCOUNTNR_NOTE = "Ihre Kontonummer (meist 8-stellig, z. B. mit 0)";
+   public static final String ACCOUNTNR_NOTE = "Ihre Kontonummer (meist 8-stellig, z. B. mit 0). Ein einzelnes Tages- oder Festgeld braucht danach "
+      + "in den Kontodaten noch das Unterkonto, siehe FAQ."; // Fork 1.0.24: Hinweis auf das Unterkonto
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};
    public static final ArrayList<String> BANKNR_LIST = new ArrayList<>() {};
    public static final boolean NEED_SUBACCOUNTNR = false;

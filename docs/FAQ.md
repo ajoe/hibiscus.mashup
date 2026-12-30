@@ -31,6 +31,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
   * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
   * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
+  * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
   * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
@@ -247,7 +248,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Openbank S.A. (spanische Bank, Zweigniederlassung Deutschland) | – | ❌ Das Online-Banking hat seit dem 15.07.2026 eine neue Adresse, der Abruf passt nicht mehr; ab 1.0.24 nicht mehr wählbar |
 | PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
-| Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
+| Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt, [einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder) ab 1.0.24 ungetestet; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
 | Revolut Business | dieses Plugin (Fork) | 🔧 ungetestet, erst ab 1.0.24; nur Geschäftskonten, über die API von Revolut ([Einrichten und Umstieg von HibiscusRevolut](#revolut-business-einrichten)) |
 | Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, ab 1.0.24 in richtiger Reihenfolge und beim Komplettabruf bis zu 24 Monate |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
@@ -578,6 +579,23 @@ Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Spra
 Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
 Bankseiten ausführt (ING, N26, Santander/Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
 Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
+
+### Raisin: einzelne Tages- und Festgelder
+
+Das Raisin-Konto selbst wird wie bisher abgerufen. Ab Version 1.0.24 kann jedes Tages- oder Festgeld zusätzlich ein eigenes
+Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmeldungen sind willkommen.
+
+1. Bei Raisin die Anlage öffnen. In der Adresszeile steht hinter `depositId=` die Kennung, z. B. `ABC_111_222_333_444`.
+2. In Hibiscus mit dem Assistenten ein weiteres Raisin-Konto anlegen, mit derselben Kontonummer und Kundenkennung (E-Mail-Adresse).
+3. In den Kontodaten von Hibiscus die Kennung **ohne Unterstriche** ins Feld *Unterkonto* eintragen, also `ABC111222333444`, und dem Konto eine
+   passende Bezeichnung geben. Das Raisin-Konto selbst behält ein leeres Unterkonto.
+
+**Reihenfolge beachten:** Das Unterkonto vor dem ersten Abruf eintragen, sonst landen die Umsätze des Raisin-Kontos im neuen Konto.
+
+* **Mehrere Konten:** Beim Synchronisieren reicht eine Anmeldung für alle Raisin-Konten mit derselben Kundenkennung.
+* **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
+* **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
+* **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 

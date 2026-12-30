@@ -17,16 +17,48 @@ import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.finance.websync.utils.StatementWorker;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
+import de.derrichter.finance.websync.utils.Umsatztabelle;
+import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import java.io.File;
 import java.nio.charset.Charset;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.function.Consumer;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.WebDriver;
 
 public class WebPull {
+   // Fork 1.0.24: Steht im Unterkonto die Kennung eines Tages- oder Festgelds, wird diese Anlage statt des Raisin-Kontos abgerufen
+   public static ArrayList getTransData(
+      WebDriver seleniumWebDriver,
+      String kontonummer,
+      String unterkonto,
+      String fromDateSimple,
+      String toDateSimple
+   ) throws Exception {
+      String kennung = Einlagendaten.kennung(unterkonto);
+      return kennung.isEmpty()
+         ? getTransData(seleniumWebDriver, kontonummer, fromDateSimple, toDateSimple)
+         : anlage(WebAuth.neueSeite(seleniumWebDriver), kontonummer, kennung, fromDateSimple, toDateSimple, WebProgressMonitor::log);
+   }
+
+   static ArrayList<Object> anlage(
+      NeueSeite seite, String kontonummer, String kennung, String von, String bis, Consumer<String> fortschritt
+   ) throws Exception {
+      Einlagendaten daten = Einlagendaten.lies(seite.ladeAnlage(kennung), kennung, LocalDate.parse(von, Umsatztabelle.DATUM));
+      Logger.info(InstitutOptions.LOGIDENT + "Anlage: " + daten.buchungen().size() + " gebuchte Umsätze im Zeitraum, nicht gebucht: " + daten.offene());
+      if (daten.offene() > 0) {
+         fortschritt.accept("Noch nicht gebuchte Umsätze: " + daten.offene() + ". Sie werden übernommen, sobald Raisin sie gebucht hat");
+      }
+      if (!daten.stimmig()) {
+         fortschritt.accept("Warnung: Kontostand und Umsätze der Anlage bei Raisin passen nicht zusammen. Bitte prüfen Sie die Umsätze");
+      }
+      return Umsatztabelle.auszug(InstitutOptions.SHORT_NAME, kontonummer, daten.saldo(), daten.verfuegbar(), von, bis, daten.buchungen());
+   }
+
    public static ArrayList getTransData(
       WebDriver seleniumWebDriver,
       String kontonummer,
