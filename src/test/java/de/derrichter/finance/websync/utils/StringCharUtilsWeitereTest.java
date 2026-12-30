@@ -12,7 +12,6 @@ package de.derrichter.finance.websync.utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -26,36 +25,6 @@ class StringCharUtilsWeitereTest {
       assertTrue(StringCharUtils.isNullOrEmpty(null));
       assertTrue(StringCharUtils.isNullOrEmpty(""));
       assertFalse(StringCharUtils.isNullOrEmpty(" "));
-   }
-
-   @Test
-   void oktalZeichen() {
-      assertEquals("§ 3 Abs. 1", StringCharUtils.OctaltoChar("\\247 3 Abs. 1"));
-      assertEquals("20 °C", StringCharUtils.OctaltoChar("20 \\260C"));
-      assertEquals("ohne", StringCharUtils.OctaltoChar("ohne"));
-   }
-
-   @Test
-   void gleicheListen() {
-      assertTrue(StringCharUtils.equalLists(null, null));
-      assertFalse(StringCharUtils.equalLists(new ArrayList<>(List.of("a")), null));
-      assertFalse(StringCharUtils.equalLists(null, new ArrayList<>(List.of("a"))));
-      assertTrue(StringCharUtils.equalLists(new ArrayList<>(List.of("a", "b")), new ArrayList<>(List.of("a", "b"))));
-      assertFalse(StringCharUtils.equalLists(new ArrayList<>(List.of("a", "b")), new ArrayList<>(List.of("b", "a"))));
-      assertFalse(StringCharUtils.equalLists(new ArrayList<>(List.of("a")), new ArrayList<>(List.of("a", "b"))));
-   }
-
-   /** deepCopyArrayList kopiert über Serialisierung: Änderungen an der Kopie lassen das Original unverändert. */
-   @Test
-   @SuppressWarnings("unchecked")
-   void tiefeKopie() throws Exception {
-      ArrayList<ArrayList<String>> original = new ArrayList<>();
-      original.add(new ArrayList<>(List.of("16.12.2026", "-12.30", "Bäckerei")));
-      ArrayList<ArrayList<String>> kopie = (ArrayList<ArrayList<String>>)StringCharUtils.deepCopyArrayList(original);
-      assertEquals(original, kopie);
-      assertNotSame(original.get(0), kopie.get(0));
-      kopie.get(0).set(2, "geändert");
-      assertEquals("Bäckerei", original.get(0).get(2));
    }
 
    @Test
@@ -75,13 +44,5 @@ class StringCharUtilsWeitereTest {
    void htmlEntitaetenAuchInGrossbuchstaben() {
       assertEquals("äöü & ∗", StringCharUtils.unescapeHtml4("&AUML;&OUML;&UUML; &AMP; &LOWCAST;"));
       assertEquals("Größe", StringCharUtils.unescapeHtml4("Gr&ouml;&szlig;e"));
-   }
-
-   /** Anführungszeichen innerhalb eines CSV-Feldes werden zu Apostrophen, die Feldgrenzen bleiben. */
-   @Test
-   void anfuehrungszeichenImFeld() throws Exception {
-      assertEquals("\"16.12.2026\";\"Kauf 'Bio' Markt\";\"-5,00\"",
-         StringCharUtils.replaceDoubleQuotesInDoubleQuotes("\"16.12.2026\";\"Kauf \"Bio\" Markt\";\"-5,00\"", ";"));
-      assertEquals("\"a\";\"b\"", StringCharUtils.replaceDoubleQuotesInDoubleQuotes("\"a\";\"b\"", ";"));
    }
 }

@@ -4,7 +4,7 @@
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
  * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
- * Neu im Fork: Tests für ZipFileUtils und FileSysUtils.getTheNewestFile(s), deren veraltete
+ * Neu im Fork: Tests für ZipFileUtils und FileSysUtils.getTheNewestFiles, deren veraltete
  * Bibliotheksaufrufe in 1.0.8 ersetzt wurden. Nutzung, Veränderung und Weitergabe nur
  * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
  */
@@ -98,7 +98,6 @@ class ZipUndDateiUtilsTest {
       Files.setLastModifiedTime(neu, FileTime.fromMillis(1_100_000_000_000L));
       Files.setLastModifiedTime(anders, FileTime.fromMillis(1_200_000_000_000L));
 
-      assertEquals("auszug-neu.csv", FileSysUtils.getTheNewestFile(tmp.toString(), "csv").getName());
       File[] eins = FileSysUtils.getTheNewestFiles(tmp.toString(), "csv", 1);
       assertEquals(1, eins.length);
       assertEquals("auszug-neu.csv", eins[0].getName());
@@ -129,31 +128,6 @@ class ZipUndDateiUtilsTest {
       for (File f : ergebnis) {
          assertNotNull(f);
       }
-   }
-
-   /** Fork 1.0.10: Prüfsumme einer Datei als Hex-Text (wie sha256sum). */
-   @Test
-   void dateiPruefsumme() throws Exception {
-      Path datei = tmp.resolve("leer.txt");
-      Files.writeString(datei, "");
-      assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-         FileSysUtils.getFileChecksum(java.security.MessageDigest.getInstance("SHA-256"), datei.toFile()));
-      Files.writeString(datei, "abc");
-      assertEquals("900150983cd24fb0d6963f7d28e17f72",
-         FileSysUtils.getFileChecksum(java.security.MessageDigest.getInstance("MD5"), datei.toFile()));
-   }
-
-   /** Fork 1.0.10: Ordner samt Unterordnern kopieren. */
-   @Test
-   void ordnerKopieren() throws Exception {
-      Path quelle = tmp.resolve("quelle");
-      Files.createDirectories(quelle.resolve("unter"));
-      Files.writeString(quelle.resolve("a.txt"), "A");
-      Files.writeString(quelle.resolve("unter/b.txt"), "B");
-      Path ziel = tmp.resolve("ziel");
-      FileSysUtils.copyDirectory(quelle.toFile(), ziel.toFile());
-      assertEquals("A", Files.readString(ziel.resolve("a.txt")));
-      assertEquals("B", Files.readString(ziel.resolve("unter/b.txt")));
    }
 
    /** Fork 1.0.10: zuletzt geänderte Datei eines Ordners (Unterordner zählen nicht). */

@@ -42,19 +42,16 @@ class SysUtilsDatumTest {
       assertEquals("16.12.2026 23:41:07", FORMAT.format(SysUtils.setHour(d, 23)));
       assertEquals("16.12.2026 09:00:07", FORMAT.format(SysUtils.setMinutes(d, 0)));
       assertEquals("16.12.2026 09:41:00", FORMAT.format(SysUtils.setSeconds(d, 0)));
-      assertEquals("16.12.2026 00:00:00", FORMAT.format(SysUtils.setDateTimeToZero(d)));
    }
 
    /**
-    * Bekannter Fehler aus dem Original (nicht korrigiert, siehe AGENTS.md, Abschnitt 6): getHour und
-    * setDateTimeToZero verwenden Calendar.HOUR (12-Stunden-Uhr) statt HOUR_OF_DAY. Nachmittags liefert
-    * getHour daher 3 statt 15, und setDateTimeToZero setzt auf 12:00 statt 00:00. Im Plugin ruft nur der
-    * PayPal-Abruf getHour auf – mit einer Zeit, die vorher auf 0 Uhr gesetzt wurde, also ohne Auswirkung.
+    * Bekannter Fehler aus dem Original (nicht korrigiert, siehe AGENTS.md, Abschnitt 6): getHour
+    * verwendet Calendar.HOUR (12-Stunden-Uhr) statt HOUR_OF_DAY und liefert nachmittags daher 3 statt 15.
+    * Im Plugin ruft nur der PayPal-Abruf getHour auf – mit einer Zeit, die vorher auf 0 Uhr gesetzt wurde, also ohne Auswirkung.
     */
    @Test
    void nachmittagsZwoelfStundenUhr() throws Exception {
       Date d = datum("16.12.2026 15:41:07");
       assertEquals(3, SysUtils.getHour(d));
-      assertEquals("16.12.2026 12:00:00", FORMAT.format(SysUtils.setDateTimeToZero(d)));
    }
 }

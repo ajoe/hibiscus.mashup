@@ -218,7 +218,7 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 |---|---|---|---|
 | `passports/pintanweb/server/PassportImpl.getHandle` | Cast von `PassportHandleImpl` auf Hibiscus' `PassportHandle` ist unmöglich → `ClassCastException`, falls Hibiscus die Methode aufruft | richtige Umsetzung unklar; offenbar nie aufgerufen | SpotBugs-Baseline (`BC_IMPOSSIBLE_CAST`) |
 | `postbanktask/WebPull.getTransData` (Weiter-Knopf) | `while (haveNextButton)` ohne Änderung der Bedingung; endet nur über eine Ausnahme | Ablauf der Bankseite ungetestet | SpotBugs-Baseline (`IL_INFINITE_LOOP`) |
-| `finance/websync/utils/SysUtils.getHour`, `.setDateTimeToZero` | `Calendar.HOUR` (12-Stunden-Uhr) statt `HOUR_OF_DAY`: nachmittags 3 statt 15 bzw. 12:00 statt 00:00 | `getHour` nur im PayPal-Abruf mit 0 Uhr aufgerufen (ohne Auswirkung), `setDateTimeToZero` ungenutzt | `SysUtilsDatumTest` |
+| `finance/websync/utils/SysUtils.getHour` | `Calendar.HOUR` (12-Stunden-Uhr) statt `HOUR_OF_DAY`: nachmittags 3 statt 15 | `getHour` nur im PayPal-Abruf mit 0 Uhr aufgerufen (ohne Auswirkung) | `SysUtilsDatumTest` |
 
 Behoben in 1.0.19: `hasAlreadySynced` in `Collector.run` von `dkbvisa` und `santanderconsumerbank` (jeder zweite Abruf übersprungen).
 

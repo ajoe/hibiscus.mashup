@@ -17,9 +17,7 @@ import de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
-import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.jameica.gui.dialogs.YesNoDialog;
-import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.KontoType;
 import de.willuhn.jameica.plugin.Plugin;
@@ -48,7 +46,6 @@ import org.apache.commons.io.filefilter.DirectoryFileFilter;
 import org.apache.commons.io.filefilter.RegexFileFilter;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.htmlunit.WebClient;
-import org.htmlunit.html.HtmlElement;
 import org.openqa.selenium.NoSuchSessionException;
 import org.openqa.selenium.WebDriver;
 
@@ -245,14 +242,6 @@ public class SysUtils extends Auth {
       return Double.parseDouble(s.replace(".", "").replace(",", "."));
    }
 
-   public static void report(List<? extends HtmlElement> byXPath) {
-      Logger.warn("Mögliche alternative Elemente:");
-
-      for (HtmlElement x : byXPath) {
-         Logger.warn("- " + x.getTagName() + " Attribute: " + x.getAttributesMap().entrySet().toString());
-      }
-   }
-
    public static boolean hasRightKontoType(Konto k) {
       if (k == null) {
          return false;
@@ -271,15 +260,5 @@ public class SysUtils extends Auth {
          Logger.error("unable to determine support for account-type " + kt, re);
          return false;
       }
-   }
-
-   public static Konto getKontoByID(String id) throws RemoteException {
-      DBIterator liste = Settings.getDBService().createList(Konto.class);
-      liste.addFilter("id=" + id);
-      return liste.hasNext() ? (Konto)liste.next() : null;
-   }
-
-   public static java.sql.Date getSQLDate(Date d) {
-      return new java.sql.Date(d.getTime());
    }
 }

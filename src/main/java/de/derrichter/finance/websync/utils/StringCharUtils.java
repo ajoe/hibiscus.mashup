@@ -15,13 +15,9 @@ import com.opencsv.CSVParserBuilder;
 import de.willuhn.logging.Logger;
 import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
-import com.opencsv.exceptions.CsvValidationException;
 import java.awt.image.BufferedImage;
-import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.FileReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -43,7 +39,6 @@ import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.text.StringEscapeUtils;
-import org.htmlunit.html.HtmlRadioButtonInput;
 
 public class StringCharUtils {
 
@@ -101,269 +96,6 @@ public class StringCharUtils {
       StringfromHEX = StringfromHEX.replaceAll("xDF", "ß");
       StringfromHEX = StringfromHEX.replaceAll("&#x1e9e;", "ß");
       return StringfromHEX.replaceAll("x1e9e", "ß");
-   }
-
-   public static String OctaltoChar(String original) {
-      String stringfromHEX = original;
-      stringfromHEX = stringfromHEX.replaceAll("\\\\212", String.valueOf('\u008a'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\213", String.valueOf('\u008b'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\214", String.valueOf('\u008c'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\216", String.valueOf('\u008e'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\231", String.valueOf('\u0099'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\232", String.valueOf('\u009a'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\233", String.valueOf('\u009b'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\236", String.valueOf('\u009e'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\237", String.valueOf('\u009f'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\241", String.valueOf('¡'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\242", String.valueOf('¢'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\243", String.valueOf('£'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\244", String.valueOf('¤'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\245", String.valueOf('¥'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\247", String.valueOf('§'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\251", String.valueOf('©'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\253", String.valueOf('«'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\256", String.valueOf('®'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\260", String.valueOf('°'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\265", String.valueOf('µ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\273", String.valueOf('»'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\274", String.valueOf('¼'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\275", String.valueOf('½'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\276", String.valueOf('¾'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\277", String.valueOf('¿'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\300", String.valueOf('À'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\301", String.valueOf('Á'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\302", String.valueOf('Â'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\303", String.valueOf('Ã'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\304", String.valueOf('Ä'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\305", String.valueOf('Å'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\306", String.valueOf('Æ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\307", String.valueOf('Ç'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\310", String.valueOf('È'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\311", String.valueOf('É'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\312", String.valueOf('Ê'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\313", String.valueOf('Ë'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\314", String.valueOf('Ì'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\315", String.valueOf('Í'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\316", String.valueOf('Î'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\317", String.valueOf('Ï'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\320", String.valueOf('Ð'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\321", String.valueOf('Ñ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\322", String.valueOf('Ò'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\323", String.valueOf('Ó'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\324", String.valueOf('Ô'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\325", String.valueOf('Õ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\326", String.valueOf('Ö'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\330", String.valueOf('Ø'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\331", String.valueOf('Ù'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\332", String.valueOf('Ú'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\333", String.valueOf('Û'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\334", String.valueOf('Ü'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\335", String.valueOf('Ý'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\336", String.valueOf('Þ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\337", String.valueOf('ß'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\340", String.valueOf('à'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\341", String.valueOf('á'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\342", String.valueOf('â'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\343", String.valueOf('ã'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\344", String.valueOf('ä'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\345", String.valueOf('å'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\346", String.valueOf('æ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\347", String.valueOf('ç'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\350", String.valueOf('è'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\351", String.valueOf('é'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\352", String.valueOf('ê'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\353", String.valueOf('ë'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\354", String.valueOf('ì'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\355", String.valueOf('í'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\356", String.valueOf('î'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\357", String.valueOf('ï'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\360", String.valueOf('ð'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\361", String.valueOf('ñ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\362", String.valueOf('ò'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\363", String.valueOf('ó'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\364", String.valueOf('ô'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\365", String.valueOf('õ'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\366", String.valueOf('ö'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\367", String.valueOf('÷'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\370", String.valueOf('ø'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\371", String.valueOf('ù'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\372", String.valueOf('ú'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\373", String.valueOf('û'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\374", String.valueOf('ü'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\375", String.valueOf('ý'));
-      stringfromHEX = stringfromHEX.replaceAll("\\\\376", String.valueOf('þ'));
-      return stringfromHEX.replaceAll("\\\\377", String.valueOf('ÿ'));
-   }
-
-   public static List<String> getCurrencys() {
-      List<String> iso4217 = new ArrayList<>();
-      iso4217.add("AED");
-      iso4217.add("AFN");
-      iso4217.add("ALL");
-      iso4217.add("AMD");
-      iso4217.add("ANG");
-      iso4217.add("AOA");
-      iso4217.add("ARS");
-      iso4217.add("AUD");
-      iso4217.add("AWG");
-      iso4217.add("AZN");
-      iso4217.add("BAM");
-      iso4217.add("BBD");
-      iso4217.add("BDT");
-      iso4217.add("BGN");
-      iso4217.add("BHD");
-      iso4217.add("BIF");
-      iso4217.add("BMD");
-      iso4217.add("BND");
-      iso4217.add("BOB");
-      iso4217.add("BOV");
-      iso4217.add("BRL");
-      iso4217.add("BSD");
-      iso4217.add("BTN");
-      iso4217.add("BWP");
-      iso4217.add("BYN");
-      iso4217.add("BYR");
-      iso4217.add("BZD");
-      iso4217.add("CAD");
-      iso4217.add("CDF");
-      iso4217.add("CHE");
-      iso4217.add("CHF");
-      iso4217.add("CHW");
-      iso4217.add("CLF");
-      iso4217.add("CLP");
-      iso4217.add("CNY");
-      iso4217.add("COP");
-      iso4217.add("COU");
-      iso4217.add("CRC");
-      iso4217.add("CUC");
-      iso4217.add("CUP");
-      iso4217.add("CVE");
-      iso4217.add("CZK");
-      iso4217.add("DJF");
-      iso4217.add("DKK");
-      iso4217.add("DOP");
-      iso4217.add("DZD");
-      iso4217.add("EGP");
-      iso4217.add("ERN");
-      iso4217.add("ETB");
-      iso4217.add("EUR");
-      iso4217.add("FJD");
-      iso4217.add("FKP");
-      iso4217.add("GBP");
-      iso4217.add("GEL");
-      iso4217.add("GHS");
-      iso4217.add("GIP");
-      iso4217.add("GMD");
-      iso4217.add("GNF");
-      iso4217.add("GTQ");
-      iso4217.add("GYD");
-      iso4217.add("HKD");
-      iso4217.add("HNL");
-      iso4217.add("HRK");
-      iso4217.add("HTG");
-      iso4217.add("HUF");
-      iso4217.add("IDR");
-      iso4217.add("ILS");
-      iso4217.add("INR");
-      iso4217.add("IQD");
-      iso4217.add("IRR");
-      iso4217.add("ISK");
-      iso4217.add("JMD");
-      iso4217.add("JOD");
-      iso4217.add("JPY");
-      iso4217.add("KES");
-      iso4217.add("KGS");
-      iso4217.add("KHR");
-      iso4217.add("KMF");
-      iso4217.add("KPW");
-      iso4217.add("KRW");
-      iso4217.add("KWD");
-      iso4217.add("KYD");
-      iso4217.add("KZT");
-      iso4217.add("LAK");
-      iso4217.add("LBP");
-      iso4217.add("LKR");
-      iso4217.add("LRD");
-      iso4217.add("LSL");
-      iso4217.add("LYD");
-      iso4217.add("MAD");
-      iso4217.add("MDL");
-      iso4217.add("MGA");
-      iso4217.add("MKD");
-      iso4217.add("MMK");
-      iso4217.add("MNT");
-      iso4217.add("MOP");
-      iso4217.add("MRU");
-      iso4217.add("MUR");
-      iso4217.add("MVR");
-      iso4217.add("MWK");
-      iso4217.add("MXN");
-      iso4217.add("MXV");
-      iso4217.add("MYR");
-      iso4217.add("MZN");
-      iso4217.add("NAD");
-      iso4217.add("NGN");
-      iso4217.add("NIO");
-      iso4217.add("NOK");
-      iso4217.add("NPR");
-      iso4217.add("NZD");
-      iso4217.add("OMR");
-      iso4217.add("PAB");
-      iso4217.add("PEN");
-      iso4217.add("PGK");
-      iso4217.add("PHP");
-      iso4217.add("PKR");
-      iso4217.add("PLN");
-      iso4217.add("PYG");
-      iso4217.add("QAR");
-      iso4217.add("RON");
-      iso4217.add("RSD");
-      iso4217.add("RUB");
-      iso4217.add("RWF");
-      iso4217.add("SAR");
-      iso4217.add("SBD");
-      iso4217.add("SCR");
-      iso4217.add("SDG");
-      iso4217.add("SEK");
-      iso4217.add("SGD");
-      iso4217.add("SHP");
-      iso4217.add("SLL");
-      iso4217.add("SOS");
-      iso4217.add("SRD");
-      iso4217.add("SSP");
-      iso4217.add("STN");
-      iso4217.add("SVC");
-      iso4217.add("SYP");
-      iso4217.add("SZL");
-      iso4217.add("THB");
-      iso4217.add("TJS");
-      iso4217.add("TMT");
-      iso4217.add("TND");
-      iso4217.add("TOP");
-      iso4217.add("TRY");
-      iso4217.add("TTD");
-      iso4217.add("TWD");
-      iso4217.add("TZS");
-      iso4217.add("UAH");
-      iso4217.add("UGX");
-      iso4217.add("USD");
-      iso4217.add("UYI");
-      iso4217.add("UYU");
-      iso4217.add("UZS");
-      iso4217.add("VEF");
-      iso4217.add("VND");
-      iso4217.add("VUV");
-      iso4217.add("WST");
-      iso4217.add("XAF");
-      iso4217.add("XCD");
-      iso4217.add("XOF");
-      iso4217.add("XPF");
-      iso4217.add("XSU");
-      iso4217.add("YER");
-      iso4217.add("ZAR");
-      iso4217.add("ZMW");
-      iso4217.add("ZWL");
-      return iso4217;
    }
 
    public static String parseAndFormatAmount(String unformatedAmount) throws Exception {
@@ -441,26 +173,6 @@ public class StringCharUtils {
       return imageInputStream;
    }
 
-   public static ArrayList<HtmlRadioButtonInput> deepCopyArrayListWithHtmlRadioButtonInputs(ArrayList<HtmlRadioButtonInput> orig) throws Exception {
-      ArrayList copy = new ArrayList();
-
-      for (int i = 0; i < orig.size(); i++) {
-         copy.add(orig.get(i).cloneNode(true));
-      }
-
-      return copy;
-   }
-
-   public static ArrayList<?> deepCopyArrayList(ArrayList<?> orig) throws Exception {
-      ArrayList copy = new ArrayList();
-
-      for (int i = 0; i < orig.size(); i++) {
-         copy.add(deepCopyObject(orig.get(i)));
-      }
-
-      return copy;
-   }
-
    public static ArrayList<ArrayList> deepCopyMatrixArrayList(ArrayList<ArrayList> orig) throws Exception {
       ArrayList copy = new ArrayList();
 
@@ -495,14 +207,6 @@ public class StringCharUtils {
       }
    }
 
-   public static boolean equalLists(ArrayList<?> one, ArrayList<?> two) {
-      if (one == null && two == null) {
-         return true;
-      } else {
-         return (one != null || two == null) && (one == null || two != null) && one.size() == two.size() ? one.equals(two) : false;
-      }
-   }
-
    public static String formatedArrayListForLog(ArrayList logArray) {
       DecimalFormat df = new DecimalFormat("0000");
       String logListe = new String();
@@ -516,39 +220,6 @@ public class StringCharUtils {
       }
 
       return logListe;
-   }
-
-   public static String[] csvfile2array(Reader dataString, char strDelimiter) {
-      CSVReader reader = new CSVReaderBuilder(dataString).withCSVParser(new CSVParserBuilder().withQuoteChar('"').withSeparator(strDelimiter).build()).build();
-      String[] nextLine = null;
-
-      try {
-         while ((nextLine = reader.readNext()) != null) {
-            System.out.println(nextLine[0] + nextLine[1] + "etc...");
-         }
-      } catch (IOException e) {
-         e.printStackTrace();
-      } catch (CsvValidationException error) {
-         error.printStackTrace();
-      }
-
-      return nextLine;
-   }
-
-   public static String readFile(String fileLoc) throws IOException {
-      FileReader fr = new FileReader(fileLoc);
-      BufferedReader br = new BufferedReader(fr);
-      String data = br.readLine();
-      StringBuffer buff = new StringBuffer();
-
-      while (data != null) {
-         buff.append(data + System.getProperty("line.separator"));
-         data = br.readLine();
-      }
-
-      br.close();
-      fr.close();
-      return buff.toString();
    }
 
    public static String[][] data2matrixArray(String dataString, char strQuote, char strSeparator) throws Exception {
@@ -603,19 +274,6 @@ public class StringCharUtils {
       return containedUrl;
    }
 
-   public static List<String> extractUrls(String text) {
-      List<String> containedUrls = new ArrayList<>();
-      String urlRegex = "((https?|ftp|gopher|telnet|file):((//)|(\\\\))+[\\w\\d:#@%/;$()~_?\\+-=\\\\\\.&]*)";
-      Pattern pattern = Pattern.compile(urlRegex, 2);
-      Matcher urlMatcher = pattern.matcher(text);
-
-      while (urlMatcher.find()) {
-         containedUrls.add(text.substring(urlMatcher.start(0), urlMatcher.end(0)));
-      }
-
-      return containedUrls;
-   }
-
    public static String formMessageText(String logIdent, String contentStringToParse) throws Exception {
       String getLogMethod = "[StringCharUtils:formErrorMessage] ";
 
@@ -644,45 +302,6 @@ public class StringCharUtils {
       contentStringToParse = contentStringToParse.replace("&PLUS;", "&plus;");
       contentStringToParse = contentStringToParse.replace("&QUEST;", "&quest;");
       return StringEscapeUtils.unescapeHtml4(contentStringToParse);
-   }
-
-   public static String replaceDoubleQuotesInDoubleQuotes(String dataString, String delimiter) throws Exception {
-      dataString = dataString.replace("\";\"*", "\";\"\\*");
-      dataString = dataString.replace("*\";\"", "\\*\";\"");
-      dataString = dataString.replace("\";\"+", "\";\"\\+");
-      dataString = dataString.replace("+\";\"", "\\+\";\"");
-      dataString = dataString.replace("\"*", "'*");
-      dataString = dataString.replace("*\"", "*'");
-      dataString = dataString.replace("\"+", "'+");
-      dataString = dataString.replace("+\"", "+'");
-      Pattern pattern = Pattern.compile("(\\\"\\\")(?:[^\\n\\r\\t\\f" + delimiter + "\\\"])");
-      Matcher matcher = pattern.matcher(dataString);
-
-      for (boolean moreOccurences = matcher.find(); moreOccurences; moreOccurences = matcher.find()) {
-         String origString = matcher.group();
-         String replString = origString.replaceAll("\"\"", "\"'");
-         dataString = dataString.replaceAll(origString, replString);
-      }
-
-      pattern = Pattern.compile("(?:[^\\n\\r\\t\\f\\\"" + delimiter + "])(\\\")(?:[^\\n\\r\\t\\f" + delimiter + "\\\"])");
-      matcher = pattern.matcher(dataString);
-
-      for (boolean flag = matcher.find(); flag; flag = matcher.find()) {
-         String origString = matcher.group();
-         String replString = origString.replaceAll("\"", "'");
-         dataString = dataString.replaceAll(origString, replString);
-      }
-
-      pattern = Pattern.compile("(?:[^\\n\\r\\t\\f\\\"" + delimiter + "])(\\\"\\\")");
-      matcher = pattern.matcher(dataString);
-
-      for (boolean flag2 = matcher.find(); flag2; flag2 = matcher.find()) {
-         String origString = matcher.group();
-         String replString = origString.replaceAll("\"\"", "'\"");
-         dataString = dataString.replaceAll(origString, replString);
-      }
-
-      return dataString;
    }
 
    public static String createMD5Hash(String identString) throws NoSuchAlgorithmException, Exception {

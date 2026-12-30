@@ -23,9 +23,7 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Random;
@@ -56,19 +54,6 @@ public class FileSysUtils {
       }
 
       return choice;
-   }
-
-   public static File getTheNewestFile(String filePath, String ext) {
-      File theNewestFile = null;
-      File dir = new File(filePath);
-      FileFilter fileFilter = WildcardFileFilter.builder().setWildcards("*." + ext).get(); // Fork 1.0.8: Konstruktor veraltet (commons-io)
-      File[] files = dir.listFiles(fileFilter);
-      if (files.length > 0) {
-         Arrays.sort(files, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
-         theNewestFile = files[0];
-      }
-
-      return theNewestFile;
    }
 
    public static File[] getTheNewestFiles(String filePath, String ext, int filesCount) {
@@ -134,24 +119,6 @@ public class FileSysUtils {
          System.out.println("FileEncodingConverter: Number of output bytes: " + new File(outFile).length());
       } catch (Exception e) {
          System.out.println(e.toString());
-      }
-   }
-
-   public static void copyDirectory(File sourceDir, File targetDir) throws IOException {
-      if (sourceDir.isDirectory()) {
-         copyDirectoryRecursively(sourceDir, targetDir);
-      } else {
-         Files.copy(sourceDir.toPath(), targetDir.toPath(), StandardCopyOption.COPY_ATTRIBUTES, StandardCopyOption.REPLACE_EXISTING);
-      }
-   }
-
-   private static void copyDirectoryRecursively(File source, File target) throws IOException {
-      if (!target.exists()) {
-         target.mkdir();
-      }
-
-      for (String child : source.list()) {
-         copyDirectory(new File(source, child), new File(target, child));
       }
    }
 
@@ -262,26 +229,6 @@ public class FileSysUtils {
                + stacktrace
          );
       }
-   }
-
-   public static String getFileChecksum(MessageDigest digest, File file) throws IOException {
-      FileInputStream fis = new FileInputStream(file);
-      byte[] byteArray = new byte[1024];
-      int bytesCount = 0;
-
-      while ((bytesCount = fis.read(byteArray)) != -1) {
-         digest.update(byteArray, 0, bytesCount);
-      }
-
-      fis.close();
-      byte[] bytes = digest.digest();
-      StringBuilder sb = new StringBuilder();
-
-      for (int i = 0; i < bytes.length; i++) {
-         sb.append(Integer.toString((bytes[i] & 255) + 256, 16).substring(1));
-      }
-
-      return sb.toString();
    }
 
    public static void replaceKeyWithRadndomInBinary(String binaryPath, String identStringWithSeparator, int followCharCount) throws Exception {

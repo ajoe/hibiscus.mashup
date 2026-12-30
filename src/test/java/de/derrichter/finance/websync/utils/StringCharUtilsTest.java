@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -107,7 +106,6 @@ class StringCharUtilsTest {
    @Test
    void urlsFinden() {
       String text = "Details unter https://example.org/hilfe?x=1 oder http://example.com/";
-      assertEquals(List.of("https://example.org/hilfe?x=1", "http://example.com/"), StringCharUtils.extractUrls(text));
       assertEquals("http://example.com/", StringCharUtils.extractUrl(text));
       assertNull(StringCharUtils.extractUrl("keine Adresse"));
    }
