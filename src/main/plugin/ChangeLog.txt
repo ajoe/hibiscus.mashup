@@ -1,7 +1,8 @@
 Hibiscus Mashup (inkl. Finance.Websync)
 =======================================
 
-1.0.24 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+1.0.24 (Fork hibiscus.mashup-finance.websync, 30.12.2026)
+  - Getestet: Build mit allen Qualitätswerkzeugen (585 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. Mit Testversionen von Nutzern bestätigt: Ikano Bank, Santander-Kreditkarten, C24-Abmeldung, Consors Finanz, TF Bank (Kreditkarte), Bank Norwegian, Bausparkasse Schwäbisch Hall, Ayvens Bank. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA, Revolut Business, Raisin-Anlagen, Amex-CSV, TF Bank Tagesgeld, Akbank. Kein Test von 1.0.24 in Jameica vor dem Release
   - Ikano Bank, Fleks Horten Tagesgeld (Issue #40), mit 1.0.24-test1 von einem Nutzer bestätigt (Vertragsnummer, zwei Umsätze): Abruf für das neue Portal neu geschrieben, nach dem Rundgang eines Nutzers:
     - Browser statt HtmlUnit (Collector, WebAuth.loginWithSelenium und .logoutWithSelenium). Ein altes Add-on hibiscus.scripting.htmlunit stört diesen Abruf damit nicht mehr
     - Anmeldung mit Vertragsnummer (reine Zahl) oder Benutzername. Das Portal tauscht Felder nach der Eingabe aus, deshalb wartet jeder Schritt, bis keine Anfrage mehr offen ist (neue Klasse Portalseite)

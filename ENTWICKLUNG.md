@@ -1780,6 +1780,10 @@ Nach Version geordnet.
   seither wird das Laden wiederholt. Nicht geprüft: mehrere Konten, die Adresse zum Abmelden, Beschriftung vorgemerkter Umsätze.
   Die Wiederholung beim Laden und die kürzere Wartezeit am Ende der Umsatzliste kamen erst nach der Testversion dazu (nur Unit-Test bzw. Nachbau). Kein Test
   von 1.0.23 beim Maintainer in Jameica vor dem Release.
+* **1.0.24 (30.12.2026):** Mit Testversionen (test1 bis test13) von Nutzern bestätigt: Ikano Bank, Santander-Kreditkarten, C24-Abmeldung, Consors Finanz, TF Bank (Kreditkarte),
+  Bank Norwegian (Sparkonto nur Kontostand), Bausparkasse Schwäbisch Hall, Ayvens Bank mit 8-stelligem SMS-Code. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA,
+  Revolut Business, einzelne Raisin-Anlagen, American Express per CSV, TF Bank Tagesgeld, Akbank, easybank-Knopf „Weiter“. Trade Republic, Amazon VISA und BBVA kamen erst nach
+  test13 dazu und waren in keiner Testversion. Kein Test von 1.0.24 beim Maintainer in Jameica vor dem Release.
 
 **Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
 unleserlich, und Namen mit Umlauten hätte `DiagnoseMaskierung` nicht erkannt. `DiagnoseSammler.zeilen` liest jede Zeile als UTF-8 und, wenn das nicht passt, als
