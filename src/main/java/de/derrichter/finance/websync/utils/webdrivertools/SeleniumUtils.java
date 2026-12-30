@@ -30,11 +30,7 @@ import java.io.Reader;
 import java.nio.charset.Charset;
 import java.text.DecimalFormat;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
@@ -312,70 +308,6 @@ public class SeleniumUtils {
       }
 
       Logger.trace("[SeleniumUtils] Liste aller WebElemente die dem xPath entsprechen:" + logListe);
-   }
-
-   public static ArrayList<String> getSortedDatesAsStringOfAllWebElements(
-      WebDriver seleniumWebDriver, String xpathForElements, String dateRegex, boolean reverseSort
-   ) throws Exception {
-      List<WebElement> allElements = seleniumWebDriver.findElements(By.xpath(xpathForElements));
-      ArrayList<String> originalDateTextList = new ArrayList<>();
-      ArrayList<String> correctDateTextList = new ArrayList<>();
-      DecimalFormat df2 = new DecimalFormat("00");
-      DecimalFormat df4 = new DecimalFormat("0000");
-      new String();
-
-      for (WebElement we : allElements) {
-         String elementText = we.getText();
-         Logger.trace("[SeleniumUtils] Linktext der nun nach Datum durchsucht wird:" + elementText);
-         Pattern datumsMuster = Pattern.compile(dateRegex);
-         Matcher datumsSuche = datumsMuster.matcher(elementText);
-         datumsSuche.find();
-         Logger.trace("[SeleniumUtils] Search-Matcher: " + datumsSuche);
-         originalDateTextList.add(datumsSuche.group(0));
-         String[] datumArray = datumsSuche.group(0).split("\\.");
-         correctDateTextList.add(datumArray[2] + df2.format(Integer.valueOf(datumArray[1])) + df2.format(Integer.valueOf(datumArray[0])));
-      }
-
-      String logListe = "";
-
-      for (int i = 0; i < originalDateTextList.size(); i++) {
-         logListe = logListe + "\n| " + df4.format(i) + " |  " + StringCharUtils.shrinkString(originalDateTextList.get(i));
-      }
-
-      Logger.trace("[SeleniumUtils] Liste aller ausgelesenen Datum-Texte in WebElemente-Texte dem xPath entsprechen (im Original):" + logListe);
-      logListe = "";
-
-      for (int i = 0; i < correctDateTextList.size(); i++) {
-         logListe = logListe + "\n| " + df4.format(i) + " |  " + StringCharUtils.shrinkString(correctDateTextList.get(i));
-      }
-
-      Logger.trace("[SeleniumUtils] Liste aller ausgelesenen Datum-Texte in WebElemente-Texte dem xPath entsprechen (neu formatiert):" + logListe);
-      ArrayList<String> sortedList = new ArrayList<>();
-
-      for (String s : correctDateTextList) {
-         sortedList.add(s);
-      }
-
-      Collections.sort(sortedList);
-
-      for (int i = 0; i < sortedList.size(); i++) {
-         for (int x = 0; x < correctDateTextList.size(); x++) {
-            sortedList.set(i, sortedList.get(i).replaceAll(correctDateTextList.get(x), originalDateTextList.get(x)));
-         }
-      }
-
-      if (reverseSort) {
-         Collections.reverse(sortedList);
-      }
-
-      logListe = "";
-
-      for (int i = 0; i < sortedList.size(); i++) {
-         logListe = logListe + "\n| " + df4.format(i) + " |  " + StringCharUtils.shrinkString(sortedList.get(i));
-      }
-
-      Logger.trace("[SeleniumUtils] Liste aller ausgelesenen Datum-Texte in WebElemente-Texte dem xPath entsprechen (sortiert):" + logListe);
-      return sortedList;
    }
 
    public static String getFormatedListOfAllWebElements(WebDriver seleniumWebDriver, String xpathForElements) throws Exception {

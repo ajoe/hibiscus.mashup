@@ -106,23 +106,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.ingdiba.WebPush"/><Method name="transfer"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.ingdiba.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.ingdiba.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="DM_BOXED_PRIMITIVE_FOR_PARSING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.lbb.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.milesandmore.WebUtils"/><Method name="checkSeleniumResponseHasError"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.n26.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.n26.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.n26.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
@@ -135,25 +118,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.n26.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.n26.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.n26.WebUtils"/><Method name="waitButtonLoader"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebPull"/><Method name="getTransData"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.onvistabank.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.InstitutOptions"/><Field name="ACCOUNTS_URL"/><Bug pattern="MS_SHOULD_BE_FINAL"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.InstitutOptions"/><Field name="TRANSFERS_URL"/><Bug pattern="MS_SHOULD_BE_FINAL"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPull"/><Method name="getTransData"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPush"/><Method name="transfer"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebPush"/><Method name="transfer"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.openbank.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.paypal.ApiPull"/><Method name="getTransData"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.paypal.ApiPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.paypal.ApiPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
@@ -261,7 +225,6 @@
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="downloadStatementAndConvert"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getBrowserVersion"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getFormatedListOfAllWebElements"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getSortedDatesAsStringOfAllWebElements"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="quitBrowserDriver"/><Bug pattern="COMMAND_INJECTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="quitBrowserDriver"/><Bug pattern="DCN_NULLPOINTER_EXCEPTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="quitBrowserDriver"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
@@ -352,22 +315,12 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.ingdiba.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.ingdiba.Transfer"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.ingdiba.Transfer"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.lbb.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.lbb.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.leaseplanbank.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.leaseplanbank.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.milesandmore.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.milesandmore.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Transfer"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Transfer"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.onvistabank.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.onvistabank.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Transfer"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Transfer"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.paypal.ApiCollector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.paypal.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.paypal.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>

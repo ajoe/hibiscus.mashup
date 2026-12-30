@@ -377,10 +377,10 @@
       <version>20261213</version>
     </dependency>
     <!-- Fork 1.0.9: jsoup (581 kB) weggefallen. Es wurde nur die HTML-Tabelle des Openbank-Auszugs
-         gelesen (WebPull); das übernimmt jetzt HtmlTabellenLeser mit dem HtmlUnit-Parser. -->
+         gelesen; den Abruf der Openbank S.A. (Spanien) gibt es seit 1.0.25 nicht mehr. -->
     <!-- opencsv (237 kB) bleibt, obwohl nur eine Datei es importiert: utils/StringCharUtils liest damit
-         in csvfile2array und data2matrixArray die CSV-Auszüge – 28 Sammler (u. a. N26, DKB-VISA,
-         Advanzia, Barclays, Postbank) hängen an diesen beiden Helfern. Ein eigener Parser oder
+         in data2matrixArray die CSV-Auszüge – viele Sammler (u. a. N26, DKB-VISA,
+         Advanzia, Barclays, Postbank) hängen an diesem Helfer. Ein eigener Parser oder
          commons-csv wäre gleichzeitig eine Änderung an allen diesen Instituten, und getestet werden kann
          davon nur PayPal – deshalb wie üblich nur bei Gelegenheit (AGENTS.md). -->
     <dependency>

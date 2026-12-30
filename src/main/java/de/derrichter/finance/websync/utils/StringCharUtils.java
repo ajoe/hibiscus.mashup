@@ -304,45 +304,6 @@ public class StringCharUtils {
       return StringEscapeUtils.unescapeHtml4(contentStringToParse);
    }
 
-   public static String replaceDoubleQuotesInDoubleQuotes(String dataString, String delimiter) throws Exception {
-      dataString = dataString.replace("\";\"*", "\";\"\\*");
-      dataString = dataString.replace("*\";\"", "\\*\";\"");
-      dataString = dataString.replace("\";\"+", "\";\"\\+");
-      dataString = dataString.replace("+\";\"", "\\+\";\"");
-      dataString = dataString.replace("\"*", "'*");
-      dataString = dataString.replace("*\"", "*'");
-      dataString = dataString.replace("\"+", "'+");
-      dataString = dataString.replace("+\"", "+'");
-      Pattern pattern = Pattern.compile("(\\\"\\\")(?:[^\\n\\r\\t\\f" + delimiter + "\\\"])");
-      Matcher matcher = pattern.matcher(dataString);
-
-      for (boolean moreOccurences = matcher.find(); moreOccurences; moreOccurences = matcher.find()) {
-         String origString = matcher.group();
-         String replString = origString.replaceAll("\"\"", "\"'");
-         dataString = dataString.replaceAll(origString, replString);
-      }
-
-      pattern = Pattern.compile("(?:[^\\n\\r\\t\\f\\\"" + delimiter + "])(\\\")(?:[^\\n\\r\\t\\f" + delimiter + "\\\"])");
-      matcher = pattern.matcher(dataString);
-
-      for (boolean flag = matcher.find(); flag; flag = matcher.find()) {
-         String origString = matcher.group();
-         String replString = origString.replaceAll("\"", "'");
-         dataString = dataString.replaceAll(origString, replString);
-      }
-
-      pattern = Pattern.compile("(?:[^\\n\\r\\t\\f\\\"" + delimiter + "])(\\\"\\\")");
-      matcher = pattern.matcher(dataString);
-
-      for (boolean flag2 = matcher.find(); flag2; flag2 = matcher.find()) {
-         String origString = matcher.group();
-         String replString = origString.replaceAll("\"\"", "'\"");
-         dataString = dataString.replaceAll(origString, replString);
-      }
-
-      return dataString;
-   }
-
    public static String createMD5Hash(String identString) throws NoSuchAlgorithmException, Exception {
       MessageDigest HashAlgorithm = MessageDigest.getInstance("MD5");
       HashAlgorithm.reset();

@@ -45,12 +45,4 @@ class StringCharUtilsWeitereTest {
       assertEquals("äöü & ∗", StringCharUtils.unescapeHtml4("&AUML;&OUML;&UUML; &AMP; &LOWCAST;"));
       assertEquals("Größe", StringCharUtils.unescapeHtml4("Gr&ouml;&szlig;e"));
    }
-
-   /** Anführungszeichen innerhalb eines CSV-Feldes werden zu Apostrophen, die Feldgrenzen bleiben. */
-   @Test
-   void anfuehrungszeichenImFeld() throws Exception {
-      assertEquals("\"16.12.2026\";\"Kauf 'Bio' Markt\";\"-5,00\"",
-         StringCharUtils.replaceDoubleQuotesInDoubleQuotes("\"16.12.2026\";\"Kauf \"Bio\" Markt\";\"-5,00\"", ";"));
-      assertEquals("\"a\";\"b\"", StringCharUtils.replaceDoubleQuotesInDoubleQuotes("\"a\";\"b\"", ";"));
-   }
 }

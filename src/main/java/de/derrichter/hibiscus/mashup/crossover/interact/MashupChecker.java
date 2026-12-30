@@ -41,7 +41,7 @@ public class MashupChecker {
    public static List<Class<?>> getWebSyncInstituteParameter() {
       if (WebSyncInstitutParameters == null) {
          WebSyncInstitutParameters = new ArrayList<>();
-         // Fork 1.0.24: ADAC Visa, LBB Visa, Miles & More und die spanische Openbank nicht mehr wählbar, ihre Anmeldeseiten gibt es nicht mehr (Issue #54)
+         // Fork 1.0.24: ADAC Visa, LBB Visa, Miles & More und die spanische Openbank nicht mehr wählbar, ihre Anmeldeseiten gibt es nicht mehr (Issue #54); Fork 1.0.25: Code entfernt
          WebSyncInstitutParameters.add(InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.akbank.InstitutOptions.class);
          // Fork 1.0.24: Amazon VISA (Zinia)
@@ -115,11 +115,8 @@ public class MashupChecker {
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.hanseaticbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.ikanobank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.ingdiba.Collector());
-         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.lbb.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.leaseplanbank.Collector());
-         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.milesandmore.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Collector());
-         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.bwbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.postbanktask.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector());
@@ -152,7 +149,6 @@ public class MashupChecker {
          PinTanWebTransfers = new ArrayList<>();
          PinTanWebTransfers.add(new Transfer());
          PinTanWebTransfers.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Transfer());
-         PinTanWebTransfers.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Transfer());
          PinTanWebTransfers.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Transfer());
       }
 

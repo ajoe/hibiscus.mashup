@@ -205,18 +205,6 @@ public class WebDialogs {
       return (String)dialog.open();
    }
 
-   public static String askSecCodeforTransaction(String text, String checkViewSource, Integer minL, Integer maxL, String logoPath) throws Exception {
-      PinTanTransactionDialog dialog = new PinTanTransactionDialog(16777216);
-      dialog.setLabelText("Code: ");
-      dialog.setShowPassword(true);
-      dialog.setMinMaxLenght(minL, maxL);
-      dialog.setText(text);
-      dialog.setCheckViewSource(checkViewSource);
-      Logger.trace("logoPath: " + logoPath);
-      dialog.setLogoImage(SWTUtil.getImage(logoPath));
-      return (String)dialog.open();
-   }
-
    public static String askPINforTransaction(String text, String checkViewSource, String logoPath) throws Exception {
       PinTanTransactionDialog dialog = new PinTanTransactionDialog(16777216);
       dialog.setLabelText("PIN: ");
