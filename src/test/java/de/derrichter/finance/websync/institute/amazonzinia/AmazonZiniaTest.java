@@ -145,7 +145,7 @@ class AmazonZiniaTest {
       List<?> letzte = (List<?>)auszug.zeilen().get(auszug.zeilen().size() - 1);
       assertEquals(-1.5, letzte.get(2));
       assertEquals("1", letzte.get(17));
-      assertEquals(List.of("2"), auszug.vorgemerkte().stream().map(Umsatztabelle.Buchung::kennung).toList());
+      assertEquals(List.of("2"), auszug.vorgemerkte().stream().map(Umsatztabelle.Buchung::nummer).toList());
    }
 
    @Test

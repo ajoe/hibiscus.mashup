@@ -26,9 +26,9 @@ public final class Umsatztabelle {
    /** Länge von „JJJJ-MM-TT“; dahinter steht bei den Banken eine Uhrzeit ohne Zeitzone. */
    private static final int TAG_LAENGE = 10;
 
-   /** @param kennung eindeutige Nummer der Bank für diesen Umsatz, sonst leer. Hibiscus erkennt den Umsatz daran wieder, auch wenn sich sein Text ändert. */
+   /** @param nummer eindeutige Nummer des Umsatzes bei der Bank; daran erkennt Hibiscus ihn wieder. Leer, wenn die Bank keine nennt */
    public record Buchung(
-      LocalDate datum, LocalDate valuta, BigDecimal betrag, String art, String zweck, String gegenkontoIban, String gegenkontoName, String kennung
+      LocalDate datum, LocalDate valuta, BigDecimal betrag, String art, String zweck, String gegenkontoIban, String gegenkontoName, String nummer
    ) {
       public Buchung(LocalDate datum, LocalDate valuta, BigDecimal betrag, String art, String zweck, String gegenkontoIban, String gegenkontoName) {
          this(datum, valuta, betrag, art, zweck, gegenkontoIban, gegenkontoName, "");
@@ -109,7 +109,7 @@ public final class Umsatztabelle {
       ArrayList<Object> zeile = new ArrayList<>(anfang);
       zeile.addAll(gegenkonto);
       zeile.addAll(Collections.nCopies(7, ""));
-      zeile.addAll(List.of(buchung.kennung(), nummer, Boolean.FALSE));
+      zeile.addAll(List.of(buchung.nummer(), nummer, Boolean.FALSE));
       return zeile;
    }
 

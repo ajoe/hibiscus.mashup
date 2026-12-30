@@ -78,10 +78,12 @@ class UmsatztabelleTest {
    }
 
    @Test
-   void gibtDieKennungDerBankWeiter() {
-      LocalDate datum = LocalDate.of(2026, 12, 10);
+   void nummerDerBankStehtInDerSpalteDerTransaktionsId() {
+      LocalDate tag = LocalDate.of(2026, 12, 10);
+      ArrayList<Object> zeile = Umsatztabelle.zeile(new Umsatztabelle.Buchung(tag, tag, BigDecimal.ONE, "Zins", "Zins", "", "", "u1"), 1);
 
+      assertEquals(20, zeile.size());
+      assertEquals("u1", zeile.get(17));
       assertEquals("", Umsatztabelle.zeile(buchung(10, "Einkauf"), 1).get(17));
-      assertEquals("nr-1", Umsatztabelle.zeile(new Umsatztabelle.Buchung(datum, datum, BigDecimal.ONE, "", "", "", "", "nr-1"), 1).get(17));
    }
 }

@@ -9,14 +9,20 @@
  */
 package de.derrichter.hibiscus.mashup.crossover.websync;
 
+import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
+import de.willuhn.datasource.rmi.DBIterator;
+import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.SynchronizeOptions;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJob;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobKontoauszug;
+import de.willuhn.util.ApplicationException;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -66,6 +72,20 @@ public final class AbrufRunde {
    /** Gehört das Konto zu diesem Abruf und ist es noch nicht abgerufen? */
    public boolean istOffen(Konto konto) throws RemoteException {
       return offen.containsKey(konto.getID());
+   }
+
+   /** Das Konto dieses Abrufs zuerst, dahinter alle anderen offenen Konten des Instituts mit derselben Kundenkennung: eine Anmeldung für alle. */
+   public List<Konto> offeneKonten(Konto konto, KontoSyncHandler institut) throws RemoteException, ApplicationException {
+      List<Konto> konten = new ArrayList<>(List.of(konto));
+      DBIterator<Konto> liste = Settings.getDBService().createList(Konto.class);
+      while (liste.hasNext()) {
+         Konto andere = liste.next();
+         if (!andere.getID().equals(konto.getID()) && istOffen(andere) && Objects.equals(konto.getKundennummer(), andere.getKundennummer())
+            && institut.isSupported(andere)) {
+            konten.add(andere);
+         }
+      }
+      return konten;
    }
 
    public boolean mitSaldo(Konto konto) throws RemoteException {

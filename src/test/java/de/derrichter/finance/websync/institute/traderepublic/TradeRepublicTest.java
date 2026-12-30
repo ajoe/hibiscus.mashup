@@ -71,7 +71,7 @@ class TradeRepublicTest {
    }
 
    private static Umsatztabelle.Buchung buchung(String kennung) throws Exception {
-      return Umsatzdaten.konto(Exportzeile.lies(beispiel())).stream().filter(b -> kennung.equals(b.kennung())).findFirst().orElseThrow();
+      return Umsatzdaten.konto(Exportzeile.lies(beispiel())).stream().filter(b -> kennung.equals(b.nummer())).findFirst().orElseThrow();
    }
 
    private static BigDecimal zahl(String wert) {
@@ -89,7 +89,7 @@ class TradeRepublicTest {
 
    @Test
    void buchtNurWasDenKontostandAendert() throws Exception {
-      List<String> kennungen = Umsatzdaten.konto(Exportzeile.lies(beispiel())).stream().map(Umsatztabelle.Buchung::kennung).toList();
+      List<String> kennungen = Umsatzdaten.konto(Exportzeile.lies(beispiel())).stream().map(Umsatztabelle.Buchung::nummer).toList();
 
       // ohne Einlieferung, Umzug und das fremde Konto, aber mit der unbekannten Art; neueste zuerst
       assertEquals(List.of("n12", "n10", "n09", "n06", "n05", "n04", "n03", "n02", "n01"), kennungen);

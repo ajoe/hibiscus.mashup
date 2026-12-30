@@ -10,6 +10,7 @@
  */
 package de.derrichter.finance.websync.institute.weltsparen;
 
+import de.derrichter.finance.websync.connector.NetworkCapture;
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder;
@@ -34,6 +35,7 @@ class NeueSeite {
    static final String BASIS = "https://www.raisin.com/de-de";
    static final String ANMELDEN = "/login/";
    static final String UMSAETZE = "/account-transactions/";
+   static final String ANLAGE = "/deposits/details/?depositId=";
 
    static final By BENUTZERNAME = By.id("username");
    static final By PASSWORT = By.id("password");
@@ -45,6 +47,7 @@ class NeueSeite {
    );
    static final By EXPORT = By.xpath("//button[contains(.,'Umsätze exportieren')]");
    static final By KEINE_UMSAETZE = By.xpath("//*[not(self::script)][contains(text(),'Bisher wurden keine Transaktionen')]");
+   static final By UMSAETZE_DER_ANLAGE = By.id("deposit-transactions-section");
    static final String KONTOSTAND = "Raisin-Konto:";
    static final String VERFUEGBAR = "Verfügbares Guthaben:";
    static final String MTAN_FELD = "#otp-code";
@@ -261,6 +264,52 @@ class NeueSeite {
       }
       bestaetige(geladen);
       return !vorhanden(KEINE_UMSAETZE);
+   }
+
+   /**
+    * Öffnet die Seite eines Tages- oder Festgelds und liest die Antwort mit, aus der sie Kontostand und Umsätze anzeigt.
+    *
+    * @param kennung Kennung der Anlage mit Unterstrichen, siehe {@link Einlagendaten#kennung}
+    * @return die Antwort als JSON
+    */
+   String ladeAnlage(String kennung) throws Exception {
+      NetworkCapture.reset(browser);
+      browser.get(basis + ANLAGE + kennung);
+      BooleanSupplier geladen = () -> vorhanden(UMSAETZE_DER_ANLAGE);
+      TimeoutException nichtErkannt = null;
+      try {
+         warten(45L).until(b -> {
+            lehneCookiesAb();
+            return brauchtBestaetigung() || geladen.getAsBoolean();
+         });
+         bestaetige(geladen);
+      } catch (TimeoutException fehlt) {
+         nichtErkannt = fehlt; // Vielleicht hat sich nur die Seite geändert, deshalb trotzdem in den Antworten nachsehen
+      }
+
+      int status = 0;
+      String inhalt = "";
+      // Nur diese eine Antwort: Die Seite fragt auch Zinsverlauf und Dokumente der Anlage ab
+      for (NetworkCapture.Response antwort : NetworkCapture.responses(browser, adresse -> istAnlage(adresse, kennung), art -> art.contains("json"))) {
+         if ("GET".equals(antwort.getMethod())) {
+            status = antwort.getStatus();
+            inhalt = antwort.getBody() == null ? "" : antwort.getBody().trim();
+         }
+      }
+      if (status != 200 || !inhalt.startsWith("{")) {
+         throw new Exception(anlageFehlt(status), nichtErkannt);
+      }
+      return inhalt;
+   }
+
+   static boolean istAnlage(String adresse, String kennung) {
+      return adresse.contains("/dbff/") && adresse.replaceFirst("[?#].*", "").endsWith("/deposits/" + kennung);
+   }
+
+   static String anlageFehlt(int status) {
+      return status == 400 || status == 403 || status == 404
+         ? "Raisin kennt in diesem Zugang keine Anlage mit der Kennung aus dem Feld „Unterkonto“. Bitte prüfen Sie die Kontodaten in Hibiscus."
+         : "Raisin hat Kontostand und Umsätze der Anlage nicht geliefert (" + (status == 0 ? "keine Antwort" : "Status " + status) + "). " + EntwicklerHinweis.TEXT;
    }
 
    /** Startet den Export und bestätigt ihn, falls Raisin das verlangt. Kehrt zurück, sobald ein Download begonnen hat. */

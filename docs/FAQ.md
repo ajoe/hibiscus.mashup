@@ -23,6 +23,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
 * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
 * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
+* [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
+  * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
 * [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
@@ -31,6 +33,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
   * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
   * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
+  * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
+  * [American Express: Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
   * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
@@ -221,7 +225,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
 | Akbank | dieses Plugin (Fork) | 🔧 ab 1.0.24 angepasst, noch ungetestet |
 | Amazon VISA (Zinia) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#amazon-visa-zinia-einrichten)); syncNorthTommy laut Projekt unterstützt, für Umsätze älter als 90 Tage mit SMS-Code |
-| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
+| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet, ab 1.0.24 auch [aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei); SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
@@ -247,8 +251,8 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Openbank S.A. (spanische Bank, Zweigniederlassung Deutschland) | – | ❌ Das Online-Banking hat seit dem 15.07.2026 eine neue Adresse, der Abruf passt nicht mehr; ab 1.0.24 nicht mehr wählbar |
 | PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
-| Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
-| Revolut Business | [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | nur Geschäftskonten, über die Revolut-API; erste Fassung (Juni 2026) ohne fertiges Paket, hier nicht geprüft |
+| Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt, [einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder) ab 1.0.24 ungetestet; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
+| Revolut Business | dieses Plugin (Fork) | 🔧 ungetestet, erst ab 1.0.24; nur Geschäftskonten, über die API von Revolut ([Einrichten und Umstieg von HibiscusRevolut](#revolut-business-einrichten)) |
 | Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, ab 1.0.24 in richtiger Reihenfolge und beim Komplettabruf bis zu 24 Monate |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
@@ -293,7 +297,7 @@ Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welc
 | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | American Express, BBVA, Hanseatic Bank, Raisin, Scalable Capital | `https://www.gnampf.cyou/hibiscus` |
 | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Amazon VISA (Zinia), Trade Republic | `https://northtommy.linkpc.net/hibiscus/` |
 | [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | C24 Bank | keines, [ZIP](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/releases); braucht `Playwright` und `org.json` aus dem Repository von SyncusGnampfus |
-| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | Revolut Business | keines, muss selbst gebaut werden |
+| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | Revolut Business | keines, muss selbst gebaut werden; meldet sich auf einem Weg an, den Revolut als veraltet führt ([Umstieg](#umstieg-von-hibiscusrevolut)) |
 | [hibiscus.paypal](https://github.com/willuhn/hibiscus.paypal) | PayPal-Geschäftskonten ([Anleitung](https://www.willuhn.de/wiki/doku.php?id=support:hibiscus.paypal)) | `https://www.willuhn.de/products/jameica/updates` |
 | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | viele Banken über [Enable Banking](https://enablebanking.com/open-banking-apis) (Beta) | `https://www.open4me.de/hibiscus/` |
 | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots abrufen, auswerten und offline führen | `https://www.open4me.de/hibiscus/` |
@@ -400,6 +404,44 @@ automatisch aktualisieren; ohne Signatur geht das nicht.
   manuell installieren, sondern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues) melden.
 * **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
   einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
+
+## Revolut Business einrichten
+
+Ab 1.0.24 ruft Hibiscus Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
+solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
+
+**Voraussetzung** ist ein Tarif mit Zugriff auf die Business API. Laut Revolut sind das Grow, Scale und Enterprise, nicht Basic.
+
+1. Legen Sie das Konto an ([Anleitung](#neues-non-hbci-konto-anlegen)) und wählen Sie *Revolut Business*. Als Anmeldekennung tragen Sie einen Namen
+   für Ihren Schlüssel ein, z. B. `Revolut`. Als Kontonummer nehmen Sie die letzten 10 Ziffern der IBAN.
+2. Rufen Sie das Konto ab. Beim ersten Mal öffnet sich ein Fenster mit einem öffentlichen Schlüssel. Klicken Sie auf *Schlüssel kopieren*.
+3. Öffnen Sie die [API-Konsole von Revolut](https://developer.revolut.com/docs/guides/api-console/create-key) und legen Sie einen API-Schlüssel an.
+   Er braucht nur Leserechte: unter *Accounts* für *Accounts* und *Transactions*. Bitte geben Sie ihm keine Rechte für Zahlungen.
+4. Fügen Sie dort im Schritt für die Signatur den öffentlichen Schlüssel ein.
+5. Kopieren Sie den API-Schlüssel in das Fenster von Hibiscus. Revolut zeigt ihn nur einmal an.
+
+Hibiscus speichert den Schlüssel mit dem Master-Passwort verschlüsselt, auch wenn das Speichern von PINs ausgeschaltet ist.
+
+**Mehrere Währungen:** Jede Währung ist bei Revolut ein eigenes Konto. Legen Sie in Hibiscus für jede ein Konto an, alle mit derselben Anmeldekennung.
+Dann reicht ein Schlüssel. Passt die IBAN zu mehreren Konten, fragt der erste Abruf, welches gemeint ist.
+
+**Gebühren** erscheinen als eigener Umsatz. **Offene Zahlungen** kommen erst nach Hibiscus, wenn sie gebucht sind.
+
+**Neuer Schlüssel oder falsches Konto gewählt:** Haken Sie in den Sync-Optionen des Kontos *API-Schlüssel neu eingeben* an, fragt der nächste
+Abruf wieder nach dem Schlüssel. Leeren Sie dort die *Konto-ID bei Revolut*, können Sie das Konto neu wählen.
+
+### Umstieg von HibiscusRevolut
+
+Das Add-on [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) meldet sich mit `client_id` und `client_secret` an. Diesen Weg führt Revolut
+als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neuen API-Schlüssel (siehe oben).
+
+1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
+2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus Mashup)*.
+3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus Mashup das Konto.
+4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
+
+Hat das Konto schon Umsätze, zum Beispiel aus einem CSV-Import, können sie beim ersten Abruf doppelt erscheinen. Legen Sie in dem Fall besser
+ein neues Konto an.
 
 ## Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
 
@@ -570,6 +612,46 @@ Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Spra
 Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
 Bankseiten ausführt (ING, N26, Santander/Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
 Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
+
+### Raisin: einzelne Tages- und Festgelder
+
+Das Raisin-Konto selbst wird wie bisher abgerufen. Ab Version 1.0.24 kann jedes Tages- oder Festgeld zusätzlich ein eigenes
+Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmeldungen sind willkommen.
+
+1. Bei Raisin die Anlage öffnen. In der Adresszeile steht hinter `depositId=` die Kennung, z. B. `ABC_111_222_333_444`.
+2. In Hibiscus mit dem Assistenten ein weiteres Raisin-Konto anlegen, mit derselben Kontonummer und Kundenkennung (E-Mail-Adresse).
+3. In den Kontodaten von Hibiscus die Kennung **ohne Unterstriche** ins Feld *Unterkonto* eintragen, also `ABC111222333444`, und dem Konto eine
+   passende Bezeichnung geben. Das Raisin-Konto selbst behält ein leeres Unterkonto.
+
+**Reihenfolge beachten:** Das Unterkonto vor dem ersten Abruf eintragen, sonst landen die Umsätze des Raisin-Kontos im neuen Konto.
+
+* **Mehrere Konten:** Beim Synchronisieren reicht eine Anmeldung für alle Raisin-Konten mit derselben Kundenkennung.
+* **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
+* **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
+* **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
+
+### American Express: Umsätze aus einer CSV-Datei
+
+American Express lässt den Browser, den das Plugin steuert, oft nicht zur Anmeldung zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)).
+Das Plugin umgeht diese Prüfung bewusst nicht. Ab Version 1.0.24 können Sie sich stattdessen in Ihrem eigenen Browser anmelden und dem Plugin
+die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet; Rückmeldungen sind willkommen.
+
+**Einmal einrichten:** In Hibiscus das Amex-Konto öffnen, *Synchronisierungsoptionen* anklicken und
+„Umsätze aus einer CSV-Datei übernehmen (Anmeldung im eigenen Browser)“ aktivieren.
+
+**Bei jedem Abruf:**
+
+1. Konto wie gewohnt synchronisieren. Es öffnet sich ein Fenster mit der Anleitung.
+2. *Seite der Bank öffnen*, anmelden, bei den Umsätzen der Karte den genannten Zeitraum wählen und als CSV herunterladen, am besten **mit allen Details**.
+3. *CSV-Datei auswählen …*: Das Fenster zeigt, wie viele Umsätze aus welchem Zeitraum darin stehen.
+4. Auf Wunsch den offenen Betrag der Karte eintragen, dann *Umsätze übernehmen*.
+
+* **Kontostand:** Die Datei enthält keinen. Ohne Eintrag rechnet das Plugin mit dem bisherigen Kontostand weiter. Beim ersten Import sollten Sie den
+  offenen Betrag eintragen, sonst beginnt der Kontostand bei null. Ein Guthaben tragen Sie mit Minus ein.
+* **Doppelte Umsätze:** Schon gespeicherte erkennt das Plugin, die Zeiträume dürfen sich also überschneiden.
+* **Partnerkarten:** Ihre Umsätze kommen zur Hauptkarte. Hat die Partnerkarte ein eigenes Konto in Hibiscus, werden sie bei der Hauptkarte übergangen;
+  rufen Sie dann beide Konten ab. Das klappt nur mit allen Details, weil sonst keine Kartennummer in der Datei steht.
+* **Datei löschen:** Das Plugin lässt die Datei liegen. Sie enthält Ihre Umsätze, löschen Sie sie, wenn Sie sie nicht mehr brauchen.
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 
