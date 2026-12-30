@@ -59,17 +59,6 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
   Fehler im Code: nur den Job neu starten (`gh run rerun <run-id> --failed --repo ajoe/hibiscus.mashup`).
 * **ChangeLog vollständig**: jede Änderung seit dem letzten Release, verständlich ohne den Fork-Code
   (was, wo, warum); ungetestete Änderungen als „ungetestet“ gekennzeichnet.
-* **Test in Jameica** (macht der Maintainer selbst, Zugangsdaten gibt nur er ein): ZIP aus dem aktuellen
-  Stand bauen (Schritt 4) und über *Datei → Einstellungen → Plugins → Hibiscus.Mashup →
-  „Manuell aktualisieren…“* einspielen, Jameica neu starten, PayPal abrufen. Danach im `jameica.log`
-  (im Jameica-Arbeitsordner: `~/.jameica`, macOS `~/Library/jameica`, Windows `C:\Users\<Name>\.jameica`)
-  nachsehen:
-  * Zeile „Installierte und aktive Plugin-Versionen“ nennt die neue Version,
-  * „Kontoauszug erfolgreich. Importiere Daten …“ und „END synchronization“,
-  * keine Zeilen mit `[ERROR]` oder `Exception` und keine „Info-Warnung“ von `de.derrichter…`.
-
-  Aus dem Log **nichts** in Issues oder Release-Texte kopieren, was Namen, IBAN, Beträge oder Umsätze
-  enthält (AGENTS.md, Abschnitt 3).
 
 ## 3. Release-Commit
 
