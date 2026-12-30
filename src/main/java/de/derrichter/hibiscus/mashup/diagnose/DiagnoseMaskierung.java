@@ -34,6 +34,8 @@ public final class DiagnoseMaskierung {
    public static final String WORT = "[entfernt]";
 
    private static final Pattern IBAN_MUSTER = Pattern.compile("\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\\b");
+   /** Gekürzte IBAN, wie sie in Kontobezeichnungen steht: Anfang und Ende, dazwischen Punkte oder Sterne. */
+   private static final Pattern KURZE_IBAN_MUSTER = Pattern.compile("\\b[A-Z]{2}\\d{2}[A-Z0-9 ]{0,30}(?:\\.{2,}|…|\\*{2,}) ?[A-Z0-9]{2,}\\b");
    private static final Pattern EMAIL_MUSTER = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
    /** 12,34 / -1.234,56 / 1234.5 – aber nicht 2.14.0 oder 16.12.2026. */
    private static final Pattern BETRAG_MUSTER = Pattern.compile("(?<![\\d.,])-?(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)[.,]\\d{1,2}(?![.,]?\\d)");
@@ -74,6 +76,7 @@ public final class DiagnoseMaskierung {
 
       ergebnis = EMAIL_MUSTER.matcher(ergebnis).replaceAll(EMAIL);
       ergebnis = IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);
+      ergebnis = KURZE_IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);
       ergebnis = BETRAG_MUSTER.matcher(ergebnis).replaceAll(BETRAG);
       return NUMMER_MUSTER.matcher(ergebnis).replaceAll(NUMMER);
    }

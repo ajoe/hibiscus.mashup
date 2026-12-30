@@ -98,6 +98,17 @@ class SeleniumManagerResolverTest {
       assertEquals("org/openqa/selenium/manager/linux-arm64/selenium-manager", Plattform.LINUX_ARM64.eintrag());
    }
 
+   /** Selenium 4.34 aus einem alten Add-on: ein Programm für Linux, noch ohne Unterscheidung nach Prozessor. */
+   @Test
+   void programmAusAlterSeleniumFassungWirdErkannt() {
+      String alt = "org/openqa/selenium/manager/linux/selenium-manager";
+      assertTrue(SeleniumManagerResolver.stecktImJar(Plattform.LINUX_X86_64, alt::equals));
+      assertFalse(SeleniumManagerResolver.stecktImJar(Plattform.LINUX_ARM64, alt::equals));
+      assertFalse(SeleniumManagerResolver.stecktImJar(Plattform.WINDOWS, alt::equals));
+      assertTrue(SeleniumManagerResolver.stecktImJar(Plattform.WINDOWS, Plattform.WINDOWS.eintrag()::equals));
+      assertFalse(SeleniumManagerResolver.stecktImJar(Plattform.LINUX_X86_64, eintrag -> false));
+   }
+
    @Test
    void zielDateiNutztDenOrdnerVonSelenium(@TempDir Path cache) {
       File datei = SeleniumManagerResolver.zielDatei(cache.toFile(), "4.55.0", Plattform.WINDOWS);

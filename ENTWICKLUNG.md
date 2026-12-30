@@ -164,6 +164,8 @@ der zweiten Zeile der Selenium-Meldung). Das geschieht einmal je Selenium-Versio
 damit 36,7 MB groß; die weiteren in 1.0.9 entfallenen Bibliotheken (siehe „Kleinere Bibliotheken“)
 bringen es auf 32,2 MB. `mvn -B package -Dselenium.manager.binaries.mitliefern=true` lässt das jar
 unverändert; die vier Programmteile liegen bei jedem Build unter `target/manager-programmteile/`.
+Hat ein altes Add-on `hibiscus.scripting.selenium` Vorrang, steckt das Programm in dessen jar, bei Selenium 4.34 für Linux
+noch unter `linux/`. `SeleniumManagerResolver.stecktImJar` erkennt beides und lädt dann nichts (1.0.24).
 
 Der Netzwerk-Mitschnitt (früher BrowserUp-Proxy, nur Santander) läuft über das Chrome-DevTools-Protokoll des
 Browsers selbst.
@@ -562,7 +564,7 @@ Build-Konfiguration:
 `gui/action/DiagnoseKopieren`, Menüpunkt in `plugin.xml`; der übernommene Code ist unverändert. Erzeugt
 einen anonymisierten Text für Fehlermeldungen (Inhalt siehe [FAQ → Diagnose-Bericht und Support-Paket](docs/FAQ.md#diagnose-bericht-und-support-paket)) und legt ihn in die
 Zwischenablage. Maskierung und Log-Auszug sind mit erfundenen Daten getestet (`DiagnoseMaskierungTest`,
-`DiagnoseLogAuszugTest`).
+`DiagnoseLogAuszugTest`). Seit 1.0.24 wird auch eine gekürzte IBAN in Kontobezeichnungen ersetzt.
 Dazu zwei kleine Änderungen am übernommenen Code (`// Fork 1.0.12`): Der Tipp, den
 `WebSynchronizeJobKontoauszug` und `WebSynchronizeJobSepaUeberweisung` an jede Fehlermeldung hängen,
 verwies auf das „Rundum-Sorglos-Paket“ von derrichter.de, auf einen nicht mehr vorhandenen Menüpunkt
@@ -1490,7 +1492,7 @@ zusammen pflegen.
 | Bank of Scotland (Tagesgeld) | 👍 von zwei Nutzern bestätigt | neues Banking (1.0.20, [#38](https://github.com/ajoe/hibiscus.mashup/issues/38)): Anmeldung, Kontostand, Umsätze und Abmeldung am 27.12.2026 mit 1.0.20-test2 bestätigt; Kontostand „-“ und Datum mit altem POI-Add-on (1.0.22) am 28.12.2026 bestätigt; Festgeld nicht umgesetzt |
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
-| Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8, von einem Nutzer bestätigt am 30.12.2026) |
+| Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
 | Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
 | American Express, BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |

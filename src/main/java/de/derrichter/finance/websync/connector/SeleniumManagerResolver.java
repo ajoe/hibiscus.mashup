@@ -33,6 +33,7 @@ import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.apache.commons.lang3.StringUtils;
@@ -129,8 +130,9 @@ public final class SeleniumManagerResolver {
          // -Dselenium.manager.binaries.mitliefern=true ist es im jar; dann entpackt Selenium
          // den Programmteil selbst aus dem jar – hier wird nichts von Maven Central geladen
          // (wichtig für Netze ohne Zugang dorthin, siehe AGENTS.md).
-         if (SeleniumManager.class.getResource("/" + plattform.eintrag()) != null) {
-            Logger.debug(LOG_PREFIX + "Selenium Manager für " + plattform + " steckt im Plugin-jar – Selenium entpackt ihn selbst");
+         // Ebenso bei einem alten Add-on hibiscus.scripting.selenium, dessen Fassung Vorrang hat.
+         if (stecktImJar(plattform, eintrag -> SeleniumManager.class.getResource("/" + eintrag) != null)) {
+            Logger.debug(LOG_PREFIX + "Selenium Manager für " + plattform + " steckt schon im jar – Selenium entpackt ihn selbst");
             return;
          }
 
@@ -172,6 +174,12 @@ public final class SeleniumManagerResolver {
             + StringUtils.substringBefore(String.valueOf(e), "\n") + (fehler.isEmpty() ? "" : "\n" + fehler));
          WebProgressMonitor.log("Warnung: " + (fehler.isEmpty() ? "Der Selenium Manager konnte nicht vorbereitet werden: " + DownloadFehler.grund(e) : fehler));
       }
+   }
+
+   /** Ob das jar der geladenen Selenium-Fassung das Programm enthält. Ältere Fassungen (z. B. 4.34) kennen für Linux nur den Ordner „linux“. */
+   static boolean stecktImJar(Plattform plattform, Predicate<String> vorhanden) {
+      return vorhanden.test(plattform.eintrag())
+         || plattform == Plattform.LINUX_X86_64 && vorhanden.test("org/openqa/selenium/manager/linux/selenium-manager");
    }
 
    /**

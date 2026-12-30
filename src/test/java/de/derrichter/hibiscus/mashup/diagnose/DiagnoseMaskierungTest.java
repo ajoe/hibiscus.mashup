@@ -25,6 +25,9 @@ class DiagnoseMaskierungTest {
       // IBAN (Prüfziffer egal), mit und ohne Leerzeichen
       "IBAN DE89 3704 0044 0532 0130 00 gefunden | IBAN [IBAN] gefunden",
       "Konto DE89370400440532013000.             | Konto [IBAN].",
+      // gekürzte IBAN aus der Kontobezeichnung
+      "Konto Giro, IBAN DE8937..013000 [Musterbank] wird | Konto Giro, IBAN [IBAN] [Musterbank] wird",
+      "Konto DE89 3704 … 3000 und DE89****3000    | Konto [IBAN] und [IBAN]",
       // E-Mail
       "Login als max.muster@example.org fehlgeschlagen | Login als [E-Mail] fehlgeschlagen",
       // Beträge in deutscher und englischer Schreibweise, auch als Double aus Java
