@@ -13,6 +13,7 @@ Hibiscus.Mashup (inkl. Finance.Websync)
   - Doku (kein Plugin-Code geändert): Neue Vorlage docs/Wiki-Banken-Tabelle.txt für die Banken-Tabelle im Jameica-Wiki. Die Release-Anleitung beschreibt, wie sie gepflegt und mit dem Wiki verglichen wird
   - Doku (kein Plugin-Code geändert): Die Release-Anleitung verlangt vor dem Release keinen Test in Jameica mehr
   - Doku (kein Plugin-Code geändert): Akbank von einem Nutzer bestätigt (Issue #53), auch mit dem eigenen .xlsx-Leser (Issue #22)
+  - Doku (kein Plugin-Code geändert): DKB-VISA geht mit der Hibiscus-Nightly auch direkt über FinTS (Issue #26), Hinweis in README, FAQ und Wiki-Vorlage
 
 1.0.24 (Fork hibiscus.mashup-finance.websync, 30.12.2026)
   - Getestet: Build mit allen Qualitätswerkzeugen (585 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. Mit Testversionen von Nutzern bestätigt: Ikano Bank, Santander-Kreditkarten, C24-Abmeldung, Consors Finanz, TF Bank (Kreditkarte), Bank Norwegian, Bausparkasse Schwäbisch Hall, Ayvens Bank. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA, Revolut Business, Raisin-Anlagen, Amex-CSV, TF Bank Tagesgeld, Akbank. Kein Test von 1.0.24 in Jameica vor dem Release

@@ -21,6 +21,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+* [DKB-VISA über FinTS abrufen](#dkb-visa-über-fints-abrufen) – Abruf mit Hibiscus selbst, ohne dieses Plugin
 * [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
 * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
 * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
@@ -437,6 +438,16 @@ Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
 **Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
 Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
 
+## DKB-VISA über FinTS abrufen
+
+Hibiscus kann die Karte inzwischen selbst über FinTS abrufen, ohne Browser und Anti-Roboter-Prüfung. Ein Nutzer hat das gemeldet
+([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)).
+
+1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
+2. Nach dem Update den Bankzugang (PIN/TAN) der DKB in Hibiscus einmal neu synchronisieren.
+
+Mit älteren Hibiscus-Versionen geht der Abruf weiter über dieses Plugin.
+
 ## Miles & More über FinTS einrichten
 
 Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Hibiscus ruft sie selbst über FinTS ab; in diesem Plugin ist
@@ -629,6 +640,7 @@ Die DKB lässt den Browser beim Anmelden eine Rechenaufgabe lösen (Friendly Cap
 Der Anbieter macht die Aufgabe aber schwerer, wenn ihm ein Browser verdächtig vorkommt oder viele Anfragen hintereinander
 kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen, die im normalen Browser Sekunden dauert.
 
+* Mit der Hibiscus-Nightly geht es ganz ohne diese Prüfung: [DKB-VISA über FinTS abrufen](#dkb-visa-über-fints-abrufen).
 * Den Abruf **nicht mehrmals hintereinander** wiederholen, sondern später noch einmal versuchen.
 * Andere Programme während des Abrufs schließen.
 * **Durchlaufen lassen:** Ab 1.0.18 wartet das Plugin bis zu 3 Stunden, solange die Prüfung rechnet (vorher 3 Minuten). Nach
