@@ -20,8 +20,6 @@ import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.websync.AbrufRunde;
 import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
-import de.willuhn.datasource.rmi.DBIterator;
-import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.KontoType;
 import de.willuhn.logging.Logger;
@@ -34,7 +32,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import org.openqa.selenium.WebDriver;
 
 public class Collector extends KontoSyncHandler {
@@ -72,7 +69,7 @@ public class Collector extends KontoSyncHandler {
             return;
          }
          monitor.setPercentComplete(3);
-         List<Konto> konten = offeneKonten(konto, runde);
+         List<Konto> konten = runde.offeneKonten(konto, this);
          Map<Konto, ArrayList<Object>> auszuege = hole(konto, konten, runde, monitor);
          for (Konto k : konten) {
             ArrayList<Object> auszug = auszuege.get(k);
@@ -98,19 +95,6 @@ public class Collector extends KontoSyncHandler {
       } finally {
          monitor.setPercentComplete(100);
       }
-   }
-
-   /** Das Konto dieses Abrufs zuerst, dahinter alle anderen offenen Bausparkonten mit derselben Anmeldekennung: eine Anmeldung für alle. */
-   private List<Konto> offeneKonten(Konto konto, AbrufRunde runde) throws Exception {
-      List<Konto> konten = new ArrayList<>(List.of(konto));
-      DBIterator<Konto> liste = Settings.getDBService().createList(Konto.class);
-      while (liste.hasNext()) {
-         Konto andere = liste.next();
-         if (!andere.getID().equals(konto.getID()) && Objects.equals(konto.getKundennummer(), andere.getKundennummer()) && isSupported(andere) && runde.istOffen(andere)) {
-            konten.add(andere);
-         }
-      }
-      return konten;
    }
 
    private Map<Konto, ArrayList<Object>> hole(Konto konto, List<Konto> konten, AbrufRunde runde, ProgressMonitor monitor) throws Exception {

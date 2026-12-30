@@ -1042,6 +1042,22 @@ markiert, neue Klasse `weltsparen/NeueSeite` (ersetzt die Abläufe in `WebAuth`,
   Abruf über den Kontostand und die zweite mTAN bis zur Umsatzdatei. Mit 1.0.19 am
   27.12.2026 läuft er durch; ein schon vorhandener alter Umsatz kam beim ersten Abruf ein zweites Mal, danach nichts Doppeltes mehr.
 
+**Einzelne Tages- und Festgelder (1.0.24)**, mit `// Fork 1.0.24` markiert, **mit echtem Konto ungetestet**. Adressen, Felder und Umsatzarten stammen aus den
+öffentlichen Skripten von raisin.com. Dass es über die Unterkontonummer geht, zeigt [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus); dessen Code steht
+unter der GPL 2.0 und wurde deshalb nicht übernommen.
+* **Auswahl:** `WebPull.getTransData` mit dem weiteren Parameter `unterkonto`. `Einlagendaten.kennung` macht aus `ABC111222333444` die Kennung `ABC_111_222_333_444`
+  (Hibiscus erlaubt im Feld „Unterkonto“ keine Unterstriche). Leer oder ohne Ziffern: Raisin-Konto wie bisher. Alles andere bricht ab.
+* **Laden:** `NeueSeite.ladeAnlage` öffnet `/deposits/details/?depositId=…`, bestätigt bei Bedarf und liest mit `NetworkCapture` die Antwort auf
+  `…/dbff/…/deposits/<Kennung>`. Fertig ist die Seite mit `#deposit-transactions-section`; fehlt der Bereich nach 45 Sekunden, zählt trotzdem die Antwort. Bei einer
+  unbekannten Kennung zeigt Raisin keine Meldung, deshalb dauert dieser Fehler so lange.
+* **Auswerten:** `Einlagendaten.lies` nimmt `accounting.balance`, `available_balance` und `transactions`. Datum ist `value_date`, weil Raisin nur dieses anzeigt. Für den
+  Zeitraum zählt der spätere Tag aus `value_date` und `creation_datetime`, sonst fehlten spät gebuchte Zinsen. `transaction_id` wird zur Transaktions-ID.
+* **Vorzeichen:** Nicht bekannt ist, ob Abgänge mit Minus kommen. Ergibt die Summe wie geliefert den Kontostand, bleibt sie so; sonst wird sie mit Vorzeichen nach
+  Umsatzart geprüft. Passt beides nicht, gelten gelieferte Minuszeichen, sonst die Umsatzart, jeweils mit Warnung. Unklare Arten brechen dann ab.
+* **Eine Anmeldung:** `Collector.leseWeitere` liest nach dem ersten Konto alle offenen Konten derselben Kundenkennung (`AbrufRunde`). Deren Fehler erscheinen bei ihrem Konto.
+* Geprüft am 30.12.2026 mit Chrome 159 an einem Nachbau: Abruf, mTAN vor der Anlage, unbekannte Kennung, Seite ohne Umsatzbereich, zweite Anlage in derselben Sitzung.
+  **Offen:** echte Antwort, Vorzeichen, Verlängerung eines Festgelds, mehrere Konten in einem Abruf in Jameica.
+
 #### Ikano Bank
 
 **Neues Portal (1.0.24)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.24` markiert. Mit 1.0.24-test1 am 28.12.2026 von einem Nutzer
@@ -1502,7 +1518,7 @@ zusammen pflegen.
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) ungetestet |
-| Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
+| Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank S.A. (Spanien) | ❌ nicht wählbar | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
 | onvista bank | nicht wählbar | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; Code vorhanden, aber nicht in `MashupChecker` eingetragen |

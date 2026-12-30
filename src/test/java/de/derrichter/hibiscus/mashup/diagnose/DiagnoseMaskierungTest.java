@@ -38,6 +38,9 @@ class DiagnoseMaskierungTest {
       "Karte 4111 1111 1111 1111 abgelehnt         | Karte [Nummer] abgelehnt",
       "Kontonummer 1234567890                     | Kontonummer [Nummer]",
       "Kunde 12-34-56                             | Kunde [Nummer]",
+      // Kennung einer Anlage bei Raisin, auch in der Adresse der Seite
+      "details/?depositId=ABC_111_222_333_444 lädt | details/?depositId=[Nummer] lädt",
+      "Unterkonto ABC111222333444                 | Unterkonto [Nummer]",
    })
    void maskiert(String eingabe, String erwartet) {
       assertEquals(erwartet, DiagnoseMaskierung.maskieren(eingabe, null));
