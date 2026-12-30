@@ -74,6 +74,11 @@ Bibliothek.
 
 Lizenztexte und Hinweise liegen unter `src/main/plugin/lib/` bzw. im Plugin-ZIP unter `lib/`.
 
+## Nachgelesene Schnittstellen (kein übernommener Code)
+
+Für Trade Republic und Amazon VISA (Zinia) (ab 1.0.24) wurden Ablauf und Datenformate in offenen Projekten nachgelesen, u. a.
+[hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) (GPL). Der Code hier ist eigenständig geschrieben.
+
 ## Marken und Institutslogos
 
 Die Institutslogos unter `img/institutlogo-*.png` sowie alle Bank- und Produktnamen sind Marken

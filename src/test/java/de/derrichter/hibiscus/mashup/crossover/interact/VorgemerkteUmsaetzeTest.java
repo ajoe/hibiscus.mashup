@@ -109,6 +109,17 @@ class VorgemerkteUmsaetzeTest {
    }
 
    @Test
+   void laesstDenKontostandAufWunschUnveraendert() throws Exception {
+      VorgemerkteUmsaetze.lege(konto, List.of(buchung(28, "-5.10", "Tankstelle")), datenbank, nachrichten::add);
+
+      assertEquals(2, gespeichert.size());
+      assertEquals(-20.0, kontodaten.get("Saldo"));
+      assertEquals(new BigDecimal("-5.1"), VorgemerkteUmsaetze.loesche(konto, nachrichten::add).stripTrailingZeros());
+      assertEquals(1, gespeichert.size());
+      assertEquals(-20.0, kontodaten.get("Saldo"));
+   }
+
+   @Test
    void laesstDasKontoOhneVorgemerkteUnveraendert() throws Exception {
       VorgemerkteUmsaetze.entferne(konto, nachrichten::add);
       VorgemerkteUmsaetze.speichere(konto, List.of(), datenbank, nachrichten::add);

@@ -1373,6 +1373,42 @@ ein gebuchter ohne Dublette wird. Pakete
 * Geprüft am 29.12.2026 mit Chrome 159 an einem Nachbau mit dem echten Anmeldeformular der Bank und erfundenen Daten, die vorgemerkten Umsätze
   zusätzlich über mehrere Abrufe mit dem echten `DataWorker` und einer Ersatz-Datenbank.
 
+* **Freigabe:** Seit 1.0.24 zeigt `WebAuth.warteAufFreigabe` das Fenster `AppFreigabeHinweis`. Ein Abbruch lässt das gespeicherte Passwort stehen.
+
+#### Trade Republic
+
+Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/institute/traderepublic` und
+`crossover/websync/institute/traderepublic`, eingetragen in `MashupChecker`. Ablauf und Formate stammen aus der öffentlichen Webseite der Bank
+(`app.traderepublic.com`) und aus dem Lesen anderer offener Projekte, u. a. hibiscus.syncNorthTommy (GPL). Code wurde nicht übernommen.
+
+* **Anmeldung** (`WebAuth`): normale Seite im **sichtbaren** Browser. Einem unsichtbaren Browser liefert die Bank statt der Skripte HTML, die Seite
+  bleibt leer. Das wird nicht umgangen. `STAND` liest im Browser, welchen Schritt die Seite zeigt (Formular, App, Authenticator, SMS, Meldung). Die
+  Nummer wird ohne +49 getippt, das Pluszeichen verwirft die Seite. Lehnt die Bank die PIN ab, wird sie vergessen (Sperre nach Fehlversuchen).
+* **Umsätze** (`WebPull.export`, `Exportzeile`, `Umsatzdaten`): CSV-Export `/api/v1/portfolio-analytics/transactions/export/` mit `request`,
+  `status` und `download`, aus der Seite heraus per `fetch` abgerufen. Spalten werden über ihren Namen gelesen. Wirkung auf das Konto ist
+  `amount + fee + tax`; Zeilen ohne Wirkung entfallen, unbekannte Arten werden gebucht. `transaction_id` ist die Transaktions-ID in Hibiscus.
+* **Kontostand und Bestand** (`Depotdaten`, `Seite.frage`): WebSocket `wss://api.traderepublic.com`, Themen `accountPairs`, `cash`,
+  `compactPortfolioByTypeV2`, `homeInstrumentExchange` und `ticker`. Anleihen stehen in Prozent und werden durch 100 geteilt, ohne
+  Inflationsfaktor. Ohne Kurs zählt `averageBuyIn`. Fehlt der Bestand, bricht der Abruf ab, denn der Depot-Viewer ersetzt den alten vollständig.
+* **Depot-Viewer** (`DepotMelder`): Queues `depotviewer.transaction` und `depotviewer.portfolio`. Der Kurswert (`kosten`) ist beim Kauf negativ,
+  Gebühren und Steuern sind als Abzug positiv. Die Umsätze des Depot-Kontos legt der Depot-Viewer selbst an.
+* **Eine Anmeldung für alle Konten:** `crossover/websync/GemeinsameAnmeldung` rund um `AbrufRunde`.
+* Geprüft am 30.12.2026 mit Chrome 159 auf der echten Seite, ohne Anmeldung: Eingabe bis zum PIN-Feld, beide Schnittstellen antworten mit 401, Kurse
+  einer Aktie und eines Kryptowerts im erwarteten Format. Offen: Freigabe, Codes, Export, Kontostand, Bestand, Abmeldung.
+
+#### Amazon VISA (Zinia)
+
+Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/institute/amazonzinia` und
+`crossover/websync/institute/amazonzinia`. Der Ablauf der Schnittstelle wurde in hibiscus.syncNorthTommy (GPL) nachgelesen, Code nicht übernommen.
+
+* **Ohne Browser:** `Verbindung` stellt die Anfragen mit `java.net.http` an `api.prod.cb.amazon.zinia.de`, für Tests austauschbar.
+* **Anmeldung** (`JsonAuth`): Die Bank fragt nach Stellen der PIN. Dass sie bei der Anmeldung einen SMS-Code verlangen kann, ist angenommen und nicht
+  beobachtet. Die Gerätekennung ist aus der E-Mail-Adresse abgeleitet, damit sie gleich bleibt.
+* **Umsätze** (`JsonPull`): seitenweise bis zum Startdatum. Meldet die Bank `hasPendingRecords`, gibt es ältere nur mit SMS-Code; danach beginnt die
+  Liste von vorn. Buchungsdatum ist `dateTime`, Valuta `settlementDate`, Transaktions-ID `id` (wie in hibiscus.syncNorthTommy).
+* **Kontostand:** `currentBalance` ist die Schuld. Vorgemerkte (`AUTHORIZED`) sind nach dem Feld `currentAmountAuthorized` offenbar nicht enthalten und
+  ändern ihn deshalb nicht; das ist mit einem echten Konto zu prüfen.
+
 #### Bausparkasse Schwäbisch Hall
 
 Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/institute/schwaebischhall` und
@@ -1576,6 +1612,8 @@ zusammen pflegen.
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Trade Republic (Konto, Depot) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur ohne Anmeldung geprüft (30.12.2026), siehe [Trade Republic](#trade-republic) |
+| Amazon VISA (Zinia) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur mit erfundenen Daten geprüft, siehe [Amazon VISA (Zinia)](#amazon-visa-zinia) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
 | Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) ungetestet |
