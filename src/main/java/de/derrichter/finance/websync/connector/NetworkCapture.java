@@ -154,6 +154,14 @@ public final class NetworkCapture {
       return result;
    }
 
+   /** Für {@link Antwortsammler}: die Antwort mit Inhalt; aufrufen, sobald sie vollständig geladen ist. */
+   static Response gelesen(WebDriver driver, String requestId, String url, int status, String method) {
+      Response response = new Response(requestId, url, status);
+      response.method = method;
+      response.body = body(driver, requestId);
+      return response;
+   }
+
    private static String body(WebDriver driver, String requestId) {
       if (!(driver instanceof HasCdp)) {
          Logger.warn(LOG_PREFIX + "Browser unterstützt kein DevTools-Protokoll: " + driver.getClass().getName());

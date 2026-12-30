@@ -29,6 +29,7 @@ de.derrichter.finance.websync.institute.akbank.WebUtils,de.derrichter.finance.we
 de.derrichter.finance.websync.institute.americanexpress.WebPull
 de.derrichter.finance.websync.institute.americanexpress.WebPull,de.derrichter.finance.websync.institute.bwbank.WebPull
 de.derrichter.finance.websync.institute.americanexpress.WebUtils
+de.derrichter.finance.websync.institute.banknorwegian.WebAuth,de.derrichter.finance.websync.institute.bbva.WebAuth
 de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions,de.derrichter.finance.websync.institute.crediteuropebank.InstitutOptions,de.derrichter.finance.websync.institute.leaseplanbank.InstitutOptions
 de.derrichter.finance.websync.institute.barclays.WebAuth_Kk,de.derrichter.finance.websync.institute.barclays.WebPull_Kk
 de.derrichter.finance.websync.institute.barclays.WebAuth_Tg,de.derrichter.finance.websync.institute.dabbnpparibas.WebAuth
@@ -37,12 +38,12 @@ de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.financ
 de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.openbank.WebPull
 de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.openbank.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
 de.derrichter.finance.websync.institute.barclays.WebPull_Kk,de.derrichter.finance.websync.institute.postbanktask.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
+de.derrichter.finance.websync.institute.bbva.InstitutOptions,de.derrichter.finance.websync.institute.c24.InstitutOptions,de.derrichter.finance.websync.institute.n26.InstitutOptions
 de.derrichter.finance.websync.institute.bwbank.WebPull
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.dkbvisa.WebPull,de.derrichter.finance.websync.institute.lbb.WebPull,de.derrichter.finance.websync.institute.milesandmore.WebPull,de.derrichter.finance.websync.institute.n26.WebPull,de.derrichter.finance.websync.institute.paypal.WebPull,de.derrichter.finance.websync.institute.weltsparen.WebPull,de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.lbb.WebPull
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull
 de.derrichter.finance.websync.institute.bwbank.WebPull,de.derrichter.finance.websync.institute.weltsparen.WebPull
-de.derrichter.finance.websync.institute.c24.InstitutOptions,de.derrichter.finance.websync.institute.n26.InstitutOptions
 de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.dabbnpparibas.WebPull,de.derrichter.finance.websync.institute.hanseaticbank.WebPull
 de.derrichter.finance.websync.institute.crediteuropebank.WebPull,de.derrichter.finance.websync.institute.hanseaticbank.WebPull,de.derrichter.finance.websync.institute.onvistabank.WebPull,de.derrichter.finance.websync.institute.openbank.WebPull,de.derrichter.finance.websync.institute.postbanktask.WebPull
 de.derrichter.finance.websync.institute.crediteuropebank.WebUtils
@@ -139,6 +140,7 @@ de.derrichter.hibiscus.mashup.crossover.websync.institute.americanexpress.Collec
 de.derrichter.hibiscus.mashup.crossover.websync.institute.americanexpress.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Transfer
 de.derrichter.hibiscus.mashup.crossover.websync.institute.americanexpress.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Transfer,de.derrichter.hibiscus.mashup.crossover.websync.institute.tfbank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.weltsparen.Collector
 de.derrichter.hibiscus.mashup.crossover.websync.institute.americanexpress.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.weltsparen.Collector
+de.derrichter.hibiscus.mashup.crossover.websync.institute.banknorwegian.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.bbva.Collector
 de.derrichter.hibiscus.mashup.crossover.websync.institute.bankofscotland.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.barclays.Collector_Kk
 de.derrichter.hibiscus.mashup.crossover.websync.institute.bankofscotland.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.barclays.Collector_Tg,de.derrichter.hibiscus.mashup.crossover.websync.institute.crediteuropebank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.dabbnpparibas.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.hanseaticbank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.leaseplanbank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.onvistabank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.openbank.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.postbanktask.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.tfbank.Collector
 de.derrichter.hibiscus.mashup.crossover.websync.institute.bankofscotland.Collector,de.derrichter.hibiscus.mashup.crossover.websync.institute.c24.Collector

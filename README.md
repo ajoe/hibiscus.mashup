@@ -125,6 +125,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Trade Republic (Konto, Depot) | 🔧 ungetestet | neu ab 1.0.24; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
 | Amazon VISA (Zinia) | 🔧 ungetestet | neu ab 1.0.24 ([Einrichten](docs/FAQ.md#amazon-visa-zinia-einrichten)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neu ab 1.0.24, Bausparverträge und Darlehen, auch mehrere ([Unterkonto](docs/FAQ.md#bausparkasse-schwäbisch-hall-umstellung-von-mahoe)); Code bei der Anmeldung noch ungetestet |
+| BBVA (Girokonto) | 🔧 ungetestet | neu ab 1.0.24, höchstens 89 Tage zurück; Anmeldung im sichtbaren Browserfenster, einen SMS-Code geben Sie dort ein |
 | Revolut Business (nur Geschäftskonten) | 🔧 ungetestet | neu ab 1.0.24, über die API von Revolut mit eigenem API-Schlüssel ([Einrichten und Umstieg von HibiscusRevolut](docs/FAQ.md#revolut-business-einrichten)) |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –

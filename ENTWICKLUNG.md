@@ -1474,6 +1474,34 @@ Neu in 1.0.24, noch mit keinem echten Zugang getestet. Grundlage ist die
 * Geprüft am 30.12.2026 nur mit Unit-Tests, die Anfragen gegen einen lokalen Server mit erfundenen Daten.
   Offen: Abruf mit echtem Schlüssel, Gebühren, Testumgebung von Revolut.
 
+#### BBVA
+
+Neu in 1.0.24, **noch nie mit einem echten Zugang abgerufen**. Pakete `finance/websync/institute/bbva` und `crossover/websync/institute/bbva`,
+eingetragen in `MashupChecker`. Nur Girokonto. Grundlage sind die öffentlichen Skripte von `mobile.bbva.de` (Ember, gelesen am 30.12.2026).
+Auch [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) ruft die BBVA ab; Code daraus ist nicht übernommen (GPL 2).
+
+* **Anmeldung** (`WebAuth`): Felder `txtUser` und `txtPassword`, Knopf `btnLogin` (jeweils `data-id`), in mehreren Shadow-DOMs. Der Browser ist immer
+  sichtbar. Der Abruf klickt genau einmal auf „Login“, weil die Bank nach drei falschen Eingaben sperrt. Bleibt die Seite danach unter `#/login/…`
+  (SMS-Code, neues Passwort), wartet er 4 Minuten auf den Nutzer. Angemeldet ist, wer eine Seite außerhalb von `#/login` sieht.
+* **Keine eigenen Anfragen** (`Portal`): Die Anfragen der Seite brauchen Kopfzeilen, die nur sie bilden kann (`tsec`, Botschutz). Der Abruf setzt deshalb nur
+  die Adresse hinter dem `#` und liest die Antworten mit. `connector/Antwortsammler` wartet dazu auf `Network.loadingFinished`.
+* **Konto:** `/financial-overview`, Zuordnung über die IBAN in `formats`, sonst über die Kontonummer. Kommt die Übersicht nach der Anmeldung nicht von selbst
+  (Einwilligungen, neue Bedingungen), öffnet der Abruf nach 30 Sekunden `#/accounts`.
+* **Umsätze:** `#/accounts/<id>/finder?fromDate=…&toDate=…&operationType=incomeAndExpenses`. Die Seite kann daneben auch die neuesten Umsätze ohne
+  Zeitraum laden; gezählt wird nur, was den ersten Tag des Zeitraums in der Anfrage trägt. Solange die Antwort `pagination.nextPage` oder
+  `pagination.links.next` enthält, rollt der Abruf die Liste ans Ende.
+* **Zwei Formate** (`Umsatzdaten`), umgeschaltet durch die Bank (`horizonMovements`): `accountTransactions` und `data`. Die Suche im neuen Format filtert nach
+  der Valuta, nicht nach dem Buchungstag; das fangen die 14 Tage Überlappung von `DataWorker` ab.
+* **Vorzeichen:** Die Beträge gelten so, wie die Bank sie schickt. `Umsatzdaten.unstimmige` vergleicht sie mit dem Kontostand nach jedem Umsatz und warnt.
+* **90 Tage:** Für ältere Umsätze verlangt die Bank einen SMS-Code, deshalb `MAX_DATASYNC_TIME` mit 89 Tagen. Kommt trotzdem eine Rückfrage, beantwortet der
+  Nutzer sie im Fenster.
+* **Gegenkonto:** nur, was in der Umsatzliste steht. Im bisherigen Format lädt die Seite es je Umsatz einzeln nach, das tut der Abruf nicht.
+* **Abmeldung:** `#/logout-feedback?mode=logout`, ohne die Rückfrage des Menüs.
+* Geprüft am 30.12.2026 mit Chrome 159: Die echte Anmeldeseite lädt und nimmt die Eingaben an, abgesendet wurde nichts. Alles ab dem Klick auf „Login“ nur an einem
+  Nachbau mit erfundenen Daten: beide Formate mit mehreren Teilen, langsame Antworten, falsches Passwort, Störung, SMS-Code bei Anmeldung und Umsätzen,
+  fehlender Teil, geschlossenes Fenster.
+* Offen: Abruf mit echtem Zugang (Zweitfaktor bei jedem Abruf? Format? vorgemerkte Umsätze?), Tagesgeld und Karten.
+
 #### Consors Finanz
 
 * **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
@@ -1615,6 +1643,7 @@ zusammen pflegen.
 | Trade Republic (Konto, Depot) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur ohne Anmeldung geprüft (30.12.2026), siehe [Trade Republic](#trade-republic) |
 | Amazon VISA (Zinia) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur mit erfundenen Daten geprüft, siehe [Amazon VISA (Zinia)](#amazon-visa-zinia) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
+| BBVA (Girokonto) | 🔧 neu, ungetestet | neues Institut (1.0.24), Anmeldeseite geöffnet, alles Weitere nur am Nachbau geprüft, siehe [BBVA](#bbva) |
 | Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) ungetestet |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
