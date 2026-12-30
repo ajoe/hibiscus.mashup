@@ -550,6 +550,7 @@ Build-Konfiguration:
   bis Nutzer den Abruf mit echten Auswertungen bestätigt haben (Barclays-Kreditkarte, Akbank; der Text im
   Einstellungs-Verweis bittet um das Ergebnis in Issue [#22](https://github.com/ajoe/hibiscus.mashup/issues/22)).
   Die `.xls`-Auswertung der Bank of Scotland liest weiterhin POI (seit 1.0.20 liefert auch diese Bank `.xlsx`).
+  Stand 30.12.2026: Akbank von einem Nutzer mit 1.0.24-test9 bestätigt; Barclays-Kreditkarte und Bank of Scotland offen.
 * Abgesichert durch `XlsxTextLeserTest` (Zelle für Zelle gegen POI: alle Zellarten, alle eingebauten und rund
   25 eigene Zellformate mit je sieben Werten, dazu von Hand geschriebene `.xlsx`-Dateien mit ungewöhnlicher
   Blattwahl und Zeilenreihenfolge) und den goldenen Test `ExcelTextAusgabeTest` (die festgehaltene
@@ -1533,7 +1534,7 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
 
 #### Akbank
 
-**1.0.24**, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53), mit `// Fork 1.0.24` markiert, am Nachbau der Seite geprüft, mit echtem Konto unbestätigt:
+**1.0.24**, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53), mit `// Fork 1.0.24` markiert, am Nachbau der Seite geprüft, am 29.12.2026 mit 1.0.24-test9 von einem Nutzer bestätigt:
 * Der Menüpunkt zur Kontenübersicht heißt „Ersparnisse“ statt „Meine Konten“ (`WebPull`). Ein Nutzer hat den neuen Namen mit seinem Konto erprobt. Der alte
   gilt nur noch, wenn es den neuen nicht gibt.
 * Die Bank schreibt Semikolons in die Beschreibung (`Kapitalertragsteuer; Acc.No:… // …`). Die Zeile hatte dann zu viele Spalten, der Abruf brach mit
@@ -1635,7 +1636,7 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
-| Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
+| Akbank | 👍 von einem Nutzer bestätigt | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24), am 29.12.2026 mit 1.0.24-test9 bestätigt, auch mit dem eigenen `.xlsx`-Leser ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
 | American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
 | BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |

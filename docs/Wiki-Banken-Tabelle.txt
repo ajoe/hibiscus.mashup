@@ -11,7 +11,7 @@ Bisher existieren für folgende Banken/Konten Hibiscus-Addons:
 
 ^ Bank / Konto ^ Add-on / Download ^ Hinweis ^
 | Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | [[https://github.com/ajoe/hibiscus.mashup|Hibiscus.Mashup (Fork)]] | 👍 von Nutzern bestätigt; free.at offen |
-| Akbank | [[https://github.com/ajoe/hibiscus.mashup|Hibiscus.Mashup (Fork)]] | 🔧 ab 1.0.24 angepasst, noch ungetestet |
+| Akbank | [[https://github.com/ajoe/hibiscus.mashup|Hibiscus.Mashup (Fork)]] | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 |
 | Amazon VISA (Zinia) | [[https://github.com/ajoe/hibiscus.mashup|Hibiscus.Mashup (Fork)]] **und** [[https://github.com/NorthTommy/hibiscus.syncNorthTommy|hibiscus.syncNorthTommy]] | 🔀 **mehrere Add-ons:** Hibiscus.Mashup: 🔧 neu ab 1.0.24, noch ungetestet ([[https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#amazon-visa-zinia-einrichten|Einrichten]]); syncNorthTommy laut Projekt unterstützt, für Umsätze älter als 90 Tage mit SMS-Code |
 | American Express | [[https://github.com/ajoe/hibiscus.mashup|Hibiscus.Mashup (Fork)]] **und** [[https://github.com/gnampf1/SyncusGnampfus|SyncusGnampfus]] | 🔀 **mehrere Add-ons:** Hibiscus.Mashup: ❔ ungetestet, ab 1.0.24 auch [[https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#american-express-ums%C3%A4tze-aus-einer-csv-datei|aus einer CSV-Datei]]; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | [[https://github.com/ajoe/hibiscus.mashup|Hibiscus.Mashup (Fork)]] | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
