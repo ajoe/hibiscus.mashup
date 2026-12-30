@@ -253,10 +253,21 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
 2. **Issues** (nur mit Zustimmung des Maintainers): in den Issues, die das Release betrifft, kurz schreiben, was
    geändert ist, und um eine Rückmeldung bitten (Vorlage „Abruf funktioniert“ bzw. „Fehler beim Abruf“ mit
    Diagnose-Bericht). Keine persönlichen Daten zitieren.
-3. **Tabelle im Jameica-Wiki** (Maintainer, mit eigenem Zugang): In
+3. **Tabelle im Jameica-Wiki** (Speichern im Wiki: Maintainer, mit eigenem Zugang): Der Text der Seite
    [Unterstützte Banken via Scripting](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
-   die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand, „ab X.Y.Z“), mit den
-   Angaben aus „Stand der Institute“ im README. Neue Institute ergänzen, nicht mehr wählbare mit ❌ kennzeichnen.
+   liegt als Vorlage in [`Wiki-Banken-Tabelle.txt`](Wiki-Banken-Tabelle.txt).
+   * Zuerst nachsehen, ob jemand die Seite im Wiki geändert hat, und solche Änderungen in die Vorlage übernehmen:
+
+     ```bash
+     curl -sL 'https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting&do=export_raw' | diff docs/Wiki-Banken-Tabelle.txt -
+     ```
+
+   * In der Vorlage die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand,
+     „ab X.Y.Z“), mit den Angaben aus „Stand der Institute“ im README. Neue Institute ergänzen, nicht mehr wählbare
+     mit ❌ kennzeichnen. Links in die FAQ brauchen die volle GitHub-Adresse.
+   * Den ganzen Seiteninhalt im Wiki durch die Vorlage ersetzen, Vorschau prüfen, speichern. Der Vergleich oben zeigt
+     danach keinen Unterschied mehr. Die Vorlage committen.
+
    Die FAQ verweist nur noch auf diese Tabelle. Bestätigt ein Nutzer später ein Institut, auch dort nachtragen.
 4. **Nächste Version:** mit der ersten Änderung danach Schritt 1 (Version im `pom.xml`, neuer ChangeLog-Abschnitt).
 

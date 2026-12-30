@@ -16,6 +16,7 @@ Fehler melden, Stand der Institute) und [FAQ](docs/FAQ.md) (Einzelheiten). Weite
 * [`docs/Release-Anleitung.md`](docs/Release-Anleitung.md) – ein Release Schritt für Schritt
 * [`docs/Alte-Add-ons-Abhaengigkeiten.md`](docs/Alte-Add-ons-Abhaengigkeiten.md) – welche fremden Plugins die Plugins aus
   dem alten Repository noch verlangen
+* [`docs/Wiki-Banken-Tabelle.txt`](docs/Wiki-Banken-Tabelle.txt) – Vorlage für die Banken-Tabelle im Jameica-Wiki
 * [`qualitaet/README.md`](qualitaet/README.md) – Qualitätswerkzeuge, Berichte und Baselines
 * [`src/main/plugin/ChangeLog.txt`](src/main/plugin/ChangeLog.txt) – Änderungen je Version
 

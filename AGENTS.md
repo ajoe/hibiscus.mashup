@@ -27,8 +27,9 @@ Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
   Diagnose-Berichts) stehen in `docs/FAQ.md`. Alles für Entwickler – Bauen, Herkunft des Quelltexts,
   Plugin-Repository-Technik, Änderungsliste, Stand der Institute im Einzelnen, Testvermerke – steht in
   `ENTWICKLUNG.md`. Ändert sich etwas, das Nutzer tun oder wissen müssen, auch README bzw. FAQ anpassen.
-  Die Tabelle „welche Bank, welches Add-on“ steht nur im [Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting),
-  nicht in der FAQ; der Maintainer aktualisiert sie beim Release (`docs/Release-Anleitung.md`, Schritt 9).
+  Die Tabelle „welche Bank, welches Add-on“ steht im [Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting),
+  nicht in der FAQ. Vorlage dafür ist `docs/Wiki-Banken-Tabelle.txt`; beim Release anpassen, ins Wiki überträgt sie der
+  Maintainer (`docs/Release-Anleitung.md`, Schritt 9).
 * Struktur, die es nur wegen des gemeinsamen Builds gibt (Maven, `pom.xml`, `plugin.xml`,
   Ressourcen-Ordner), bleibt bei einer Umstellung erhalten; übertragen werden die Java-Änderungen.
 * Die Bereinigung mit OpenRewrite (`rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
