@@ -28,6 +28,8 @@ class DiagnoseMaskierungTest {
       // gekürzte IBAN aus der Kontobezeichnung
       "Konto Giro, IBAN DE8937..013000 [Musterbank] wird | Konto Giro, IBAN [IBAN] [Musterbank] wird",
       "Konto DE89 3704 … 3000 und DE89****3000    | Konto [IBAN] und [IBAN]",
+      // API-Schlüssel
+      "Bearer sk_rev_prod_Erfunden-123_abc        | Bearer [entfernt]",
       // E-Mail
       "Login als max.muster@example.org fehlgeschlagen | Login als [E-Mail] fehlgeschlagen",
       // Beträge in deutscher und englischer Schreibweise, auch als Double aus Java

@@ -1386,6 +1386,32 @@ Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/ins
   Nachbau mit erfundenen Daten: falsches Passwort, Code richtig, einmal und zweimal falsch, Abbruch, unbekannte Seite, zwei Verträge.
   Offen: echte Abfrage eines Codes, mehrere Verträge, Verträge in der Darlehensphase.
 
+#### Revolut Business
+
+Neu in 1.0.24, noch mit keinem echten Zugang getestet. Grundlage ist die
+[offizielle Beschreibung der API](https://github.com/revolut-engineering/revolut-openapi) (`json/business.json`). Pakete
+`finance/websync/institute/revolut` und `crossover/websync/institute/revolut`, eingetragen in `MashupChecker` (`getWebSyncInstituteParameter`,
+`getApiWebSyncCollectors`). Aus [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) ist kein Code übernommen (GPL 3, andere Anmeldung).
+
+* **Anmeldung** (`Zugang`, `Signaturschluessel`): API-Schlüssel als `Authorization: Bearer`. Die frühere Anmeldung über OAuth führt Revolut als veraltet.
+  Schlüssel mit Zugriff auf Konten verlangen eine Signatur je Anfrage: Ed25519 über Zeitstempel (Millisekunden), Methode, Pfad ab `/api` und Abfrage
+  ohne `?`, in den Köpfen `Revolut-Api-Timestamp` und `Revolut-Api-Signature`. `SignaturschluesselTest` rechnet das öffentliche Beispiel von Revolut nach.
+* **Schlüssel im Wallet:** `mashup.revolut.<MD5 der Kundennummer>.signatur` und `.api`, für die Testumgebung mit `sandbox.` davor. Der Signaturschlüssel wird vor
+  der Anzeige gespeichert, der API-Schlüssel nach der ersten Anfrage, außer Revolut lehnt ihn ab (HTTP 401). Ein gespeicherter Schlüssel wird nie
+  automatisch gelöscht, weil Revolut ihn nur einmal anzeigt. Die Option „API-Schlüssel neu eingeben“ ersetzt ihn.
+* **Abruf** (`ApiAbruf`): `/accounts`, `/accounts/{id}/bank-details` und `/transactions`, nur `GET`. Zeiträume in Stücken von 180 Tagen, weil Revolut zu große mit
+  HTTP 504 beantwortet; je Seite 1000 Umsätze, die nächste endet beim letzten gelesenen `created_at` plus einer Mikrosekunde, doppelte fallen über die `id` weg.
+* **Buchungstag:** Revolut filtert nach `created_at`, Hibiscus zeigt `completed_at`. Der Abruf beginnt deshalb 31 Tage früher und wählt danach nach dem Tag der Buchung aus.
+* **Umwandlung** (`Umsatzdaten`): nur `state` = `completed` und nur der Teil (`leg`) des eigenen Kontos. Kennung ist `id/leg_id`, damit wiederholte Abrufe nichts doppeln.
+  Kontostand ist `current_balance`, verfügbar ist `balance`.
+* **Gebühr:** Ob `amount` die `fee` enthält, sagt die Beschreibung nicht. In ihrem Beispiel enthält er sie nicht, deshalb wird sie ein eigener Umsatz (Kennung mit
+  `/fee`). `istGebuehrImBetrag` vergleicht das mit den Zwischensalden (`balance` je `leg`) und bricht ab, wenn sie überwiegend dagegen sprechen.
+* **Konto:** je Währung ein Konto, Kryptowährungen fehlen. Die ID steht in der Option „Konto-ID bei Revolut“; Leeren führt zu einer neuen Auswahl.
+* **Bankleitzahl** `00032500` ist die litauische 32500 mit Nullen davor. `isSupported` nimmt auch jede BIC, die mit `REVO` beginnt.
+* Das Logo ist selbst gesetzt und nicht das von Revolut.
+* Geprüft am 30.12.2026 nur mit Unit-Tests, die Anfragen gegen einen lokalen Server mit erfundenen Daten.
+  Offen: Abruf mit echtem Schlüssel, Gebühren, Testumgebung von Revolut.
+
 #### Consors Finanz
 
 * **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
@@ -1499,6 +1525,7 @@ zusammen pflegen.
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
+| Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
