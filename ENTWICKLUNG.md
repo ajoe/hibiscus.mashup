@@ -1365,7 +1365,7 @@ Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/ins
 * **Kontoassistent:** Die Bausparnummer steht nicht in einer IBAN mit der BLZ 62220000. Das Feld IBAN entfällt deshalb (`ASK_IBAN`), die Kontonummer heißt dort
   „Vertragsnummer“ (`ACCOUNTNR_LABEL`). Beide Angaben sind freiwillig, `AccountCreator.freiwilligeAngabe` liest sie.
 * Das Logo ist selbst gezeichnet und nicht das der Bausparkasse.
-* Geprüft am 30.12.2026 mit Chrome 159: mit eigenem Konto (Linux, ein Vertrag, gleicher Code auf 1.0.23 bis auf die Spalte des Verwendungszwecks) und an einem
+* Geprüft am 30.12.2026 mit Chrome 159: mit eigenem Konto (Linux, ein Vertrag, gleicher Code auf 1.0.23) und an einem
   Nachbau mit erfundenen Daten: falsches Passwort, Code richtig, einmal und zweimal falsch, Abbruch, unbekannte Seite, zwei Verträge.
   Offen: echte Abfrage eines Codes, mehrere Verträge, Verträge in der Darlehensphase.
 
