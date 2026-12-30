@@ -17,8 +17,6 @@ import de.derrichter.finance.websync.institute.advanziabank.InstitutOptions_gebu
 import de.derrichter.finance.websync.institute.barclays.InstitutOptions_Tg;
 import de.derrichter.finance.websync.institute.bwbank.InstitutOptions_MercedesCard;
 import de.derrichter.finance.websync.institute.bwbank.InstitutOptions_PAYBACKVisa;
-import de.derrichter.finance.websync.institute.lbb.InstitutOptions_ADACVisa;
-import de.derrichter.finance.websync.institute.lbb.InstitutOptions_LBBVisa;
 import de.derrichter.finance.websync.institute.volkswagenfinancialservices.InstitutOptions_AudiBank;
 import de.derrichter.finance.websync.institute.volkswagenfinancialservices.InstitutOptions_SeatBank;
 import de.derrichter.finance.websync.institute.volkswagenfinancialservices.InstitutOptions_SkodaBank;
@@ -43,7 +41,7 @@ public class MashupChecker {
    public static List<Class<?>> getWebSyncInstituteParameter() {
       if (WebSyncInstitutParameters == null) {
          WebSyncInstitutParameters = new ArrayList<>();
-         WebSyncInstitutParameters.add(InstitutOptions_ADACVisa.class);
+         // Fork 1.0.24: ADAC Visa, LBB Visa, Miles & More und die spanische Openbank nicht mehr wählbar, ihre Anmeldeseiten gibt es nicht mehr (Issue #54)
          WebSyncInstitutParameters.add(InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.akbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.americanexpress.InstitutOptions.class);
@@ -64,12 +62,9 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(InstitutOptions_gebuehrenfrei.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.ikanobank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.ingdiba.InstitutOptions.class);
-         WebSyncInstitutParameters.add(InstitutOptions_LBBVisa.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.leaseplanbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_MercedesCard.class);
-         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.milesandmore.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.n26.InstitutOptions.class);
-         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.openbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_PAYBACKVisa.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.paypal.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.postbanktask.InstitutOptions.class);

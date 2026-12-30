@@ -111,14 +111,15 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Raisin (früher WeltSparen) | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten ([#34](https://github.com/ajoe/hibiscus.mashup/issues/34)); die Kundenkennung muss jetzt die E-Mail-Adresse sein, nicht mehr die Kontonummer |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten ([#35](https://github.com/ajoe/hibiscus.mashup/issues/35)); Tagesgeld bestätigt, Festgeld offen |
 | Bank of Scotland (Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.22 – neues Banking (seit 1.0.20) und Konten ohne angezeigten Kontostand ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)), beides bestätigt |
-| Hanseatic Bank, Miles & More, Openbank | 🔧 ungetestet | im Fork angepasst |
+| Hanseatic Bank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Consors Finanz | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)) |
 | C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt, mehrere Konten offen; Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion; ab 1.0.24 klappt auch die Abmeldung ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)) |
 | Akbank | 🔧 ungetestet | erst ab 1.0.24 – neuer Menüpunkt und Semikolon in der Beschreibung ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)) |
-| American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
+| American Express, BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
+| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54), [FAQ](docs/FAQ.md#welche-bank-behandelt-welches-add-on)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“ |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
-| Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, teilweise bestätigt | neu ab 1.0.24, vorgemerkte Umsätze noch ungetestet, Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt; Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).

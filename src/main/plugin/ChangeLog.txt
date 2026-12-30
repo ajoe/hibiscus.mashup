@@ -49,13 +49,15 @@ Hibiscus Mashup (inkl. Finance.Websync)
     - Cookies werden mit „Alles ablehnen“ geschlossen (WebUtils.COOKIE_ACCEPT_PATH)
     - Neuanlage: Kreditkartenkonto als zweite Kontoart, eigene statt fester Kontonummer (InstitutOptions). AccountAssistantWizard beschriftet den Knopf der zweiten Kontoart jetzt richtig
     - Neuer Test KontodatenTest
-  - Neu: Bank Norwegian, Kreditkarte und Sparkonto (Issue #51), vom Nutzer bestätigt bis auf die vorgemerkten Umsätze. Anmeldung mit Mobilnummer und Geburtsdatum, Freigabe in der App der Bank. Neue Klassen InstitutOptions, WebAuth, Portal, WebPull, Umsatzdaten und Collector (banknorwegian), Registrierung in MashupChecker, neuer Test UmsatzdatenTest
+  - Neu: Bank Norwegian, Kreditkarte und Sparkonto (Issue #51), von einem Nutzer mit Testversion bestätigt. Anmeldung mit Mobilnummer und Geburtsdatum, Freigabe in der App der Bank. Neue Klassen InstitutOptions, WebAuth, Portal, WebPull, Umsatzdaten und Collector (banknorwegian), Registrierung in MashupChecker, neuer Test UmsatzdatenTest
   - Bank Norwegian: Die neuesten Umsätze fehlten (Issue #51). Die Bank zeigt sie schon und rechnet sie in den Kontostand ein, hat sie aber noch nicht endgültig verbucht (ohne accountTransactionId, eigene Liste der Seite). Neue Klasse crossover/interact/VorgemerkteUmsaetze speichert sie wie der HBCI-Abruf als vorgemerkt (Umsatz.FLAG_NOTBOOKED) und ersetzt sie bei jedem Abruf; die Hibiscus-Einstellung für vorgemerkte Umsätze gilt auch hier. Portal.beideAnfragen, Umsatzdaten.vorgemerkte, neuer Test VorgemerkteUmsaetzeTest
   - Neue Klasse utils/Umsatztabelle: Ausgabe für StatementWorker und Vorzeichen des Kartensaldos, genutzt von TF Bank und Bank Norwegian. NetworkCapture.requests liest Anfragen der Seite samt Kopfzeilen mit. Neuer Test UmsatztabelleTest
   - FAQ „Alle Umsätze neu abrufen“ berichtigt: Hibiscus hat dafür in der Kontenliste den Punkt „Erweitert → Saldo und Datum zurücksetzen…“, Umsätze löschen ist nicht nötig (Issue #21)
   - FAQ und Issue-Vorlagen: Neuer Abschnitt „Neue Bank anfragen“ sowie Vorlage „Neue Bank“ für noch nicht unterstützte Institute; sie nennen die öffentlichen Bankangaben und einen optionalen Rundgang und warnen vor persönlichen Daten und Support-Paketen
   - Qualitätswerkzeuge: Baselines neu erzeugt (mvn verify -Pbaseline-neu, BaselineErzeugen); es sind nur Einträge von TF Bank und N26 weggefallen
-  - Getestet: TF Bank und Bank Norwegian nur an Nachbauten mit erfundenen Daten in Chrome 159
+  - Getestet: TF Bank und Bank Norwegian an Nachbauten mit erfundenen Daten in Chrome 159, danach mit Testversionen von einem Nutzer (TF Bank: nur Kreditkarte)
+  - ADAC Visa, LBB Visa, Miles & More und die spanische Openbank S.A. sind nicht mehr wählbar (Issue #54): Ihre alten Anmeldeseiten gibt es nicht mehr. MashupChecker.getWebSyncInstituteParameter ohne diese Einträge; Code und bestehende Konten bleiben. Kunden der früheren Santander Consumer Bank, jetzt Openbank, wählen weiter „Santander“
+  - Doku: ING geht für Saldo und Umsätze über FinTS; Überweisungen des Plugins sind seit der Empfängerprüfung (09.10.2025) ungetestet (README, FAQ, ENTWICKLUNG)
 
 1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:

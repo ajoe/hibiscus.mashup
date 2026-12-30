@@ -221,7 +221,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
-| Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 🔧 neu ab 1.0.24, Abruf bestätigt, vorgemerkte Umsätze noch ungetestet. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
+| Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
 | Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
 | Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
@@ -234,12 +234,13 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | DKB-VISA | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; die Anti-Roboter-Prüfung kann lange dauern (bis zu 3 Stunden Wartezeit) |
 | Hanseatic Bank (Kreditkarten) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 🔧 angepasst, ungetestet; mit SyncusGnampfus funktioniert es (Stand 02/2026) |
 | Ikano Bank (Fleks Horten Tagesgeld) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24 (neues Portal der Bank) |
-| ING-DiBa | dieses Plugin (Fork) | ❔ ungetestet |
-| LBB (ADAC Visa, LBB Visa) | dieses Plugin (Fork) | ❔ ungetestet |
-| Miles & More | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
+| ING (früher ING-DiBa) | Hibiscus selbst (FinTS); dieses Plugin (Fork) nur für Überweisungen | Saldo und Umsätze gehen über FinTS. Das Plugin liest nur den Saldo und führt Überweisungen aus, ❔ ungetestet, siehe [Überweisungen](#überweisungen-und-die-empfängerprüfung) |
+| LBB (ADAC Visa, LBB Visa) | – | ❌ Die LBB hat das Kreditkartengeschäft abgegeben, die ADAC-Karte betreut seit 2024 Solaris; ab 1.0.24 nicht mehr wählbar |
+| Miles & More | – | ❌ Die Karte kommt seit Oktober 2025 von der Deutschen Bank statt von der DKB, die alte Anmeldeseite gibt es nicht mehr; ab 1.0.24 nicht mehr wählbar. Für die neue Karte bitte eine [neue Bank anfragen](#neue-bank-anfragen) |
 | N26 | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | onvista bank | – | Geschäftsbetrieb eingestellt, Guthaben und Depots liegen bei comdirect; nicht wählbar |
-| Openbank | dieses Plugin (Fork) | 🔧 angepasst, ungetestet |
+| Openbank (früher Santander Consumer Bank) | dieses Plugin (Fork) | im Assistenten „Santander“ wählen, siehe Santander Consumer Bank |
+| Openbank S.A. (spanische Bank, Zweigniederlassung Deutschland) | – | ❌ Das Online-Banking hat seit dem 15.07.2026 eine neue Adresse, der Abruf passt nicht mehr; ab 1.0.24 nicht mehr wählbar |
 | PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
 | Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
@@ -496,6 +497,12 @@ Advanzia-App an und wartet auf die Freigabe in der App; das Fenster schließt si
 Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den
 PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine
 Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
+
+### Überweisungen und die Empfängerprüfung
+
+Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
+Bankseiten ausführt (ING, N26, Santander/Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
+Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 
