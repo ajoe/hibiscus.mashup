@@ -353,7 +353,7 @@ Build-Konfiguration:
   (HtmlUnit 5, POI 6). `commons-validator`, `jsoup`, `word-wrap` und `guava-mini` entfallen ab 1.0.9 wieder –
   siehe „Kleinere Bibliotheken“.
   Einzige Codeänderung: In `ZipFileUtils` ist `ArchiveException` ab commons-compress 1.28 eine
-  `IOException`. `commons-exec`, `commons-net` und Brotli werden nicht mehr gebraucht; neu sind
+  `IOException` (ab 1.0.25 ohne commons-compress, siehe unten). `commons-exec`, `commons-net` und Brotli werden nicht mehr gebraucht; neu sind
   JetBrains-`annotations` (von Selenium).
 * Ab 1.0.3 nicht mehr enthalten, weil nicht benötigt: Byte Buddy (nur für Seleniums `Augmenter`
   und `WebDriverDecorator`; der Netzwerk-Mitschnitt nutzt `HasCdp` direkt) und `commons-math3`
@@ -364,6 +364,12 @@ Build-Konfiguration:
   `webdriver.remote.enableTracing`); das Plugin baut nur lokale `ChromeDriver`/`EdgeDriver` mit
   fertigem `CommandExecutor` und erreicht diesen Zweig nie. Die 8 Tracing-Klassen von Selenium
   bleiben im Jar; `io/opentelemetry/` ist in der Bibliotheksprüfung als entbehrlich dokumentiert.
+* Ab 1.0.25 nicht mehr enthalten: `commons-compress` (1,1 MB). Nur `ZipFileUtils` nutzte es, und das Plugin packt damit nur
+  (`compressDirectory`: Support-Paket in `SysUtils`, Screenshot-Archiv in `HTMLUnitUtils`). Das macht jetzt `java.util.zip`: gleiche
+  Pfade und Namen im Archiv, `.DS_Store` weiter ausgelassen, Änderungszeit der Dateien bleibt erhalten. Entfallen sind Unix-Rechte,
+  Besitzer und symbolische Links im Archiv sowie die ungenutzten Methoden `extractAll`, `extract`, `isPosixFileStore` und
+  `getPosixPermissionsAsInt`/`-AsSet`. Die `optional`-Regeln für zstd, xz, Brotli und ASM in der Bibliotheksprüfung sind weg.
+  Für die Tests kommt `commons-compress` weiter über `poi-ooxml` mit. Test: `ZipUndDateiUtilsTest`.
 * Ab 1.0.6 aus der Basis genommen statt mitgeliefert: Guava (Hibiscus, `guava-31.1-jre`, samt
   `failureaccess`) und `commons-logging` (Jameica, 1.2). Alle Jars landen in **einem** gemeinsamen
   Classloader in der Reihenfolge Jameica → Hibiscus → Plugin, die erste gefundene Klasse gewinnt.
@@ -1820,7 +1826,7 @@ Windows-1252.
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,
   `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). 1.0.25 hat Apache POI samt
-  Begleitbibliotheken entfernt (siehe „Eigener .xlsx-Leser“), seitdem rund 21 MB.
+  Begleitbibliotheken (siehe „Eigener .xlsx-Leser“) und `commons-compress` entfernt, seitdem rund 20 MB.
 * Geprüft, aber nicht gemacht: `org.jetbrains:annotations` (30 kB) bleibt, weil 351 Selenium-Klassen auf
   `org.jetbrains.annotations.ApiStatus$Internal` verweisen und die Bibliotheksprüfung jede Lücke meldet;
   `opencsv` (237 kB) und `org.json` (89 kB, PayPal-Antworten) durch andere Bibliotheken zu ersetzen würde

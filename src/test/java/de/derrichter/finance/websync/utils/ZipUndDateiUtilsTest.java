@@ -20,6 +20,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -28,10 +32,14 @@ class ZipUndDateiUtilsTest {
    @TempDir
    Path tmp;
 
+   /** Fork 1.0.25: gepackt wird mit java.util.zip statt commons-compress. */
    @Test
-   void packenUndEntpackenErgibtDieselbenDateien() throws Exception {
+   void packenErgibtDieselbenDateien() throws Exception {
       Path quelle = Files.createDirectories(tmp.resolve("quelle"));
-      Files.writeString(quelle.resolve("a.txt"), "Umsätze äöüß €", StandardCharsets.UTF_8);
+      Path text = Files.writeString(quelle.resolve("Umsätze ß.txt"), "Umsätze äöüß €", StandardCharsets.UTF_8);
+      Files.setLastModifiedTime(text, FileTime.fromMillis(1_100_000_000_000L));
+      Files.writeString(quelle.resolve(".DS_Store"), "x");
+      Files.createDirectories(quelle.resolve("leer"));
       Path unter = Files.createDirectories(quelle.resolve("unter"));
       byte[] binaer = new byte[70_000];
       for (int i = 0; i < binaer.length; i++) {
@@ -41,17 +49,32 @@ class ZipUndDateiUtilsTest {
 
       File zip = tmp.resolve("test.zip").toFile();
       ZipFileUtils.compressDirectory(quelle.toFile(), false, zip);
-      assertTrue(zip.length() > 0);
 
-      File ziel = tmp.resolve("ziel").toFile();
-      ZipFileUtils.extractAll(zip, ziel);
-      assertEquals("Umsätze äöüß €", Files.readString(ziel.toPath().resolve("a.txt"), StandardCharsets.UTF_8));
-      assertArrayEquals(binaer, Files.readAllBytes(ziel.toPath().resolve("unter/b.bin")));
+      try (ZipFile archiv = new ZipFile(zip)) {
+         assertEquals(Set.of("Umsätze ß.txt", "leer/", "unter/", "unter/b.bin"), namen(archiv));
+         ZipEntry eintrag = archiv.getEntry("Umsätze ß.txt");
+         assertEquals(FileTime.fromMillis(1_100_000_000_000L), eintrag.getLastModifiedTime());
+         assertEquals("Umsätze äöüß €", new String(archiv.getInputStream(eintrag).readAllBytes(), StandardCharsets.UTF_8));
+         assertArrayEquals(binaer, archiv.getInputStream(archiv.getEntry("unter/b.bin")).readAllBytes());
+      }
+   }
 
-      File einzeln = tmp.resolve("einzeln").toFile();
-      einzeln.mkdirs();
-      ZipFileUtils.extract("a.txt", zip, einzeln);
-      assertTrue(new File(einzeln, "a.txt").isFile());
+   /** Fork 1.0.25: So packt HTMLUnitUtils das Screenshot-Archiv: Der Ordner selbst steht mit im Archiv. */
+   @Test
+   void packenMitOrdnerImArchiv() throws Exception {
+      Path quelle = Files.createDirectories(tmp.resolve("quelle"));
+      Files.writeString(quelle.resolve("a.html"), "A");
+
+      File zip = tmp.resolve("test.zip").toFile();
+      ZipFileUtils.compressDirectory(quelle.toFile(), true, zip);
+
+      try (ZipFile archiv = new ZipFile(zip)) {
+         assertEquals(Set.of("quelle/", "quelle/a.html"), namen(archiv));
+      }
+   }
+
+   private static Set<String> namen(ZipFile archiv) {
+      return archiv.stream().map(ZipEntry::getName).collect(Collectors.toSet());
    }
 
    /** Fork 1.0.20: Die Kennung steht im Treiber als Name in JavaScript, vorn darf deshalb keine Ziffer stehen (Issue #34). */

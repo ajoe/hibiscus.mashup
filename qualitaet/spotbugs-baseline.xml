@@ -251,11 +251,6 @@
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils$MatrixArrayListDateComparator"/><Bug pattern="SE_COMPARATOR_SHOULD_BE_SERIALIZABLE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.SysUtils"/><Method name="writePage"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.SysUtils"/><Method name="writePage"/><Bug pattern="PATH_TRAVERSAL_OUT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.ZipFileUtils"/><Method name="compressDirectory"/><Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.ZipFileUtils"/><Method name="extract"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.ZipFileUtils"/><Method name="extract"/><Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.ZipFileUtils"/><Method name="getX7875"/><Bug pattern="DM_BOXED_PRIMITIVE_FOR_PARSING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.ZipFileUtils"/><Method name="insertSymlink"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.check.JavaVersion"/><Method name="check"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_PKGPROTECT"/></Match>

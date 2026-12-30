@@ -361,21 +361,15 @@
          4.5.14, die der Pin festlegte. Der Pin war also rein defensiv; ohne ihn bleibt das
          auflösbare Ergebnis unverändert (ohne lokalen Build nicht verifiziert, mit dem Maven-
          Wrapper zu prüfen). -->
-    <!-- commons-io und commons-compress auf die Versionen angehoben, die POI 5.3 voraussetzt -->
+    <!-- Fork 1.0.25: commons-compress (1,1 MB) weggefallen, ZipFileUtils packt mit java.util.zip -->
     <dependency>
       <groupId>commons-io</groupId>
       <artifactId>commons-io</artifactId>
       <version>2.22.0</version>
     </dependency>
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-compress</artifactId>
-      <version>1.28.0</version>
-    </dependency>
-    <!-- org.json (89 kB) bleibt, obwohl es klein ersetzt werden könnte: sieben Dateien lesen damit
-         JSON-Antworten der Banken (suresse/*, santanderconsumerbank/WebPull samt NetworkCapture,
-         crossover/interact/Auth). Ein Tausch gegen eine andere JSON-Bibliothek wäre eine
-         Verhaltensänderung bei der Buchungserkennung dreier Institute, von denen keins mit echtem
+    <!-- org.json (89 kB) bleibt, obwohl es klein ersetzt werden könnte: Viele Institute lesen damit die
+         JSON-Antworten der Banken. Ein Tausch gegen eine andere JSON-Bibliothek wäre eine
+         Verhaltensänderung bei der Buchungserkennung all dieser Institute, von denen keins mit echtem
          Zugang getestet werden kann – deshalb wie üblich nur bei Gelegenheit (AGENTS.md). -->
     <dependency>
       <groupId>org.json</groupId>
