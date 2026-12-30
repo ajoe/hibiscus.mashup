@@ -20,6 +20,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
+* [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
 * [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
@@ -397,6 +398,22 @@ automatisch aktualisieren; ohne Signatur geht das nicht.
   manuell installieren, sondern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues) melden.
 * **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
   einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
+
+## Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
+
+Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
+Hibiscus Mashup. Beim Start fragt Hibiscus Mashup, ob die bestehenden Konten umgestellt werden sollen:
+
+* **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
+* **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
+
+Vor der Umstellung empfehlen wir ein Backup unter *Datei → Backups verwalten*.
+
+**Unterkonto:** Der Kontoassistent fragt das Unterkonto nicht ab. Haben mehrere Verträge dieselbe Kontonummer
+(z. B. Bausparvertrag Sparphase und Darlehensphase), tragen Sie es danach in den Kontodaten von Hibiscus im Feld
+*Unterkonto* ein, und zwar als Code und Vertragstyp, getrennt durch `%`, z. B. `T04%Bausparvertrag Sparphase`.
+Code und Typ stehen in MEIN KONTO bei den Verträgen. Ohne Unterkonto nimmt der Abruf nur die Kontonummer; ist sie
+nicht eindeutig, bricht er mit einem Hinweis ab.
 
 ## Umstieg von den originalen Einzel-Plugins
 

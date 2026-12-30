@@ -29,6 +29,7 @@ public final class AbrufRunde {
    private static volatile AbrufRunde aktuelle = new AbrufRunde(Map.of());
 
    private final Map<String, Auftrag> offen;
+   private final Map<String, String> fehler = new ConcurrentHashMap<>();
 
    record Auftrag(boolean saldo, boolean umsatz) {
    }
@@ -79,5 +80,15 @@ public final class AbrufRunde {
 
    public void erledigt(Konto konto) throws RemoteException {
       offen.remove(konto.getID());
+   }
+
+   /** Dieses Konto scheitert mit eigener Meldung; die übrigen Konten des Abrufs laufen weiter. */
+   public void fehlgeschlagen(Konto konto, String meldung) throws RemoteException {
+      fehler.put(konto.getID(), meldung);
+      offen.remove(konto.getID());
+   }
+
+   public String fehlerVon(Konto konto) throws RemoteException {
+      return fehler.get(konto.getID());
    }
 }

@@ -63,6 +63,10 @@ public class Collector extends KontoSyncHandler {
       try {
          AbrufRunde runde = AbrufRunde.aktuelle();
          if (!runde.istOffen(konto)) {
+            String fehler = runde.fehlerVon(konto);
+            if (fehler != null) {
+               throw new ApplicationException(fehler);
+            }
             Logger.info("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
             monitor.log("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
             return;
@@ -71,9 +75,22 @@ public class Collector extends KontoSyncHandler {
          List<Konto> konten = offeneKonten(konto, runde);
          Map<Konto, ArrayList<Object>> auszuege = hole(konto, konten, runde, monitor);
          for (Konto k : konten) {
-            monitor.log("Kontoauszug erfolgreich. Importiere Daten ...");
-            DataWorker.syncDataAndAccount(auszuege.get(k), k, monitor, runde.mitSaldo(k), runde.mitUmsatz(k), this.getShortName(), InstitutOptions.INSTITUT_CHARACTERISTICS);
-            runde.erledigt(k);
+            ArrayList<Object> auszug = auszuege.get(k);
+            if (auszug == null) {
+               continue; // Fehler dieses Kontos steht in der Runde, siehe imBrowser
+            }
+            try {
+               monitor.log("Kontoauszug erfolgreich. Importiere Daten ...");
+               DataWorker.syncDataAndAccount(auszug, k, monitor, runde.mitSaldo(k), runde.mitUmsatz(k), this.getShortName(), InstitutOptions.INSTITUT_CHARACTERISTICS);
+               runde.erledigt(k);
+            } catch (Exception fehler) { // NOPMD - ein Konto darf die übrigen nicht verhindern
+               Logger.error(this.getShortName() + ": Import fehlgeschlagen", fehler);
+               runde.fehlgeschlagen(k, String.valueOf(fehler.getMessage()));
+            }
+         }
+         String eigenerFehler = runde.fehlerVon(konto);
+         if (eigenerFehler != null) {
+            throw new ApplicationException(eigenerFehler);
          }
       } catch (Exception fehler) { // NOPMD - DataWorker und WebPull melden jeden Fehler als Exception
          Logger.error(this.getShortName() + ": Abruf fehlgeschlagen", fehler);
@@ -130,7 +147,12 @@ public class Collector extends KontoSyncHandler {
          monitor.log("Anmeldung erkannt. Lese Kontostand und Umsätze ...");
          Map<Konto, ArrayList<Object>> auszuege = new LinkedHashMap<>();
          for (Konto k : konten) {
-            auszuege.put(k, WebPull.getTransData(browser, k.getKontonummer(), k.getUnterkonto(), von(k, monitor, runde.mitUmsatz(k))));
+            try {
+               auszuege.put(k, WebPull.getTransData(browser, k.getKontonummer(), k.getUnterkonto(), von(k, monitor, runde.mitUmsatz(k))));
+            } catch (Exception fehler) { // NOPMD - ein Konto darf die übrigen nicht verhindern
+               Logger.error(this.getShortName() + ": Kontoauszug fehlgeschlagen", fehler);
+               runde.fehlgeschlagen(k, String.valueOf(fehler.getMessage()));
+            }
          }
          return auszuege;
       } catch (Exception fehler) { // NOPMD - für den Diagnose-Bericht, vor der Abmeldung

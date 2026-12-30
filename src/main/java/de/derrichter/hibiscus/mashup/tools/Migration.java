@@ -41,16 +41,26 @@ public class Migration {
    }
 
    // Fork 1.0.24: Konten der Bausparkasse Schwäbisch Hall (früher Mahoe) behalten Konto, Vertragsnummer und Umsätze;
-   // nur das Sync-Backend wechselt. Bereits umgestellte Konten haben ein anderes Backend und werden übersprungen.
+   // nur das Sync-Backend wechselt, und zwar erst nach Rückfrage. Bereits umgestellte Konten werden übersprungen.
    private static void migrateSchwaebischHallAccounts() throws Exception {
+      List<Konto> mahoeKonten = new ArrayList<>();
       DBIterator kontolist = Settings.getDBService().createList(Konto.class);
       while (kontolist.hasNext()) {
          Konto konto = (Konto)kontolist.next();
-         if (!"62220000".equals(konto.getBLZ()) || !"de.frankmuenster.mahoe.MahoeSynchronizeBackend".equals(konto.getBackendClass())) {
-            continue;
+         if ("62220000".equals(konto.getBLZ()) && "de.frankmuenster.mahoe.MahoeSynchronizeBackend".equals(konto.getBackendClass())) {
+            mahoeKonten.add(konto);
          }
+      }
+      if (mahoeKonten.isEmpty()) {
+         return;
+      }
+      if (!Application.getCallback().askUser("Konten der Bausparkasse Schwäbisch Hall werden bisher über Mahoe abgerufen. Jetzt auf Mashup umstellen? Konto, Vertragsnummer und Umsätze bleiben erhalten.")) {
+         Logger.info("Umstellung der Bausparkonten von Mahoe auf Mashup wurde verschoben");
+         return;
+      }
 
-         Logger.info("Konto '" + konto.getLongName() + "' wird von Mahoe auf Mashup umgestellt, Umsätze bleiben erhalten");
+      for (Konto konto : mahoeKonten) {
+         Logger.info("Ein Bausparkonto wird von Mahoe auf Mashup umgestellt, Umsätze bleiben erhalten");
          konto.setBackendClass("de.derrichter.hibiscus.mashup.crossover.websync.WebSynchronizeBackend");
          konto.store();
       }

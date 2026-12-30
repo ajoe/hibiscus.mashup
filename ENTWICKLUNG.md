@@ -1369,9 +1369,10 @@ Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/ins
 * **Vertragswahl über das Unterkonto:** Die Kernnummer (Kontonummer) passt auf mehrere Verträge (z. B. `12345678 T 03`, `T 04`, `T 05`). Das Unterkonto
   `T04%Bausparvertrag Sparphase` wählt den Vertrag: Code vor dem `%` gegen `contractletter` + `contractnumber`, Typ dahinter als Anfang von `type` (ohne Groß-/Kleinschreibung), weil das Unterkonto-Feld kurz ist (z. B. `T03%Bausparvertrag Darlehensph` für „Bausparvertrag Darlehensphase“). Die VTN (`vtn`) ist eine
   interne Kennung der Bank und wird nicht eingetragen. `Vertragsdaten.vertrag` und `WebPull.getTransData` nehmen das Unterkonto als Parameter.
-* **Umsätze ohne Betrag:** `Vertragsdaten.auszug` überspringt sie mit Warnung (Test `umsatzOhneBetragWirdAusgelassen`), statt den ganzen Abruf abzubrechen.
-* **Migration von Mahoe:** `Migration.migrateSchwaebischHallAccounts` stellt Konten der BLZ 62220000 mit Backend `de.frankmuenster.mahoe.MahoeSynchronizeBackend`
-  auf `WebSynchronizeBackend` um. Konto, Vertragsnummer und Umsätze bleiben erhalten; bereits umgestellte Konten werden übersprungen.
+* **Umsätze ohne Betrag:** `Vertragsdaten.auszug` überspringt sie nur, wenn das Feld `amount` vorhanden und `null` ist (Test `umsatzOhneBetragWirdAusgelassen`). Die Anzahl liefert `Auszug.ohneBetrag`, `WebPull` zeigt sie als Warnung im Abruf. Fehlt das Feld, bricht der Abruf ab (Test `umsatzOhneBetragsfeldBrichtAb`).
+* **Leerer Jahressaldo:** Ein Jahr ohne Umsätze und ohne Saldo übernimmt den Saldo des Vorjahres (`Vertragsdaten.auszug`, Test `leererSaldoNimmtDenDesVorjahres`). Nur das älteste leere Jahr ohne Vorjahr gilt als 0.
+* **Fehler je Konto:** `Collector` fängt Fehler je Konto in `imBrowser` und beim Import ab und trägt sie in `AbrufRunde.fehlgeschlagen` ein. `run` wirft sie nur für das betroffene Konto; die übrigen Konten werden importiert.
+* **Migration von Mahoe:** `Migration.migrateSchwaebischHallAccounts` fragt beim Start, ob Konten der BLZ 62220000 mit Backend `de.frankmuenster.mahoe.MahoeSynchronizeBackend` umgestellt werden sollen. Nur nach Bestätigung wechselt `WebSynchronizeBackend`; Konto, Vertragsnummer und Umsätze bleiben erhalten. Das Protokoll nennt den Kontonamen nicht. Bei „Nein“ fragt es beim nächsten Start erneut.
   Die Änderung ist mit `// Fork 1.0.24` markiert.
 * Das Logo ist selbst gezeichnet und nicht das der Bausparkasse.
 * Geprüft am 30.12.2026 mit Chrome 159: mit eigenem Konto (Linux, ein Vertrag, gleicher Code auf 1.0.23) und an einem

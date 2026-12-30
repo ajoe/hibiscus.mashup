@@ -31,7 +31,6 @@ import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
 import org.eclipse.swt.events.MouseAdapter;
 import org.eclipse.swt.events.MouseEvent;
-import org.eclipse.swt.events.MouseTrackAdapter;
 import org.eclipse.swt.events.TraverseEvent;
 import org.eclipse.swt.events.TraverseListener;
 import org.eclipse.swt.graphics.Point;
@@ -93,6 +92,7 @@ public class AccountAssistantWizard extends Dialog {
             + display.getSystemFont().getFontData()[0].getName()
             + ")"
       );
+      // Fork 1.0.24: Systemschrift statt fest eingetragener Schriftarten (Segoe UI, Lucida Sans, Open Sans)
       String searchFont = null;
       int searchTextSize = 0;
       String labelFont = null;
@@ -100,37 +100,38 @@ public class AccountAssistantWizard extends Dialog {
       if (System.getProperty("os.name").contains("Mac")) {
          searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName();
          labelTextSize = 14;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Win") && bounds.width <= 1920) {
-         searchFont = "Lucida Sans";
+         searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 20;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName();
          labelTextSize = 12;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Win") && bounds.width > 1920) {
-         searchFont = "Lucida Sans";
+         searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 14;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName();
          labelTextSize = 10;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Linux") && bounds.width <= 1920) {
          searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName();
          labelTextSize = 14;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Linux") && bounds.width > 1920) {
          searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName();
          labelTextSize = 14;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       }
 
-      this.shell = new Shell(this.getParent(), 32864);
-      this.shell.addListener(21, new Listener() {
+      // Fork 1.0.24: wie das Rundgang-Fenster (Fenster.neu): nicht modal, verschiebbar, in der Größe veränderbar
+      this.shell = new Shell(this.getParent(), SWT.SHELL_TRIM & ~SWT.MIN);
+      this.shell.addListener(SWT.Close, new Listener() {
          @Override
          public void handleEvent(Event event) {
             SWTUtil.disposeChildren(AccountAssistantWizard.this.shell);
@@ -140,9 +141,9 @@ public class AccountAssistantWizard extends Dialog {
       });
       this.shell.setImage(SWTResourceManager.getImage(AccountAssistantWizard.class, "/img/mashup.ico"));
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Grau
-      this.shell.setBackgroundMode(1);
+      this.shell.setBackgroundMode(SWT.INHERIT_DEFAULT);
       this.shell.setBackground(SWTResourceManager.getThemeBackground());
-      this.shell.setSize(bounds.width / 2, 680);
+      this.shell.setSize(bounds.width / 2, Math.min(680, bounds.height - 80));
       Rectangle clientArea = this.shell.getClientArea();
       this.shell.setText(this.getText());
       this.shell.setLayout(null);
@@ -151,13 +152,13 @@ public class AccountAssistantWizard extends Dialog {
       int y = bounds.y + (bounds.height - shellBounds.height) / 2;
       this.shell.setLocation(x, y);
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
-      this.ibanLabel = new Label(this.shell, 16777216);
+      this.ibanLabel = new Label(this.shell, SWT.CENTER);
       this.ibanLabel.setBackground(SWTResourceManager.getThemeBackground());
       this.ibanLabel.setForeground(SWTResourceManager.getThemeForeground());
       this.ibanLabel.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       this.ibanLabel.setBounds(10, 15, shellBounds.width - 20, 35);
       this.ibanLabel.setText("Mit IBAN prüfen und automatisch ausfüllen");
-      this.ibanInput = new Text(this.shell, 16777216);
+      this.ibanInput = new Text(this.shell, SWT.CENTER);
       this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
       this.ibanInput.setFont(SWTResourceManager.getFont(searchFont, searchTextSize, 0));
       this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
@@ -179,8 +180,8 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
-      final Button btnPruefen = new Button(this.shell, 8388608);
-      btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
+      final Button btnPruefen = new Button(this.shell, SWT.FLAT);
+      btnPruefen.setFont(SWTResourceManager.getFont(display.getSystemFont().getFontData()[0].getName(), 12, 0));
       btnPruefen.setForeground(SWTResourceManager.getThemeForeground());
       btnPruefen.setBackground(SWTResourceManager.getThemeBackground());
       btnPruefen.addMouseListener(new MouseAdapter() {
@@ -192,22 +193,6 @@ public class AccountAssistantWizard extends Dialog {
       btnPruefen.setCursor(SWTResourceManager.getCursor(21));
       btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
       btnPruefen.setText("Prüfen");
-      // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
-      btnPruefen.addMouseTrackListener(new MouseTrackAdapter() {
-         @Override
-         public void mouseEnter(MouseEvent e) {
-            btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-         }
-
-         @Override
-         public void mouseExit(MouseEvent e) {
-            btnPruefen.setBackground(SWTResourceManager.getThemeBackground());
-         }
-      });
-      btnPruefen.addListener(26, e ->
-         btnPruefen.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
-      btnPruefen.addListener(27, e ->
-         btnPruefen.setBackground(SWTResourceManager.getThemeBackground()));
       btnPruefen.addTraverseListener(new TraverseListener() {
          @Override
          public void keyTraversed(TraverseEvent event) {
@@ -218,12 +203,12 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
-      Label searchSeparator = new Label(this.shell, 258);
+      Label searchSeparator = new Label(this.shell, SWT.HORIZONTAL | SWT.SEPARATOR);
       searchSeparator.setBounds(10, 104, shellBounds.width - 20, 2);
       searchSeparator.setForeground(SWTResourceManager.getThemeForeground());
       searchSeparator.setBackground(SWTResourceManager.getThemeForeground());
-      final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, 512);
-      GridData scrollGridData = new GridData(4, 4, true, true);
+      final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, SWT.V_SCROLL);
+      GridData scrollGridData = new GridData(GridData.FILL, GridData.FILL, true, true);
       scrolledBanksComposite.setLayoutData(scrollGridData);
       scrolledBanksComposite.setMinHeight(72 * INSTITUT_COUNT);
       scrolledBanksComposite.setExpandVertical(true);
@@ -375,7 +360,7 @@ public class AccountAssistantWizard extends Dialog {
       }
 
       Logger.debug("widthShell: " + widthShell);
-      this.shell.setSize(widthShell, 680);
+      this.shell.setSize(widthShell, Math.min(680, bounds.height - 80));
       clientArea = this.shell.getClientArea();
       shellBounds = this.shell.getBounds();
       x = bounds.x + (bounds.width - shellBounds.width) / 2;
@@ -484,7 +469,7 @@ public class AccountAssistantWizard extends Dialog {
 
       for (Composite currentButton : tabListCreateButtonsList) {
          currentButton.addTraverseListener(tabbedAction);
-         currentButton.addListener(26, scrollAutomator);
+         currentButton.addListener(SWT.Activate, scrollAutomator);
          Logger.trace("success added tabbed- and scroll-action to button: " + currentButton.getToolTipText());
       }
 

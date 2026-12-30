@@ -20,6 +20,7 @@ import de.willuhn.logging.Logger;
 import de.willuhn.util.I18N;
 import java.util.ArrayList;
 import java.util.List;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTException;
 import org.eclipse.swt.events.ShellListener;
 import org.eclipse.swt.graphics.Image;
@@ -44,8 +45,7 @@ public abstract class AbstractDialog<T> {
    private int pos = 1;
    private int height = -1;
    private int width = -1;
-   private boolean resizable = false;
-   private int monitor = 1;
+      private int monitor = 1;
    private Point cursor = null;
    private Shell shell;
    private Display display;
@@ -62,7 +62,6 @@ public abstract class AbstractDialog<T> {
 
    public AbstractDialog(int position, boolean resizable) {
       this.pos = position;
-      this.resizable = resizable;
    }
 
    protected boolean isModeless() {
@@ -79,20 +78,8 @@ public abstract class AbstractDialog<T> {
          @Override
          public void run() {
             Shell rootShell = GUI.getShell();
-            int modalType = 32768;
-            if (rootShell.getData("systemshell") == null) {
-               modalType = 65536;
-            }
-
-            if (AbstractDialog.this.isModeless()) {
-               modalType = 0;
-            }
-
-            Logger.debug("modal type: " + (modalType == 65536 ? "application" : (modalType == 32768 ? "primary" : "modeless")));
-            int flags = 2144 | modalType;
-            if (AbstractDialog.this.resizable) {
-               flags |= 16;
-            }
+            // Fork 1.0.24: Fenster.neu-Stil statt modal (wie Rundgang-Fenster): nicht modal, verschiebbar, in der Größe veränderbar
+            int flags = SWT.SHELL_TRIM & ~SWT.MIN;
 
             AbstractDialog.this.shell = AbstractDialog.this.createShell(rootShell, flags);
             AbstractDialog.this.shell.setLayout(SWTUtil.createGrid(1, false));

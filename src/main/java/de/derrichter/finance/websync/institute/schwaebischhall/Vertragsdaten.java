@@ -43,8 +43,11 @@ final class Vertragsdaten {
    record Buchung(LocalDate tag, BigDecimal betrag, String text, String kennung) {
    }
 
-   /** @param stimmig ob Jahressalden, Umsätze und Kontostand rechnerisch zusammenpassen */
-   record Auszug(BigDecimal saldo, List<Buchung> buchungen, boolean stimmig) {
+   /**
+    * @param stimmig ob Jahressalden, Umsätze und Kontostand rechnerisch zusammenpassen
+    * @param ohneBetrag Anzahl der Umsätze, deren Betragsfeld leer war und deshalb ausgelassen wurde
+    */
+   record Auszug(BigDecimal saldo, List<Buchung> buchungen, boolean stimmig, int ohneBetrag) {
    }
 
    static boolean istErfolg(String json) {
@@ -104,20 +107,27 @@ final class Vertragsdaten {
       Map<Integer, BigDecimal> salden = new HashMap<>();
       Map<Integer, BigDecimal> summen = new HashMap<>();
       Map<String, Integer> gleiche = new HashMap<>();
+      List<Integer> leereJahre = new ArrayList<>();
+      int ohneBetrag = 0;
       for (int i = 0; i < jahre.length(); i++) {
          JSONObject jahr = jahre.getJSONObject(i);
          int zahl = jahr.getInt("year");
-         // Jahre ohne Umsätze haben einen leeren Saldo; dann gilt 0, die Jahresprüfung deckt Abweichungen auf
+         // Ein Jahr ohne Umsätze hat keinen Saldo: es gilt der Saldo des Vorjahres (unten)
          boolean ohneUmsaetze = jahr.getJSONArray("month").length() == 0;
-         salden.put(zahl, ohneUmsaetze && jahr.getString("saldo").isBlank() ? BigDecimal.ZERO : betrag(jahr.getString("saldo"), "Der Saldo eines Jahres"));
+         if (ohneUmsaetze && jahr.getString("saldo").isBlank()) {
+            leereJahre.add(zahl);
+         } else {
+            salden.put(zahl, betrag(jahr.getString("saldo"), "Der Saldo eines Jahres"));
+         }
          JSONArray monate = jahr.getJSONArray("month");
          for (int m = 0; m < monate.length(); m++) {
             JSONObject monat = monate.getJSONObject(m);
             JSONArray zeilen = monat.getJSONArray("entries");
             for (int z = 0; z < zeilen.length(); z++) {
                JSONObject zeile = zeilen.getJSONObject(z);
-               if (zeile.isNull("amount")) {
+               if (zeile.has("amount") && zeile.isNull("amount")) {
                   Logger.warn(InstitutOptions.LOGIDENT + "Eintrag ohne Betrag ausgelassen");
+                  ohneBetrag++;
                   continue;
                }
                Buchung buchung = buchung(zahl, monat.getString("fullname"), zeile, gleiche);
@@ -126,8 +136,11 @@ final class Vertragsdaten {
             }
          }
       }
+      for (int jahr : leereJahre.stream().sorted().toList()) {
+         salden.put(jahr, salden.getOrDefault(jahr - 1, BigDecimal.ZERO));
+      }
       buchungen.sort(Comparator.comparing(Buchung::tag).reversed());
-      return new Auszug(saldo, buchungen, istStimmig(saldo, salden, summen));
+      return new Auszug(saldo, buchungen, istStimmig(saldo, salden, summen), ohneBetrag);
    }
 
    private static Buchung buchung(int jahr, String monat, JSONObject zeile, Map<String, Integer> gleiche) throws Exception {

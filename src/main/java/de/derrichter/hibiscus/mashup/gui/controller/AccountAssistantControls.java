@@ -117,19 +117,19 @@ public class AccountAssistantControls {
       String labelFont = null;
       int labelTextSize = 0;
       if (System.getProperty("os.name").contains("Mac")) {
-         labelFont = "Open Sans";
+         labelFont = banksComposite.getDisplay().getSystemFont().getFontData()[0].getName();
          labelTextSize = 14;
       } else if (System.getProperty("os.name").contains("Win") && boundsWith <= 1920) {
-         labelFont = "Open Sans";
+         labelFont = banksComposite.getDisplay().getSystemFont().getFontData()[0].getName();
          labelTextSize = 11;
       } else if (System.getProperty("os.name").contains("Win") && boundsWith > 1920) {
-         labelFont = "Open Sans";
+         labelFont = banksComposite.getDisplay().getSystemFont().getFontData()[0].getName();
          labelTextSize = 9;
       } else if (System.getProperty("os.name").contains("Linux") && boundsWith <= 1920) {
-         labelFont = "Open Sans";
+         labelFont = banksComposite.getDisplay().getSystemFont().getFontData()[0].getName();
          labelTextSize = 12;
       } else if (System.getProperty("os.name").contains("Linux") && boundsWith > 1920) {
-         labelFont = "Open Sans";
+         labelFont = banksComposite.getDisplay().getSystemFont().getFontData()[0].getName();
          labelTextSize = 12;
       }
 

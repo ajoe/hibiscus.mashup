@@ -50,7 +50,7 @@ final class Fenster {
    }
 
    static Shell neu(Shell eltern, String titel, int stil) {
-      Shell fenster = new Shell(eltern, SWT.SHELL_TRIM & ~SWT.MIN & ~SWT.MAX & ~SWT.RESIZE | stil);
+      Shell fenster = new Shell(eltern, SWT.SHELL_TRIM & ~SWT.MIN | stil);
       fenster.setText(titel);
       fenster.setLayout(new GridLayout(1, false));
       return fenster;

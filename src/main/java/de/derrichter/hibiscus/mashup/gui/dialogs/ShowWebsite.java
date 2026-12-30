@@ -11,6 +11,7 @@
  */
 package de.derrichter.hibiscus.mashup.gui.dialogs;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.browser.Browser;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Dialog;
@@ -47,7 +48,8 @@ public class ShowWebsite extends Dialog {
    }
 
    private void createContents() {
-      this.shell = new Shell(this.getParent(), 133216);
+      // Fork 1.0.24: Fenster.neu-Stil (nicht modal, in der Größe veränderbar)
+      this.shell = new Shell(this.getParent(), SWT.SHELL_TRIM & ~SWT.MIN);
       this.shell.setSize(950, 750);
       this.shell.setText("Sichtkontrolle aktuelle WebClient-Seite");
       Rectangle clientArea = this.shell.getClientArea();

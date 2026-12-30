@@ -61,7 +61,7 @@ public final class AppFreigabeHinweis implements AutoCloseable {
       }
       try {
          Shell eltern = GUI.getShell();
-         Shell neu = new Shell(eltern, SWT.DIALOG_TRIM | SWT.ON_TOP);
+         Shell neu = new Shell(eltern, SWT.SHELL_TRIM & ~SWT.MIN | SWT.ON_TOP);
          neu.setText(titel);
          neu.setLayout(new GridLayout(2, false));
          if (logo != null) {

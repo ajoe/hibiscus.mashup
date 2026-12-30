@@ -125,6 +125,22 @@ class VertragsdatenTest {
       JSONObject ohneBetrag = new JSONObject().put("day", 2).put("amount", JSONObject.NULL).put("subject", "Ohne Betrag");
       Vertragsdaten.Auszug auszug = Vertragsdaten.auszug(auszug("0,00", jahr(2026, "0,00", monat("März", ohneBetrag, zeile(1, "1,00", "Gutschrift")))), VTN);
       assertEquals(List.of(new Vertragsdaten.Buchung(LocalDate.of(2026, 3, 1), new BigDecimal("1.00"), "Gutschrift", "20260301/1.00/1")), auszug.buchungen());
+      assertEquals(1, auszug.ohneBetrag());
+   }
+
+   @Test
+   void umsatzOhneBetragsfeldBrichtAb() {
+      JSONObject ohneFeld = new JSONObject().put("day", 2).put("subject", "Ohne Feld");
+      assertThrows(Exception.class, () -> Vertragsdaten.auszug(auszug("0,00", jahr(2026, "0,00", monat("März", ohneFeld))), VTN));
+   }
+
+   @Test
+   void leererSaldoNimmtDenDesVorjahres() throws Exception {
+      Vertragsdaten.Auszug auszug = Vertragsdaten.auszug(
+         auszug("1.000,00", jahr(2026, ""), jahr(2025, "1.000,00", monat("Dezember", zeile(30, "1.000,00", "Einzahlung"))), jahr(2024, "0,00")), VTN
+      );
+      assertEquals(new BigDecimal("1000.00"), auszug.saldo());
+      assertTrue(auszug.stimmig());
    }
 
    @Test

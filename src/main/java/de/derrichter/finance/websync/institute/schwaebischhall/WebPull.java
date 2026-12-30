@@ -52,6 +52,9 @@ public class WebPull {
       if (!auszug.stimmig()) {
          WebProgressMonitor.log("Warnung: Kontostand und Umsätze der Bausparkasse Schwäbisch Hall passen nicht zusammen. Bitte prüfen Sie das Konto");
       }
+      if (auszug.ohneBetrag() > 0) {
+         WebProgressMonitor.log("Warnung: " + auszug.ohneBetrag() + " Umsätze ohne Betrag bei der Bausparkasse Schwäbisch Hall wurden ausgelassen. Bitte prüfen Sie das Konto");
+      }
       List<Vertragsdaten.Buchung> buchungen = auszug.buchungen().stream().filter(b -> von == null || !b.tag().isBefore(von)).toList();
       Logger.info(InstitutOptions.LOGIDENT + "Umsätze gelesen: " + auszug.buchungen().size() + ", im Zeitraum: " + buchungen.size());
 
