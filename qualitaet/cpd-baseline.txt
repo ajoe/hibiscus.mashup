@@ -1,4 +1,4 @@
-# Neu im Fork (1.0.10): kopierter Code (CPD, ab 100 Tokens) im rekonstruierten Code, Stand 2026-12-30.
+# Neu im Fork (1.0.10): kopierter Code (CPD, ab 100 Tokens) im rekonstruierten Code, Stand 2026-12-31.
 # Je Zeile eine Gruppe von Klassen mit gleichem Code; sie bricht den Build nicht ab.
 # Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
 de.derrichter.finance.websync.institute.advanziabank.WebPull

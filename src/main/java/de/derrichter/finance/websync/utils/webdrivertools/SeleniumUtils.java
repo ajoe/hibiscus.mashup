@@ -63,29 +63,6 @@ public class SeleniumUtils {
    protected static String[] xpathSearchString = new String[0];
    protected static String[] xpathSearchStringExclusion = new String[0];
 
-   public static String getBrowserAndVersion(RemoteWebDriver browserDriver) throws Exception {
-      String browser_version = null;
-      Capabilities cap = browserDriver.getCapabilities();
-      String browsername = cap.getBrowserName();
-      if ("internet explorer".equalsIgnoreCase(browsername)) {
-         String uAgent = (String)browserDriver.executeScript("return navigator.userAgent;", new Object[0]);
-         Logger.info("[SeleniumUtils] RAW uAgent: " + uAgent);
-         if (uAgent.contains("MSIE") && uAgent.contains("Windows")) {
-            browser_version = uAgent.substring(uAgent.indexOf("MSIE") + 5, uAgent.indexOf("Windows") - 2);
-         } else if (uAgent.contains("Trident/7.0")) {
-            browser_version = "11.0";
-         } else {
-            browser_version = "0.0";
-         }
-      } else {
-         browser_version = cap.getBrowserVersion();
-      }
-
-      String browserversion = browser_version.substring(0, browser_version.indexOf("."));
-      Logger.info("[SeleniumUtils] return formated Name+Version: " + browsername + " ver. " + browserversion);
-      return browsername + " ver. " + browserversion;
-   }
-
    public static String getBrowserVersion(RemoteWebDriver browserDriver) throws Exception {
       String browser_version = null;
       Capabilities cap = browserDriver.getCapabilities();
@@ -335,34 +312,6 @@ public class SeleniumUtils {
       }
 
       Logger.trace("[SeleniumUtils] Liste aller WebElemente die dem xPath entsprechen:" + logListe);
-   }
-
-   public static void showSortedListOfTextOfAllWebElements(WebDriver seleniumWebDriver, String xpathForElements, boolean reverseSort) throws Exception {
-      List<WebElement> allElements = seleniumWebDriver.findElements(By.xpath(xpathForElements));
-      DecimalFormat df = new DecimalFormat("0000");
-      String logListe = new String();
-      ArrayList<String> obtainedList = new ArrayList<>();
-
-      for (WebElement we : allElements) {
-         obtainedList.add(we.getText());
-      }
-
-      ArrayList<String> sortedList = new ArrayList<>();
-
-      for (String s : obtainedList) {
-         sortedList.add(s);
-      }
-
-      Collections.sort(sortedList);
-      if (reverseSort) {
-         Collections.reverse(sortedList);
-      }
-
-      for (int i = 0; i < sortedList.size(); i++) {
-         logListe = logListe + "\n| " + df.format(i) + " |  " + StringCharUtils.shrinkString(sortedList.get(i));
-      }
-
-      Logger.trace("[SeleniumUtils] Liste aller WebElemente-Texte die dem xPath entsprechen (sortiert):" + logListe);
    }
 
    public static ArrayList<String> getSortedDatesAsStringOfAllWebElements(
@@ -704,27 +653,6 @@ public class SeleniumUtils {
             break;
          }
       } while (waitCyclus < 60);
-   }
-
-   public static void waitForWindow(WebDriver seleniumWebDriver) throws InterruptedException {
-      int timecount = 1;
-
-      do {
-         seleniumWebDriver.getWindowHandles();
-         Thread.sleep(200L);
-      } while (++timecount <= 30 && seleniumWebDriver.getWindowHandles().size() != 2);
-   }
-
-   public static void switchToModalDialog(WebDriver seleniumWebDriver, String parent) {
-      if (seleniumWebDriver.getWindowHandles().size() == 2) {
-         for (String window : seleniumWebDriver.getWindowHandles()) {
-            if (!window.equals(parent)) {
-               seleniumWebDriver.switchTo().window(window);
-               System.out.println("Modal dialog found");
-               break;
-            }
-         }
-      }
    }
 
    public static void closeCookieLaw(

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-29.
+<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-31.
      Sie brechen den Build nicht ab (Klasse + Methode/Feld + Fehlerart, ohne Zeilennummern).
      Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
      Nur kürzen (wenn Funde behoben sind), nie von Hand ergänzen. -->
@@ -220,14 +220,8 @@
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="copyDirectoryRecursively"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="copyDirectoryRecursively"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="copyDirectoryRecursively"/><Bug pattern="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="fileEncodingConverter"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="forceDeleteTarget"/><Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getFileChecksum"/><Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getTheNewestFile"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getTheNewestFile"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getTheNewestFiles"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getUsersDesktop"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="lastFileModified"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
@@ -236,28 +230,19 @@
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="replaceKeyWithRadndomInBinary"/><Bug pattern="PREDICTABLE_RANDOM"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="replaceKeyWithRadndomInBinary"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StatementWorker"/><Method name="sortBankArrayList"/><Bug pattern="DMI_USING_REMOVEALL_TO_CLEAR_COLLECTION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="OctaltoChar"/><Bug pattern="NM_METHOD_NAMING_CONVENTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="createMD5Hash"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="createMD5Hash"/><Bug pattern="WEAK_MESSAGE_DIGEST_MD5"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="creditCardAddSpaces"/><Bug pattern="UC_USELESS_CONDITION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="deepCopyObject"/><Bug pattern="NP_NULL_ON_SOME_PATH_EXCEPTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="deepCopyObject"/><Bug pattern="OBJECT_DESERIALIZATION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="equalLists"/><Bug pattern="NP_NULL_ON_SOME_PATH_MIGHT_BE_INFEASIBLE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="formatedArrayListForLog"/><Bug pattern="DCN_NULLPOINTER_EXCEPTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="formatedArrayListForLog"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="readFile"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils"/><Method name="readFile"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils$ArrayListStringComparator"/><Bug pattern="SE_COMPARATOR_SHOULD_BE_SERIALIZABLE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.StringCharUtils$MatrixArrayListDateComparator"/><Bug pattern="SE_COMPARATOR_SHOULD_BE_SERIALIZABLE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.SysUtils"/><Method name="writePage"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.SysUtils"/><Method name="writePage"/><Bug pattern="PATH_TRAVERSAL_OUT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.check.JavaVersion"/><Method name="check"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="checkHTMLUnitWebClientResponse"/><Bug pattern="EI_EXPOSE_STATIC_REP2"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="saveCurrentPageAndBuildROScreenshot"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="saveCurrentPageAndBuildROScreenshot"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="saveCurrentPageAndBuildROScreenshot"/><Bug pattern="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="saveCurrentPageAsScreenshot"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="saveCurrentPageAsScreenshot"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils"/><Method name="saveCurrentPageAsScreenshot"/><Bug pattern="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"/></Match>
@@ -274,7 +259,6 @@
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="downloadStatementAndConvert"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="downloadStatementAndConvert"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="downloadStatementAndConvert"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getBrowserAndVersion"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getBrowserVersion"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getFormatedListOfAllWebElements"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="getSortedDatesAsStringOfAllWebElements"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
@@ -285,7 +269,6 @@
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="quitBrowserDriver"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="scrollElementInMiddleOfScreen"/><Bug pattern="DM_BOXED_PRIMITIVE_FOR_PARSING"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="showFormatedListOfAllWebElementsInLog"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="showSortedListOfTextOfAllWebElements"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="takeErrorScreenshotInTemp"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="takeErrorScreenshotOnDesktop"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils"/><Method name="takeRuntimeCodeToFile"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>

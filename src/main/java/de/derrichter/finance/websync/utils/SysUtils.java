@@ -11,9 +11,7 @@
  */
 package de.derrichter.finance.websync.utils;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -22,7 +20,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
-import org.htmlunit.html.HtmlPage;
 
 public class SysUtils {
    public static final String SUPPORT_TEMP_PATH = System.getProperty("java.io.tmpdir") + File.separator + "finance.websync.supportpack" + File.separator;
@@ -125,21 +122,6 @@ public class SysUtils {
       return dateRepresentation;
    }
 
-   public static Date setDateTimeToZero(Date time) {
-      System.out.println("Entwickler's Datum-Check [date for cal]: " + String.valueOf(time));
-      Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin"));
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      System.out.println("Entwickler's Datum-Check [cal toSetSeconds Time]: " + String.valueOf(cal));
-      cal.set(13, 0);
-      cal.set(12, 0);
-      cal.set(10, 0);
-      System.out.println("Entwickler's Datum-Check [cal Time after set Seconds]: " + String.valueOf(cal));
-      Date dateRepresentation = cal.getTime();
-      System.out.println("Entwickler's Datum-Check [dateRepresentation from cal]: " + String.valueOf(dateRepresentation));
-      return dateRepresentation;
-   }
-
    public static Double getDoubleFromZahl(String s) {
       return Double.parseDouble(s.replace(".", "").replace(",", "."));
    }
@@ -174,17 +156,5 @@ public class SysUtils {
       } else {
          return new String[0];
       }
-   }
-
-   public static void writePage(HtmlPage page, String s) throws Exception {
-      BufferedWriter out = new BufferedWriter(new FileWriter("/tmp/" + s + ".txt"));
-      out.write(page.getUrl() + "\n");
-      out.write("===============================================\n");
-      out.write(page.asNormalizedText() + "\n");
-      out.write("===============================================\n");
-      out.close();
-      out = new BufferedWriter(new FileWriter("/tmp/" + s + ".xml"));
-      out.write(page.asXml());
-      out.close();
    }
 }

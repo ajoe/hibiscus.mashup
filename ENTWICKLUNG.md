@@ -1566,7 +1566,7 @@ Browser an und lädt die Umsätze herunter. Die Spalten stammen aus öffentliche
 * **Fenster:** `gui/dialogs/CsvAuswahlDialog` kennt Amex nicht: Anleitung, Adresse, Prüfung der Datei und Leser des Betrags bekommt es übergeben. Es ist nicht modal.
 * **Datei:** `UmsatzCsv` sucht die Spalten nach der Überschrift. Nötig sind „Datum“, „Beschreibung“ und „Betrag“; „Konto #“, „Betreff“ und „Erscheint auf Ihrer Abrechnung
   als“ gibt es nur mit allen Details. Vorzeichen, Umsatzart und Verwendungszweck entstehen wie im alten `WebPull`. Der liest nach der Position der Spalte und blieb unverändert,
-  weil er sich nicht testen lässt. Gelesen wird mit `RFC4180Parser`: `StringCharUtils.csvfile2array` behandelt `\` in einer Adresse als Steuerzeichen.
+  weil er sich nicht testen lässt. Gelesen wird mit `RFC4180Parser`: Der einfache `CSVParser` von opencsv behandelt `\` in einer Adresse als Steuerzeichen.
 * **Karte:** „Konto #“ enthält die letzten fünf Ziffern, verglichen mit den Stellen 11 bis 15 des Unterkontos. Umsätze anderer Karten bleiben beim Konto, außer diese Karte
   hat selbst ein aktives Amex-Konto in Hibiscus.
 * **Doppelte:** zuerst nach „Betreff“ (Transaktions-ID), dann nach Betrag und Tag. Jeder gespeicherte Umsatz zählt nur einmal. Treffer bekommen in Spalte 19 die Markierung
