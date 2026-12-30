@@ -1470,6 +1470,24 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
   übernommen. Derselbe Fehler steckte in `crediteuropebank/WebPull`. In 1.0.24-test8 hätte er den Abruf abgebrochen, weil `DataWorker` dort die Markierung
   „gespeichert“ (Spalte 19) ohne Prüfung des Typs las; jetzt mit `Boolean.TRUE.equals`.
 
+#### American Express
+
+**Umsätze aus einer CSV-Datei (1.0.24)**, [#55](https://github.com/ajoe/hibiscus.mashup/issues/55), mit `// Fork 1.0.24` markiert, **mit echter Datei ungetestet**. Amex erkennt den
+gesteuerten Browser oft schon vor der Anmeldung, auch im Rundgang. Das Plugin umgeht solche Prüfungen nicht. Stattdessen meldet sich der Nutzer in seinem eigenen
+Browser an und lädt die Umsätze herunter. Die Spalten stammen aus öffentlichen Programmen, die diese Datei lesen, nicht aus einer eigenen Datei.
+* **Einstieg:** Sync-Option am Konto (`CsvAbruf.OPTION`, Standard aus), abgefragt als Erstes in `Collector.run`. Ist sie an, startet kein Browser. Im Servermodus und
+  beim Abruf nur des Kontostands gibt es eine Meldung statt eines Fensters. Scheitert die Anmeldung im bisherigen Abruf, ergänzt `CsvAbruf.mitHinweis` die Meldung.
+* **Fenster:** `gui/dialogs/CsvAuswahlDialog` kennt Amex nicht: Anleitung, Adresse, Prüfung der Datei und Leser des Betrags bekommt es übergeben. Es ist nicht modal.
+* **Datei:** `UmsatzCsv` sucht die Spalten nach der Überschrift. Nötig sind „Datum“, „Beschreibung“ und „Betrag“; „Konto #“, „Betreff“ und „Erscheint auf Ihrer Abrechnung
+  als“ gibt es nur mit allen Details. Vorzeichen, Umsatzart und Verwendungszweck entstehen wie im alten `WebPull`. Der liest nach der Position der Spalte und blieb unverändert,
+  weil er sich nicht testen lässt. Gelesen wird mit `RFC4180Parser`: `StringCharUtils.csvfile2array` behandelt `\` in einer Adresse als Steuerzeichen.
+* **Karte:** „Konto #“ enthält die letzten fünf Ziffern, verglichen mit den Stellen 11 bis 15 des Unterkontos. Umsätze anderer Karten bleiben beim Konto, außer diese Karte
+  hat selbst ein aktives Amex-Konto in Hibiscus.
+* **Doppelte:** zuerst nach „Betreff“ (Transaktions-ID), dann nach Betrag und Tag. Jeder gespeicherte Umsatz zählt nur einmal. Treffer bekommen in Spalte 19 die Markierung
+  „gespeichert“.
+* **Kontostand:** Die Datei nennt keinen. Trägt der Nutzer den offenen Betrag ein, gilt dieser mit umgekehrtem Vorzeichen. Sonst gilt der bisherige Kontostand plus die neuen
+  Umsätze ab dem Tag des letzten gespeicherten; ältere rechnet auch `DataWorker` nicht ein.
+
 ### Diagnose: Aufbau am Fehlerpunkt, Fehlerfenster und Rundgang
 
 **Neu in 1.0.19**, mit `// Fork 1.0.19` markiert. Ziel: Eine einzige Meldung soll reichen, um eine geänderte Bankseite anzupassen.
@@ -1538,7 +1556,8 @@ zusammen pflegen.
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
 | Akbank | 🔧 angepasst, ungetestet | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24, [#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
-| American Express, BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
+| BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |

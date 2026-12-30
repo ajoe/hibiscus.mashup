@@ -32,6 +32,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
   * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
   * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
+  * [American Express: Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
   * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
@@ -222,7 +223,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
 | Akbank | dieses Plugin (Fork) | 🔧 ab 1.0.24 angepasst, noch ungetestet |
 | Amazon VISA (Zinia) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | laut Projekt unterstützt; Anmeldung nur mit SMS erprobt |
-| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
+| American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet, ab 1.0.24 auch [aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei); SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
@@ -596,6 +597,29 @@ Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmel
 * **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
 * **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
 * **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
+
+### American Express: Umsätze aus einer CSV-Datei
+
+American Express lässt den Browser, den das Plugin steuert, oft nicht zur Anmeldung zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)).
+Das Plugin umgeht diese Prüfung bewusst nicht. Ab Version 1.0.24 können Sie sich stattdessen in Ihrem eigenen Browser anmelden und dem Plugin
+die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet; Rückmeldungen sind willkommen.
+
+**Einmal einrichten:** In Hibiscus das Amex-Konto öffnen, *Synchronisierungsoptionen* anklicken und
+„Umsätze aus einer CSV-Datei übernehmen (Anmeldung im eigenen Browser)“ aktivieren.
+
+**Bei jedem Abruf:**
+
+1. Konto wie gewohnt synchronisieren. Es öffnet sich ein Fenster mit der Anleitung.
+2. *Seite der Bank öffnen*, anmelden, bei den Umsätzen der Karte den genannten Zeitraum wählen und als CSV herunterladen, am besten **mit allen Details**.
+3. *CSV-Datei auswählen …*: Das Fenster zeigt, wie viele Umsätze aus welchem Zeitraum darin stehen.
+4. Auf Wunsch den offenen Betrag der Karte eintragen, dann *Umsätze übernehmen*.
+
+* **Kontostand:** Die Datei enthält keinen. Ohne Eintrag rechnet das Plugin mit dem bisherigen Kontostand weiter. Beim ersten Import sollten Sie den
+  offenen Betrag eintragen, sonst beginnt der Kontostand bei null. Ein Guthaben tragen Sie mit Minus ein.
+* **Doppelte Umsätze:** Schon gespeicherte erkennt das Plugin, die Zeiträume dürfen sich also überschneiden.
+* **Partnerkarten:** Ihre Umsätze kommen zur Hauptkarte. Hat die Partnerkarte ein eigenes Konto in Hibiscus, werden sie bei der Hauptkarte übergangen;
+  rufen Sie dann beide Konten ab. Das klappt nur mit allen Details, weil sonst keine Kartennummer in der Datei steht.
+* **Datei löschen:** Das Plugin lässt die Datei liegen. Sie enthält Ihre Umsätze, löschen Sie sie, wenn Sie sie nicht mehr brauchen.
 
 ### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 
