@@ -80,7 +80,8 @@ Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choo
 **Diagnose-Bericht** mitschicken:
 
 1. Abruf wie gewohnt starten, bis der Fehler auftritt. Ab 1.0.19 erscheint ein Fenster mit dem Knopf **„Problem melden…“**
-   (auch später: Menü **Mashup → Diagnose-Bericht**).
+   (auch später: Menü **Mashup → Diagnose-Bericht**). Bei falschen Umsätzen ohne Fehlermeldung (ab 1.0.24): das Konto einzeln
+   abrufen und danach den Bericht über das Menü öffnen.
 2. Den Bericht **durchsehen**: IBAN, Beträge und Kontoinhaber sind verdeckt, andere Namen kann das Plugin übersehen.
 3. **„Kopieren und neu melden“** öffnet das Formular auf GitHub mit Institut und Versionen. Dort den Bericht in das Feld
    „Diagnose-Bericht“ einfügen; von selbst gesendet wird nichts.

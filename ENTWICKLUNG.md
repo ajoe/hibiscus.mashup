@@ -614,8 +614,7 @@ sonst nur Textstellen im übernommenen Code (kein Verhalten geändert):
   `error.getMessage().replace(…)` umgeschrieben – Suchtext und Ersatztext enthalten beide
   `EntwicklerHinweis.TEXT`. Nur eine der beiden Seiten zu ändern, lässt den `replace` ins Leere laufen.
 * Bewusst **nicht** geändert: Hinweise, die nur allgemein „ansonsten im Forum melden“ sagen (neun Stellen, u. a.
-  `americanexpress/WebPull`, `dkbvisa/WebPull`), der Hinweis zum Support-Paket in `hibiscus/mashup/utils/SysUtils`
-  („niemals öffentlich im Forum, sondern immer nur persönlich an den Entwickler“) und die internen Log-Zeilen
+  `americanexpress/WebPull`, `dkbvisa/WebPull`) und die internen Log-Zeilen
   („Entwickler-Info: …“). Der Tipp des Diagnose-Berichts (1.0.12) braucht seinen Satz zu „das Forum“ nicht mehr,
   weil die Institute-Meldungen jetzt selbst nach GitHub verweisen.
 
@@ -681,6 +680,11 @@ nachgebauten Seite in Chrome geprüft.
   wird nie gesetzt. Kopiert wird jetzt die Datei `chromedriver.log`, die der Browser-Start im
   Jameica-Arbeitsordner anlegt (wie `BrowserFactory`), und nur wenn sie existiert. Betrifft alle Institute mit
   Selenium-Snapshot.
+
+**Hinweis zum Support-Paket (1.0.24)**, mit `// Fork 1.0.24` markiert (`hibiscus/mashup/utils/SysUtils.createSupportPack`):
+* Die Meldung nach dem Erstellen bat, das Paket „immer nur persönlich an den Entwickler“ zu schicken. Diesen Weg gibt es im Fork nicht. Sie bittet jetzt,
+  das Paket nicht zu verschicken oder zu veröffentlichen, nennt den Grund (Namen, IBAN, Umsätze) und verweist auf den Diagnose-Bericht.
+* In der Meldung zum fehlenden Log-Level TRACE steht „danach“ statt „nach dem Versand des Support-Pakets“. Am Inhalt des Pakets ändert sich nichts.
 
 **Browserstart im Camouflage-Modus (1.0.20)**, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34), mit `// Fork 1.0.20` markiert, betrifft Raisin,
 American Express und Openbank:
@@ -1440,6 +1444,13 @@ Rundgang eines Nutzers und den öffentlich abrufbaren Dateien der Bank (Anmeldes
   von `WebSynchronizeJobKontoauszug` und `WebSynchronizeJobSepaUeberweisung`; ein Abbruch durch den Nutzer („OperationCanceled“) zählt nicht.
   `BrowserFactory` und `HtmlUnitWebClientInit` merken sich dafür den zuletzt gestarteten Browser. Kopien der Dateien
   finden sich im Download-Ordner oder in `SysUtils.SUPPORT_TEMP_PATH`.
+* **Fehler beim Import (1.0.24):** Dann ist der Browser schon zu und `Auth.resetPassword` nicht gelaufen. `DataWorker.syncDataAndAccount` ruft deshalb am Anfang
+  des äußeren `catch` `Fehlerstelle.halteDateiFest` auf (`// Fork 1.0.24`), bevor die Kopie der Datei gelöscht wird. Institute ohne Datei (JSON-Antworten,
+  PayPal-API) haben dort nur „Keine Datei heruntergeladen“.
+* **Abrufe ohne Fehlermeldung (1.0.24):** `DiagnoseLogAuszug.gelungeneAbrufe` liest die letzten fünf Abrufe, die bis zu „Ergebnis des Sync“ kamen, aus
+  `jameica.log`. Am übernommenen Code ist dafür nichts geändert; ändern sich die Meldungen von `DataWorker`, die Muster dort anpassen. Je Abruf höchstens
+  40 Schritte. „Speichere Umsatz …“ und „Fusion …“ werden gezählt, die Kontobezeichnung (Santander, DKB) wird entfernt. Hat Jameica das Log
+  inzwischen gepackt, fehlen ältere Abrufe.
 * **Fenster** (`gui/dialogs/`): `FehlerFenster` und `BerichtFenster`, nicht modal; `MeldeAdresse` füllt die Felder von `fehler.yml` vor. Werden dort
   Feld-IDs umbenannt, die Klasse anpassen. In der Adresse stehen nur Institut und Versionen, nie der Bericht.
 * **Rundgang** (`RundgangFenster`, `aufbau/Rundgang`): sichtbarer Browser, Abfrage jede Sekunde in einem eigenen Thread. Klicks merkt sich ein Skript im

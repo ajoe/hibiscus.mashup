@@ -106,6 +106,11 @@ Schritte des Plugins und der **Aufbau** der Seite und der heruntergeladenen Date
 Seite mit ihren technischen Kennungen und Überschriften, keine Inhalte. Das Plugin merkt sich das in der Datei
 `mashup-fehlerstellen.txt` im Jameica-Benutzerordner, damit der Bericht auch nach einem Neustart vollständig ist.
 
+Seit 1.0.24 stehen auch die Schritte der letzten fünf Abrufe **ohne** Fehlermeldung im Bericht, mit Zeitraum und Anzahl der übernommenen
+Umsätze. Fehlen Umsätze, sind sie doppelt oder falsch, obwohl der Abruf durchlief: das betroffene Konto noch einmal einzeln abrufen, gleich
+danach den Bericht über das Menü öffnen und im Issue mit eigenen Worten beschreiben, was nicht stimmt. Scheitert erst der Import nach
+Hibiscus, enthält der Bericht den Aufbau der heruntergeladenen Datei.
+
 **Was verdeckt wird:** In den Log-Zeilen sind IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern und der
 Benutzername des Rechners ersetzt, seit 1.0.19 auch Inhaber, Konto- und Kundennummer der Mashup-Konten. Andere Namen in
 Fehlermeldungen kann das Plugin nicht erkennen – deshalb den Bericht vor dem Absenden durchsehen; „Wort überall entfernen“
@@ -137,7 +142,7 @@ einem Fehler ein ZIP auf dem Desktop ab. Es enthält ein Bildschirmfoto bzw. den
 das vollständige Log – also Namen, IBAN und Umsätze; ersetzt werden nur Benutzername und Passwort der
 Bank. Auf den Bildschirmfotos des Plugins (auch beim Fehler-Foto auf dem Desktop) erscheinen Eingabefelder
 seit 1.0.17 nur als Punkte, der Anmeldename ist also nicht zu lesen; Namen, Umsätze und andere Inhalte der Seite
-schon. Die Meldung im Plugin nennt „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
+schon. Bis 1.0.23 nannte die Meldung im Plugin „persönlich an den Entwickler“ als Empfänger; einen solchen Weg gibt es
 im Fork nicht. Nützlich ist das Paket trotzdem: selbst hineinschauen (An welcher Stelle blieb der Abruf
 stehen?) und das Ergebnis mit eigenen Worten ins Issue schreiben. Danach das Log-Level wieder auf INFO
 stellen.

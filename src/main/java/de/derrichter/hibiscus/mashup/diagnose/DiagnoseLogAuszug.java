@@ -41,6 +41,20 @@ public final class DiagnoseLogAuszug {
    /** Keine Schritte: Angaben zu HtmlUnit und die Meldung mit dem Anfang der Anmeldekennung. */
    private static final Pattern KEIN_SCHRITT = Pattern.compile(".*(?:HtmlUnitWebClientInit|Anmeldekennung).*");
    private static final int MAX_SCHRITT_ZEICHEN = 200;
+   /** Start des Plugins: Was danach kommt, gehört nicht mehr zum letzten Abruf. */
+   private static final String PLUGIN_START = "de.derrichter.hibiscus.mashup.HibiscusMashup.";
+   /** Meldungen von DataWorker, wenn der Import bis zum Ende lief. */
+   private static final Pattern GELUNGEN = Pattern.compile(".*(?:Ergebnis des Sync:|Verarbeitung der Umsätze wird ausgelassen).*");
+   /** DataWorker meldet jeden gespeicherten Umsatz einzeln. */
+   private static final Pattern JE_UMSATZ = Pattern.compile("^(\\S+ )(?:\\[s\\d\\] )?(Speichere Umsatz|Fusion: Umsatz) aus Original-Zeile.*$");
+   /** Die Bezeichnung eines Kontos ist freier Text des Nutzers. */
+   private static final Pattern KONTOBEZEICHNUNG = Pattern.compile("^Konto '.*(?= wird )");
+   /** So viele Schritte vom Anfang eines gekürzten Abrufs bleiben stehen; dort steht der Zeitraum. */
+   private static final int ERSTE_SCHRITTE = 10;
+
+   /** Ein Abruf oder Auftrag: Zeitpunkt aus dem Log und seine Schritte. */
+   private record Lauf(String beginn, List<String> schritte) {
+   }
 
    private DiagnoseLogAuszug() {
    }
@@ -52,24 +66,79 @@ public final class DiagnoseLogAuszug {
     * @param max höchstens so viele Schritte (die neuesten)
     */
    static List<String> schritte(List<String> zeilen, int max) {
-      List<String> schritte = new ArrayList<>();
+      List<Lauf> laeufe = laeufe(zeilen);
+      List<String> schritte = laeufe.get(laeufe.size() - 1).schritte();
+      return List.copyOf(schritte.subList(Math.max(0, schritte.size() - max), schritte.size()));
+   }
+
+   /**
+    * Die letzten Abrufe, die ohne Fehler bis zum Import liefen: für falsche, fehlende oder doppelte Umsätze, bei denen es keine Fehlermeldung gibt.
+    *
+    * @param zeilen alle Zeilen des Logs, älteste zuerst
+    * @param maxAbrufe höchstens so viele Abrufe (die neuesten)
+    * @param maxSchritte höchstens so viele Schritte je Abruf (die ersten und die letzten)
+    * @return je Abruf ein Text mit Zeitpunkt und Schritten, ältester zuerst
+    */
+   static List<String> gelungeneAbrufe(List<String> zeilen, int maxAbrufe, int maxSchritte) {
+      List<String> abrufe = laeufe(zeilen).stream().filter(lauf -> lauf.schritte().stream().anyMatch(schritt -> GELUNGEN.matcher(schritt).matches()))
+         .map(lauf -> "Abruf vom " + lauf.beginn() + "\n" + String.join("\n", kuerze(lauf.schritte(), maxSchritte))).toList();
+      return abrufe.subList(Math.max(0, abrufe.size() - maxAbrufe), abrufe.size());
+   }
+
+   private static List<String> kuerze(List<String> schritte, int max) {
+      if (schritte.size() <= max) {
+         return schritte;
+      }
+      List<String> kurz = new ArrayList<>(schritte.subList(0, ERSTE_SCHRITTE));
+      kurz.add("… " + (schritte.size() - max) + " Schritte ausgelassen");
+      kurz.addAll(schritte.subList(schritte.size() - max + ERSTE_SCHRITTE, schritte.size()));
+      return kurz;
+   }
+
+   /** Zerlegt das Log in Abrufe; der erste Eintrag enthält, was vor dem ersten Beginn steht. */
+   private static List<Lauf> laeufe(List<String> zeilen) {
+      List<Lauf> laeufe = new ArrayList<>(List.of(new Lauf("unbekannt", new ArrayList<>())));
       for (String zeile : zeilen) {
          Matcher kopf = KOPF.matcher(zeile);
          if (!kopf.matches() || !kopf.group(3).startsWith(PLUGIN_PAKET) || "DEBUG".equals(kopf.group(2)) || "TRACE".equals(kopf.group(2))) {
             continue;
          }
          String text = kopf.group(4);
-         if (kopf.group(3).endsWith(".execute") && BEGINN.matcher(text).matches()) {
-            schritte.clear();
+         if (kopf.group(3).startsWith(PLUGIN_START) || kopf.group(3).endsWith(".execute") && BEGINN.matcher(text).matches()) {
+            laeufe.add(new Lauf(kopf.group(1), new ArrayList<>()));
          }
          if (!KEIN_SCHRITT.matcher(text).matches()) {
             Matcher uhrzeit = UHRZEIT.matcher(kopf.group(1));
             String stufe = "INFO".equals(kopf.group(2)) ? "" : kopf.group(2) + " ";
-            String kurz = text.replaceAll("\\?[^\\s?)]*=[^\\s)]*", "?…");
-            schritte.add((uhrzeit.find() ? uhrzeit.group() + " " : "") + stufe + (kurz.length() > MAX_SCHRITT_ZEICHEN ? kurz.substring(0, MAX_SCHRITT_ZEICHEN) + "…" : kurz));
+            String kurz = KONTOBEZEICHNUNG.matcher(text).replaceFirst("Konto …").replaceAll("\\?[^\\s?)]*=[^\\s)]*", "?…");
+            laeufe.get(laeufe.size() - 1).schritte().add((uhrzeit.find() ? uhrzeit.group() + " " : "") + stufe + (kurz.length() > MAX_SCHRITT_ZEICHEN ? kurz.substring(0, MAX_SCHRITT_ZEICHEN) + "…" : kurz));
          }
       }
-      return List.copyOf(schritte.subList(Math.max(0, schritte.size() - max), schritte.size()));
+      return laeufe.stream().map(lauf -> new Lauf(lauf.beginn(), fasseUmsaetzeZusammen(lauf.schritte()))).toList();
+   }
+
+   /** Aus aufeinanderfolgenden Meldungen zu einzelnen Umsätzen wird eine mit der Anzahl, sonst verdrängen sie alle anderen Schritte. */
+   private static List<String> fasseUmsaetzeZusammen(List<String> schritte) {
+      List<String> ergebnis = new ArrayList<>();
+      String art = "";
+      String zeit = "";
+      int anzahl = 0;
+      for (String schritt : schritte) {
+         Matcher umsatz = JE_UMSATZ.matcher(schritt);
+         String neueArt = umsatz.matches() ? umsatz.group(2) : "";
+         if (neueArt.isEmpty()) {
+            ergebnis.add(schritt);
+         } else if (neueArt.equals(art)) {
+            anzahl++;
+            ergebnis.set(ergebnis.size() - 1, zeit + art + ": " + anzahl + "-mal");
+         } else {
+            anzahl = 1;
+            zeit = umsatz.group(1);
+            ergebnis.add(zeit + neueArt + ": 1-mal");
+         }
+         art = neueArt;
+      }
+      return ergebnis;
    }
 
    /**
