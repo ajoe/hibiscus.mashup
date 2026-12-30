@@ -328,7 +328,8 @@ public class AccountCreator extends Dialog {
       }
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
-      if (ACCOUNT_ART_IDENT != 2 || !StringCharUtils.isNullOrEmptyOrNothing(iban)) {
+      // Fork 1.0.24: Institute ohne passende IBAN blenden das Feld aus (ASK_IBAN)
+      if (!Boolean.FALSE.equals(freiwilligeAngabe("ASK_IBAN")) && (ACCOUNT_ART_IDENT != 2 || !StringCharUtils.isNullOrEmptyOrNothing(iban))) {
          Label lblIBAN = new Label(comData, 0);
          lblIBAN.setBackground(SWTResourceManager.getThemeBackground());
          lblIBAN.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
@@ -492,7 +493,9 @@ public class AccountCreator extends Dialog {
       Label lblKontonummer = new Label(comData, 0);
       lblKontonummer.setBackground(SWTResourceManager.getThemeBackground());
       lblKontonummer.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
-      lblKontonummer.setText("Kontonummer");
+      // Fork 1.0.24: eigene Beschriftung, z. B. „Vertragsnummer“ (ACCOUNTNR_LABEL)
+      Object beschriftung = freiwilligeAngabe("ACCOUNTNR_LABEL");
+      lblKontonummer.setText(beschriftung == null ? "Kontonummer" : beschriftung.toString());
       lblKontonummer.setForeground(SWTResourceManager.getThemeForeground());
       lblKontonummer.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       if (kontonummerList.size() < 2) {
@@ -1207,6 +1210,15 @@ public class AccountCreator extends Dialog {
       this.lblError.setBounds(defaultMargin + btnWidths + defaultMargin, 10, clientArea.width - (defaultMargin + btnWidths + defaultMargin) * 2, 80);
       btnCreateAccount.setBounds(clientArea.width - defaultMargin - btnWidths, 45, btnWidths, 30);
       scrolledComposite.setFocus();
+   }
+
+   /** Fork 1.0.24: Angabe, die nur einzelne Institute in InstitutOptions haben, sonst {@code null}. */
+   private static Object freiwilligeAngabe(String feld) {
+      try {
+         return INSTITUTE_OPTIONS.getField(feld).get(null);
+      } catch (ReflectiveOperationException nichtVorhanden) {
+         return null;
+      }
    }
 
    private void createHibiscusAccount() {

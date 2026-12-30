@@ -120,6 +120,7 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54), [FAQ](docs/FAQ.md#welche-bank-behandelt-welches-add-on)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“ |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt; Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Bausparkasse Schwäbisch Hall | 🔧 neu, mit einem Konto bestätigt | neu ab 1.0.24, Bausparkonto; Code bei der Anmeldung und mehrere Verträge noch ungetestet |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –
 Einzelheiten je Institut: [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).

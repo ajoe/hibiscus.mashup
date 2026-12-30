@@ -222,6 +222,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
+| Bausparkasse Schwäbisch Hall | dieses Plugin (Fork) | 🔧 neu ab 1.0.24, mit einem Vertrag bestätigt (BLZ 62220000). Kontonummer ist die Bausparnummer, nur die Ziffern vor dem Buchstaben; Kundenkennung ist die E-Mail-Adresse oder Online-Kundennummer von MEIN KONTO (nicht der VR-Login). Zeigt das laufende Jahr und die zwei davor. Darlehenskonten und mehrere Verträge mit derselben Nummer gehen noch nicht |
 | Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
 | Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
