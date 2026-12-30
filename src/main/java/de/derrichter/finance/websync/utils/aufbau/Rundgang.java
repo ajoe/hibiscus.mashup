@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import org.openqa.selenium.JavascriptException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchWindowException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chromium.ChromiumDriver;
 
@@ -106,21 +107,40 @@ public final class Rundgang {
     * sich zwischen zwei Aufrufen nicht mehr verändert.
     */
    public void schaue() {
-      wechsleZumNeuestenReiter();
       try {
+         wechsleZumNeuestenReiter();
          klicks();
          antworten();
          seite(false);
       } catch (JavascriptException seiteWechselt) {
          this.vorige = "";
+      } catch (NoSuchWindowException reiterZu) {
+         weiterMitAnderemReiter(reiterZu); // Fork 1.0.24: Downloads öffnen oft kurz einen eigenen Reiter
       }
       neueDateien();
    }
 
    /** Zeichnet die Seite auf, die gerade zu sehen ist, auch wenn sie einer früheren gleicht. */
    public void halteFest() {
-      klicks();
-      seite(true);
+      try {
+         klicks();
+         seite(true);
+      } catch (NoSuchWindowException reiterZu) {
+         weiterMitAnderemReiter(reiterZu); // Fork 1.0.24
+         klicks();
+         seite(true);
+      }
+   }
+
+   /** Fork 1.0.24: Schließt sich nur ein Reiter, geht der Rundgang im letzten verbliebenen weiter; ohne Reiter ist der Browser zu. */
+   private void weiterMitAnderemReiter(NoSuchWindowException reiterZu) {
+      List<String> reiter = new ArrayList<>(this.browser.getWindowHandles());
+      if (reiter.isEmpty()) {
+         throw reiterZu;
+      }
+      this.browser.switchTo().window(reiter.get(reiter.size() - 1));
+      this.bekannteReiter = reiter;
+      this.vorige = "";
    }
 
    private void wechsleZumNeuestenReiter() {

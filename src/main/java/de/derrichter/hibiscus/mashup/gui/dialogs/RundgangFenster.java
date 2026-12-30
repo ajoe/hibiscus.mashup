@@ -154,9 +154,11 @@ public final class RundgangFenster {
          }
          melde("Aufgezeichnet: " + this.rundgang.stand(), true);
       } catch (NoSuchSessionException | NoSuchWindowException | UnreachableBrowserException geschlossen) {
+         Logger.info("Rundgang beendet, Browser nicht mehr erreichbar: " + geschlossen.getClass().getSimpleName() + ": " + String.valueOf(geschlossen.getMessage()).lines().findFirst().orElse("")); // Fork 1.0.24
          schliesseAb();
       } catch (WebDriverException seiteWechselt) {
          if (String.valueOf(seiteWechselt.getMessage()).matches("(?s).*(?:disconnected|not reachable).*")) {
+            Logger.info("Rundgang beendet, Verbindung zum Browser verloren: " + String.valueOf(seiteWechselt.getMessage()).lines().findFirst().orElse("")); // Fork 1.0.24
             schliesseAb();
             return;
          }
