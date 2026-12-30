@@ -41,6 +41,8 @@ public final class DiagnoseMaskierung {
    private static final Pattern BETRAG_MUSTER = Pattern.compile("(?<![\\d.,])-?(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)[.,]\\d{1,2}(?![.,]?\\d)");
    /** Mindestens sechs Ziffern, auch in Gruppen mit Leerzeichen oder Bindestrich (Kartennummern). */
    private static final Pattern NUMMER_MUSTER = Pattern.compile("(?<![\\d.,])\\d(?:[ -]?\\d){5,}(?![\\d.,])");
+   /** Kunden- und Anlagekennungen von Raisin in Gruppen zu drei Zeichen (Adresse der Seite) oder am Stück (Unterkonto). */
+   private static final Pattern KENNUNG_MUSTER = Pattern.compile("(?<![A-Za-z0-9])[A-Z]{3}(?:(?:_[A-Z0-9]{3}){4}|\\d{12})(?![A-Za-z0-9])");
    /** Kürzere Wörter würden zu viel ersetzen; ersetzt wird ohnehin nur das ganze Wort. */
    private static final int MINDESTLAENGE_WORT = 3;
 
@@ -77,6 +79,7 @@ public final class DiagnoseMaskierung {
       ergebnis = EMAIL_MUSTER.matcher(ergebnis).replaceAll(EMAIL);
       ergebnis = IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);
       ergebnis = KURZE_IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);
+      ergebnis = KENNUNG_MUSTER.matcher(ergebnis).replaceAll(NUMMER);
       ergebnis = BETRAG_MUSTER.matcher(ergebnis).replaceAll(BETRAG);
       return NUMMER_MUSTER.matcher(ergebnis).replaceAll(NUMMER);
    }
