@@ -1013,6 +1013,8 @@ markiert, neue Klasse `leaseplanbank/NeuesPortal` (ersetzt die Abläufe in `WebA
   Fehlermeldung die Feldnamen (keine Inhalte).
 * Geprüft am 26.12.2026 mit Chrome 159 an einem Nachbau: falscher und richtiger SMS-Code, vertrauter Browser, falsches Passwort, Sperre.
 * Mit 1.0.19-test4 am 26.12.2026 von einem Nutzer mit echtem Konto bestätigt („Läuft und passt alles“).
+* SMS-Code mit 8 Stellen (1.0.24, ungetestet, `// Fork 1.0.24`): Seit Ende Dezember 2026 verschickt die Bank 8 statt 6 Stellen. `WebDialogs.askTAN` lässt nur
+  genau 6 zu, `WebAuth` fragt deshalb mit `askSecCode` nach 6 bis 10. Das Feld der Seite nimmt bis zu 30 Zeichen an (öffentliches Skript, 30.12.2026).
 
 #### Raisin (früher WeltSparen)
 
@@ -1513,9 +1515,9 @@ zusammen pflegen.
 | American Express, BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ nicht wählbar | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
-| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
-| Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
+| Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) ungetestet |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
 | Openbank S.A. (Spanien) | ❌ nicht wählbar | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code vorhanden ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Tabelle des „.xls“-Downloads liest jetzt `HtmlTabellenLeser` statt jsoup (1.0.9) |
