@@ -1374,6 +1374,11 @@ Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/ins
 * **Fehler je Konto:** `Collector` fängt Fehler je Konto in `imBrowser` und beim Import ab und trägt sie in `AbrufRunde.fehlgeschlagen` ein. `run` wirft sie nur für das betroffene Konto; die übrigen Konten werden importiert.
 * **Migration von Mahoe:** `Migration.migrateSchwaebischHallAccounts` fragt beim Start, ob Konten der BLZ 62220000 mit Backend `de.frankmuenster.mahoe.MahoeSynchronizeBackend` umgestellt werden sollen. Nur nach Bestätigung wechselt `WebSynchronizeBackend`; Konto, Vertragsnummer und Umsätze bleiben erhalten. Das Protokoll nennt den Kontonamen nicht. Bei „Nein“ fragt es beim nächsten Start erneut.
   Die Änderung ist mit `// Fork 1.0.24` markiert.
+* **Warnungen im Abruf:** Schwäbisch Hall warnt über `WebProgressMonitor.log` in `WebPull`, und zwar bei zusammenpassenden Salden nicht, bei nicht passenden Salden und bei übersprungenen Umsätzen ohne Betrag (Anzahl aus `Auszug.ohneBetrag`). Der Warntext nennt bewusst keine Kontonummer.
+* **Abruf je Konto:** `Collector.imBrowser` fängt Fehler je Konto beim Lesen ab, `run` beim Import. Ein gescheitertes Konto steht in `AbrufRunde.fehlgeschlagen`, sein eigener `run`-Aufruf wirft die Meldung, die übrigen Konten bleiben unberührt. Das ist nur mit dem Browser getestet, nicht als Unit-Test.
+* **Migration ohne Rückweg:** Der Start fragt nur, solange Konten auf `MahoeSynchronizeBackend` stehen. Ein Zurückwechseln zu Mahoe ist nicht vorgesehen.
+* **Dubletten nach der Umstellung:** Vom Nutzer am 30.12.2026 mit eigenem Konto geprüft: keine doppelten Umsätze, auch nicht in den zwei überlappenden Wochen. Der Befund gilt für dieses Konto und den ersten Abruf nach der Umstellung.
+* **Offen:** `Migration.migrateBankAccounts` protokolliert weiterhin Kontonamen (`Konto '…' wird analysiert`). Das ist nicht Teil dieses Umbaus, sondern der bestehenden Migration.
 * Das Logo ist selbst gezeichnet und nicht das der Bausparkasse.
 * Geprüft am 30.12.2026 mit Chrome 159: mit eigenem Konto (Linux, ein Vertrag, gleicher Code auf 1.0.23) und an einem
   Nachbau mit erfundenen Daten: falsches Passwort, Code richtig, einmal und zweimal falsch, Abbruch, unbekannte Seite, zwei Verträge.

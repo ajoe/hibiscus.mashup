@@ -415,6 +415,23 @@ Vor der Umstellung empfehlen wir ein Backup unter *Datei → Backups verwalten*.
 Code und Typ stehen in MEIN KONTO bei den Verträgen. Ohne Unterkonto nimmt der Abruf nur die Kontonummer; ist sie
 nicht eindeutig, bricht er mit einem Hinweis ab.
 
+**Kontonummer:** Es ist die Bausparnummer ohne den Buchstaben und die Ziffern dahinter, also nur die Ziffern vor dem
+Buchstaben. Die Kundenkennung ist die E-Mail-Adresse oder die Online-Kundennummer aus MEIN KONTO, nicht der VR-Login.
+
+**Wenn ein Konto nicht abgerufen werden kann:** Die anderen Konten derselben Anmeldung werden trotzdem abgerufen. Die
+Fehlermeldung erscheint nur bei dem Konto, das nicht geklappt hat. Typische Ursache: falsches Unterkonto oder eine
+Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
+
+**Warnungen im Abruf:**
+
+* *„… Umsätze ohne Betrag … ausgelassen“:* Die Bank hat bei einigen Umsätzen keinen Betrag geliefert. Diese Umsätze fehlen
+  im Konto. Prüfen Sie den Zeitraum in MEIN KONTO.
+* *„Kontostand und Umsätze … passen nicht zusammen“:* Die Summe der Umsätze ergibt nicht den Kontostand der Bank. Prüfen
+  Sie das Konto, bevor Sie sich auf die Salden verlassen.
+
+**Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
+Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
+
 ## Umstieg von den originalen Einzel-Plugins
 
 Der Umstieg von den getrennten Original-Plugins (Hibiscus Mashup 0.9.48 und Finance.Websync) läuft **ohne
