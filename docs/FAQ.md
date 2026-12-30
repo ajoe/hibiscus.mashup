@@ -20,6 +20,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
+* [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
 * [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
@@ -222,7 +223,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Bank Norwegian (Kreditkarte, Sparkonto) | dieses Plugin (Fork) | 👍 von einem Nutzer bestätigt, erst ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede Anmeldung in der App der Bank freigeben |
-| Bausparkasse Schwäbisch Hall | dieses Plugin (Fork) | 🔧 neu ab 1.0.24, mit einem Vertrag bestätigt (BLZ 62220000). Kontonummer ist die Bausparnummer, nur die Ziffern vor dem Buchstaben; Kundenkennung ist die E-Mail-Adresse oder Online-Kundennummer von MEIN KONTO (nicht der VR-Login). Zeigt das laufende Jahr und die zwei davor. Darlehenskonten und mehrere Verträge mit derselben Nummer gehen noch nicht |
+| Bausparkasse Schwäbisch Hall | dieses Plugin (Fork) | 👍 von zwei Nutzern bestätigt, erst ab 1.0.24 (BLZ 62220000); bei mehreren Verträgen mit derselben Nummer das [Unterkonto](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) eintragen. Kontonummer ist die Bausparnummer, nur die Ziffern vor dem Buchstaben; Kundenkennung ist die E-Mail-Adresse oder Online-Kundennummer von MEIN KONTO (nicht der VR-Login). Zeigt das laufende Jahr und die zwei davor |
 | Bank of Scotland (Tagesgeld) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; Festgeld nicht umgesetzt |
 | Barclays / easybank (Kreditkarte) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
 | Barclays / easybank (Tagesgeld, Festgeld) | dieses Plugin (Fork) | 👍 Tagesgeld bestätigt; Festgeld offen |
@@ -397,6 +398,39 @@ automatisch aktualisieren; ohne Signatur geht das nicht.
   manuell installieren, sondern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues) melden.
 * **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
   einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
+
+## Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
+
+Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
+Hibiscus Mashup. Beim Start fragt Hibiscus Mashup, ob die bestehenden Konten umgestellt werden sollen:
+
+* **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
+* **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
+
+Vor der Umstellung empfehlen wir ein Backup unter *Datei → Backups verwalten*.
+
+**Unterkonto:** Der Kontoassistent fragt das Unterkonto nicht ab. Haben mehrere Verträge dieselbe Kontonummer
+(z. B. Bausparvertrag Sparphase und Darlehensphase), tragen Sie es danach in den Kontodaten von Hibiscus im Feld
+*Unterkonto* ein, und zwar als Code und Vertragstyp, getrennt durch `%`, z. B. `T04%Bausparvertrag Sparphase`.
+Code und Typ stehen in MEIN KONTO bei den Verträgen. Ohne Unterkonto nimmt der Abruf nur die Kontonummer; ist sie
+nicht eindeutig, bricht er mit einem Hinweis ab.
+
+**Kontonummer:** Es ist die Bausparnummer ohne den Buchstaben und die Ziffern dahinter, also nur die Ziffern vor dem
+Buchstaben. Die Kundenkennung ist die E-Mail-Adresse oder die Online-Kundennummer aus MEIN KONTO, nicht der VR-Login.
+
+**Wenn ein Konto nicht abgerufen werden kann:** Die anderen Konten derselben Anmeldung werden trotzdem abgerufen. Die
+Fehlermeldung erscheint nur bei dem Konto, das nicht geklappt hat. Typische Ursache: falsches Unterkonto oder eine
+Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
+
+**Warnungen im Abruf:**
+
+* *„… Umsätze ohne Betrag … ausgelassen“:* Die Bank hat bei einigen Umsätzen keinen Betrag geliefert. Diese Umsätze fehlen
+  im Konto. Prüfen Sie den Zeitraum in MEIN KONTO.
+* *„Kontostand und Umsätze … passen nicht zusammen“:* Die Summe der Umsätze ergibt nicht den Kontostand der Bank. Prüfen
+  Sie das Konto, bevor Sie sich auf die Salden verlassen.
+
+**Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
+Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
 
 ## Umstieg von den originalen Einzel-Plugins
 

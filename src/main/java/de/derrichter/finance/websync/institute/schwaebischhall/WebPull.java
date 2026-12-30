@@ -36,20 +36,24 @@ public class WebPull {
       """;
 
    /**
+    * @param unterkonto Unterkonto aus Hibiscus, wählt den Vertrag (siehe {@link Vertragsdaten#vertrag})
     * @param von ältester Tag oder {@code null} für alle Umsätze, die MEIN KONTO zeigt (laufendes Jahr und zwei Jahre davor)
     * @return Kontoauszug im Aufbau von {@link StatementWorker#createBankArrayListHeader}
     */
-   public static ArrayList<Object> getTransData(WebDriver browser, String kontonummer, LocalDate von) throws Exception {
-      return getTransData(browser, kontonummer, von, InstitutOptions.TRANSDOWNLOAD_URL);
+   public static ArrayList<Object> getTransData(WebDriver browser, String kontonummer, String unterkonto, LocalDate von) throws Exception {
+      return getTransData(browser, kontonummer, unterkonto, von, InstitutOptions.TRANSDOWNLOAD_URL);
    }
 
-   static ArrayList<Object> getTransData(WebDriver browser, String kontonummer, LocalDate von, String seite) throws Exception {
-      String vtn = Vertragsdaten.vertrag(WebAuth.lade(browser, WebAuth.VERTRAEGE), kontonummer);
+   static ArrayList<Object> getTransData(WebDriver browser, String kontonummer, String unterkonto, LocalDate von, String seite) throws Exception {
+      String vtn = Vertragsdaten.vertrag(WebAuth.lade(browser, WebAuth.VERTRAEGE), kontonummer, unterkonto);
       String parameter = "vtn=" + URLEncoder.encode(vtn, StandardCharsets.UTF_8);
       browser.get(seite + "?" + parameter);
       Vertragsdaten.Auszug auszug = Vertragsdaten.auszug(WebAuth.lade(browser, adresseDerDaten(browser, parameter)), vtn);
       if (!auszug.stimmig()) {
          WebProgressMonitor.log("Warnung: Kontostand und Umsätze der Bausparkasse Schwäbisch Hall passen nicht zusammen. Bitte prüfen Sie das Konto");
+      }
+      if (auszug.ohneBetrag() > 0) {
+         WebProgressMonitor.log("Warnung: " + auszug.ohneBetrag() + " Umsätze ohne Betrag bei der Bausparkasse Schwäbisch Hall wurden ausgelassen. Bitte prüfen Sie das Konto");
       }
       List<Vertragsdaten.Buchung> buchungen = auszug.buchungen().stream().filter(b -> von == null || !b.tag().isBefore(von)).toList();
       Logger.info(InstitutOptions.LOGIDENT + "Umsätze gelesen: " + auszug.buchungen().size() + ", im Zeitraum: " + buchungen.size());

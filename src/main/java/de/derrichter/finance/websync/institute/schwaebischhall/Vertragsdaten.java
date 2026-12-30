@@ -10,6 +10,7 @@
 package de.derrichter.finance.websync.institute.schwaebischhall;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
+import de.willuhn.logging.Logger;
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -42,8 +43,11 @@ final class Vertragsdaten {
    record Buchung(LocalDate tag, BigDecimal betrag, String text, String kennung) {
    }
 
-   /** @param stimmig ob Jahressalden, Umsätze und Kontostand rechnerisch zusammenpassen */
-   record Auszug(BigDecimal saldo, List<Buchung> buchungen, boolean stimmig) {
+   /**
+    * @param stimmig ob Jahressalden, Umsätze und Kontostand rechnerisch zusammenpassen
+    * @param ohneBetrag Anzahl der Umsätze, deren Betragsfeld leer war und deshalb ausgelassen wurde
+    */
+   record Auszug(BigDecimal saldo, List<Buchung> buchungen, boolean stimmig, int ohneBetrag) {
    }
 
    static boolean istErfolg(String json) {
@@ -54,10 +58,17 @@ final class Vertragsdaten {
       }
    }
 
-   /** @return Kennung (vtn) des Vertrags mit der Nummer aus Hibiscus, nie ersatzweise ein anderer */
-   static String vertrag(String json, String kontonummer) throws Exception {
+   /**
+    * @param unterkonto Code und Typ aus Hibiscus, z. B. „T04%Bausparvertrag Sparphase“; der Code (T 04) macht den Vertrag innerhalb der
+    *                   Kernnummer eindeutig, der Typ trennt Spar- und Darlehensvertrag mit gleicher Nummer (K 01)
+    * @return Kennung (vtn) des Vertrags mit der Nummer aus Hibiscus, nie ersatzweise ein anderer
+    */
+   static String vertrag(String json, String kontonummer, String unterkonto) throws Exception {
       JSONArray vertraege = daten(json).getJSONArray("contracts");
       String gesucht = ziffern(kontonummer);
+      String[] teile = (unterkonto == null ? "" : unterkonto).split("%", 2);
+      String code = teile[0].replaceAll("\\s", "").toUpperCase(Locale.GERMAN);
+      String typ = teile.length > 1 ? teile[1].trim() : "";
       List<String> treffer = new ArrayList<>();
       for (int i = 0; i < vertraege.length(); i++) {
          JSONObject vertrag = vertraege.getJSONObject(i);
@@ -65,7 +76,9 @@ final class Vertragsdaten {
          List<String> nummern = List.of(
             ziffern(vertrag.optString("contractnumber")), ziffern(bausparnummer), nummerVorBuchstabe(vertrag)
          );
-         if (!gesucht.isEmpty() && nummern.contains(gesucht)) {
+         boolean passtCode = code.isEmpty() || code.equals((vertrag.optString("contractletter") + vertrag.optString("contractnumber")).toUpperCase(Locale.GERMAN));
+         boolean passtTyp = typ.isEmpty() || vertrag.optString("type").regionMatches(true, 0, typ, 0, typ.length());
+         if (!gesucht.isEmpty() && nummern.contains(gesucht) && passtCode && passtTyp) {
             treffer.add(vertrag.getString("vtn"));
          }
       }
@@ -73,7 +86,7 @@ final class Vertragsdaten {
          String stellen = vertraege.length() == 1 ? " Die Nummer dort hat " + nummerVorBuchstabe(vertraege.getJSONObject(0)).length() + " Ziffern vor dem Buchstaben." : "";
          throw new Exception(
             "Der Vertrag ist in MEIN KONTO der Bausparkasse Schwäbisch Hall nicht eindeutig zu finden (Verträge dort: " + vertraege.length() + ", passend: "
-               + treffer.size() + "). Bitte prüfen Sie die Kontonummer in Hibiscus: Dort gehört die Bausparnummer hin, nur die Ziffern." + stellen
+               + treffer.size() + "). Bitte prüfen Sie in Hibiscus die Kontonummer (Kernnummer, nur Ziffern) und das Unterkonto, z. B. „T04%Bausparvertrag Sparphase“." + stellen
          );
       }
       return treffer.get(0);
@@ -94,23 +107,40 @@ final class Vertragsdaten {
       Map<Integer, BigDecimal> salden = new HashMap<>();
       Map<Integer, BigDecimal> summen = new HashMap<>();
       Map<String, Integer> gleiche = new HashMap<>();
+      List<Integer> leereJahre = new ArrayList<>();
+      int ohneBetrag = 0;
       for (int i = 0; i < jahre.length(); i++) {
          JSONObject jahr = jahre.getJSONObject(i);
          int zahl = jahr.getInt("year");
-         salden.put(zahl, betrag(jahr.getString("saldo"), "Der Saldo eines Jahres"));
+         // Ein Jahr ohne Umsätze hat keinen Saldo: es gilt der Saldo des Vorjahres (unten)
+         boolean ohneUmsaetze = jahr.getJSONArray("month").length() == 0;
+         if (ohneUmsaetze && jahr.getString("saldo").isBlank()) {
+            leereJahre.add(zahl);
+         } else {
+            salden.put(zahl, betrag(jahr.getString("saldo"), "Der Saldo eines Jahres"));
+         }
          JSONArray monate = jahr.getJSONArray("month");
          for (int m = 0; m < monate.length(); m++) {
             JSONObject monat = monate.getJSONObject(m);
             JSONArray zeilen = monat.getJSONArray("entries");
             for (int z = 0; z < zeilen.length(); z++) {
-               Buchung buchung = buchung(zahl, monat.getString("fullname"), zeilen.getJSONObject(z), gleiche);
+               JSONObject zeile = zeilen.getJSONObject(z);
+               if (zeile.has("amount") && zeile.isNull("amount")) {
+                  Logger.warn(InstitutOptions.LOGIDENT + "Eintrag ohne Betrag ausgelassen");
+                  ohneBetrag++;
+                  continue;
+               }
+               Buchung buchung = buchung(zahl, monat.getString("fullname"), zeile, gleiche);
                summen.merge(zahl, buchung.betrag(), BigDecimal::add);
                buchungen.add(buchung);
             }
          }
       }
+      for (int jahr : leereJahre.stream().sorted().toList()) {
+         salden.put(jahr, salden.getOrDefault(jahr - 1, BigDecimal.ZERO));
+      }
       buchungen.sort(Comparator.comparing(Buchung::tag).reversed());
-      return new Auszug(saldo, buchungen, istStimmig(saldo, salden, summen));
+      return new Auszug(saldo, buchungen, istStimmig(saldo, salden, summen), ohneBetrag);
    }
 
    private static Buchung buchung(int jahr, String monat, JSONObject zeile, Map<String, Integer> gleiche) throws Exception {

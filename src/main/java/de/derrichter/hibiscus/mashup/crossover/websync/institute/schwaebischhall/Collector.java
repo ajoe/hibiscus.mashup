@@ -17,8 +17,11 @@ import de.derrichter.finance.websync.institute.schwaebischhall.WebPull;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
+import de.derrichter.hibiscus.mashup.crossover.websync.AbrufRunde;
 import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
+import de.willuhn.datasource.rmi.DBIterator;
+import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.KontoType;
 import de.willuhn.logging.Logger;
@@ -28,6 +31,10 @@ import java.rmi.RemoteException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import org.openqa.selenium.WebDriver;
 
 public class Collector extends KontoSyncHandler {
@@ -46,17 +53,45 @@ public class Collector extends KontoSyncHandler {
       if (konto == null || !InstitutOptions.BLZ.equals(konto.getBLZ())) {
          return false;
       }
-      // Bausparkonten kennt SysUtils.hasRightKontoType nicht; Offline-Konten bleiben ausgenommen
-      return SysUtils.hasRightKontoType(konto) || !konto.hasFlag(Konto.FLAG_OFFLINE) && KontoType.find(konto.getAccountType()) == KontoType.BAUSPAR;
+      // Bausparkonten und Darlehen kennt SysUtils.hasRightKontoType nicht; Offline-Konten bleiben ausgenommen
+      KontoType art = KontoType.find(konto.getAccountType());
+      return SysUtils.hasRightKontoType(konto) || !konto.hasFlag(Konto.FLAG_OFFLINE) && (art == KontoType.BAUSPAR || art == KontoType.DARLEHEN);
    }
 
    @Override
    public void run(Konto konto, ProgressMonitor monitor, boolean ctx_saldo, boolean ctx_umsatz) throws ApplicationException {
       try {
+         AbrufRunde runde = AbrufRunde.aktuelle();
+         if (!runde.istOffen(konto)) {
+            String fehler = runde.fehlerVon(konto);
+            if (fehler != null) {
+               throw new ApplicationException(fehler);
+            }
+            Logger.info("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
+            monitor.log("Dieses Konto wurde in diesem Abruf bereits mit abgerufen");
+            return;
+         }
          monitor.setPercentComplete(3);
-         ArrayList<Object> auszug = hole(konto, monitor, ctx_umsatz);
-         monitor.log("Kontoauszug erfolgreich. Importiere Daten ...");
-         DataWorker.syncDataAndAccount(auszug, konto, monitor, ctx_saldo, ctx_umsatz, this.getShortName(), InstitutOptions.INSTITUT_CHARACTERISTICS);
+         List<Konto> konten = offeneKonten(konto, runde);
+         Map<Konto, ArrayList<Object>> auszuege = hole(konto, konten, runde, monitor);
+         for (Konto k : konten) {
+            ArrayList<Object> auszug = auszuege.get(k);
+            if (auszug == null) {
+               continue; // Fehler dieses Kontos steht in der Runde, siehe imBrowser
+            }
+            try {
+               monitor.log("Kontoauszug erfolgreich. Importiere Daten ...");
+               DataWorker.syncDataAndAccount(auszug, k, monitor, runde.mitSaldo(k), runde.mitUmsatz(k), this.getShortName(), InstitutOptions.INSTITUT_CHARACTERISTICS);
+               runde.erledigt(k);
+            } catch (Exception fehler) { // NOPMD - ein Konto darf die übrigen nicht verhindern
+               Logger.error(this.getShortName() + ": Import fehlgeschlagen", fehler);
+               runde.fehlgeschlagen(k, String.valueOf(fehler.getMessage()));
+            }
+         }
+         String eigenerFehler = runde.fehlerVon(konto);
+         if (eigenerFehler != null) {
+            throw new ApplicationException(eigenerFehler);
+         }
       } catch (Exception fehler) { // NOPMD - DataWorker und WebPull melden jeden Fehler als Exception
          Logger.error(this.getShortName() + ": Abruf fehlgeschlagen", fehler);
          throw new ApplicationException(fehler.getMessage(), fehler);
@@ -65,25 +100,34 @@ public class Collector extends KontoSyncHandler {
       }
    }
 
-   private ArrayList<Object> hole(Konto konto, ProgressMonitor monitor, boolean umsaetze) throws Exception {
-      // Beim ersten Abruf alles, danach bis zwei Wochen vor dem letzten Abruf
-      String von = DataWorker.getSimpleFromDate(konto, monitor, umsaetze, InstitutOptions.MAX_DATASYNC_TIME);
-      LocalDate ab = umsaetze && DataWorker.isToDoFullSync(konto) ? null : LocalDate.parse(von, DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+   /** Das Konto dieses Abrufs zuerst, dahinter alle anderen offenen Bausparkonten mit derselben Anmeldekennung: eine Anmeldung für alle. */
+   private List<Konto> offeneKonten(Konto konto, AbrufRunde runde) throws Exception {
+      List<Konto> konten = new ArrayList<>(List.of(konto));
+      DBIterator<Konto> liste = Settings.getDBService().createList(Konto.class);
+      while (liste.hasNext()) {
+         Konto andere = liste.next();
+         if (!andere.getID().equals(konto.getID()) && Objects.equals(konto.getKundennummer(), andere.getKundennummer()) && isSupported(andere) && runde.istOffen(andere)) {
+            konten.add(andere);
+         }
+      }
+      return konten;
+   }
 
+   private Map<Konto, ArrayList<Object>> hole(Konto konto, List<Konto> konten, AbrufRunde runde, ProgressMonitor monitor) throws Exception {
       if (WebAuth.istBrauchbar(konto.getKundennummer(), konto.getKontonummer())) {
-         ArrayList<Object> auszug = imBrowser(konto, monitor, ab, false);
-         if (auszug != null) {
-            return auszug;
+         Map<Konto, ArrayList<Object>> auszuege = imBrowser(konto, konten, runde, monitor, false);
+         if (auszuege != null) {
+            return auszuege;
          }
          monitor.log("Die Anmeldung im Hintergrund war nicht möglich, bitte melden Sie sich im Browserfenster an ...");
       } else {
          monitor.log("Für den Abruf im Hintergrund tragen Sie im Konto als Kundenkennung Ihre E-Mail-Adresse oder Online-Kundennummer von MEIN KONTO ein");
       }
-      return imBrowser(konto, monitor, ab, true);
+      return imBrowser(konto, konten, runde, monitor, true);
    }
 
    /** @return {@code null}, wenn die Anmeldung im Hintergrund an einer unbekannten Seite endet */
-   private ArrayList<Object> imBrowser(Konto konto, ProgressMonitor monitor, LocalDate ab, boolean sichtbar) throws Exception {
+   private Map<Konto, ArrayList<Object>> imBrowser(Konto konto, List<Konto> konten, AbrufRunde runde, ProgressMonitor monitor, boolean sichtbar) throws Exception {
       WebDriver browser = BrowserFactory.start(new BrowserOptions().headless(!sichtbar));
       boolean angemeldet = false;
       try {
@@ -101,7 +145,17 @@ public class Collector extends KontoSyncHandler {
          angemeldet = true;
          monitor.setPercentComplete(15);
          monitor.log("Anmeldung erkannt. Lese Kontostand und Umsätze ...");
-         return WebPull.getTransData(browser, konto.getKontonummer(), ab);
+         Map<Konto, ArrayList<Object>> auszuege = new LinkedHashMap<>();
+         for (Konto k : konten) {
+            try {
+               auszuege.put(k, WebPull.getTransData(browser, k.getKontonummer(), k.getUnterkonto(), von(k, monitor, runde.mitUmsatz(k))));
+            } catch (Exception fehler) { // NOPMD - ein Konto darf die übrigen nicht verhindern
+               Fehlerstelle.halteFest(k, this.getShortName());
+               Logger.error(this.getShortName() + ": Kontoauszug fehlgeschlagen", fehler);
+               runde.fehlgeschlagen(k, String.valueOf(fehler.getMessage()));
+            }
+         }
+         return auszuege;
       } catch (Exception fehler) { // NOPMD - für den Diagnose-Bericht, vor der Abmeldung
          Fehlerstelle.halteFest(konto, this.getShortName());
          if (String.valueOf(fehler.getMessage()).contains(WebAuth.ABGELEHNT)) {
@@ -114,6 +168,12 @@ public class Collector extends KontoSyncHandler {
          }
          BrowserFactory.quit(browser);
       }
+   }
+
+   /** Beim ersten Abruf alles, danach bis zwei Wochen vor dem letzten Abruf */
+   private static LocalDate von(Konto konto, ProgressMonitor monitor, boolean umsaetze) throws Exception {
+      String von = DataWorker.getSimpleFromDate(konto, monitor, umsaetze, InstitutOptions.MAX_DATASYNC_TIME);
+      return umsaetze && DataWorker.isToDoFullSync(konto) ? null : LocalDate.parse(von, DateTimeFormatter.ofPattern("dd.MM.yyyy"));
    }
 
    private void meldeAb(WebDriver browser, ProgressMonitor monitor) {
