@@ -68,6 +68,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(InstitutOptions_PAYBACKVisa.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.paypal.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.postbanktask.InstitutOptions.class);
+         // Fork 1.0.24: Revolut Business über die API
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.revolut.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.suresse.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.tfbank.InstitutOptions.class);
@@ -126,6 +128,8 @@ public class MashupChecker {
          ApiWebCollectors = new ArrayList<>();
          ApiWebCollectors.add(new ApiCollector());
          ApiWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.suresse.Collector());
+         // Fork 1.0.24: Revolut Business über die API
+         ApiWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.revolut.Collector());
       }
 
       return ApiWebCollectors;

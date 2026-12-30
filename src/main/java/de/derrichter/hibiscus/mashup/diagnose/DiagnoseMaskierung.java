@@ -41,6 +41,8 @@ public final class DiagnoseMaskierung {
    private static final Pattern BETRAG_MUSTER = Pattern.compile("(?<![\\d.,])-?(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)[.,]\\d{1,2}(?![.,]?\\d)");
    /** Mindestens sechs Ziffern, auch in Gruppen mit Leerzeichen oder Bindestrich (Kartennummern). */
    private static final Pattern NUMMER_MUSTER = Pattern.compile("(?<![\\d.,])\\d(?:[ -]?\\d){5,}(?![\\d.,])");
+   /** API-Schlüssel von Revolut Business (Fork 1.0.24). */
+   private static final Pattern API_SCHLUESSEL_MUSTER = Pattern.compile("\\bsk_[A-Za-z0-9_-]{8,}");
    /** Kunden- und Anlagekennungen von Raisin in Gruppen zu drei Zeichen (Adresse der Seite) oder am Stück (Unterkonto). */
    private static final Pattern KENNUNG_MUSTER = Pattern.compile("(?<![A-Za-z0-9])[A-Z]{3}(?:(?:_[A-Z0-9]{3}){4}|\\d{12})(?![A-Za-z0-9])");
    /** Kürzere Wörter würden zu viel ersetzen; ersetzt wird ohnehin nur das ganze Wort. */
@@ -76,6 +78,7 @@ public final class DiagnoseMaskierung {
          }
       }
 
+      ergebnis = API_SCHLUESSEL_MUSTER.matcher(ergebnis).replaceAll(WORT);
       ergebnis = EMAIL_MUSTER.matcher(ergebnis).replaceAll(EMAIL);
       ergebnis = IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);
       ergebnis = KURZE_IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);

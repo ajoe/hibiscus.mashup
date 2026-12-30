@@ -21,6 +21,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+* [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
+  * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
 * [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
@@ -247,7 +249,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | PayPal | dieses Plugin (Fork), `hibiscus.paypal` (Business) oder [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) (privat) | 🔀 **mehrere Add-ons:** ✅ dieses Plugin (API) getestet; `hibiscus.paypal` ist die Implementierung von Olaf Willuhn für Business-Konten |
 | Postbank | dieses Plugin (Fork) | ❔ ungetestet |
 | Raisin (früher WeltSparen) | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier 👍 von Nutzern bestätigt, [einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder) ab 1.0.24 ungetestet; SyncusGnampfus laut Projekt, bei vielen Abrufen mit Captcha |
-| Revolut Business | [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | nur Geschäftskonten, über die Revolut-API; erste Fassung (Juni 2026) ohne fertiges Paket, hier nicht geprüft |
+| Revolut Business | dieses Plugin (Fork) | 🔧 ungetestet, erst ab 1.0.24; nur Geschäftskonten, über die API von Revolut ([Einrichten und Umstieg von HibiscusRevolut](#revolut-business-einrichten)) |
 | Santander Consumer Bank | dieses Plugin (Fork) | 👍 Giro-, Tagesgeldkonten und Kreditkarten bestätigt; ältere Umsätze der Kreditkarten aus PDF-Abrechnungen, ab 1.0.24 in richtiger Reihenfolge und beim Komplettabruf bis zu 24 Monate |
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
@@ -292,7 +294,7 @@ Welches Add-on zu welcher Bank passt: [Tabelle oben](#welche-bank-behandelt-welc
 | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | American Express, BBVA, Hanseatic Bank, Raisin, Scalable Capital | `https://www.gnampf.cyou/hibiscus` |
 | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Amazon VISA (Zinia), Trade Republic | `https://northtommy.linkpc.net/hibiscus/` |
 | [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | C24 Bank | keines, [ZIP](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/releases); braucht `Playwright` und `org.json` aus dem Repository von SyncusGnampfus |
-| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | Revolut Business | keines, muss selbst gebaut werden |
+| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | Revolut Business | keines, muss selbst gebaut werden; meldet sich auf einem Weg an, den Revolut als veraltet führt ([Umstieg](#umstieg-von-hibiscusrevolut)) |
 | [hibiscus.paypal](https://github.com/willuhn/hibiscus.paypal) | PayPal-Geschäftskonten ([Anleitung](https://www.willuhn.de/wiki/doku.php?id=support:hibiscus.paypal)) | `https://www.willuhn.de/products/jameica/updates` |
 | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | viele Banken über [Enable Banking](https://enablebanking.com/open-banking-apis) (Beta) | `https://www.open4me.de/hibiscus/` |
 | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots abrufen, auswerten und offline führen | `https://www.open4me.de/hibiscus/` |
@@ -399,6 +401,44 @@ automatisch aktualisieren; ohne Signatur geht das nicht.
   manuell installieren, sondern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues) melden.
 * **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
   einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
+
+## Revolut Business einrichten
+
+Ab 1.0.24 ruft Hibiscus Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
+solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
+
+**Voraussetzung** ist ein Tarif mit Zugriff auf die Business API. Laut Revolut sind das Grow, Scale und Enterprise, nicht Basic.
+
+1. Legen Sie das Konto an ([Anleitung](#neues-non-hbci-konto-anlegen)) und wählen Sie *Revolut Business*. Als Anmeldekennung tragen Sie einen Namen
+   für Ihren Schlüssel ein, z. B. `Revolut`. Als Kontonummer nehmen Sie die letzten 10 Ziffern der IBAN.
+2. Rufen Sie das Konto ab. Beim ersten Mal öffnet sich ein Fenster mit einem öffentlichen Schlüssel. Klicken Sie auf *Schlüssel kopieren*.
+3. Öffnen Sie die [API-Konsole von Revolut](https://developer.revolut.com/docs/guides/api-console/create-key) und legen Sie einen API-Schlüssel an.
+   Er braucht nur Leserechte: unter *Accounts* für *Accounts* und *Transactions*. Bitte geben Sie ihm keine Rechte für Zahlungen.
+4. Fügen Sie dort im Schritt für die Signatur den öffentlichen Schlüssel ein.
+5. Kopieren Sie den API-Schlüssel in das Fenster von Hibiscus. Revolut zeigt ihn nur einmal an.
+
+Hibiscus speichert den Schlüssel mit dem Master-Passwort verschlüsselt, auch wenn das Speichern von PINs ausgeschaltet ist.
+
+**Mehrere Währungen:** Jede Währung ist bei Revolut ein eigenes Konto. Legen Sie in Hibiscus für jede ein Konto an, alle mit derselben Anmeldekennung.
+Dann reicht ein Schlüssel. Passt die IBAN zu mehreren Konten, fragt der erste Abruf, welches gemeint ist.
+
+**Gebühren** erscheinen als eigener Umsatz. **Offene Zahlungen** kommen erst nach Hibiscus, wenn sie gebucht sind.
+
+**Neuer Schlüssel oder falsches Konto gewählt:** Haken Sie in den Sync-Optionen des Kontos *API-Schlüssel neu eingeben* an, fragt der nächste
+Abruf wieder nach dem Schlüssel. Leeren Sie dort die *Konto-ID bei Revolut*, können Sie das Konto neu wählen.
+
+### Umstieg von HibiscusRevolut
+
+Das Add-on [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) meldet sich mit `client_id` und `client_secret` an. Diesen Weg führt Revolut
+als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neuen API-Schlüssel (siehe oben).
+
+1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
+2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus Mashup)*.
+3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus Mashup das Konto.
+4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
+
+Hat das Konto schon Umsätze, zum Beispiel aus einem CSV-Import, können sie beim ersten Abruf doppelt erscheinen. Legen Sie in dem Fall besser
+ein neues Konto an.
 
 ## Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
 

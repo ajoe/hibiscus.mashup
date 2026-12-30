@@ -85,6 +85,13 @@ Hibiscus Mashup (inkl. Finance.Websync)
   - Getestet: TF Bank und Bank Norwegian an Nachbauten mit erfundenen Daten in Chrome 159, danach mit Testversionen von einem Nutzer (TF Bank: nur Kreditkarte)
   - ADAC Visa, LBB Visa, Miles & More und die spanische Openbank S.A. sind nicht mehr wählbar (Issue #54): Ihre alten Anmeldeseiten gibt es nicht mehr. MashupChecker.getWebSyncInstituteParameter ohne diese Einträge; Code und bestehende Konten bleiben. Kunden der früheren Santander Consumer Bank, jetzt Openbank, wählen weiter „Santander“
   - Doku: ING geht für Saldo und Umsätze über FinTS; Überweisungen des Plugins sind seit der Empfängerprüfung (09.10.2025) ungetestet (README, FAQ, ENTWICKLUNG)
+  - Neues Institut Revolut Business (nur Geschäftskonten), noch ungetestet mit einem echten Zugang: Kontostand und Umsätze über die offizielle API von Revolut, ohne Browser. Neue Pakete finance/websync/institute/revolut und crossover/websync/institute/revolut, eingetragen in MashupChecker (getWebSyncInstituteParameter, getApiWebSyncCollectors)
+    - Anmeldung mit API-Schlüssel, jede Anfrage ist mit Ed25519 signiert (Signaturschluessel). Das Schlüsselpaar erzeugt das Plugin beim ersten Abruf, der neue ApiSchluesselDialog zeigt den öffentlichen Teil zum Kopieren und fragt nach dem API-Schlüssel. Beide Schlüssel liegen verschlüsselt im Wallet von Hibiscus (Zugang)
+    - Nur gebuchte Umsätze. Gebühren stehen als eigener Umsatz in Hibiscus. Passen sie nicht zu den Zwischensalden, bricht der Abruf ab, bevor er etwas speichert
+    - Ein Konto in Hibiscus je Währung. Zuordnung über IBAN oder Kontonummer, sonst fragt der erste Abruf
+    - Auch Konten mit anderer Bankleitzahl, aber einer BIC von Revolut (REVO…) werden abgerufen, z. B. bisherige Konten von HibiscusRevolut
+    - Diagnose-Bericht: API-Schlüssel (sk_…) werden ersetzt (DiagnoseMaskierung)
+    - Neue Tests SignaturschluesselTest (öffentliches Beispiel von Revolut), ApiAbrufTest, UmsatzdatenTest, CollectorTest, ApiSchluesselDialogTest
 
 1.0.23 (Fork hibiscus.mashup-finance.websync, 28.12.2026)
   - C24 Bank: In 1.0.22 konnte der Abruf nicht funktionieren. Neu geschrieben nach dem C24-Plugin von cinatic (mit dessen Erlaubnis vom 27.12.2026), mit 1.0.23-test1 von ihm mit einem Konto unter Linux bestätigt, mehrere Konten offen:
