@@ -11,6 +11,7 @@ package de.derrichter.finance.websync.institute.banknorwegian;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder;
+import de.derrichter.hibiscus.mashup.crossover.callback.AppFreigabeHinweis;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
 import java.util.function.BooleanSupplier;
@@ -84,17 +85,30 @@ public final class WebAuth {
       warteAufSeite(portal, 45L, () -> portal.istAngemeldet() || Boolean.TRUE.equals(portal.js(WARTET)) || !meldung(portal).isEmpty());
       if (!portal.istAngemeldet() && meldung(portal).isEmpty()) {
          fortschritt.accept("Bitte geben Sie die Anmeldung jetzt in der Bank Norwegian App frei ...");
-      }
-      try {
-         portal.warten(freigabe).until(b -> portal.istAngemeldet() || !meldung(portal).isEmpty() || !b.findElements(APP_ANMELDUNG).isEmpty());
-      } catch (TimeoutException keineFreigabe) {
-         throw new Exception("Die Anmeldung wurde nicht rechtzeitig in der Bank Norwegian App freigegeben.", keineFreigabe);
+         warteAufFreigabe(portal, freigabe);
       }
       if (!portal.istAngemeldet()) {
          String meldung = meldung(portal);
          throw new Exception(
             meldung.isEmpty() ? "Die Bank Norwegian hat die Anmeldung abgebrochen. Bitte starten Sie den Abruf erneut." : "Meldung der Bank Norwegian: " + meldung
          );
+      }
+   }
+
+   private static void warteAufFreigabe(Portal portal, long sekunden) throws Exception {
+      try (AppFreigabeHinweis hinweis = AppFreigabeHinweis.zeige(
+         "Bank Norwegian: Freigabe in der App",
+         "Bitte bestätigen Sie die Anmeldung in Ihrer Bank Norwegian App.\n\nDieses Fenster schließt sich danach von selbst.",
+         InstitutOptions.LOGO_PATH
+      )) {
+         portal.warten(sekunden).until(
+            b -> hinweis.istAbgebrochen() || portal.istAngemeldet() || !meldung(portal).isEmpty() || !b.findElements(APP_ANMELDUNG).isEmpty()
+         );
+         if (hinweis.istAbgebrochen()) {
+            throw new Exception("Warten auf die Freigabe in der Bank Norwegian App durch Benutzer abgebrochen (OperationCanceledException)");
+         }
+      } catch (TimeoutException keineFreigabe) {
+         throw new Exception("Die Anmeldung wurde nicht rechtzeitig in der Bank Norwegian App freigegeben.", keineFreigabe);
       }
    }
 

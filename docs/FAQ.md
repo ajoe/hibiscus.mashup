@@ -21,6 +21,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+* [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
+* [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
 * [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
@@ -218,7 +220,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 |---|---|---|
 | Advanzia Bank, gebührenfrei.de, free.at, Advanzia-Tagesgeld | dieses Plugin (Fork) | 👍 von Nutzern bestätigt; free.at offen |
 | Akbank | dieses Plugin (Fork) | 🔧 ab 1.0.24 angepasst, noch ungetestet |
-| Amazon VISA (Zinia) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | laut Projekt unterstützt; Anmeldung nur mit SMS erprobt |
+| Amazon VISA (Zinia) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#amazon-visa-zinia-einrichten)); syncNorthTommy laut Projekt unterstützt, für Umsätze älter als 90 Tage mit SMS-Code |
 | American Express | dieses Plugin (Fork) **und** [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | 🔀 **mehrere Add-ons:** hier ❔ ungetestet; SyncusGnampfus laut Projekt mit der Payback-Karte getestet, Bestätigung per E-Mail oder SMS, noch nicht per App |
 | Audi Bank, Seat Bank, Skoda Bank, Volkswagen Bank | dieses Plugin (Fork) | 👍 Volkswagen Bank bestätigt; Audi/Seat/Skoda offen |
 | Ayvens Bank (früher LeasePlan Bank) | dieses Plugin (Fork) | 👍 von Nutzern bestätigt |
@@ -251,7 +253,7 @@ Einzelheiten stehen in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../
 | Scalable Capital | [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) **und** [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | 🔀 **mehrere Add-ons:** Girokonto mit SyncusGnampfus (funktioniert, Stand 04/2026); für das Depot zusätzlich `hibiscus.depotviewer` nötig |
 | Suresse Direkt Bank | dieses Plugin (Fork) | ❔ ungetestet |
 | TF Bank (Kreditkarte, Tagesgeld) | dieses Plugin (Fork) | 👍 Kreditkarte ab 1.0.24, von einem Nutzer bestätigt; Tagesgeld umgebaut, noch ungetestet |
-| Trade Republic (Girokonto) | [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Stand Mitte April 2026: ok; hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
+| Trade Republic (Konto, Depot) | dieses Plugin (Fork) **und** [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | 🔀 **mehrere Add-ons:** hier 🔧 neu ab 1.0.24, noch ungetestet ([Einrichten](#trade-republic-konto-und-depot-einrichten)); syncNorthTommy ruft das Konto ab und wird gepflegt (Stand Dezember 2026); hibiscus.ly.psd2 liefert laut Projekt nur den Betrag |
 | diverse Depots | [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots über HBCI/FinTS: [Liste der Banken](https://github.com/littleyoda/hibiscus.depotviewer/blob/master/banken.md); bringt HtmlUnit 5.3.0 selbst mit |
 | diverse Konten | [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | über die PSD2-Schnittstelle von [EnableBanking](https://enablebanking.com/open-banking-apis) (für private Konten kostenlos); vollständige Liste der Konten dort |
 
@@ -431,6 +433,36 @@ Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
 
 **Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
 Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
+
+## Trade Republic: Konto und Depot einrichten
+
+Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
+
+1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
+2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
+3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer.
+
+**Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
+verlangten Code ein. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
+sich im Browserfenster selbst an.
+
+**Wertpapiere:** Hibiscus kennt nur den Gesamtwert des Depots. Einzelne Wertpapiere, Käufe und Verkäufe zeigt das Plugin
+[hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten **vor** dem ersten Abruf. Kommt es erst
+später dazu, setzen Sie beim Depot-Konto Saldo und Datum zurück ([Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)), damit auch die früheren
+Käufe ankommen. Für Werte ohne aktuellen Kurs (z. B. Private Markets) zählt der durchschnittliche Kaufkurs.
+
+**Umstieg von hibiscus.syncNorthTommy:** Die Umsätze haben dort andere Nummern. Prüfen Sie nach dem ersten Abruf den Übergangszeitraum auf
+doppelte Umsätze und legen Sie vorher ein Backup an.
+
+## Amazon VISA (Zinia) einrichten
+
+Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
+
+* **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
+* **Kontonummer** sind die letzten 4 Ziffern der Karte. Nach einem Kartentausch tragen Sie dort die neuen Ziffern ein.
+* Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
+* **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
+  den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
 
 ## Umstieg von den originalen Einzel-Plugins
 

@@ -1447,6 +1447,8 @@ public class AccountCreator extends Dialog {
          konto.setUnterkonto(toSetUnterkontoValue);
          if (this.lblHeader.getText().contains("Kreditkarte") || this.lblHeader.getText().contains("Bezahlkarte")) {
             konto.setAccountType(50);
+         } else if (this.lblHeader.getText().contains("Depot")) { // Fork 1.0.24: Trade Republic
+            konto.setAccountType(30);
          } else if (this.lblHeader.getText().contains("Tagesgeld")) {
             konto.setAccountType(10);
          } else if (this.lblHeader.getText().contains("Giro") || this.lblHeader.getText().contains("SEPA")) {

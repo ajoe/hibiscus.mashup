@@ -1,0 +1,217 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork: Tests für Trade Republic mit erfundenen Daten. Nutzung, Veränderung und Weitergabe nur
+ * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.finance.websync.institute.traderepublic;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import de.derrichter.finance.websync.utils.Umsatztabelle;
+import java.io.IOException;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
+class TradeRepublicTest {
+   private static final LocalDate BEGINN = LocalDate.of(2026, 1, 1);
+   private static final String AKTIE = "DE000A0D6554";
+   private static final String KONTEN =
+      "{'accounts':[{'productType':'DEFAULT','securitiesAccountNumber':'0123456701','cashAccountNumber':'0123456702','currency':'EUR'}]}";
+
+   /** Beantwortet Fragen nach Art und Kennung, Anfragen nach dem Ende der Adresse. */
+   private static class Bank implements Zugang {
+      private final Map<String, String> antworten = new HashMap<>();
+      private final List<String> anfragen = new ArrayList<>();
+      private int nochInArbeit;
+
+      @Override
+      public String hole(String pfad, JSONObject inhalt, String schritt) {
+         anfragen.add(pfad + (inhalt == null ? "" : " ab " + inhalt.optString("from")));
+         if (pfad.endsWith("request")) {
+            return "{'jobId':'job-1','status':'PENDING'}";
+         }
+         return pfad.contains("status") ? "{'status':'" + (nochInArbeit-- > 0 ? "PENDING" : antworten.getOrDefault("status", "COMPLETED")) + "'}" : beispiel();
+      }
+
+      @Override
+      public List<String> frage(List<JSONObject> themen) {
+         List<String> texte = new ArrayList<>();
+         themen.forEach(thema -> texte.add(antworten.get(thema.getString("type") + thema.optString("id"))));
+         return texte;
+      }
+
+      Bank mit(String frage, String antwort) {
+         antworten.put(frage, antwort);
+         return this;
+      }
+   }
+
+   private static String beispiel() {
+      try (InputStream datei = TradeRepublicTest.class.getResourceAsStream("/csv/traderepublic-beispiel.csv")) {
+         return new String(datei.readAllBytes(), StandardCharsets.UTF_8);
+      } catch (IOException fehler) {
+         throw new IllegalStateException(fehler);
+      }
+   }
+
+   private static Umsatztabelle.Buchung buchung(String kennung) throws Exception {
+      return Umsatzdaten.konto(Exportzeile.lies(beispiel())).stream().filter(b -> kennung.equals(b.kennung())).findFirst().orElseThrow();
+   }
+
+   private static BigDecimal zahl(String wert) {
+      return new BigDecimal(wert);
+   }
+
+   @Test
+   void rechnetGebuehrenUndSteuernEin() throws Exception {
+      assertEquals(zahl("50.00"), buchung("n01").betrag());
+      assertEquals(zahl("-251.00"), buchung("n03").betrag());
+      assertEquals(zahl("113.72"), buchung("n06").betrag());
+      assertEquals(zahl("2.21"), buchung("n09").betrag());
+      assertEquals(zahl("0.79"), buchung("n10").betrag());
+   }
+
+   @Test
+   void buchtNurWasDenKontostandAendert() throws Exception {
+      List<String> kennungen = Umsatzdaten.konto(Exportzeile.lies(beispiel())).stream().map(Umsatztabelle.Buchung::kennung).toList();
+
+      // ohne Einlieferung, Umzug und das fremde Konto, aber mit der unbekannten Art; neueste zuerst
+      assertEquals(List.of("n12", "n10", "n09", "n06", "n05", "n04", "n03", "n02", "n01"), kennungen);
+      assertEquals("SOMETHING_NEW", buchung("n12").art());
+   }
+
+   @Test
+   void beschreibtDieUmsaetze() throws Exception {
+      assertEquals(
+         new Umsatztabelle.Buchung(
+            LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 5), zahl("600.00"), "Echtzeit-Überweisungseingang", "", "DE02120300000000202051", "Erika Beispiel", "n02"
+         ),
+         buchung("n02")
+      );
+      assertEquals("Beispielcafé, \"Mitte\" 10 USD", buchung("n05").zweck().replace(" Beispielcafé ", " "));
+      assertEquals("1 Stück zu 120 EUR Beispiel AG DE000A0D6554 Gebühr 1 EUR Steuern 5,28 EUR", buchung("n06").zweck());
+   }
+
+   @Test
+   void liestAuftraegeFuerDasDepot() throws Exception {
+      List<Umsatzdaten.Auftrag> auftraege = Umsatzdaten.depot(Exportzeile.lies(beispiel()), BEGINN);
+
+      assertEquals(List.of("n07", "n06", "n04", "n03"), auftraege.stream().map(Umsatzdaten.Auftrag::kennung).toList());
+      assertEquals(
+         new Umsatzdaten.Auftrag(
+            "n06", Instant.parse("2026-02-01T10:00:00Z"), "VERKAUF", AKTIE, "Beispiel AG", zahl("1.0000000000"), zahl("120.000000"), zahl("120.000000"),
+            zahl("1.00"), zahl("5.28")
+         ),
+         auftraege.get(1)
+      );
+      assertEquals("XF000BTC0017", auftraege.get(2).isin());
+      assertEquals(zahl("-250.000000"), auftraege.get(3).betrag());
+      assertEquals("EINLIEFERUNG", auftraege.get(0).aktion());
+      assertEquals(1, Umsatzdaten.depot(Exportzeile.lies(beispiel()), LocalDate.of(2026, 2, 2)).size());
+   }
+
+   @Test
+   void liestAuchDieAndereFassungDesExports() throws Exception {
+      String andere = "datetime;date;value_date;category;type;shares;price;amount;fee;tax;transaction_id\n2026-03-01T10:00:00Z;2026-03-01;2026-03-03;CASH;BONUS;;;5;;;x1\n\n";
+
+      Umsatztabelle.Buchung buchung = Umsatzdaten.konto(Exportzeile.lies(andere)).get(0);
+
+      assertEquals(LocalDate.of(2026, 3, 3), buchung.valuta());
+      assertEquals("Bonus", buchung.art());
+   }
+
+   @Test
+   void brichtBeiFremdemAufbauAb() {
+      assertTrue(assertThrows(Exception.class, () -> Exportzeile.lies("a,b\n1,2\n")).getMessage().contains("neuen Aufbau"));
+      String unlesbar = beispiel().replace("600.000000", "sechshundert");
+      assertTrue(assertThrows(Exception.class, () -> Exportzeile.lies(unlesbar)).getMessage().contains("Zeile 2"));
+   }
+
+   @Test
+   void wartetAufDenExport() throws Exception {
+      Bank bank = new Bank();
+      bank.nochInArbeit = 2;
+
+      assertEquals(12, new WebPull(bank, Duration.ofMillis(1L)).export(LocalDate.of(2010, 1, 1)).size());
+
+      assertTrue(bank.anfragen.get(0).endsWith("request ab 2019-01-01"), bank.anfragen.get(0));
+      assertEquals(5, bank.anfragen.size());
+
+      Bank fehler = new Bank().mit("status", "FAILED");
+      assertTrue(assertThrows(Exception.class, () -> new WebPull(fehler, Duration.ofMillis(1L)).export(BEGINN)).getMessage().contains("FAILED"));
+   }
+
+   @Test
+   void bautDenKontoauszug() throws Exception {
+      Bank bank = new Bank().mit("accountPairs", KONTEN).mit("cash", "[{'accountNumber':'0123456702','currencyId':'EUR','amount':123.45}]");
+
+      ArrayList<Object> auszug = new WebPull(bank, Duration.ZERO).konto(Exportzeile.lies(beispiel()), "0123456702", LocalDate.of(2026, 2, 1));
+
+      assertEquals(123.45, ((List<?>)auszug.get(4)).get(1));
+      assertEquals("n12", ((List<?>)auszug.get(12)).get(17));
+      assertEquals(12 + 4, auszug.size());
+   }
+
+   @Test
+   void bewertetDasDepot() throws Exception {
+      Bank bank = new Bank().mit("accountPairs", KONTEN)
+         .mit(
+            "compactPortfolioByTypeV2",
+            "{'categories':[{'categoryType':'stocksAndETFs','positions':[{'isin':'" + AKTIE + "','name':'Beispiel AG','netSize':'1.5','averageBuyIn':{'value':'100','currency':'EUR'}},"
+               + "{'isin':'DE0005140008','name':'Leer','netSize':'0','averageBuyIn':{'value':'1'}}]},"
+               + "{'categoryType':'bonds','positions':[{'isin':'DE0001102580','name':'Anleihe','netSize':'1000','averageBuyIn':{'value':'95','currency':'EUR'}}]},"
+               + "{'categoryType':'privateMarkets','positions':[{'isin':'LU0000000001','name':'Fonds','netSize':'2','averageBuyIn':{'value':'10'}}]}]}"
+         )
+         .mit("homeInstrumentExchange" + AKTIE, "{'exchangeId':'LUS'}")
+         .mit("ticker" + AKTIE + ".LSX", "{'last':{'time':1767225600000,'price':'120.10'},'bid':{'price':'119'}}")
+         .mit("tickerDE0001102580.LSX", "{'bid':{'price':'98.5'}}");
+
+      List<Depotdaten.Position> positionen = new WebPull(bank, Duration.ZERO).bestand("");
+
+      assertEquals(
+         new Depotdaten.Position(AKTIE, "Beispiel AG", zahl("1.5"), zahl("120.10"), Instant.ofEpochMilli(1767225600000L), false), positionen.get(0)
+      );
+      assertEquals(List.of(zahl("180.15"), zahl("985.00"), zahl("20.00")), positionen.stream().map(Depotdaten.Position::wert).toList());
+      assertEquals(List.of(false, false, true), positionen.stream().map(Depotdaten.Position::geschaetzt).toList());
+      assertEquals(zahl("1185.15"), Depotdaten.summe(positionen));
+   }
+
+   @Test
+   void liefertNieEinenUnvollstaendigenBestand() {
+      Bank ohneBestand = new Bank().mit("accountPairs", KONTEN);
+      assertTrue(assertThrows(Exception.class, () -> Depotdaten.bestand(ohneBestand, "")).getMessage().contains("nicht erhalten"));
+
+      Bank mehrere = new Bank().mit("accountPairs", KONTEN.replace("]}", ",{'productType':'DEFAULT','cashAccountNumber':'9'}]}"));
+      assertTrue(assertThrows(Exception.class, () -> Depotdaten.kontostand(mehrere, "555")).getMessage().contains("keines mit der eingetragenen"));
+   }
+
+   @Test
+   void bringtDieMobilnummerInDieFormDerSeite() {
+      for (String eingabe : List.of("0151 23456789", "+49 151 23456789", "0049151/23456789", "+49 (0) 151 23456789", "15123456789")) {
+         assertEquals("15123456789", WebAuth.nummer(eingabe), eingabe);
+      }
+      assertEquals("+4366412345678", WebAuth.nummer("+43 664 12345678"));
+   }
+
+   @Test
+   void liestDenStandDerAnmeldeseite() {
+      assertEquals(new WebAuth.Stand(WebAuth.Schritt.FEHLER, "PIN falsch: noch 2"), WebAuth.Stand.aus("FEHLER:PIN falsch: noch 2"));
+      assertEquals(WebAuth.Schritt.LEER, WebAuth.Stand.aus("null").schritt());
+   }
+}

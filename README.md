@@ -120,6 +120,8 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54), [FAQ](docs/FAQ.md#welche-bank-behandelt-welches-add-on)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“ |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Kontostand, Umsätze offen); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Trade Republic (Konto, Depot) | 🔧 ungetestet | neu ab 1.0.24; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
+| Amazon VISA (Zinia) | 🔧 ungetestet | neu ab 1.0.24 ([Einrichten](docs/FAQ.md#amazon-visa-zinia-einrichten)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neu ab 1.0.24, Bausparverträge und Darlehen, auch mehrere ([Unterkonto](docs/FAQ.md#bausparkasse-schwäbisch-hall-umstellung-von-mahoe)); Code bei der Anmeldung noch ungetestet |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –

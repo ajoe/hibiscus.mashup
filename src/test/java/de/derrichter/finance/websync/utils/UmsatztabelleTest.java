@@ -76,4 +76,12 @@ class UmsatztabelleTest {
       assertEquals(1, zeile.get(18));
       assertEquals(Boolean.FALSE, zeile.get(19));
    }
+
+   @Test
+   void gibtDieKennungDerBankWeiter() {
+      LocalDate datum = LocalDate.of(2026, 12, 10);
+
+      assertEquals("", Umsatztabelle.zeile(buchung(10, "Einkauf"), 1).get(17));
+      assertEquals("nr-1", Umsatztabelle.zeile(new Umsatztabelle.Buchung(datum, datum, BigDecimal.ONE, "", "", "", "", "nr-1"), 1).get(17));
+   }
 }

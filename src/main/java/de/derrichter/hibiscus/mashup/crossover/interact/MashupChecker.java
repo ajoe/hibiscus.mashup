@@ -44,6 +44,8 @@ public class MashupChecker {
          // Fork 1.0.24: ADAC Visa, LBB Visa, Miles & More und die spanische Openbank nicht mehr wählbar, ihre Anmeldeseiten gibt es nicht mehr (Issue #54)
          WebSyncInstitutParameters.add(InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.akbank.InstitutOptions.class);
+         // Fork 1.0.24: Amazon VISA (Zinia)
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.amazonzinia.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.americanexpress.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_AudiBank.class);
          // Fork 1.0.24: Bank Norwegian (Issue #51)
@@ -71,6 +73,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.suresse.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.tfbank.InstitutOptions.class);
+         // Fork 1.0.24: Trade Republic
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.traderepublic.InstitutOptions.class);
          // Fork 1.0.24: Bausparkasse Schwäbisch Hall
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.schwaebischhall.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_SeatBank.class);
@@ -87,6 +91,8 @@ public class MashupChecker {
          PinTanWebCollectors = new ArrayList<>();
          PinTanWebCollectors.add(new Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.akbank.Collector());
+         // Fork 1.0.24: Amazon VISA (Zinia)
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.amazonzinia.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.americanexpress.Collector());
          // Fork 1.0.24: Bank Norwegian (Issue #51)
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.banknorwegian.Collector());
@@ -114,6 +120,8 @@ public class MashupChecker {
          // Fork 1.0.24: Bausparkasse Schwäbisch Hall
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.schwaebischhall.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.tfbank.Collector());
+         // Fork 1.0.24: Trade Republic
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.traderepublic.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.volkswagenfinancialservices.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.weltsparen.Collector());
       }
