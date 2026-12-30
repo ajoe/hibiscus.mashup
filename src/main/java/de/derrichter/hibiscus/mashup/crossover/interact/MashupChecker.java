@@ -76,6 +76,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.suresse.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.tfbank.InstitutOptions.class);
+         // Fork 1.0.24: Bausparkasse Schwäbisch Hall
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.schwaebischhall.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_SeatBank.class);
          WebSyncInstitutParameters.add(InstitutOptions_SkodaBank.class);
          WebSyncInstitutParameters.add(InstitutOptions_VolkswagenBank.class);
@@ -114,6 +116,8 @@ public class MashupChecker {
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.bwbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.postbanktask.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector());
+         // Fork 1.0.24: Bausparkasse Schwäbisch Hall
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.schwaebischhall.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.tfbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.volkswagenfinancialservices.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.weltsparen.Collector());

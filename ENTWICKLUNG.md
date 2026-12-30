@@ -1344,6 +1344,31 @@ mit 1.0.24-test6 bestätigt (Kontostand, Vorzeichen, Umsätze bis Januar 2025, n
 * Geprüft am 29.12.2026 mit Chrome 159 an einem Nachbau mit dem echten Anmeldeformular der Bank und erfundenen Daten, die vorgemerkten Umsätze
   zusätzlich über mehrere Abrufe mit dem echten `DataWorker` und einer Ersatz-Datenbank.
 
+#### Bausparkasse Schwäbisch Hall
+
+Neu in 1.0.24 nach einem Rundgang mit eigenem Konto. Pakete `finance/websync/institute/schwaebischhall` und
+`crossover/websync/institute/schwaebischhall`, eingetragen in `MashupChecker`. Einen FinTS-Zugang bietet die Bausparkasse nicht an.
+
+* **Anmeldung** (`WebAuth`): `/bin/bshweb/authentication` leitet auf `login.schwaebisch-hall.de` (Azure AD B2C) um, Felder `signInName`, `password`,
+  Knopf `next`. `loginWithSelenium` läuft im unsichtbaren Browser. Angemeldet ist, wer auf `www.schwaebisch-hall.de` eine gültige Antwort von
+  `/bin/bshweb/accountcontracts` bekommt. Den VR-Login nutzt der Abruf nicht.
+* **Schutz vor der Sperre:** Laut Nutzungsbedingungen sperren drei falsche Eingaben den Zugang vorübergehend. Der Abruf gibt das Passwort deshalb nur einmal ein,
+  einen Code höchstens zweimal. Ist die Anmeldekennung die Vertragsnummer oder ein Wort ohne Ziffern, versucht er es gar nicht erst im Hintergrund.
+* **Code:** Die Nutzungsbedingungen nennen App, SMS und E-Mail. Bei den Abrufen im Hintergrund kam keine Abfrage, **die Seite dafür ist nicht bekannt**. Der Abruf füllt nur ein
+  einzelnes Feld aus, das nach einem Code benannt ist. Sonst meldet das Protokoll „Unbekannte Seite bei der Anmeldung“ mit den Kennungen der
+  sichtbaren Felder (ohne Inhalte), und `Collector.hole` öffnet den sichtbaren Browser für die Anmeldung durch den Nutzer.
+* **Daten** (`WebPull`, `Vertragsdaten`): Die Seite des Vertrags lädt `….account_details.json?vtn=…`. Der Abruf übernimmt den Pfad aus der Seite und stellt die
+  Anfrage im Browser noch einmal. Umsätze stehen nach Jahr und Monat (Monatsname) mit Tag, Betrag und Text, dazu ein Saldo je Jahr.
+* **Prüfung:** Der Saldo eines Jahres muss dem des Vorjahres plus den Umsätzen entsprechen und der neueste dem Kontostand, sonst warnt der Abruf.
+* **Wiedererkennen:** Die Bausparkasse liefert keine Kennung der Umsätze. `Vertragsdaten` bildet sie aus Tag, Betrag und laufender Nummer, damit zwei gleiche
+  Zahlungen eines Tages erhalten bleiben.
+* **Kontoassistent:** Die Bausparnummer steht nicht in einer IBAN mit der BLZ 62220000. Das Feld IBAN entfällt deshalb (`ASK_IBAN`), die Kontonummer heißt dort
+  „Vertragsnummer“ (`ACCOUNTNR_LABEL`). Beide Angaben sind freiwillig, `AccountCreator.freiwilligeAngabe` liest sie.
+* Das Logo ist selbst gezeichnet und nicht das der Bausparkasse.
+* Geprüft am 30.12.2026 mit Chrome 159: mit eigenem Konto (Linux, ein Vertrag, gleicher Code auf 1.0.23 bis auf die Spalte des Verwendungszwecks) und an einem
+  Nachbau mit erfundenen Daten: falsches Passwort, Code richtig, einmal und zweimal falsch, Abbruch, unbekannte Seite, zwei Verträge.
+  Offen: echte Abfrage eines Codes, mehrere Verträge, Verträge in der Darlehensphase.
+
 #### Consors Finanz
 
 * **Wählbar seit 1.0.20:** `InstitutOptions` und `Collector` aus `consorsfinanzbnpparibas` stehen jetzt in `MashupChecker`
@@ -1454,6 +1479,7 @@ zusammen pflegen.
 | American Express, BW-Bank, Credit Europe Bank, ING, LBB, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 🔧 neu, teilweise bestätigt | neues Institut (1.0.24); Abruf von einem Nutzer mit 1.0.24-test6 bestätigt, vorgemerkte Umsätze noch ungetestet, siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Bausparkasse Schwäbisch Hall | 🔧 neu, mit einem Konto bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag bestätigt, Code und mehrere Verträge ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
