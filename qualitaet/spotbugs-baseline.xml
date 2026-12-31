@@ -238,7 +238,6 @@
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils$1"/><Method name="apply"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils$2"/><Method name="apply"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Field name="DATEFORMAT"/><Bug pattern="STCAL_STATIC_SIMPLE_DATE_FORMAT_INSTANCE"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Field name="FASTDATEFORMAT"/><Bug pattern="STCAL_STATIC_SIMPLE_DATE_FORMAT_INSTANCE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Field name="LONGDATEFORMAT"/><Bug pattern="STCAL_STATIC_SIMPLE_DATE_FORMAT_INSTANCE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="&lt;init&gt;"/><Bug pattern="CT_CONSTRUCTOR_THROW"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="&lt;init&gt;"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>

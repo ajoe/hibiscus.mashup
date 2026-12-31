@@ -335,6 +335,8 @@ Build-Konfiguration:
   5 Finance.Websync-Symbole und 6 Mashup-/Test-Reste. Die beiden Ausnahmen
   (`financewebsync-icon-64x64.png` und `program-test.png`) werden nur im Referenzmaterial unter
   `original/` genannt und sind im Live-Build nicht referenziert.
+  Seit 1.0.25 liegen dort auch ihre vergrößerten Fassungen (`150/`, `200/`, `300/`) und das Logo `amazonvisa`,
+  zusammen 58 Bilder. Bis dahin waren sie noch im ZIP.
 * **Die drei verwaisten Checksum-Dateien** in `src/main/plugin/lib/json-java/`
   (`json-20190722.jar.{md5,sha1,asc}.txt`) wurden entfernt (der Nutzer braucht sie nicht mehr;
   sie gehören zum alten Vor-Maven-Stand, das jar war nie im Repo – `org.json` kommt über Maven
