@@ -175,9 +175,11 @@ Die alte Projektseite nannte noch Java 8 und zwei zusätzliche Plugins – das g
 
 ### Alte Add-ons `hibiscus.scripting.*`
 
-Die alten Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten ab 1.0.7 unter
+Die alten Add-ons `hibiscus.scripting.selenium` und `.htmlunit` sollten ab 1.0.7 unter
 *Datei → Einstellungen → Plugins* deinstalliert werden: Sie enthalten ältere Versionen derselben
 Bibliotheken, die Jameica sonst vor denen dieses Plugins finden kann (bis 1.0.6 waren die Versionen gleich).
+`hibiscus.scripting.poi` ist seit 1.0.25 nicht mehr nötig, weil Apache POI nicht mehr im Plugin liegt
+(nur noch für Tests).
 Auch `.chromedriver`, `.geckodriver`, `.browserupproxy` und `.pdfbox` können weg. `.chromedriver`, `.geckodriver` und
 `.browserupproxy` verlangen `.selenium` und müssen deshalb vorher deinstalliert werden.
 

@@ -1889,8 +1889,9 @@ Nach Version geordnet.
   Bank Norwegian (Sparkonto nur Kontostand), Bausparkasse Schwäbisch Hall, Ayvens Bank mit 8-stelligem SMS-Code. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA,
   Revolut Business, einzelne Raisin-Anlagen, American Express per CSV, TF Bank Tagesgeld, Akbank, easybank-Knopf „Weiter“. Trade Republic, Amazon VISA und BBVA kamen erst nach
   test13 dazu und waren in keiner Testversion. Kein Test von 1.0.24 beim Maintainer in Jameica vor dem Release.
-* **1.0.25 (31.12.2026):** PayPal beim Maintainer mit dem Entwicklungsstand geprüft, N26 mit 1.0.25-test3 von einem Nutzer (ohne neue Umsätze). Nicht mit echtem Zugang
-  geprüft: easybank-Kreditkarte (zweite TAN-Abfrage, Excel-Auszug), Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
+* **1.0.25 (31.12.2026):** PayPal beim Maintainer mit dem Entwicklungsstand geprüft, N26 mit 1.0.25-test3 von einem Nutzer (ohne neue Umsätze). Die zweite
+  TAN-Abfrage der easybank-Kreditkarte wurde noch am 31.12.2026 mit 1.0.25 von zwei Nutzern bestätigt. Nicht mit echtem Zugang
+  geprüft: easybank-Kreditkarte (Excel-Auszug), Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
   American Express und Raisin im Camouflage-Modus, Firefox. Kein Test von 1.0.25 beim Maintainer in Jameica vor dem Release.
 
 **Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
@@ -1917,7 +1918,7 @@ Windows-1252.
 * Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
   (siehe „Signatur des Plugin-Repositorys“). Die Installation aus dem signierten Repository ist in Jameica
   bestätigt (17.12.2026); nicht gegen die Mindestversion 2.12.0 getestet.
-* Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
+* Bis 1.0.24 war das ZIP durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,
   `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). 1.0.25 hat Apache POI samt
