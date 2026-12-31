@@ -72,7 +72,7 @@ class StatementWorkerTest {
       assertEquals(-0.5, SysUtils.getDoubleFromZahl("-0,50"));
    }
 
-   /** Fork 1.0.26: Charakterisierung des bisher locale- und zeitzonenabhängigen Auszugsdatums. */
+   /** Fork 1.0.27: Charakterisierung des bisher locale- und zeitzonenabhängigen Auszugsdatums. */
    @Test
    @SuppressWarnings({"rawtypes", "unchecked"})
    void auszugsdatumVerwendetLocaleUndZeitzone() {

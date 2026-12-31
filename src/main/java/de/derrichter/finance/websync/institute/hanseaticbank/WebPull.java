@@ -18,7 +18,7 @@ import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
-// Fork 1.0.26: File, Charset und FileUtils wurden mit dem entfernten lokalen CSV-Zweig nicht mehr benötigt.
+// Fork 1.0.27: File, Charset und FileUtils wurden mit dem entfernten lokalen CSV-Zweig nicht mehr benötigt.
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -125,7 +125,7 @@ public class WebPull {
          double amount = Double.NaN;
          double availableAmount = Double.NaN;
          double unbookedAmount = 0.0;
-         // Fork 1.0.26: Der lokale Testzweig ist entfernt; der bisher immer aktive Zweig bleibt.
+         // Fork 1.0.27: Der lokale Testzweig ist entfernt; der bisher immer aktive Zweig bleibt.
             Logger.debug("[WebSync:HanseaticBank] " + getLogMethod + "Check ob in der Kontoübersicht die Kontonummer enthalten ist ...");
             Logger.trace("[WebSync:HanseaticBank] " + getLogMethod + "Kontonummer (formated): " + kontonummer);
 
@@ -550,7 +550,7 @@ public class WebPull {
                throw new Exception("Transaktionen aus Seite auslesen fehlerhaft: " + ExceptionUtils.getStackTrace(notFounderr));
             }
 
-         // Fork 1.0.26: Der unerreichbare CSV-Zweig des lokalen Tests ist entfernt.
+         // Fork 1.0.27: Der unerreichbare CSV-Zweig des lokalen Tests ist entfernt.
          Logger.trace(
             "[WebSync:HanseaticBank] "
                + getLogMethod

@@ -54,7 +54,7 @@ class SysUtilsDatumTest {
       assertEquals("16.12.2026 00:00:00", FORMAT.format(SysUtils.getDate(2026, 11, 16)));
    }
 
-   /** Fork 1.0.26: Calendar rechnet ungültige Monats- und Tagesangaben nach; das bleibt erhalten. */
+   /** Fork 1.0.27: Calendar rechnet ungültige Monats- und Tagesangaben nach; das bleibt erhalten. */
    @Test
    void ungueltigeDatenBleibenNachsichtig() throws Exception {
       assertEquals("01.03.2023 00:00:00", FORMAT.format(SysUtils.getDate(2023, 1, 29)));
@@ -63,7 +63,7 @@ class SysUtilsDatumTest {
    }
 
    /**
-    * Fork 1.0.26: Auch bei buddhistischem und japanischem Kalender müssen die bisherigen Date-Werte
+    * Fork 1.0.27: Auch bei buddhistischem und japanischem Kalender müssen die bisherigen Date-Werte
     * erhalten bleiben. Eine direkte Umstellung auf LocalDate würde diese Kalender nicht nachbilden.
     */
    @Test
@@ -83,7 +83,7 @@ class SysUtilsDatumTest {
       }
    }
 
-   /** Fork 1.0.26: Auch Datum und Wochentag müssen die Standardzeitzone des Rechners nutzen. */
+   /** Fork 1.0.27: Auch Datum und Wochentag müssen die Standardzeitzone des Rechners nutzen. */
    @Test
    void datumUndWochentagUtilisierenDieStandardzeitzone() throws Exception {
       TimeZone vorher = TimeZone.getDefault();

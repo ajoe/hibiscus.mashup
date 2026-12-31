@@ -142,7 +142,7 @@ class ZipUndDateiUtilsTest {
       assertEquals("neu.pdf", FileSysUtils.lastFileModified(tmp.toString()).getName());
    }
 
-   /** Fork 1.0.26: Charakterisierung des bisher unveränderten Löschablaufs. */
+   /** Fork 1.0.27: Charakterisierung des bisher unveränderten Löschablaufs. */
    @Test
    void forceDeleteTargetEntferntDateiUndOrdner() throws Exception {
       Path datei = Files.writeString(tmp.resolve("datei.txt"), "x");
@@ -155,7 +155,7 @@ class ZipUndDateiUtilsTest {
       assertTrue(Files.notExists(ordner));
    }
 
-   /** Fork 1.0.26: Charakterisierung der binären Ersetzung vor der Stream-Bereinigung. */
+   /** Fork 1.0.27: Charakterisierung der binären Ersetzung vor der Stream-Bereinigung. */
    @Test
    void zufallskennungLaesstUmgebungstextUnveraendert() throws Exception {
       Path treiber = tmp.resolve("treiber.bin");

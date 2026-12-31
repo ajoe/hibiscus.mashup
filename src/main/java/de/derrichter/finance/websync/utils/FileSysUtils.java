@@ -146,7 +146,7 @@ public class FileSysUtils {
                   });
                } catch (IOException e2) {
                   IOException error = e2;
-                  // Fork 1.0.26: Der Stream wird auch bei einem Fehler geschlossen.
+                  // Fork 1.0.27: Der Stream wird auch bei einem Fehler geschlossen.
                   try (Stream<Path> dirStream = Files.walk(target.toPath())) {
                      dirStream.map(Path::toFile).sorted(Comparator.reverseOrder()).forEach(File::delete);
                      lastErrorText = error.getMessage();
@@ -235,7 +235,7 @@ public class FileSysUtils {
 
       byte[] data;
 
-      // Fork 1.0.26: Eingabestrom und Zwischenspeicher werden automatisch geschlossen.
+      // Fork 1.0.27: Eingabestrom und Zwischenspeicher werden automatisch geschlossen.
       try (FileInputStream in = new FileInputStream(file); ByteArrayOutputStream bs = new ByteArrayOutputStream(length)) {
          byte[] buffer = new byte[128000];
          int len;
@@ -267,7 +267,7 @@ public class FileSysUtils {
       StringCharUtils.searchAndReplaceInBinaryData(
          data, identString + separatorString, identString + separatorString + ".{" + followCharCount + "}", StandardCharsets.US_ASCII, text2
       );
-      // Fork 1.0.26: Ausgabestrom und Eingabe-Zwischenspeicher werden automatisch geschlossen.
+      // Fork 1.0.27: Ausgabestrom und Eingabe-Zwischenspeicher werden automatisch geschlossen.
       try (FileOutputStream out = new FileOutputStream(file); ByteArrayInputStream bs = new ByteArrayInputStream(data)) {
          byte[] buffer = new byte[128000];
          int len;

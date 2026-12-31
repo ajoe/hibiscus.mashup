@@ -12,7 +12,7 @@
 package de.derrichter.finance.websync.utils.webdrivertools;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
-import de.derrichter.finance.websync.utils.EntwicklerHinweis; // Fork 1.0.26: doppelten Import entfernt
+import de.derrichter.finance.websync.utils.EntwicklerHinweis; // Fork 1.0.27: doppelten Import entfernt
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.jameica.system.Application;
