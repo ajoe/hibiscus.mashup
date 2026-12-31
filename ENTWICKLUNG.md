@@ -1519,6 +1519,9 @@ Neu in 1.0.24, Konto und Depot am 31.12.2026 von einem Nutzer [im Forum](https:/
   Inflationsfaktor. Ohne Kurs zählt `averageBuyIn`. Fehlt der Bestand, bricht der Abruf ab, denn der Depot-Viewer ersetzt den alten vollständig.
 * **Depot-Viewer** (`DepotMelder`): Queues `depotviewer.transaction` und `depotviewer.portfolio`. Der Kurswert (`kosten`) ist beim Kauf negativ,
   Gebühren und Steuern sind als Abzug positiv. Die Umsätze des Depot-Kontos legt der Depot-Viewer selbst an.
+* **Kontoart bei der IBAN-Prüfung (1.0.27):** Konto und Depot haben dieselbe BLZ, `AccountAssistantWizard.checkIBAN` nahm deshalb immer `ACCOUNTTYPE1`.
+  Jetzt fragt `KontoartDialog` bei allen Instituten mit zwei Kontoarten. Für die zweite werden IBAN, Kontonummer und BLZ nicht vorbelegt, sonst lehnt
+  `AccountCreator` die Depotnummer ab („Kontonummer und IBAN passen nicht zusammen“). Auswahl am 31.12.2026 vom Maintainer in Jameica bestätigt.
 * **Eine Anmeldung für alle Konten:** `crossover/websync/GemeinsameAnmeldung` rund um `AbrufRunde`.
 * Geprüft am 30.12.2026 mit Chrome 159 auf der echten Seite, ohne Anmeldung: Eingabe bis zum PIN-Feld, beide Schnittstellen antworten mit 401, Kurse
   einer Aktie und eines Kryptowerts im erwarteten Format. Im Einzelnen offen, weil der Nutzer keine Einzelheiten nennt: Anmeldung per Code, Abmeldung.

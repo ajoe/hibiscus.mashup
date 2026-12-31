@@ -481,6 +481,8 @@ sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](ht
 Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
 
 1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
+   Für das Depot den Knopf „Neues Depot“ nehmen und das Feld IBAN leer lassen. Bis 1.0.26 legt „Prüfen“ mit der IBAN immer ein Girokonto an,
+   ab 1.0.27 fragt es nach der Kontoart. Den Namen des Kontos zu ändern macht aus einem Girokonto kein Depot.
 2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
 3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer.
 

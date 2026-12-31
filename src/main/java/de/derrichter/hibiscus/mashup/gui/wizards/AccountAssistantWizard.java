@@ -14,6 +14,7 @@ package de.derrichter.hibiscus.mashup.gui.wizards;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
 import de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls;
+import de.derrichter.hibiscus.mashup.gui.dialogs.KontoartDialog; // Fork 1.0.27
 // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
 import de.derrichter.finance.websync.utils.IbanTeile;
 import de.speedbanking.iban.Iban;
@@ -616,13 +617,36 @@ public class AccountAssistantWizard extends Dialog {
                            AccountType = "Kreditkartenkonto";
                         }
 
+                        // Fork 1.0.27: Bei zwei Kontoarten (z. B. Trade Republic Girokonto und Depot) nachfragen statt immer die erste zu nehmen
+                        int kontoart;
+                        try {
+                           kontoart = KontoartDialog.frage(bankDescription, accountType1, accountType2);
+                        } catch (OperationCanceledException abbruch) {
+                           kontoart = KontoartDialog.ABGEBROCHEN;
+                        } catch (Exception fehler) {
+                           Logger.error("Auswahl der Kontoart fehlgeschlagen", fehler);
+                           return;
+                        }
+
+                        if (kontoart == KontoartDialog.ABGEBROCHEN) {
+                           Logger.info("Auswahl der Kontoart abgebrochen");
+                           return;
+                        }
+
+                        if (kontoart == KontoartDialog.ZWEITE) {
+                           accountArt = kontoart;
+                           AccountType = accountType2;
+                        }
+
                         Logger.debug(">>> Unterstützung die durch die IBAN gefunden wurde: " + bankDescription + " <<<");
                         AccountCreator createAccountDialog = new AccountCreator(GUI.getShell(), 32768);
 
                         try {
-                           AccountCreator.setIBAN(iban);
-                           AccountCreator.setKontonummer(kontonr);
-                           AccountCreator.setBLZ(blz);
+                           if (kontoart == KontoartDialog.ERSTE) { // Fork 1.0.27: IBAN und Kontonummer gehören zur ersten Kontoart
+                              AccountCreator.setIBAN(iban);
+                              AccountCreator.setKontonummer(kontonr);
+                              AccountCreator.setBLZ(blz);
+                           }
                            AccountCreator.setInstitutOptionsClass(optionsClass.getClass());
                            AccountCreator.setAccountArtIdent(accountArt);
                            String vorWort = "Neues ";
