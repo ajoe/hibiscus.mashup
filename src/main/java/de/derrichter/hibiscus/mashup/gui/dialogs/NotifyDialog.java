@@ -99,7 +99,7 @@ public class NotifyDialog extends SimpleDialog {
          styleRange.length = labelLink.length();
          styleRange.fontStyle = 1;
          // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Grün
-         styleRange.foreground = this.getDisplay().getSystemColor(SWT.COLOR_LINK_FOREGROUND);
+         styleRange.foreground = SWTResourceManager.getThemeLink();
          styledText.setStyleRange(styleRange);
          styledText.setCursor(SWTResourceManager.getCursor(21));
          styledText.addMouseListener(new MouseAdapter() {

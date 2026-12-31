@@ -23,6 +23,7 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.I18N;
 import java.io.InputStream;
+import org.eclipse.wb.swt.SWTResourceManager;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.Point;
@@ -128,7 +129,7 @@ public class ImageTANAuthDialog extends PasswordDialog {
       this.image.dispose();
       final Rectangle size = scaledImage.getBounds();
       Composite cpimage = new Composite(container.getComposite(), 2048);
-      cpimage.setBackground(GUI.getDisplay().getSystemColor(1));
+      cpimage.setBackground(SWTResourceManager.getThemeBackground());
       GridData gd = new GridData(1808);
       gd.widthHint = size.width + 5;
       gd.heightHint = size.height + 5;
@@ -139,7 +140,7 @@ public class ImageTANAuthDialog extends PasswordDialog {
       gl.marginWidth = 2;
       cpimage.setLayout(gl);
       final Canvas scanImage = new Canvas(cpimage, 0);
-      scanImage.setBackground(GUI.getDisplay().getSystemColor(1));
+      scanImage.setBackground(SWTResourceManager.getThemeBackground());
       scanImage.setLayoutData(new GridData(1808));
       scanImage.addPaintListener(e -> {
          Point area = scanImage.getSize();

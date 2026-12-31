@@ -299,8 +299,8 @@ public class AccountAssistantControls {
       lblBottonText.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
+            comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
          }
 
          @Override
@@ -310,8 +310,8 @@ public class AccountAssistantControls {
          }
       });
       comButtonBox.addListener(26, e -> {
-         lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
-         comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
+         lblBottonText.setBackground(SWTResourceManager.getThemeHoverBackground());
+         comButtonBox.setBackground(SWTResourceManager.getThemeHoverBackground());
       });
       comButtonBox.addListener(27, e -> {
          lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
@@ -421,8 +421,8 @@ public class AccountAssistantControls {
       comButtonBox.addMouseTrackListener(new MouseTrackAdapter() {
          @Override
          public void mouseEnter(MouseEvent e) {
-            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+            comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
+            lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
          }
 
          @Override

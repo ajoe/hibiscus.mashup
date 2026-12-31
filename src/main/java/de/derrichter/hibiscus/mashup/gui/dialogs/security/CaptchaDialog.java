@@ -39,6 +39,7 @@ import java.net.URL;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.swt.events.KeyAdapter;
 import org.eclipse.swt.events.KeyEvent;
+import org.eclipse.wb.swt.SWTResourceManager;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -179,7 +180,7 @@ public class CaptchaDialog extends PasswordDialog {
       final Image image = new Image(GUI.getDisplay(), this.image);
       final Rectangle size = image.getBounds();
       Composite comp = new Composite(container.getComposite(), 2048);
-      comp.setBackground(GUI.getDisplay().getSystemColor(1));
+      comp.setBackground(SWTResourceManager.getThemeBackground());
       GridData gd = new GridData(1808);
       gd.widthHint = size.width + 5;
       gd.heightHint = size.height + 5;
@@ -189,7 +190,7 @@ public class CaptchaDialog extends PasswordDialog {
       gl.marginWidth = 2;
       comp.setLayout(gl);
       final Canvas captcha = new Canvas(comp, 0);
-      captcha.setBackground(GUI.getDisplay().getSystemColor(1));
+      captcha.setBackground(SWTResourceManager.getThemeBackground());
       captcha.setLayoutData(new GridData(1808));
       captcha.addPaintListener(e -> {
          Point area = captcha.getSize();
