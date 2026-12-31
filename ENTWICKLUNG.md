@@ -322,6 +322,21 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
   `InvocationTargetException` (sonst wäre ein Abbruch durch den Benutzer nicht mehr erkannt worden).
 * Nur der Login-Aufruf in `crossover/interact/Auth` bleibt reflektiv (wählt die Institutsklasse
   zur Laufzeit) – mit angepassten Parameterlisten.
+
+**Ressourcen und toter Code bereinigt (1.0.26)**:
+* `FileSysUtils.forceDeleteTarget`: Der beim Fallback von `Files.walkFileTree` geöffnete `Stream<Path>` wird nun mit
+  Try-with-Resources auch bei einem Fehler geschlossen. Der Löschalgorithmus und die öffentlichen Signaturen bleiben
+  unverändert.
+* `FileSysUtils.replaceKeyWithRadndomInBinary`: Eingabe-, Ausgabe- und Zwischenspeicher werden mit Try-with-Resources
+  geschlossen. Zufallskennung, binäre Ersetzung und die öffentliche Methode bleiben unverändert.
+* `hanseaticbank/WebPull`: Das feste `localTest = false` und der damit unerreichbare `else`-Zweig zum Lesen einer lokalen
+  CSV-Datei sind entfernt. Der bisher ausgeführte Browserablauf bleibt unverändert; ein Abruf mit echtem Zugang wurde
+  nicht durchgeführt.
+* `SeleniumUtils`: Der doppelte Import von `EntwicklerHinweis` ist entfernt.
+* `SysUtils` und `StatementWorker`: Produktionscode unverändert. `SysUtilsDatumTest`, `StatementWorkerTest` und
+  `ZipUndDateiUtilsTest` sichern das bisherige Verhalten bei ungültigen Daten, Locale, Zeitzone, Sortierung und binären
+  Dateien. Eine Umstellung auf `java.time` ist deshalb nicht Teil dieses Stands.
+
 * `img/300/eye.png` (1.0.25): Von 512×512 auf 48×48 Pixel verkleinert. Das Symbol für den Passwort-
   Sichtbarkeitsknopf bleibt gleich; nur die HiDPI-Datei entspricht jetzt den anderen 300-%-Symbolen.
 * **Vier Logos erneuert (1.0.25)**, in allen Stufen (100, 150, 200, 300 %) und ohne Änderung am Java-Code, die Dateinamen bleiben:
@@ -1926,7 +1941,7 @@ Nach Version geordnet.
   geprüft: Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
   American Express und Raisin im Camouflage-Modus, Firefox. Kein Test von 1.0.25 beim Maintainer in Jameica vor dem Release.
 * **1.0.26 (31.12.2026):** easybank-Kreditkarte mit 1.0.26-test1 (langsame Umsatzseite) und Ikea Family Visa mit 1.0.26-test2 von je einem Nutzer bestätigt. test2
-  enthielt auch schon den Wegfall der Mashup-Datenbank. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release.
+  enthielt auch schon den Wegfall der Mashup-Datenbank. `./build.sh -B verify` mit 666 Unit-Tests und allen Qualitätswerkzeugen erfolgreich. Der zusätzlich bereinigte Abruf der Hanseatic Bank ist mit echtem Zugang ungetestet. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release.
 
 **Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
 unleserlich, und Namen mit Umlauten hätte `DiagnoseMaskierung` nicht erkannt. `DiagnoseSammler.zeilen` liest jede Zeile als UTF-8 und, wenn das nicht passt, als

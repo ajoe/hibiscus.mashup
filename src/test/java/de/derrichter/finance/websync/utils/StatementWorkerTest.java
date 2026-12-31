@@ -13,10 +13,13 @@ package de.derrichter.finance.websync.utils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 
 class StatementWorkerTest {
@@ -34,6 +37,11 @@ class StatementWorkerTest {
          result.add(((ArrayList)z).get(6));
       }
       return result;
+   }
+
+   @SuppressWarnings({"rawtypes", "unchecked"})
+   private static String headerZelle(ArrayList liste, int zeile, int spalte) {
+      return (String)((ArrayList)liste.get(zeile)).get(spalte);
    }
 
    @Test
@@ -62,6 +70,29 @@ class StatementWorkerTest {
    void zahlMitTausenderpunkt() {
       assertEquals(1234.56, SysUtils.getDoubleFromZahl("1.234,56"));
       assertEquals(-0.5, SysUtils.getDoubleFromZahl("-0,50"));
+   }
+
+   /** Fork 1.0.26: Charakterisierung des bisher locale- und zeitzonenabhängigen Auszugsdatums. */
+   @Test
+   @SuppressWarnings({"rawtypes", "unchecked"})
+   void auszugsdatumVerwendetLocaleUndZeitzone() {
+      Locale localeVorher = Locale.getDefault();
+      TimeZone zeitzoneVorher = TimeZone.getDefault();
+      try {
+         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+         for (Locale locale : new Locale[]{Locale.UK, Locale.forLanguageTag("th-TH"), Locale.forLanguageTag("ja-JP-u-ca-japanese")}) {
+            Locale.setDefault(locale);
+            SimpleDateFormat format = new SimpleDateFormat();
+            String vorAufruf = format.format(new Date());
+            ArrayList header = StatementWorker.createBankArrayListHeader("Test", "000", 1.0, 1.0, 0.0, "", "", "");
+            String nachAufruf = format.format(new Date());
+            String auszugsdatum = headerZelle(header, 8, 1);
+            assertTrue(auszugsdatum.equals(vorAufruf) || auszugsdatum.equals(nachAufruf), locale + ": " + auszugsdatum);
+         }
+      } finally {
+         Locale.setDefault(localeVorher);
+         TimeZone.setDefault(zeitzoneVorher);
+      }
    }
 
    /** Monat wie bei java.util.Calendar ab 0 – die Aufrufer im Plugin ziehen deshalb 1 ab. */
