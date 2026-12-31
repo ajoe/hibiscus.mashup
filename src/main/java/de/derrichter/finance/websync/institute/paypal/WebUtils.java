@@ -20,7 +20,7 @@ import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.time.Duration;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.htmlunit.Page;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.DomElement;
@@ -652,7 +652,7 @@ public class WebUtils {
          formErrorText = formErrorText.replace(
             "die folgenden Tipps zur Fehlerbehebung", "die Tipps zur Fehlerbehebung unter der PayPal-Homepage\noder warten Sie zwei Stunden"
          );
-         formErrorText = StringEscapeUtils.unescapeHtml4(formErrorText);
+         formErrorText = TextUmwandlung.unescapeHtml4(formErrorText);
          formErrorText = formErrorText.replaceAll("\\<.*?\\>", "");
          formErrorText = StringCharUtils.shrinkWhitespaces(formErrorText);
          formErrorText = formErrorText.trim();

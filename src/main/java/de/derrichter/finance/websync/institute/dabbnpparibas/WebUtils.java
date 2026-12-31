@@ -18,7 +18,7 @@ import de.derrichter.finance.websync.utils.webdrivertools.HTMLUnitUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
 import java.io.InputStream;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.htmlunit.Page;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.DomElement;
@@ -441,7 +441,7 @@ public class WebUtils {
          formErrorText = ErrorText.replaceAll("<br> ", "\n");
          formErrorText = ErrorText.replaceAll("\t", "");
          formErrorText = ErrorText.replaceAll("<BR>", "\n");
-         formErrorText = StringEscapeUtils.unescapeHtml4(formErrorText);
+         formErrorText = TextUmwandlung.unescapeHtml4(formErrorText);
          formErrorText = formErrorText.replaceAll("\\<.*?\\>", "");
          formErrorText = StringCharUtils.shrinkWhitespaces(formErrorText);
          formErrorText = formErrorText.trim();

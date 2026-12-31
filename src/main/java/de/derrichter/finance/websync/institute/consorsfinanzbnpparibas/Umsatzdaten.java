@@ -22,7 +22,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -75,7 +75,7 @@ final class Umsatzdaten {
 
    /** Das Portal zeigt den Text als HTML an. */
    private static String text(String html) {
-      return StringCharUtils.shrinkString(StringEscapeUtils.unescapeHtml4(html.replaceAll("<[^>]*>", " ")).replaceAll("[\\s\u00a0]+", " "));
+      return StringCharUtils.shrinkString(TextUmwandlung.unescapeHtml4(html.replaceAll("<[^>]*>", " ")).replaceAll("[\\s\u00a0]+", " "));
    }
 
    static long vorgemerkte(JSONArray umsaetze) {

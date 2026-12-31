@@ -20,8 +20,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
-import org.apache.commons.text.WordUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 
 public class ApiUtils {
    /**
@@ -139,7 +138,7 @@ public class ApiUtils {
          String shortErrorText = contentStringToParse.substring(shortErrorIDXstart, shortErrorIDXend);
          String shortErrorTextString = StringCharUtils.HEXtoChar(shortErrorText);
          shortErrorTextString = shortErrorTextString.replace("\\", ""); // Fork 1.0.10: replaceAll("\\", "") war ein ungültiger regulärer Ausdruck (PatternSyntaxException)
-         shortErrorTextString = StringEscapeUtils.unescapeHtml4(shortErrorTextString);
+         shortErrorTextString = TextUmwandlung.unescapeHtml4(shortErrorTextString);
          Logger.debug("[WebSync:PayPal] " + getLogMethod + "shortErrorTextString (formatiert): " + shortErrorTextString);
          return shortErrorTextString;
       } catch (Exception error) {
@@ -165,8 +164,8 @@ public class ApiUtils {
          longErrorText = longErrorText.replace(
             "die folgenden Tipps zur Fehlerbehebung", "die Tipps zur Fehlerbehebung unter der PayPal-Homepage\noder warten Sie zwei Stunden"
          );
-         longErrorText = StringEscapeUtils.unescapeHtml4(longErrorText);
-         return WordUtils.wrap(longErrorText, 100);
+         longErrorText = TextUmwandlung.unescapeHtml4(longErrorText);
+         return TextUmwandlung.umbrechen(longErrorText, 100, System.lineSeparator(), false);
       } catch (Exception error) {
          throw new Exception("formErrorMessage fehlerhaft: " + ExceptionUtils.getStackTrace(error));
       }

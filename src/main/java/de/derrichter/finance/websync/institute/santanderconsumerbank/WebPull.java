@@ -37,7 +37,7 @@ import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -826,9 +826,9 @@ public class WebPull {
             }
          }
 
-         apiTransData = transDataHeader + StringEscapeUtils.unescapeHtml4(apiTransData);
-         csvTransData = StringEscapeUtils.unescapeHtml4(csvTransData);
-         pdfsTransData = StringEscapeUtils.unescapeHtml4(pdfsTransData);
+         apiTransData = transDataHeader + TextUmwandlung.unescapeHtml4(apiTransData);
+         csvTransData = TextUmwandlung.unescapeHtml4(csvTransData);
+         pdfsTransData = TextUmwandlung.unescapeHtml4(pdfsTransData);
          if (localPDFTest) {
             transactionsData = pdfsTransData;
          } else {

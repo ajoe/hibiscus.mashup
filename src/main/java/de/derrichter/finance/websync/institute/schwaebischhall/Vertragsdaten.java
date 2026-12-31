@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -188,7 +188,7 @@ final class Vertragsdaten {
    }
 
    private static String klartext(String text) {
-      return StringEscapeUtils.unescapeHtml4(text).replaceAll("<[^>]*>", " ").replaceAll("[\\s\u00a0]+", " ").trim();
+      return TextUmwandlung.unescapeHtml4(text).replaceAll("<[^>]*>", " ").replaceAll("[\\s\u00a0]+", " ").trim();
    }
 
    private static String ziffern(String nummer) {

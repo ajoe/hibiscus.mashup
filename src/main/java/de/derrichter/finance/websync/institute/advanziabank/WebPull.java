@@ -28,7 +28,7 @@ import java.util.Date;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.MemoryUsageSetting;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -309,7 +309,7 @@ public class WebPull {
             FileUtils.copyFileToDirectory(downloadedFile, new File(SysUtils.SUPPORT_TEMP_PATH));
             Logger.debug(WebUtils.getLogIdent(bankArt) + getLogMethod + "deleting downloaded transactions-file ...");
             FileSysUtils.forceDeleteTarget(downloadedFile);
-            fromDateInputPath = StringEscapeUtils.unescapeHtml4(fromDateInputPath + "\n" + pdftext);
+            fromDateInputPath = TextUmwandlung.unescapeHtml4(fromDateInputPath + "\n" + pdftext);
             int idxPageFooter = fromDateInputPath.indexOf("Page ");
             Logger.trace(WebUtils.getLogIdent(bankArt) + getLogMethod + "idxPageFooter: " + idxPageFooter);
             int idxPageFooterEnd = fromDateInputPath.indexOf(";Amount", idxPageFooter);
@@ -522,7 +522,7 @@ public class WebPull {
                }
 
                if (availableAmountText != null) {
-                  availableAmountText = StringEscapeUtils.unescapeHtml4(availableAmountText);
+                  availableAmountText = TextUmwandlung.unescapeHtml4(availableAmountText);
                   availableAmountText = StringCharUtils.shrinkWhitespaces(availableAmountText);
                   availableAmountText = availableAmountText.replace("AMP;", "&");
                   Logger.trace(WebUtils.getLogIdent(bankArt) + getLogMethod + "transDataText (Rechnungsdaten): \n" + availableAmountText);

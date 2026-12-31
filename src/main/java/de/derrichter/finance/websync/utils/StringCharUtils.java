@@ -39,7 +39,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
 
 public class StringCharUtils {
    /** Fork 1.0.25: Land und Länge der IBAN, Werte unverändert aus isIbanCountryStructure */
@@ -311,7 +310,7 @@ public class StringCharUtils {
       contentStringToParse = contentStringToParse.replace("&SIM;", "&sim;");
       contentStringToParse = contentStringToParse.replace("&PLUS;", "&plus;");
       contentStringToParse = contentStringToParse.replace("&QUEST;", "&quest;");
-      return StringEscapeUtils.unescapeHtml4(contentStringToParse);
+      return TextUmwandlung.unescapeHtml4(contentStringToParse); // Fork 1.0.25: statt commons-text
    }
 
    public static String createMD5Hash(String identString) throws NoSuchAlgorithmException, Exception {

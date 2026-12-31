@@ -338,11 +338,6 @@
       <artifactId>commons-lang3</artifactId>
       <version>3.22.0</version>
     </dependency>
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-text</artifactId>
-      <version>1.15.0</version>
-    </dependency>
     <!-- Fork 1.0.9: commons-codec (1.23.0) kommt nur transitiv über HtmlUnit; der Code importiert
          org.apache.commons.codec nicht direkt. Die mitgelieferte Kopie bleibt, damit die
          Bibliotheksprüfung die Klasse aus dem Plugin auflöst (nicht aus der Basis). -->
@@ -394,6 +389,11 @@
           <groupId>org.apache.commons</groupId>
           <artifactId>commons-collections4</artifactId>
         </exclusion>
+        <!-- Fork 1.0.25: nur für Bean-Mapping und ResultSet-Ausgabe von opencsv; im Plugin durch TextUmwandlung ersetzt -->
+        <exclusion>
+          <groupId>org.apache.commons</groupId>
+          <artifactId>commons-text</artifactId>
+        </exclusion>
       </exclusions>
     </dependency>
     <!-- Fork 1.0.8: IBAN zerlegen (Land, BLZ, Kontonummer) statt OBanToo, das Hibiscus seit 2.14.0 durch
@@ -407,13 +407,20 @@
     </dependency>
     <!-- Fork 1.0.9: commons-validator (203 kB), word-wrap (19 kB) und guava-mini (15 kB) sind weg.
          Die IBAN-, Kontonummer- und Kreditkartenprüfung von commons-validator hat NummernPruefung
-         übernommen, den Zeilenumbruch im Passwort-Dialog macht commons-text (WordUtils.wrap). -->
+         übernommen, den Zeilenumbruch im Passwort-Dialog macht TextUmwandlung (bis 1.0.24 commons-text). -->
 
     <!-- ============ Tests (Fork 1.0.8; nicht im Plugin-ZIP) ============ -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <version>6.1.3</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Fork 1.0.25: nur noch zum Vergleich mit TextUmwandlung, die commons-text (265 kB) im Plugin ersetzt -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-text</artifactId>
+      <version>1.15.0</version>
       <scope>test</scope>
     </dependency>
     <!-- Fork 1.0.25: nur noch zum Vergleich mit XlsxTextLeser und ExcelDatum, die .xlsx ohne POI lesen -->

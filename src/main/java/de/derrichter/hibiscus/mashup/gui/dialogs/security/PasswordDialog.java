@@ -28,8 +28,7 @@ import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import java.awt.SystemColor;
-// Fork 1.0.9: word-wrap (19 kB) durch commons-text ersetzt
-import org.apache.commons.text.WordUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.eclipse.swt.browser.Browser;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
@@ -171,10 +170,8 @@ public class PasswordDialog extends AbstractDialog {
                .replaceAll("\\<.*?\\>", "");
             int maxCharWidth = browserWidth / SWTUtil.scaledPxWidthDPI(7);
             Logger.trace("maxCharWidth: " + maxCharWidth);
-            // Fork 1.0.9: word-wrap (19 kB, mit guava-mini 15 kB) durch commons-text ersetzt, das das
-            // Plugin sowieso mitliefert. Der Text kann dadurch eine Zeile mehr oder weniger ergeben –
-            // commons-text zerteilt keine Worte mit Bindestrich, sondern nur zu lange Worte
-            String simulatedTextForCount = WordUtils.wrap(simulatedText, maxCharWidth, "\n", true);
+            // Fork 1.0.25: TextUmwandlung statt word-wrap (bis 1.0.8) und commons-text. Zu lange Worte werden geteilt, auch ohne Bindestrich
+            String simulatedTextForCount = TextUmwandlung.umbrechen(simulatedText, maxCharWidth, "\n", true);
             Logger.trace("simulatedTextForCount:\n" + simulatedTextForCount);
             int textLineCount = simulatedTextForCount.split("\r\n|\r|\n").length;
             Logger.debug("textLineCount: " + textLineCount);

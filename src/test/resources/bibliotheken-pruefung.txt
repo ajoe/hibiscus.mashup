@@ -36,3 +36,4 @@ optional io/opentelemetry/                Selenium: die 11 OpenTelemetry-Artefak
 optional org/htmlunit/jetty/              HtmlUnit-WebSocket: htmlunit-websocket-client samt Jetty ist seit 1.0.9 ausgeschlossen; gebraucht wird das nur, wenn der Script einer Webseite eine WebSocket-Verbindung öffnet
 optional org/apache/commons/beanutils/    opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen
 optional org/apache/commons/collections4/ opencsv: Bean-Mapping, nicht genutzt, ausgeschlossen seit 1.0.25
+optional org/apache/commons/text/         opencsv: Bean-Mapping und ResultSet-Ausgabe, nicht genutzt, ausgeschlossen seit 1.0.25

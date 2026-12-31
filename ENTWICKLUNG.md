@@ -378,6 +378,13 @@ Build-Konfiguration:
   Besitzer und symbolische Links im Archiv sowie die ungenutzten Methoden `extractAll`, `extract`, `isPosixFileStore` und
   `getPosixPermissionsAsInt`/`-AsSet`. Die `optional`-Regeln für zstd, xz, Brotli und ASM in der Bibliotheksprüfung sind weg.
   Für die Tests kommt `commons-compress` weiter über `poi-ooxml` mit. Test: `ZipUndDateiUtilsTest`.
+* Ab 1.0.25 nicht mehr enthalten: `commons-text` (265 kB). Das Plugin brauchte daraus nur `StringEscapeUtils.unescapeHtml4` (HTML-Zeichen
+  wie `&auml;`) und `WordUtils.wrap` (Zeilenumbruch in Fehlertexten von PayPal und Suresse, Zeilenzahl im Passwort-Dialog). Beides macht
+  die neue Klasse `finance/websync/utils/TextUmwandlung` (`unescapeHtml4`, `umbrechen`) mit gleichem Ergebnis. Sie kennt bewusst nur die
+  252 Namen aus HTML 4: Mit weiteren (`&apos;`, `&plus;`) sähen Umsatztexte anders aus als die schon gespeicherten, und Umsätze könnten
+  doppelt erscheinen. Einziger Unterschied: Bei einer ungültigen Nummer über `&#1114111;` bleibt der Text stehen, commons-text brach mit
+  einer Ausnahme ab. `opencsv` verweist nur in ungenutzten Teilen darauf (dort ausgeschlossen, `optional`-Regel). `commons-text` ist noch
+  Testabhängigkeit, `TextUmwandlungTest` vergleicht beide. Übertragbar: Import und Aufrufe ersetzen, die Klasse als Ganzes übernehmen.
 * Ab 1.0.6 aus der Basis genommen statt mitgeliefert: Guava (Hibiscus, `guava-31.1-jre`, samt
   `failureaccess`) und `commons-logging` (Jameica, 1.2). Alle Jars landen in **einem** gemeinsamen
   Classloader in der Reihenfolge Jameica → Hibiscus → Plugin, die erste gefundene Klasse gewinnt.
@@ -474,7 +481,7 @@ Build-Konfiguration:
   Nummer ohnehin nicht zu. Wie vorher werden der länderspezifische Aufbau einer IBAN und Trennzeichen in
   Kartennummern *nicht* geprüft. Abgedeckt durch `NummernPruefungTest`.
 * **word-wrap und guava-mini (zusammen 34 kB) ersetzt durch `WordUtils.wrap`** aus dem bereits
-  mitgelieferten commons-text (`gui/dialogs/security/PasswordDialog`). Der umgebrochene Text wird dort nur
+  mitgelieferten commons-text (`gui/dialogs/security/PasswordDialog`; ab 1.0.25 `TextUmwandlung`). Der umgebrochene Text wird dort nur
   gezählt, um die Höhe des Dialogs zu bemessen; gemessen an 64 erfundenen Texten waren 14 Umbrüche
   unterschiedlich (commons-text zerteilt Worte mit Bindestrich nicht, sondern nur zu lange Worte), Inhalt
   und Reihenfolge bleiben gleich.

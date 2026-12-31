@@ -15,7 +15,7 @@ import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.text.StringEscapeUtils;
+import de.derrichter.finance.websync.utils.TextUmwandlung; // Fork 1.0.25: statt commons-text
 import org.htmlunit.Page;
 import org.htmlunit.html.HtmlPage;
 
@@ -70,7 +70,7 @@ public class WebUtils_Tg {
          formErrorText = ErrorText.replaceAll("\t", "");
          formErrorText = ErrorText.replaceAll("<BR>", "\n");
          formErrorText = ErrorText.replaceAll("  ", "\n");
-         formErrorText = StringEscapeUtils.unescapeHtml4(formErrorText);
+         formErrorText = TextUmwandlung.unescapeHtml4(formErrorText);
          formErrorText = formErrorText.replaceAll("\\<.*?\\>", "");
          formErrorText = StringCharUtils.shrinkWhitespaces(formErrorText);
          formErrorText = formErrorText.trim();
