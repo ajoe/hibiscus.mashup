@@ -1974,6 +1974,9 @@ Nach Version geordnet.
   American Express und Raisin im Camouflage-Modus, Firefox. Kein Test von 1.0.25 beim Maintainer in Jameica vor dem Release.
 * **1.0.26 (31.12.2026):** easybank-Kreditkarte mit 1.0.26-test1 (langsame Umsatzseite) und Ikea Family Visa mit 1.0.26-test2 von je einem Nutzer bestätigt. test2
   enthielt auch schon den Wegfall der Mashup-Datenbank. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release.
+* **1.0.27 (31.12.2026):** C24-Pocket, DWS Altersvorsorge (Anmeldung, Gesamtwert, Bestand, Verwaltungskosten) und die Frage nach der Kontoart im Kontoassistenten vom
+  Maintainer mit Entwicklungsständen in Jameica bestätigt. Nicht mit echtem Zugang geprüft: Trade Republic (Gemeinschaftskonto, App-Freigabe nach dem Code,
+  erneute Code-Eingabe, Zuordnung über die Kontonummer), Käufe bei der DWS und die Hanseatic Bank nach dem Refactoring.
 
 **Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
 unleserlich, und Namen mit Umlauten hätte `DiagnoseMaskierung` nicht erkannt. `DiagnoseSammler.zeilen` liest jede Zeile als UTF-8 und, wenn das nicht passt, als
