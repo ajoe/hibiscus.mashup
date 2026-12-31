@@ -101,6 +101,14 @@ class StringCharUtilsTest {
       assertTrue(StringCharUtils.isIbanCountryStructure("AT611904300234573201"));
       assertFalse(StringCharUtils.isIbanCountryStructure("DE8937040044053201300"));
       assertFalse(StringCharUtils.isIbanCountryStructure("Kartenzahlung"));
+      // Fork 1.0.25: Grenzfälle der Tabelle
+      assertTrue(StringCharUtils.isIbanCountryStructure(" NO9386011117947 "));
+      assertTrue(StringCharUtils.isIbanCountryStructure("MT84MALT011000012345MTLCAST001S"));
+      assertFalse(StringCharUtils.isIbanCountryStructure("de89370400440532013000"));
+      assertFalse(StringCharUtils.isIbanCountryStructure("XX89370400440532013000"));
+      assertFalse(StringCharUtils.isIbanCountryStructure("D"));
+      assertFalse(StringCharUtils.isIbanCountryStructure(""));
+      assertFalse(StringCharUtils.isIbanCountryStructure(null));
    }
 
    @Test

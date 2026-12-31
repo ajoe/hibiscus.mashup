@@ -33,6 +33,7 @@ import java.util.Base64;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.Base64.Decoder;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,6 +42,15 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.text.StringEscapeUtils;
 
 public class StringCharUtils {
+   /** Fork 1.0.25: Land und Länge der IBAN, Werte unverändert aus isIbanCountryStructure */
+   private static final Set<String> IBAN_LAENGEN = Set.of(
+      "AD24", "AE23", "AL28", "AO25", "AT20", "AZ28", "BA20", "BE16", "BF27", "BG22", "BH22", "BI16", "BJ28", "BR29", "CF27",
+      "CG27", "CH21", "CI28", "CM27", "CR19", "CV25", "CY28", "CZ24", "DE22", "DK18", "DO28", "DZ24", "EE20", "EG27", "ES24",
+      "FI18", "FO18", "FR27", "GA27", "GB22", "GE22", "GI23", "GL18", "GR27", "GT28", "HR21", "HU28", "IE22", "IL23", "IR26",
+      "IS26", "IT27", "JO30", "KW30", "KZ20", "LB28", "LI21", "LT20", "LU20", "LV21", "MC27", "MD24", "ME22", "MG27", "MK19",
+      "ML28", "MR27", "MT31", "MU30", "MZ25", "NL18", "NO15", "PK24", "PL28", "PS29", "PT25", "QA29", "RO24", "RS22", "SA24",
+      "SC31", "SE24", "SI19", "SK24", "SM27", "SN28", "ST25", "TL23", "TN24", "TR26", "UA29", "VG24", "XK20"
+   );
 
    public static String shrinkWhitespaces(String item) {
       item = item.trim();
@@ -322,181 +332,7 @@ public class StringCharUtils {
 
    public static boolean isIbanCountryStructure(String getString) {
       String checkString = shrinkString(getString);
-      if (checkString.length() == 27 && checkString.startsWith("EG")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("AL")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("DZ")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("AD")) {
-         return true;
-      } else if (checkString.length() == 25 && checkString.startsWith("AO")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("AZ")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("BH")) {
-         return true;
-      } else if (checkString.length() == 16 && checkString.startsWith("BE")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("BJ")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("BA")) {
-         return true;
-      } else if (checkString.length() == 29 && checkString.startsWith("BR")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("VG")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("BG")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("BF")) {
-         return true;
-      } else if (checkString.length() == 16 && checkString.startsWith("BI")) {
-         return true;
-      } else if (checkString.length() == 19 && checkString.startsWith("CR")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("CI")) {
-         return true;
-      } else if (checkString.length() == 18 && checkString.startsWith("DK")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("DE")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("DO")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("EE")) {
-         return true;
-      } else if (checkString.length() == 18 && checkString.startsWith("FO")) {
-         return true;
-      } else if (checkString.length() == 18 && checkString.startsWith("FI")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("FR")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("GA")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("GE")) {
-         return true;
-      } else if (checkString.length() == 23 && checkString.startsWith("GI")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("GR")) {
-         return true;
-      } else if (checkString.length() == 18 && checkString.startsWith("GL")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("GT")) {
-         return true;
-      } else if (checkString.length() == 26 && checkString.startsWith("IR")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("IE")) {
-         return true;
-      } else if (checkString.length() == 26 && checkString.startsWith("IS")) {
-         return true;
-      } else if (checkString.length() == 23 && checkString.startsWith("IL")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("IT")) {
-         return true;
-      } else if (checkString.length() == 30 && checkString.startsWith("JO")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("CM")) {
-         return true;
-      } else if (checkString.length() == 25 && checkString.startsWith("CV")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("KZ")) {
-         return true;
-      } else if (checkString.length() == 29 && checkString.startsWith("QA")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("CG")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("XK")) {
-         return true;
-      } else if (checkString.length() == 21 && checkString.startsWith("HR")) {
-         return true;
-      } else if (checkString.length() == 30 && checkString.startsWith("KW")) {
-         return true;
-      } else if (checkString.length() == 21 && checkString.startsWith("LV")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("LB")) {
-         return true;
-      } else if (checkString.length() == 21 && checkString.startsWith("LI")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("LT")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("LU")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("MG")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("ML")) {
-         return true;
-      } else if (checkString.length() == 31 && checkString.startsWith("MT")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("MR")) {
-         return true;
-      } else if (checkString.length() == 30 && checkString.startsWith("MU")) {
-         return true;
-      } else if (checkString.length() == 19 && checkString.startsWith("MK")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("MD")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("MC")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("ME")) {
-         return true;
-      } else if (checkString.length() == 25 && checkString.startsWith("MZ")) {
-         return true;
-      } else if (checkString.length() == 18 && checkString.startsWith("NL")) {
-         return true;
-      } else if (checkString.length() == 15 && checkString.startsWith("NO")) {
-         return true;
-      } else if (checkString.length() == 20 && checkString.startsWith("AT")) {
-         return true;
-      } else if (checkString.length() == 23 && checkString.startsWith("TL")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("PK")) {
-         return true;
-      } else if (checkString.length() == 29 && checkString.startsWith("PS")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("PL")) {
-         return true;
-      } else if (checkString.length() == 25 && checkString.startsWith("PT")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("RO")) {
-         return true;
-      } else if (checkString.length() == 27 && checkString.startsWith("SM")) {
-         return true;
-      } else if (checkString.length() == 25 && checkString.startsWith("ST")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("SA")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("SE")) {
-         return true;
-      } else if (checkString.length() == 21 && checkString.startsWith("CH")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("SN")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("RS")) {
-         return true;
-      } else if (checkString.length() == 31 && checkString.startsWith("SC")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("SK")) {
-         return true;
-      } else if (checkString.length() == 19 && checkString.startsWith("SI")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("ES")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("CZ")) {
-         return true;
-      } else if (checkString.length() == 24 && checkString.startsWith("TN")) {
-         return true;
-      } else if (checkString.length() == 26 && checkString.startsWith("TR")) {
-         return true;
-      } else if (checkString.length() == 29 && checkString.startsWith("UA")) {
-         return true;
-      } else if (checkString.length() == 28 && checkString.startsWith("HU")) {
-         return true;
-      } else if (checkString.length() == 23 && checkString.startsWith("AE")) {
-         return true;
-      } else if (checkString.length() == 22 && checkString.startsWith("GB")) {
-         return true;
-      } else {
-         return checkString.length() == 28 && checkString.startsWith("CY") ? true : checkString.length() == 27 && checkString.startsWith("CF");
-      }
+      return checkString.length() >= 2 && IBAN_LAENGEN.contains(checkString.substring(0, 2) + checkString.length()); // Fork 1.0.25: Tabelle statt 88 Abfragen
    }
 
    public static String ibanAddSpaces(String value) {

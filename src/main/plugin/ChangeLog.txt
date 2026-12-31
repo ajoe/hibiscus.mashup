@@ -16,6 +16,7 @@ Hibiscus.Mashup (inkl. Finance.Websync)
     - Nur davon benutzt und mit entfernt: HtmlTabellenLeser, StringCharUtils.replaceDoubleQuotesInDoubleQuotes, SeleniumUtils.getSortedDatesAsStringOfAllWebElements, WebDialogs.askSecCodeforTransaction
   - BBVA und Bank Norwegian: Der gemeinsame Ablauf (Browser starten, anmelden, lesen, abmelden, importieren, Bildschirmfoto und Support-Paket bei Fehlern) steht jetzt in der neuen Klasse BrowserAbruf (crossover.interact) statt doppelt in beiden Collectors. Neuer Test BrowserAbrufTest. Mit echtem Zugang noch nicht geprüft
     - BBVA: Nach „Abbrechen“ bleibt das gespeicherte Passwort erhalten, wie schon bei Bank Norwegian
+  - StringCharUtils.isIbanCountryStructure: Tabelle mit Land und Länge statt 88 einzelner Abfragen, Ergebnis unverändert (für alle Länderkürzel und Längen mit der alten Fassung verglichen)
   - Ungenutzte Hilfsmethoden entfernt, kein Aufrufer im Plugin, ohne Auswirkung auf Abrufe:
     - finance.websync.utils: StringCharUtils (OctaltoChar, getCurrencys, csvfile2array, readFile, equalLists, deepCopyArrayList, deepCopyArrayListWithHtmlRadioButtonInputs, extractUrls), FileSysUtils (getTheNewestFile, copyDirectory, copyDirectoryRecursively, getFileChecksum), SysUtils (setDateTimeToZero, writePage)
     - finance.websync.utils.webdrivertools: HTMLUnitUtils (saveCurrentPageAndBuildROScreenshot), SeleniumUtils (getBrowserAndVersion, showSortedListOfTextOfAllWebElements, waitForWindow, switchToModalDialog)
