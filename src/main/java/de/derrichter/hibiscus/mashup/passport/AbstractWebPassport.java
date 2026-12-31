@@ -18,7 +18,6 @@ import java.io.Serializable;
 import java.io.StringWriter;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.Properties;
 import javax.crypto.SecretKey;
@@ -28,15 +27,12 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public abstract class AbstractWebPassport implements WebPassportInternal, Serializable {
    private static final long serialVersionUID = -5025570376094481980L;
-   private String paramHeader;
    private String blz;
    private String bic;
    private String host;
    private String userid;
    private String customerid;
    private Hashtable<String, Object> persistentData = new Hashtable<>();
-   protected static final boolean FOR_SAVE = true;
-   protected static final boolean FOR_LOAD = false;
 
    public AbstractWebPassport(Object init) {
       this.setClientData("init", init);
@@ -276,49 +272,5 @@ public abstract class AbstractWebPassport implements WebPassportInternal, Serial
    @Override
    public boolean isAnonymous() {
       return false;
-   }
-
-   protected void setParamHeader(String paramHeader) {
-      this.paramHeader = paramHeader;
-   }
-
-   protected String getParamHeader() {
-      return this.paramHeader;
-   }
-
-   public void setProfileMethod(String method) throws Exception {
-      throw new Exception("*** overriding security profiles in passports not possible");
-   }
-
-   public void setProfileVersion(String version) throws Exception {
-      throw new Exception("*** overriding security profiles in passports not possible");
-   }
-
-   public static byte[] checkForCryptDataSize(byte[] buffer, int size) {
-      byte[] result = buffer;
-      if (buffer.length != size) {
-         if (buffer.length > size) {
-            int diff = buffer.length - size;
-            boolean ok = true;
-
-            for (int i = 0; i < diff; i++) {
-               if (buffer[i] != 0) {
-                  ok = false;
-               }
-            }
-
-            if (ok) {
-               result = new byte[size];
-               System.arraycopy(buffer, diff, result, 0, size);
-            }
-         } else if (buffer.length < size) {
-            int diff = size - buffer.length;
-            result = new byte[size];
-            Arrays.fill(result, (byte)0);
-            System.arraycopy(buffer, 0, result, diff, buffer.length);
-         }
-      }
-
-      return result;
    }
 }

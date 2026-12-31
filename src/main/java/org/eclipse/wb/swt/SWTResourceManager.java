@@ -238,18 +238,6 @@ public class SWTResourceManager {
       return font;
    }
 
-   public static Font getBoldFont(Font baseFont) {
-      Font font = m_fontToBoldFontMap.get(baseFont);
-      if (font == null) {
-         FontData[] fontDatas = baseFont.getFontData();
-         FontData data = fontDatas[0];
-         font = new Font(Display.getCurrent(), data.getName(), data.getHeight(), 1);
-         m_fontToBoldFontMap.put(baseFont, font);
-      }
-
-      return font;
-   }
-
    public static void disposeFonts() {
       for (Font font : m_fontMap.values()) {
          font.dispose();

@@ -121,13 +121,6 @@ public class DataWorker {
       }
    }
 
-   public static boolean isNotToCollectTrans(Konto konto) throws Exception {
-      boolean doNotCollect = false;
-      MigrationTools.isKnownKontoDetail(konto.getBLZ(), getInstitutWithNoCollectTransactions());
-
-      return doNotCollect;
-   }
-
    private static List<String> getInstitutWithNoCollectTransactions() {
       if (institutWithNoCollectTransactions == null) {
          institutWithNoCollectTransactions = new ArrayList<>();

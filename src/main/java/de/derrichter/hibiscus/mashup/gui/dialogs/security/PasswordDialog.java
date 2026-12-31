@@ -19,10 +19,8 @@ import de.derrichter.hibiscus.mashup.utils.SimpleContainer;
 import de.willuhn.jameica.gui.Action;
 import de.willuhn.jameica.gui.input.LabelInput;
 import de.willuhn.jameica.gui.input.PasswordInput;
-import de.willuhn.jameica.gui.input.TextInput;
 import de.willuhn.jameica.gui.parts.ButtonArea;
 import de.willuhn.jameica.gui.util.ScrolledContainer;
-import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.system.Customizing;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
@@ -37,9 +35,7 @@ import org.eclipse.swt.events.ShellEvent;
 import org.eclipse.swt.events.ShellListener;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Rectangle;
-import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Monitor;
 import org.eclipse.swt.widgets.Text;
@@ -49,13 +45,10 @@ public class PasswordDialog extends AbstractDialog {
    public static final int MAX_RETRIES = 3;
    private int retries = 0;
    private boolean showPassword = false;
-   private TextInput userInput = null;
    private PasswordInput passwordInput = null;
    private String text = null;
-   private String userText = null;
    private String labelText = this.i18n.tr("Passwort");
    private String errorText = null;
-   private String enteredUsername = null;
    private String enteredPassword = null;
    private LabelInput error = null;
    private boolean smallDisplay = false;
@@ -76,10 +69,6 @@ public class PasswordDialog extends AbstractDialog {
       if (text != null) {
          this.text = text;
       }
-   }
-
-   public void setUsernameText(String text) {
-      this.userText = text;
    }
 
    public void setLabelText(String text) {
@@ -224,21 +213,10 @@ public class PasswordDialog extends AbstractDialog {
       Container spezialcontainer = new SimpleContainer(parent);
       this.extend(spezialcontainer);
       Container container = new SimpleContainer(parent);
-      this.userInput = this.userText != null && this.userText.length() > 0 ? new TextInput(null) : null;
-      if (this.userInput != null) {
-         this.userInput.setValue(this.enteredUsername != null ? this.enteredUsername : Application.getStartupParams().getUsername());
-         this.userInput.setName(this.userText);
-         this.userInput.setMandatory(true);
-         this.userInput.focus();
-         container.addInput(this.userInput);
-      }
-
       this.passwordInput = new PasswordInput(this.enteredPassword);
       this.passwordInput.setName(this.labelText);
       this.passwordInput.setShowPassword(this.showPassword);
-      if (this.userInput == null) {
-         this.passwordInput.focus();
-      }
+      this.passwordInput.focus(); // Fork 1.0.25: Feld für den Benutzernamen entfernt, es wurde nie angezeigt
 
       if (!this.showPassword) {
          container.addPasswordInput(this.passwordInput);
@@ -262,15 +240,6 @@ public class PasswordDialog extends AbstractDialog {
          @Override
          public void handleAction(Object context) throws ApplicationException {
             PasswordDialog.this.retries++;
-            if (PasswordDialog.this.userInput != null) {
-               String u = (String)PasswordDialog.this.userInput.getValue();
-               if (!PasswordDialog.this.checkUsername(u)) {
-                  return;
-               }
-
-               PasswordDialog.this.enteredUsername = u;
-            }
-
             String p = (String)PasswordDialog.this.passwordInput.getValue();
             if (!PasswordDialog.this.checkPassword(p)) {
                PasswordDialog.this.passwordInput.setValue("");
@@ -313,16 +282,6 @@ public class PasswordDialog extends AbstractDialog {
       this.getShell().setMinimumSize(this.getShell().computeSize(WINDOW_WIDTH, -1));
    }
 
-   protected boolean checkUsername(String username) {
-      boolean set = username != null && username.length() > 0;
-      if (!set) {
-         this.setErrorText(this.i18n.tr("Bitte geben Sie einen Namen ein."));
-         return false;
-      } else {
-         return true;
-      }
-   }
-
    protected boolean checkPassword(String password) {
       return true;
    }
@@ -333,80 +292,6 @@ public class PasswordDialog extends AbstractDialog {
    protected void passwordModified(String password) {
    }
 
-   protected void passwordFlip(Composite dialogCompsite) {
-      Logger.debug(" - " + dialogCompsite.toString());
-      Control[] dialogControls = dialogCompsite.getChildren();
-
-      for (Control dialogControl : dialogControls) {
-         Logger.debug(" - " + dialogControl.toString());
-         if (dialogControl instanceof Text) {
-            Logger.debug(" -= " + ((Text)dialogControl).getText());
-         }
-
-         if (dialogControl instanceof Composite) {
-            Control[] compControls = ((Composite)dialogControl).getChildren();
-
-            for (Control compControl : compControls) {
-               Logger.debug(" --- " + compControl.toString());
-               if (compControl instanceof Text) {
-                  Logger.debug(" ---= " + ((Text)compControl).getText());
-               }
-
-               if (compControl instanceof Composite) {
-                  Control[] compControls2 = ((Composite)compControl).getChildren();
-
-                  for (Control compControl2 : compControls2) {
-                     Logger.debug(" ----- " + compControl2.toString());
-                     if (compControl2 instanceof Text) {
-                        Logger.debug(" -----= " + ((Text)compControl2).getText());
-                     }
-
-                     if (compControl2.toString().contains("Zeige Passwort")) {
-                        ((Button)compControl2).setText("Maskiere Passwort");
-                        ((Button)compControl2).setImage(SWTUtil.getImage("hide.png"));
-                        Text currentText = (Text)this.passwordInput.getControl();
-                        Composite parent = currentText.getParent();
-                        Control[] tabList = parent.getTabList();
-
-                        for (Control tab : tabList) {
-                           if (tab == currentText) {
-                              char ch = 0;
-                              ((Text)tab).setEchoChar(ch);
-                              ((Text)tab).setText(currentText.getText());
-                           }
-                        }
-
-                        parent.setTabList(tabList);
-                        parent.requestLayout();
-                        break;
-                     }
-
-                     if (compControl2.toString().contains("Maskiere Passwort")) {
-                        ((Button)compControl2).setText("Zeige Passwort");
-                        ((Button)compControl2).setImage(SWTUtil.getImage("eye.png"));
-                        Text currentText = (Text)this.passwordInput.getControl();
-                        Composite parent = currentText.getParent();
-                        Control[] tabList = parent.getTabList();
-
-                        for (Control tab : tabList) {
-                           if (tab == currentText) {
-                              char ch = '*';
-                              ((Text)tab).setEchoChar(ch);
-                              ((Text)tab).setText(currentText.getText());
-                           }
-                        }
-
-                        parent.setTabList(tabList);
-                        parent.requestLayout();
-                        break;
-                     }
-                  }
-               }
-            }
-         }
-      }
-   }
-
    protected int getRemainingRetries() {
       return 3 - this.retries;
    }
@@ -414,23 +299,5 @@ public class PasswordDialog extends AbstractDialog {
    @Override
    protected Object getData() throws Exception {
       return this.enteredPassword;
-   }
-
-   public String getUsername() {
-      return this.userInput != null ? (String)this.userInput.getValue() : this.enteredUsername;
-   }
-
-   public void setUsername(String username) {
-      this.enteredUsername = username;
-      if (this.userInput != null) {
-         this.userInput.setValue(this.enteredUsername);
-      }
-   }
-
-   public void setPassword(String password) {
-      this.enteredPassword = password;
-      if (this.passwordInput != null) {
-         this.passwordInput.setValue(this.enteredPassword);
-      }
    }
 }

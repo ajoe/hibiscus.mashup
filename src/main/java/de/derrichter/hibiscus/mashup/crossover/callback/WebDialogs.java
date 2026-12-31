@@ -114,10 +114,6 @@ public class WebDialogs {
       }
    }
 
-   public static String askText(String question, String labeltext) throws Exception {
-      return Application.getCallback().askUser(question, labeltext);
-   }
-
    public static String askPassword(String message) throws Exception {
       String art = "Passwort";
       AuthDialog.setAliasText(art);
@@ -240,10 +236,6 @@ public class WebDialogs {
          dialog.setLogoImage(SWTUtil.getImage(logoPath));
          dialog.open();
       }
-   }
-
-   public static boolean askYesNo(String question) throws Exception {
-      return Application.getCallback().askUser(question);
    }
 
    public static String askCaptcha(InputStream imageStream) throws Exception {

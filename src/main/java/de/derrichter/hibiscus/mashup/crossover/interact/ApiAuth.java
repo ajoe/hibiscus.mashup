@@ -26,8 +26,6 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public class ApiAuth {
    static Map<String, String> PassCache = new HashMap<>();
-   static Map<String, String[]> QuestCache = new HashMap<>();
-   static Map<String, String[]> AnswerCache = new HashMap<>();
 
    public static String getApiPassword(Konto konto, ProgressMonitor monitor, String institutAlias, String logoPath, String login_Benutzer, String loginURL) throws Exception {
       boolean isSelfException = false;

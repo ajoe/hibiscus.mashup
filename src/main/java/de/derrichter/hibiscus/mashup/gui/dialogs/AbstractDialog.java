@@ -155,10 +155,6 @@ public abstract class AbstractDialog<T> {
       return this.shell;
    }
 
-   public void addCloseListener(Listener l) {
-      this.listeners.add(l);
-   }
-
    public void setTitle(String title) {
       this.titleText = title == null ? "" : title;
       if (this.shell != null && !this.shell.isDisposed()) {
@@ -169,10 +165,6 @@ public abstract class AbstractDialog<T> {
             }
          });
       }
-   }
-
-   public void setMonitor(int monitor) {
-      this.monitor = monitor;
    }
 
    public final void setSize(int width, int height) {
