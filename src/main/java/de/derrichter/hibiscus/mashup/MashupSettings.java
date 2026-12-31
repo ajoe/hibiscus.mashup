@@ -88,29 +88,12 @@ public class MashupSettings {
       }
    }
 
-   public static void setCachePin(boolean cachePin) {
-      settings.setAttribute("cachepin", cachePin);
-   }
-
    public static boolean getCachePin() {
       return settings.getBoolean("cachepin", true);
    }
 
-   public static void setStorePin(boolean storePin) {
-      settings.setAttribute("storepin", getCachePin() && storePin);
-   }
-
    public static boolean getStorePin() {
       return Application.getStartupParams().getPassword() == null && getCachePin() && settings.getBoolean("storepin", false);
-   }
-
-   public static boolean getDecimalGrouping() {
-      return settings.getBoolean("decimalgrouping", false);
-   }
-
-   public static void setDecimalGrouping(boolean grouping) {
-      settings.setAttribute("decimalgrouping", grouping);
-      HBCI.DECIMALFORMAT.setGroupingUsed(grouping);
    }
 
    public static Wallet getWallet() throws Exception {

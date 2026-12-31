@@ -16,7 +16,6 @@ import java.util.Hashtable;
 
 public abstract class AbstractPinTanWebPassport extends AbstractWebPassport {
    private static final long serialVersionUID = 5462056028925892925L;
-   private String pin;
 
    public AbstractPinTanWebPassport(Object initObject) {
       super(initObject);
@@ -27,17 +26,5 @@ public abstract class AbstractPinTanWebPassport extends AbstractWebPassport {
    @Override
    public String getPassportTypeName() {
       return "PinTanWeb";
-   }
-
-   public void setPIN(String pin) {
-      this.pin = pin;
-   }
-
-   public String getPIN() {
-      return this.pin;
-   }
-
-   public void clearPIN() {
-      this.setPIN(null);
    }
 }

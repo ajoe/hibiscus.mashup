@@ -13,7 +13,6 @@ package de.derrichter.hibiscus.mashup.passports.pintanweb;
 
 import de.derrichter.hibiscus.mashup.HibiscusMashup;
 import de.derrichter.hibiscus.mashup.passports.pintanweb.rmi.PinTanWebConfig;
-import de.derrichter.hibiscus.mashup.passports.pintanweb.server.PassportHandleImpl;
 import de.willuhn.jameica.gui.AbstractControl;
 import de.willuhn.jameica.gui.AbstractView;
 import de.willuhn.jameica.gui.Action;
@@ -26,7 +25,6 @@ import de.willuhn.jameica.gui.parts.ContextMenuItem;
 import de.willuhn.jameica.gui.parts.TablePart;
 import de.willuhn.jameica.gui.parts.table.FeatureSummary;
 import de.willuhn.jameica.hbci.HBCI;
-import de.willuhn.jameica.hbci.gui.action.PassportTest;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.messaging.StatusBarMessage;
 import de.willuhn.jameica.system.Application;
@@ -194,19 +192,6 @@ public class Controller extends AbstractControl {
          } catch (Exception e) {
             Logger.error("error while deleting config", e);
             Application.getMessagingFactory().sendMessage(new StatusBarMessage(i18n.tr("Löschen fehlgeschlagen: {0}", e.getMessage()), 1));
-         }
-      }
-   }
-
-   public synchronized void handleTest() {
-      if (this.handleStore()) {
-         try {
-            new PassportTest().handleAction(new PassportHandleImpl(this.getConfig()));
-         } catch (ApplicationException ae) {
-            GUI.getStatusBar().setErrorText(ae.getMessage());
-         } catch (RemoteException e) {
-            Logger.error("error while testing passport (Controller.java)", e);
-            GUI.getStatusBar().setErrorText(i18n.tr("Fehler beim Testen der PIN/TAN Web Konfiguration. Bitte prüfen Sie das Protokoll. ") + e.getMessage());
          }
       }
    }

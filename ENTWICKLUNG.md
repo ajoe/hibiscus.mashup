@@ -342,8 +342,7 @@ Build-Konfiguration:
   erzeugbar). `LICENSE.txt` und `README.md` (Quelltext der Originalbibliothek) bleiben erhalten.
 * **Die sieben ungenutzten Klassen** (`server/AbstractUpdate`, `PassportRegistry`,
   `WebPassportList`, `TANDialog`, `DialogFactory`, `GenericObjectHashMap`, `GenericObjectSQL`)
-  sind mit `// Fork 1.0.9` als vermutlich überflüssig und entfernbar markiert (nicht gelöscht;
-  jede hat den Standard-Urheberkopf und wird im Fork nirgends aufgerufen).
+  wurden mit `// Fork 1.0.9` als vermutlich überflüssig und entfernbar markiert; seit 1.0.25 sind sie entfernt.
 * **pom.xml:** der feste `httpclient`-4.5.14-Pin wurde entfernt (der Code importiert
   `org.apache.http` nicht direkt – nur ein Logger-Name in `HtmlUnitWebClientInit` –, die Version
   kommt aus der HtmlUnit-Auflösung) und `commons-codec` 1.23.0 mit einem Erklärkommentar
@@ -560,7 +559,8 @@ Build-Konfiguration:
   `finance/websync` und `hibiscus/mashup/crossover/websync`, ihre Logos und die Einträge in `MashupChecker` (Collector und Transfer). Alte Konten dieser Banken
   erkennt das Plugin nicht mehr. Santander (heute Openbank) ist nicht betroffen. Bei einer Umstellung auf den Originalquelltext: dieselben Pakete weglassen.
 * Nur davon benutzt und mit entfernt: `HtmlTabellenLeser`, `StringCharUtils.replaceDoubleQuotesInDoubleQuotes`, `SeleniumUtils.getSortedDatesAsStringOfAllWebElements`
-  und `WebDialogs.askSecCodeforTransaction`. Weitere Hilfsmethoden ohne Aufrufer nennt das ChangeLog; sie müssen nicht übertragen werden.
+  und `WebDialogs.askSecCodeforTransaction`. Weitere Klassen und Methoden ohne Aufrufer nennt das ChangeLog; sie müssen nicht übertragen werden.
+* Sehen nur ungenutzt aus und bleiben: `VersionImpl` und die `WebSynchronizeJobProvider…` für Kontoauszug und Auslandsüberweisung. Jameica und Hibiscus laden sie selbst.
 * Der letzte Stand mit diesem Code ist Version 1.0.24 (Tag `v1.0.24`).
 
 **Gemeinsamer Ablauf für Abrufe mit Browser (1.0.25)**:
@@ -690,10 +690,10 @@ nachgebauten Seite in Chrome geprüft.
   `files.length` statt `files.length - 1`. Vorher blieb ein Platz `null` (Log-Archive für die Support-Datei).
 * `utils/SysUtils.parse`: Zeilenumbruch ab Position 27 statt 28 (`pos > 27`); ungenutzt.
 * `sql/GenericObjectHashMap.getAttributeNames`: `keySet().toArray(new String[0])` statt `(String[])keySet().toArray()`
-  (immer `ClassCastException`).
+  (immer `ClassCastException`); Klasse seit 1.0.25 entfernt.
 * `passport/AbstractWebPassport.close`: rief sich selbst auf (`StackOverflowError` über
   `WebPassportPinTanWeb.close` → `super.close`); jetzt leer.
-* `manager/WebPassportUtils.string2BigDecimal`: Ergebnis von `setScale(2, HALF_EVEN)` wird übernommen; ungenutzt.
+* `manager/WebPassportUtils.string2BigDecimal`: Ergebnis von `setScale(2, HALF_EVEN)` wird übernommen; ungenutzt, seit 1.0.25 entfernt.
 * Log-Zeilen in `HtmlUnitWebClientInit` (Proxy), `SeleniumUtils` (Shadow-DOM-Pfad) und `StringCharUtils.createMD5Hash`
   geben Arrays mit `Arrays.toString` aus statt ihrer Speicheradresse. In `advanziabank/WebPull.getTransData`
   („CSV-Zeile … ist in PDF-Rechnung enthalten“, INFO) steht stattdessen die Zeilennummer, weil der Inhalt

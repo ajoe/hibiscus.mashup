@@ -140,8 +140,4 @@ public class AuthDialog extends PasswordDialog {
       String retries = this.getRemainingRetries() > 1 ? i18n.tr("Versuche") : i18n.tr("Versuch");
       return i18n.tr("Noch") + " " + this.getRemainingRetries() + " " + retries + ".";
    }
-
-   public String getAliasText() {
-      return aliasText;
-   }
 }

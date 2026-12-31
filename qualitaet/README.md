@@ -61,8 +61,8 @@ Nach neuen Tests den Wert aus `target/site/jacoco/index.html` (Spalte „Lines�
 
 Noch nicht eingerichtet, aber gewünscht (Stand 16.12.2026):
 
-* **Mutationstests (PIT, `pitest-maven`)** für die getesteten Hilfsfunktionen (`finance.websync.utils`,
-  `WebPassportUtils`): zeigt, ob die Tests Fehler wirklich erkennen. Nicht im normalen Build, sondern
+* **Mutationstests (PIT, `pitest-maven`)** für die getesteten Hilfsfunktionen (`finance.websync.utils`):
+  zeigt, ob die Tests Fehler wirklich erkennen. Nicht im normalen Build, sondern
   auf Aufruf (`mvn org.pitest:pitest-maven:mutationCoverage`), weil es langsam ist.
 * **Sicherheitslücken in Bibliotheken:** OWASP Dependency-Check (braucht einen NVD-API-Schlüssel für
   schnelle Abrufe) oder eine CycloneDX-SBOM (`cyclonedx-maven-plugin`) für die rund 42 mitgelieferten Jars,
