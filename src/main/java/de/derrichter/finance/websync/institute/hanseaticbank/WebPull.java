@@ -18,14 +18,12 @@ import de.willuhn.logging.Logger;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.finance.websync.utils.SysUtils;
 import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
-import java.io.File;
-import java.nio.charset.Charset;
+// Fork 1.0.27: File, Charset und FileUtils wurden mit dem entfernten lokalen CSV-Zweig nicht mehr benötigt.
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -127,8 +125,7 @@ public class WebPull {
          double amount = Double.NaN;
          double availableAmount = Double.NaN;
          double unbookedAmount = 0.0;
-         boolean localTest = false;
-         if (!localTest) {
+         // Fork 1.0.27: Der lokale Testzweig ist entfernt; der bisher immer aktive Zweig bleibt.
             Logger.debug("[WebSync:HanseaticBank] " + getLogMethod + "Check ob in der Kontoübersicht die Kontonummer enthalten ist ...");
             Logger.trace("[WebSync:HanseaticBank] " + getLogMethod + "Kontonummer (formated): " + kontonummer);
 
@@ -552,36 +549,8 @@ public class WebPull {
                isSelfException = true;
                throw new Exception("Transaktionen aus Seite auslesen fehlerhaft: " + ExceptionUtils.getStackTrace(notFounderr));
             }
-         } else {
-            String docFixTempFilePath = "/Users/derRichter/Desktop/Kontoauszug.csv";
-            File downloadedFile = new File(docFixTempFilePath);
-            String fileResponse = "";
-            String fileencoding = "UTF-8";
-            fileResponse = new String(FileUtils.readFileToString(downloadedFile, Charset.forName(fileencoding)));
-            Logger.trace(
-               "[WebSync:HanseaticBank] "
-                  + getLogMethod
-                  + "raw-fileResponse witout file-encoding convert:\n\n====================== BEGIN DATA ======================\n"
-                  + fileResponse
-                  + "\n======================= END DATA =======================\n"
-            );
-            if (!fileencoding.equals("UTF-8")) {
-               Logger.info(
-                  "[WebSync:HanseaticBank] "
-                     + getLogMethod
-                     + "CSV-Datei mit Zeichen-Codierung '"
-                     + fileencoding
-                     + "' auslesen und zu System-Codierung '"
-                     + System.getProperty("file.encoding")
-                     + "' konvertieren..."
-               );
-               byte[] filebytes = fileResponse.getBytes(Charset.forName(fileencoding));
-               transData = new String(filebytes, System.getProperty("file.encoding"));
-            } else {
-               transData = fileResponse.replace("&apos;", "'");
-            }
-         }
 
+         // Fork 1.0.27: Der unerreichbare CSV-Zweig des lokalen Tests ist entfernt.
          Logger.trace(
             "[WebSync:HanseaticBank] "
                + getLogMethod

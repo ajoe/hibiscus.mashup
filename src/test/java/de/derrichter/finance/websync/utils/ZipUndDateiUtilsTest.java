@@ -141,4 +141,27 @@ class ZipUndDateiUtilsTest {
       Files.setLastModifiedTime(tmp.resolve("ordner"), FileTime.fromMillis(1_200_000_000_000L));
       assertEquals("neu.pdf", FileSysUtils.lastFileModified(tmp.toString()).getName());
    }
+
+   /** Fork 1.0.27: Charakterisierung des bisher unveränderten Löschablaufs. */
+   @Test
+   void forceDeleteTargetEntferntDateiUndOrdner() throws Exception {
+      Path datei = Files.writeString(tmp.resolve("datei.txt"), "x");
+      FileSysUtils.forceDeleteTarget(datei.toFile());
+      assertTrue(Files.notExists(datei));
+
+      Path ordner = Files.createDirectories(tmp.resolve("ordner"));
+      Files.writeString(Files.createDirectories(ordner.resolve("unter")).resolve("datei.txt"), "x");
+      FileSysUtils.forceDeleteTarget(ordner.toFile());
+      assertTrue(Files.notExists(ordner));
+   }
+
+   /** Fork 1.0.27: Charakterisierung der binären Ersetzung vor der Stream-Bereinigung. */
+   @Test
+   void zufallskennungLaesstUmgebungstextUnveraendert() throws Exception {
+      Path treiber = tmp.resolve("treiber.bin");
+      Files.writeString(treiber, "vor window.cdc_adoQpoasnfa76pfcZLmcfl_Array nach", StandardCharsets.US_ASCII);
+      FileSysUtils.replaceKeyWithRadndomInBinary(treiber.toString(), "cdc_", 22);
+      String neu = Files.readString(treiber, StandardCharsets.US_ASCII);
+      assertTrue(neu.matches("vor window\\.[a-zA-Z][a-zA-Z0-9]{2}_[a-zA-Z0-9]{22}_Array nach"), neu);
+   }
 }

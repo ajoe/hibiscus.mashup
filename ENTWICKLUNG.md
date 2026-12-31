@@ -557,6 +557,20 @@ Build-Konfiguration:
 
 ### Neue Funktionen
 
+**Ressourcen und toter Code bereinigt (1.0.27)**:
+* `FileSysUtils.forceDeleteTarget`: Der beim Fallback von `Files.walkFileTree` geöffnete `Stream<Path>` wird nun mit
+  Try-with-Resources auch bei einem Fehler geschlossen. Der Löschalgorithmus und die öffentlichen Signaturen bleiben
+  unverändert.
+* `FileSysUtils.replaceKeyWithRadndomInBinary`: Eingabe-, Ausgabe- und Zwischenspeicher werden mit Try-with-Resources
+  geschlossen. Zufallskennung, binäre Ersetzung und die öffentliche Methode bleiben unverändert.
+* `hanseaticbank/WebPull`: Das feste `localTest = false` und der damit unerreichbare `else`-Zweig zum Lesen einer lokalen
+  CSV-Datei sind entfernt. Der bisher ausgeführte Browserablauf bleibt unverändert; ein Abruf mit echtem Zugang wurde
+  nicht durchgeführt.
+* `SeleniumUtils`: Der doppelte Import von `EntwicklerHinweis` ist entfernt.
+* `SysUtils` und `StatementWorker`: Produktionscode unverändert. `SysUtilsDatumTest`, `StatementWorkerTest` und
+  `ZipUndDateiUtilsTest` sichern das bisherige Verhalten bei ungültigen Daten, Locale, Zeitzone, Sortierung und binären
+  Dateien. Eine Umstellung auf `java.time` ist deshalb nicht Teil dieses Stands.
+
 **Kontonummer aus der IBAN vorschlagen (1.0.27)**:
 * `AccountCreator.schlageKontonummerVor` füllt die leere Kontonummer einmalig mit den letzten 10 Ziffern der eingegebenen IBAN. Aufgerufen wird es bei
   jeder Änderung des Felds IBAN, der Vorschlag bleibt änderbar. Bisher füllte nur „Prüfen“ (`AccountAssistantWizard.checkIBAN`) die Nummer aus.
