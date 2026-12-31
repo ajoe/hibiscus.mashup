@@ -25,6 +25,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
 * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
 * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
+* [DWS Altersvorsorge einrichten](#dws-altersvorsorge-einrichten) – Vertragsnummer, Depot-Viewer, Unterschied zu MorgenFund
 * [Ikea Family Visa einrichten](#ikea-family-visa-einrichten) – E-Mail-Adresse, Endziffern, Freigabe in der App
 * [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
   * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
@@ -484,7 +485,8 @@ Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus 
    Für das Depot den Knopf „Neues Depot“ nehmen und das Feld IBAN leer lassen. Bis 1.0.26 legt „Prüfen“ mit der IBAN immer ein Girokonto an,
    ab 1.0.27 fragt es nach der Kontoart. Den Namen des Kontos zu ändern macht aus einem Girokonto kein Depot.
 2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
-3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer.
+3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer. Ab 1.0.27 trägt der
+   Assistent sie beim Girokonto selbst ein, sobald Sie die IBAN eingegeben haben.
 
 **Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
 verlangten Code ein. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
@@ -507,6 +509,22 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 * Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
 * **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
   den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
+
+## DWS Altersvorsorge einrichten
+
+Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
+Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
+
+* Gilt für Altersvorsorgeverträge (z. B. Riester), die Sie unter `online.dws.de` sehen. Normale DWS-Depots führt seit Dezember 2022 MorgenFund;
+  sie werden nicht abgerufen.
+* **Kundenkennung** ist die Vertragsnummer (ein Buchstabe und 7 Ziffern), **Passwort** die PIN. Alternativ gehen E-Mail-Adresse und Passwort.
+* **Kontonummer** sind die Ziffern der Vertragsnummer ohne den Buchstaben. Hibiscus lässt dort nur Ziffern zu.
+* **Einzelne Fonds:** Hibiscus kennt nur den Gesamtwert. Bestand, Käufe und Verkäufe zeigt das Plugin
+  [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten vor dem ersten Abruf.
+* Meldet der Abruf „Nicht übernommen, weil Kauf oder Verkauf unklar ist“, schreiben Sie die genannten Bezeichnungen bitte in
+  [#77](https://github.com/ajoe/hibiscus.mashup/issues/77). Gesamtwert und Bestand stimmen trotzdem.
+  Spätere Abrufe lesen nur die letzten Wochen. Um ältere Umsätze nachzuholen, setzen Sie beim Konto Saldo und Datum zurück
+  (Kontextmenü in der Kontenliste) und rufen erneut ab.
 
 ## Ikea Family Visa einrichten
 
@@ -569,7 +587,8 @@ Das frühere „Rundum-Sorglos-Paket“ gibt es nicht mehr; neue Versionen komme
 
 „Non-HBCI“ heißt: ein Institut, das Hibiscus nicht über HBCI/FinTS erreicht. Ein solches Konto legt der
 Assistent im Menü *Mashup → Neues non-HBCI Konto anlegen* an: die IBAN eingeben und mit „Prüfen“
-automatisch ausfüllen lassen oder das Institut aus der Liste wählen. Danach erscheint das Konto in Hibiscus
+automatisch ausfüllen lassen oder das Institut aus der Liste wählen. Geben Sie dort eine deutsche IBAN ein, schlägt der
+Assistent ab 1.0.27 die Kontonummer daraus vor; Sie können sie ändern. Danach erscheint das Konto in Hibiscus
 und wird wie jedes andere Konto abgerufen. Die Optionen des Kontos (z. B. Benutzername, Support-Paket)
 stehen in Hibiscus in den Sync-Optionen des Kontos.
 

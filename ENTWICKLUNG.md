@@ -557,6 +557,27 @@ Build-Konfiguration:
 
 ### Neue Funktionen
 
+**Ressourcen und toter Code bereinigt (1.0.27)**:
+* `FileSysUtils.forceDeleteTarget`: Der beim Fallback von `Files.walkFileTree` geöffnete `Stream<Path>` wird nun mit
+  Try-with-Resources auch bei einem Fehler geschlossen. Der Löschalgorithmus und die öffentlichen Signaturen bleiben
+  unverändert.
+* `FileSysUtils.replaceKeyWithRadndomInBinary`: Eingabe-, Ausgabe- und Zwischenspeicher werden mit Try-with-Resources
+  geschlossen. Zufallskennung, binäre Ersetzung und die öffentliche Methode bleiben unverändert.
+* `hanseaticbank/WebPull`: Das feste `localTest = false` und der damit unerreichbare `else`-Zweig zum Lesen einer lokalen
+  CSV-Datei sind entfernt. Der bisher ausgeführte Browserablauf bleibt unverändert; ein Abruf mit echtem Zugang wurde
+  nicht durchgeführt.
+* `SeleniumUtils`: Der doppelte Import von `EntwicklerHinweis` ist entfernt.
+* `SysUtils` und `StatementWorker`: Produktionscode unverändert. `SysUtilsDatumTest`, `StatementWorkerTest` und
+  `ZipUndDateiUtilsTest` sichern das bisherige Verhalten bei ungültigen Daten, Locale, Zeitzone, Sortierung und binären
+  Dateien. Eine Umstellung auf `java.time` ist deshalb nicht Teil dieses Stands.
+
+**Kontonummer aus der IBAN vorschlagen (1.0.27)**:
+* `AccountCreator.schlageKontonummerVor` füllt die leere Kontonummer einmalig mit den letzten 10 Ziffern der eingegebenen IBAN. Aufgerufen wird es bei
+  jeder Änderung des Felds IBAN, der Vorschlag bleibt änderbar. Bisher füllte nur „Prüfen“ (`AccountAssistantWizard.checkIBAN`) die Nummer aus.
+* `IbanTeile.kontonummerVorschlag` verlangt eine gültige deutsche IBAN mit einer BLZ des Instituts. Etwas Falsches kann der Vorschlag kaum eintragen:
+  `createHibiscusAccount` lehnt eine Kontonummer, die nicht in der deutschen IBAN steht, ohnehin ab.
+* Nur bei der ersten Kontoart (`ACCOUNT_ART_IDENT` 1): Kreditkarten und das Depot von Trade Republic haben eigene Nummern.
+
 **Ablagepfad des Support-Pakets in den Synchronisierungsoptionen (1.0.25)**:
 * `WebSynchronizeBackend.getPropertyNames` ersetzt über `SyncPropertiesHelper.addSupportPackPath` den Schalter „Erstelle ein Support-Paket bei
   einem Websync-Fehler“ durch `Schlüssel|Anzeigename (true/false)`; der Anzeigename nennt den Ordner aus `FileSysUtils.getUsersDesktop()`.
@@ -1176,6 +1197,23 @@ bestätigt: Tagesgeld mit zwei Umsätzen, Anmeldung mit Vertragsnummer. Offen: B
 * Geprüft am 28.12.2026 mit Chrome 159 an einem Nachbau: beide Anmeldearten, beide Reihenfolgen, langsame Antworten, zu viele Treffer, Folgeabruf, keine
   Umsätze, abweichende Anzahl, falsches Passwort, abgelehnter Zeitraum, Abmeldung. Das Eintippen des Datums zusätzlich an der öffentlichen PrimeFaces-Demo.
 
+#### DWS Altersvorsorge
+
+Neu in 1.0.27, [#77](https://github.com/ajoe/hibiscus.mashup/issues/77), am 31.12.2026 vom Maintainer mit echtem Zugang getestet: Anmeldung, Gesamtwert und Bestand (Summe stimmt) gehen, die 3 gelieferten Umsätze hießen „Verwaltungskosten d. Vertrages“ und gelten seitdem als Verkauf (ebenfalls bestätigt). Jeder ausgelassene Umsatz steht mit Bezeichnung und Vorzeichen, ohne Beträge, in `jameica.log`. Gebaut nach dem Rundgang des Maintainers vom 31.12.2026 und dem öffentlichen Skript der Seite
+`online.dws.de`. Pakete `finance/websync/institute/dwsaltersvorsorge` und `crossover/websync/institute/dwsaltersvorsorge` (`Collector` auf Basis von `BrowserAbruf`):
+* **Bankleitzahl:** `99971300` ist keine echte BLZ. StarMoney und MoneyMoney führen das Depot ebenso. **Kontonummer** sind nur die Ziffern der Vertragsnummer, Buchstaben lässt Hibiscus nicht zu.
+* **`WebAuth`:** Felder `username`, `password` und `login-button` (`data-test-id`). Angemeldet ist, wer eine andere Ansicht als `#login` sieht. Der Schlüssel `accessToken` im
+  `sessionStorage` genügt nicht, ihn hat schon die Anmeldeseite. Im Rundgang kam keine TAN-Abfrage.
+* **`Seite`:** Anfragen per `fetch` aus der Seite mit diesem Schlüssel und `x-tenant: dws`.
+* **`WebPull`:** `/api/iks-depot-service/v1/depots` (Liste, `customerId`), `…/<id>` (`balance`), `…/portfolios` und `…/portfolios/<id>/investmentAccounts` (`units`, `fund.isin`, `fund.unitPrice`,
+  `fund.priceDay`). Derselbe Fonds in mehreren Unterkonten wird zusammengefasst. Umsätze aus `/api/iks-transaction-service/v1/depots/<id>/history?since=…&until=…`.
+* **Umsätze** (Aufbau aus dem Skript, durch den Test bestätigt): `isin`, `pending`, `reference`, `typeDescription` und `details` mit `amount`, `currency`, `priceDay`, `unitPrice`, `units`.
+  Bei den Verwaltungskosten sind `units` und `amount` positiv und `credit` ist `false`; vermutlich steht `credit` für einen Zugang, ein Beispiel mit `true` fehlt. Bezeichnungen von Käufen sind noch nicht bekannt. `aktion` erkennt die Richtung an Wörtern und am Vorzeichen, Unklares wird gemeldet.
+  Gebühren (`costInfo`) werden nicht ausgewertet.
+* **Kennung der Aufträge:** aus Referenz, Unterkonto, Bezeichnung, ISIN, Preistag und Anteilen berechnet, weil die Teile einer Umschichtung dieselbe Referenz haben können und der Depot-Viewer nur 50 Zeichen speichert.
+* **Weiter offen:** Meldungen bei falscher PIN, Abmeldung, mehrere Verträge je Zugang.
+* **MorgenFund** (`online.morgenfund.com`) lädt dieselbe Programmdatei. Mit anderer Adresse und anderem `x-tenant` ließe sich der Abruf vermutlich dafür erweitern.
+
 #### Ikea Family Visa
 
 Neu in 1.0.26, [#75](https://github.com/ajoe/hibiscus.mashup/issues/75). Am 31.12.2026 mit 1.0.26-test2 von einem Nutzer bestätigt („Läuft und passt alles“). Gebaut nach dem Rundgang und den Angaben eines Nutzers vom 31.12.2026. Das Portal unter
@@ -1778,6 +1816,7 @@ zusammen pflegen.
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) am 30.12.2026 mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
+| DWS Altersvorsorge (Depot) | ✅ getestet, außer Käufen | neues Institut (1.0.27), siehe [DWS Altersvorsorge](#dws-altersvorsorge) ([#77](https://github.com/ajoe/hibiscus.mashup/issues/77)) |
 | Ikea Family Visa (Ikano Bank) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.26), am 31.12.2026 mit 1.0.26-test2 bestätigt, siehe [Ikea Family Visa](#ikea-family-visa) ([#75](https://github.com/ajoe/hibiscus.mashup/issues/75)) |
 | Openbank S.A. (Spanien) | ❌ entfernt | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Letzter Stand mit Code: 1.0.24 |
 | onvista bank | ❌ entfernt | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; war nicht in `MashupChecker` eingetragen, Code seit 1.0.25 entfernt |

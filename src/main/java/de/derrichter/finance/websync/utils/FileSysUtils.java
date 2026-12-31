@@ -146,26 +146,11 @@ public class FileSysUtils {
                   });
                } catch (IOException e2) {
                   IOException error = e2;
-                  Stream<Path> dirStream = Files.walk(target.toPath());
-
-                  try {
+                  // Fork 1.0.27: Der Stream wird auch bei einem Fehler geschlossen.
+                  try (Stream<Path> dirStream = Files.walk(target.toPath())) {
                      dirStream.map(Path::toFile).sorted(Comparator.reverseOrder()).forEach(File::delete);
                      lastErrorText = error.getMessage();
                      stacktrace = ExceptionUtils.getStackTrace(error);
-                  } catch (Throwable e3) {
-                     if (dirStream != null) {
-                        try {
-                           dirStream.close();
-                        } catch (Throwable e4) {
-                           e3.addSuppressed(e4);
-                        }
-                     }
-
-                     throw e3;
-                  }
-
-                  if (dirStream != null) {
-                     dirStream.close();
                   }
                }
             } else {
@@ -247,46 +232,20 @@ public class FileSysUtils {
 
       File file = new File(binaryPath);
       int length = (int)file.length();
-      FileInputStream in = new FileInputStream(file);
 
       byte[] data;
 
-      try {
-         ByteArrayOutputStream bs = new ByteArrayOutputStream(length);
+      // Fork 1.0.27: Eingabestrom und Zwischenspeicher werden automatisch geschlossen.
+      try (FileInputStream in = new FileInputStream(file); ByteArrayOutputStream bs = new ByteArrayOutputStream(length)) {
+         byte[] buffer = new byte[128000];
+         int len;
 
-         try {
-            byte[] buffer = new byte[128000];
-            int len = 0;
-
-            while ((len = in.read(buffer)) > 0) {
-               bs.write(buffer, 0, len);
-            }
-
-            in.close();
-            bs.close();
-            data = bs.toByteArray();
-         } catch (Throwable ignored) {
-            try {
-               bs.close();
-            } catch (Throwable e5) {
-               ignored.addSuppressed(e5);
-            }
-
-            throw ignored;
+         while ((len = in.read(buffer)) > 0) {
+            bs.write(buffer, 0, len);
          }
 
-         bs.close();
-      } catch (Throwable ignored2) {
-         try {
-            in.close();
-         } catch (Throwable e6) {
-            ignored2.addSuppressed(e6);
-         }
-
-         throw ignored2;
+         data = bs.toByteArray();
       }
-
-      in.close();
       Random random = new Random();
       String text = "1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
       String text2 = "";
@@ -308,43 +267,16 @@ public class FileSysUtils {
       StringCharUtils.searchAndReplaceInBinaryData(
          data, identString + separatorString, identString + separatorString + ".{" + followCharCount + "}", StandardCharsets.US_ASCII, text2
       );
-      FileOutputStream out = new FileOutputStream(file);
+      // Fork 1.0.27: Ausgabestrom und Eingabe-Zwischenspeicher werden automatisch geschlossen.
+      try (FileOutputStream out = new FileOutputStream(file); ByteArrayInputStream bs = new ByteArrayInputStream(data)) {
+         byte[] buffer = new byte[128000];
+         int len;
 
-      try {
-         ByteArrayInputStream bs = new ByteArrayInputStream(data);
-
-         try {
-            byte[] buffer = new byte[128000];
-            int len = 0;
-
-            while ((len = bs.read(buffer)) > 0) {
-               out.write(buffer, 0, len);
-            }
-
-            bs.close();
-            out.flush();
-            out.close();
-         } catch (Throwable e7) {
-            try {
-               bs.close();
-            } catch (Throwable ignored3) {
-               e7.addSuppressed(ignored3);
-            }
-
-            throw e7;
+         while ((len = bs.read(buffer)) > 0) {
+            out.write(buffer, 0, len);
          }
 
-         bs.close();
-      } catch (Throwable ignored4) {
-         try {
-            out.close();
-         } catch (Throwable e8) {
-            ignored4.addSuppressed(e8);
-         }
-
-         throw ignored4;
+         out.flush();
       }
-
-      out.close();
    }
 }

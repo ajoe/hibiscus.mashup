@@ -10,9 +10,9 @@
 package de.derrichter.finance.websync.institute.traderepublic;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
+import de.derrichter.finance.websync.utils.Wertpapiere.Position;
 import de.willuhn.logging.Logger;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,21 +27,10 @@ public final class Depotdaten {
    private static final String WERT = "value";
    private static final BigDecimal PROZENT = BigDecimal.valueOf(100L);
 
-   /** @param geschaetzt ohne aktuellen Kurs, bewertet zum durchschnittlichen Kaufkurs */
-   public record Position(String isin, String name, BigDecimal anzahl, BigDecimal kurs, Instant zeitpunkt, boolean geschaetzt) {
-      public BigDecimal wert() {
-         return anzahl.multiply(kurs).setScale(2, RoundingMode.HALF_UP);
-      }
-   }
-
    private record Bestand(String isin, String name, BigDecimal anzahl, BigDecimal einstand, boolean inProzent) {
    }
 
    private Depotdaten() {
-   }
-
-   public static BigDecimal summe(List<Position> positionen) {
-      return positionen.stream().map(Position::wert).reduce(BigDecimal.ZERO, BigDecimal::add);
    }
 
    static BigDecimal kontostand(Zugang zugang, String kontonummer) throws Exception {

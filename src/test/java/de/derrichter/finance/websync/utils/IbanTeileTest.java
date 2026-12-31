@@ -12,11 +12,13 @@ package de.derrichter.finance.websync.utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.speedbanking.iban.Iban;
 import de.speedbanking.iban.InvalidIbanException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -66,6 +68,27 @@ class IbanTeileTest {
    @Test
    void unbekanntesLandWirftAusnahme() {
       assertThrows(InvalidIbanException.class, () -> Iban.of("XX89370400440532013000"));
+   }
+
+   @Test
+   void kontonummerVorschlagSindDieLetztenZehnZiffern() {
+      assertEquals("0012345678", IbanTeile.kontonummerVorschlag("DE10500240240012345678", List.of("50024024")));
+      assertEquals("1234567890", IbanTeile.kontonummerVorschlag(" DE60 1001 2345 1234 5678 90 ", List.of("10012345")));
+   }
+
+   @Test
+   void kontonummerVorschlagBeiMehrerenBlz() {
+      assertEquals("0012345678", IbanTeile.kontonummerVorschlag("DE10500240240012345678", List.of("10012345", "50024024")));
+   }
+
+   @Test
+   void keinVorschlagOhnePassendeIban() {
+      assertNull(IbanTeile.kontonummerVorschlag(null, List.of("50024024")));
+      assertNull(IbanTeile.kontonummerVorschlag("optional (notwendig für Überweisungen)", List.of("50024024")));
+      assertNull(IbanTeile.kontonummerVorschlag("DE1050024024001234567", List.of("50024024")), "noch nicht vollständig");
+      assertNull(IbanTeile.kontonummerVorschlag("DE11500240240012345678", List.of("50024024")), "falsche Prüfziffer");
+      assertNull(IbanTeile.kontonummerVorschlag("DE10500240240012345678", List.of("10012345")), "andere Bank");
+      assertNull(IbanTeile.kontonummerVorschlag("AT611904300234573201", List.of("19043")), "nicht aus Deutschland");
    }
 
    @Test

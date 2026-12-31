@@ -11,17 +11,17 @@ package de.derrichter.hibiscus.mashup.crossover.websync.institute.traderepublic;
 
 import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.connector.BrowserOptions;
-import de.derrichter.finance.websync.institute.traderepublic.Depotdaten;
 import de.derrichter.finance.websync.institute.traderepublic.Exportzeile;
 import de.derrichter.finance.websync.institute.traderepublic.InstitutOptions;
-import de.derrichter.finance.websync.institute.traderepublic.Umsatzdaten;
 import de.derrichter.finance.websync.institute.traderepublic.WebAuth;
 import de.derrichter.finance.websync.institute.traderepublic.WebPull;
 import de.derrichter.finance.websync.utils.Umsatztabelle;
+import de.derrichter.finance.websync.utils.Wertpapiere;
 import de.derrichter.hibiscus.mashup.crossover.interact.Auth;
 import de.derrichter.hibiscus.mashup.crossover.interact.DataWorker;
 import de.derrichter.hibiscus.mashup.crossover.interact.KontoSyncHandler;
 import de.derrichter.hibiscus.mashup.crossover.websync.AbrufRunde;
+import de.derrichter.hibiscus.mashup.crossover.websync.DepotMelder;
 import de.derrichter.hibiscus.mashup.crossover.websync.GemeinsameAnmeldung;
 import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
@@ -152,9 +152,9 @@ public class Collector extends KontoSyncHandler {
    }
 
    private static Import depot(WebPull bank, Konto konto, List<Exportzeile> zeilen, LocalDate von, AbrufRunde runde, ProgressMonitor monitor) throws Exception {
-      List<Umsatzdaten.Auftrag> auftraege = bank.auftraege(zeilen, von);
-      List<Depotdaten.Position> positionen = bank.bestand(konto.getKontonummer());
-      long geschaetzt = positionen.stream().filter(Depotdaten.Position::geschaetzt).count();
+      List<Wertpapiere.Auftrag> auftraege = bank.auftraege(zeilen, von);
+      List<Wertpapiere.Position> positionen = bank.bestand(konto.getKontonummer());
+      long geschaetzt = positionen.stream().filter(Wertpapiere.Position::geschaetzt).count();
       if (geschaetzt > 0L) {
          monitor.log("Für " + geschaetzt + " Position(en) nennt Trade Republic keinen aktuellen Kurs. Sie sind mit dem durchschnittlichen Kaufkurs bewertet");
       }
@@ -166,7 +166,7 @@ public class Collector extends KontoSyncHandler {
             monitor.log("Für die einzelnen Wertpapiere installieren Sie bitte das Plugin hibiscus.depotviewer. Ohne dieses Plugin wird nur der Gesamtwert gespeichert");
          }
          if (runde.mitSaldo(konto)) {
-            konto.setSaldo(Depotdaten.summe(positionen).doubleValue());
+            konto.setSaldo(Wertpapiere.summe(positionen).doubleValue());
             konto.store();
             Application.getMessagingFactory().sendMessage(new SaldoMessage(konto));
          }

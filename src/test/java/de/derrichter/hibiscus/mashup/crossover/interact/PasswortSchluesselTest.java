@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class PasswortSchluesselTest {
    /** Stand 1.0.22. Schlägt der Test nach einem Umbenennen fehl: den alten Namen in PasswortSchluessel eintragen, nicht hier ändern. Fork 1.0.25: lbb, miles&more und openbank sind entfernt. */
    private static final List<String> VERGEBEN = List.of(
-      "advanzia", "akbank", "amazonzinia", "amex", "banknorwegian", "bankofscotland", "barclays", "bbva", "bw-bank", "c24", "consorsfinanz", "crediteuropebank", "dab", "dkb-visa",
+      "advanzia", "akbank", "amazonzinia", "amex", "banknorwegian", "bankofscotland", "barclays", "bbva", "bw-bank", "c24", "consorsfinanz", "crediteuropebank", "dab", "dkb-visa", "dwsaltersvorsorge",
       "hanseaticbank", "ikanobank", "ikeafamilyvisa", "ing", "leaseplanbank", "n26", "postbank", "santander", "schwäbisch hall",
       "tfbank", "traderepublic", "vwbank", "weltsparen"
    );
