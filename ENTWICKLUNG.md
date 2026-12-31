@@ -548,6 +548,13 @@ Build-Konfiguration:
   und `WebDialogs.askSecCodeforTransaction`. Weitere Hilfsmethoden ohne Aufrufer nennt das ChangeLog; sie müssen nicht übertragen werden.
 * Der letzte Stand mit diesem Code ist Version 1.0.24 (Tag `v1.0.24`).
 
+**Gemeinsamer Ablauf für Abrufe mit Browser (1.0.25)**:
+* `crossover/interact/BrowserAbruf` (neue Klasse, als Ganzes übernehmbar) enthält, was bisher in jedem `Collector` steht: Reihenfolge der Schritte, Fortschritt, Fehlermeldung,
+  Bildschirmfoto, Support-Paket, Passwort vergessen, Browser beenden. Ein Institut liefert nur `starteBrowser`, `anmelden`, `lese`, `importiere` und `abmelden`.
+* Benutzt von BBVA und Bank Norwegian (beide neu im Fork). Übernommene Institute erst umstellen, wenn sie ohnehin angefasst werden und jemand den Abruf testen kann:
+  Sie weichen im Detail ab, TF Bank lässt zum Beispiel den Browser nach einer fehlgeschlagenen Abmeldung offen.
+* `BrowserAbrufTest` prüft die Reihenfolge ohne Browser und Bank, auch für Fehler in jedem Schritt und „Abbrechen“.
+
 **Eigener .xlsx-Leser (Vorschau ab 1.0.9, fest ab 1.0.25)**:
 * Die Institute brauchen Excel-Auszüge nur als Text für ihre Buchungserkennung. `utils/XlsxTextLeser` liest das erste Blatt einer `.xlsx` deshalb mit Mitteln
   des JDK (`java.util.zip` und StAX). Der Text jeder Zelle entspricht `Cell.toString()` von Apache POI 6: Formeltext statt Ergebnis, `TRUE`/`FALSE`, Fehlertext
