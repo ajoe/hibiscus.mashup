@@ -4,23 +4,30 @@
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
  * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
  *
- * Neu im Fork: Eingabefelder vollständig ausfüllen und Knöpfe auch unter einem Cookie-Fenster auslösen
- * (Issues #33 und #34). Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell
- * (siehe LICENSE.md und URHEBER.md).
+ * Neu im Fork: Eingabefelder vollständig ausfüllen, Knöpfe auch unter einem Cookie-Fenster auslösen
+ * (Issues #33 und #34) und warten, bis eine Maske verschwindet (Issue #42). Nutzung, Veränderung und
+ * Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
  */
 package de.derrichter.finance.websync.utils.webdrivertools;
 
 import de.willuhn.logging.Logger;
+import java.time.Duration;
 import java.util.function.Supplier;
+import org.openqa.selenium.By;
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 /** Hilfen für Seiten, die während der Eingabe nachladen oder ein Cookie-Fenster über das Formular legen. */
 public final class Formularfelder {
+   /** So lange darf die Bank eine TAN prüfen, bevor erneut gefragt wird. */
+   public static final Duration TAN_PRUEFUNG = Duration.ofSeconds(30);
    static final int VERSUCHE = 3;
 
    private Formularfelder() {
@@ -65,6 +72,15 @@ public final class Formularfelder {
       } catch (ElementClickInterceptedException verdeckt) {
          Logger.info("[WebSync:Formularfelder] Knopf ist verdeckt, Klick über die Seite: " + verdeckt.getMessage().lines().findFirst().orElse(""));
          klicke(browser, knopf);
+      }
+   }
+
+   /** Wartet, bis eine Maske entfernt oder unsichtbar ist; {@code false}, wenn sie nach der Frist noch zu sehen ist. */
+   public static boolean verschwindet(WebDriver browser, By maske, Duration frist) {
+      try {
+         return new WebDriverWait(browser, frist).until(ExpectedConditions.invisibilityOfElementLocated(maske));
+      } catch (TimeoutException nochDa) {
+         return false;
       }
    }
 }

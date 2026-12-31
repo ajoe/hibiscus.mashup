@@ -10,7 +10,7 @@
 Hibiscus.Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
 etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in Hibiscus. Dieser Fork vereint die
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
-(Version 1.0.x, aktuell 1.0.24); zusätzliche Add-ons sind nicht mehr nötig.
+(Version 1.0.x, aktuell 1.0.25); zusätzliche Add-ons sind nicht mehr nötig.
 
 Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICKLUNG.md](ENTWICKLUNG.md)
 
@@ -37,7 +37,7 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
 Wer vom alten Hibiscus.Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
-**Ohne Repository:** `hibiscus.mashup-1.0.24.zip` unter
+**Ohne Repository:** `hibiscus.mashup-1.0.25.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
 Plugins* beim Eintrag **Hibiscus.Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Plugin manuell installieren…“).
@@ -102,9 +102,9 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Institut | Stand | zuletzt geändert |
 |---|---|---|
 | PayPal (API) | ✅ getestet | zuletzt mit dem Stand von 1.0.25 geprüft |
-| N26 | 👍 von Nutzern bestätigt | 1.0.4 (Buchungstypen) |
+| N26 | 👍 von Nutzern bestätigt | 1.0.25 – wartet auf die Download-Seite, mit Testversion bestätigt |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
-| easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
+| easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)); 1.0.25 – keine zweite TAN-Abfrage mehr, noch nicht bestätigt ([#42](https://github.com/ajoe/hibiscus.mashup/issues/42), [#74](https://github.com/ajoe/hibiscus.mashup/issues/74)) |
 | DKB-VISA | 👍 von Nutzern bestätigt | Mit der Hibiscus-Nightly [auch direkt über FinTS](docs/FAQ.md#dkb-visa-über-fints-abrufen), ohne dieses Plugin. 1.0.18 – länger warten, Abruf direkt am Konto; die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer je nach Rechner 4 Minuten bis 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); das Plugin wartet deshalb bis zu 3 Stunden |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt, auch ohne abgelehnte Umsätze. 1.0.19 – Fremdwährungen bestätigt; ältere Umsätze aus PDF-Rechnungen und neues Tagesgeld-Portal in dieser Fassung noch ungetestet; free offen. 1.0.20 – Anmeldung per App wählbar, mit Testversion bestätigt |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten nach der Umstellung auf Openbank ([#21](https://github.com/ajoe/hibiscus.mashup/issues/21)); Giro- und Tagesgeldkonten mit Testversion bestätigt, Kreditkarten bestätigt: ältere Umsätze aus PDF-Abrechnungen ab 1.0.20, richtige Reihenfolge und bis zu 24 Monate ab 1.0.24 |

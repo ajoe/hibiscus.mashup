@@ -200,11 +200,16 @@ public class WebAuth_Kk {
                   throw new Exception(error.getMessage());
                }
 
-               try {
-                  wait2.until(ExpectedConditions.presenceOfElementLocated(By.xpath(detectTANformPath)));
-                  retryInput = true;
-               } catch (TimeoutException noSecondSec) {
-                  retryInput = false;
+               // Fork 1.0.25: Die TAN-Maske bleibt stehen, bis die Bank die TAN geprüft hat. Bisher fragte der Abruf
+               // nach wenigen Sekunden erneut, obwohl die TAN angenommen war (Issue #42).
+               retryInput = !Formularfelder.verschwindet(seleniumWebDriver, By.xpath(detectTANformPath), Formularfelder.TAN_PRUEFUNG);
+               if (retryInput) {
+                  try {
+                     WebUtils_Kk.checkSeleniumResponseHasError(seleniumWebDriver.getPageSource(), seleniumWebDriver);
+                  } catch (Exception error) {
+                     isSelfException = true;
+                     throw new Exception(error.getMessage());
+                  }
                }
             } while (retryInput);
          } catch (TimeoutException noSecondSec) {

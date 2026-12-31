@@ -26,7 +26,7 @@ class SyncPropertiesHelperTest {
    @Test
    void ablagepfadStehtDirektHinterDemSupportPackSchalter() {
       List<String> original = new ArrayList<>(List.of("Erste Option", SUPPORT_PACK, "Letzte Option"));
-      List<String> result = SyncPropertiesHelper.addSupportPackPath(original);
+      List<String> result = SyncPropertiesHelper.addSupportPackPath(original, true);
 
       assertEquals(
          List.of("Erste Option", SUPPORT_PACK_WITH_LABEL, "Letzte Option"),
@@ -38,6 +38,13 @@ class SyncPropertiesHelperTest {
    @Test
    void ohneSupportPackSchalterBleibtDieListeUnveraendert() {
       List<String> properties = List.of("Erste Option", "Letzte Option");
+      assertEquals(properties, SyncPropertiesHelper.addSupportPackPath(properties, true));
+   }
+
+   /** Gebaut wird gegen das offizielle Hibiscus: Es kennt den Anzeigenamen nicht, der Schlüssel muss gleich bleiben. */
+   @Test
+   void offiziellesHibiscusBekommtDenUnveraendertenSchalter() {
+      List<String> properties = List.of("Erste Option", SUPPORT_PACK);
       assertEquals(properties, SyncPropertiesHelper.addSupportPackPath(properties));
    }
 

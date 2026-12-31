@@ -561,12 +561,11 @@ Build-Konfiguration:
 ### Neue Funktionen
 
 **Ablagepfad des Support-Pakets in den Synchronisierungsoptionen (1.0.25)**:
-* `WebSynchronizeBackend.getPropertyNames` ergänzt über `SyncPropertiesHelper.addSupportPackPath` direkt hinter dem Schalter
-  „Erstelle ein Support-Paket bei einem Websync-Fehler“ eine Zeile `Ablagepfad: … (label)` für alle Collector mit dieser Option.
-  Der Zielordner kommt weiterhin aus `FileSysUtils.getUsersDesktop()`; die Checkbox und ihr Meta-Schlüssel bleiben unverändert.
-* Hibiscus' `SynchronizeOptionsDialog` erkennt den Marker `(label)`, zeigt die Zeile als umbrochenen `LabelInput` und überspringt sie beim
-  Speichern. Dafür ist die angepasste Hibiscus-Fassung nötig. `SyncPropertiesHelperTest` prüft Position, unveränderte Ausgangsliste und
-  den Fall ohne Support-Paket-Schalter.
+* `WebSynchronizeBackend.getPropertyNames` ersetzt über `SyncPropertiesHelper.addSupportPackPath` den Schalter „Erstelle ein Support-Paket bei
+  einem Websync-Fehler“ durch `Schlüssel|Anzeigename (true/false)`; der Anzeigename nennt den Ordner aus `FileSysUtils.getUsersDesktop()`.
+* Diese Schreibweise kennt nur eine angepasste Hibiscus-Fassung (`SynchronizeOptionsDialog`, Konstante `DATAKEY_WRAPPED_LABEL`). Das offizielle
+  Hibiscus würde den ganzen Text als Schlüssel speichern, der Schalter wäre wirkungslos. Fehlt die Konstante, bleibt er deshalb unverändert.
+  `SyncPropertiesHelperTest` prüft beide Fälle.
 
 **Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
 * Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas
@@ -1225,7 +1224,15 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Nach der Eingabe der mTAN lag im unsichtbaren Fenster (1900 × 1000) die Fußzeile über dem Knopf „Weiter“, der Klick brach mit
   `ElementClickInterceptedException` ab. Im sichtbaren, maximierten Fenster trat das bei einem anderen Nutzer nicht auf.
 * `Formularfelder.klickeAuchVerdeckt` klickt wie bisher und löst den Knopf nur in diesem Fall über die Seite selbst aus. Eingesetzt für alle Knöpfe von
-  Anmeldung, mTAN, Umsatzseite, Export und Abmeldung in `WebAuth_Kk` und `WebPull_Kk`. Am Nachbau geprüft, mit Konto unbestätigt.
+  Anmeldung, mTAN, Umsatzseite, Export und Abmeldung in `WebAuth_Kk` und `WebPull_Kk`. Am 31.12.2026 mit 1.0.24 von einem Nutzer bestätigt: Der Klick
+  gelingt, die Anmeldung bei der Bank läuft durch. Der Abruf scheiterte danach an der zweiten TAN-Abfrage (nächster Punkt).
+
+**Zweite TAN-Abfrage trotz richtiger mTAN (1.0.25)**, [#42](https://github.com/ajoe/hibiscus.mashup/issues/42) und [#74](https://github.com/ajoe/hibiscus.mashup/issues/74), mit `// Fork 1.0.25` markiert:
+* Nach „Weiter“ prüfte der Abruf nach einer Sekunde, ob die TAN-Maske noch vorhanden ist, und fragte dann sofort erneut. Prüft die Bank die TAN länger, war
+  die Maske noch da. Während der zweiten Abfrage schloss die Bank die Anmeldung ab, das TAN-Feld fehlte danach (`NoSuchElementException`).
+* `Formularfelder.verschwindet` wartet bis zu 30 Sekunden, bis die Maske entfernt oder unsichtbar ist. Bleibt sie stehen, wird die Seite noch einmal auf
+  eine Fehlermeldung geprüft und dann erneut gefragt. Eingesetzt nach der mTAN in `WebAuth_Kk.loginWithSelenium` und `WebPull_Kk.getTransData`.
+  Mit Konto unbestätigt.
 
 **Semikolon im Buchungstext (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
@@ -1715,7 +1722,7 @@ zusammen pflegen.
 | Institut | Stand | Hinweis |
 |---|---|---|
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit dem Entwicklungsstand von 1.0.25 (31.12.2026, nach der Umstellung des Abrufbeginns auf `java.time`), davor mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
-| N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
+| N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt, mit 1.0.25-test3 am 31.12.2026 von einem Nutzer ([PR 63](https://github.com/ajoe/hibiscus.mashup/pull/63), ohne neue Umsätze); Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Seit der Hibiscus-Nightly vom 21.12.2026 auch über FinTS (ein Nutzer, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 3 Stunden Wartezeit (1.0.18). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Abruf nach rund 23 Minuten Prüfung mit 1.0.18-test3 bestätigt, Anmeldung auch nach knapp 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)) |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals sowie neues Tagesgeld-Portal `mein.advanziakonto.com` (1.0.19, [PR 36](https://github.com/ajoe/hibiscus.mashup/pull/36) und [PR 37](https://github.com/ajoe/hibiscus.mashup/pull/37)): vom Autor mit eigenem Konto geprüft (gebührenfrei, Tagesgeld), die Ergänzungen danach ungetestet; free offen; Kreditkarte mit Fremdwährung am 27.12.2026 von einem Nutzer mit 1.0.19 bestätigt ([#2](https://github.com/ajoe/hibiscus.mashup/issues/2)) |
@@ -1877,6 +1884,9 @@ Nach Version geordnet.
   Bank Norwegian (Sparkonto nur Kontostand), Bausparkasse Schwäbisch Hall, Ayvens Bank mit 8-stelligem SMS-Code. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA,
   Revolut Business, einzelne Raisin-Anlagen, American Express per CSV, TF Bank Tagesgeld, Akbank, easybank-Knopf „Weiter“. Trade Republic, Amazon VISA und BBVA kamen erst nach
   test13 dazu und waren in keiner Testversion. Kein Test von 1.0.24 beim Maintainer in Jameica vor dem Release.
+* **1.0.25 (31.12.2026):** PayPal beim Maintainer mit dem Entwicklungsstand geprüft, N26 mit 1.0.25-test3 von einem Nutzer (ohne neue Umsätze). Nicht mit echtem Zugang
+  geprüft: easybank-Kreditkarte (zweite TAN-Abfrage, Excel-Auszug), Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
+  American Express und Raisin im Camouflage-Modus, Firefox. Kein Test von 1.0.25 beim Maintainer in Jameica vor dem Release.
 
 **Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
 unleserlich, und Namen mit Umlauten hätte `DiagnoseMaskierung` nicht erkannt. `DiagnoseSammler.zeilen` liest jede Zeile als UTF-8 und, wenn das nicht passt, als
@@ -1906,7 +1916,7 @@ Windows-1252.
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,
   `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). 1.0.25 hat Apache POI samt
-  Begleitbibliotheken (siehe „Eigener .xlsx-Leser“) und `commons-compress` entfernt, seitdem rund 20 MB.
+  Begleitbibliotheken (siehe „Eigener .xlsx-Leser“) und `commons-compress` entfernt, das Release ist rund 16 MB groß.
 * Geprüft, aber nicht gemacht: `org.jetbrains:annotations` (30 kB) bleibt, weil 351 Selenium-Klassen auf
   `org.jetbrains.annotations.ApiStatus$Internal` verweisen und die Bibliotheksprüfung jede Lücke meldet;
   `opencsv` (237 kB) und `org.json` (89 kB, PayPal-Antworten) durch andere Bibliotheken zu ersetzen würde
