@@ -317,6 +317,19 @@
         </exclusion>
       </exclusions>
     </dependency>
+    <!-- Fork 1.0.25: Firefox als dritter Browser (BrowserFactory, FirefoxDownload). -->
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-firefox-driver</artifactId>
+      <version>${selenium.version}</version>
+      <exclusions>
+        <!-- Fork 1.0.9: auto-service-annotations ausgeschlossen (siehe selenium-remote-driver). -->
+        <exclusion>
+          <groupId>com.google.auto.service</groupId>
+          <artifactId>auto-service-annotations</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <!-- Selenium Manager: ermittelt den installierten Browser und lädt den passenden Treiber
          (chromedriver/msedgedriver) direkt vom Hersteller nach ~/.cache/selenium.
          Fork 1.0.9: das jar enthält die Programme für vier Betriebssysteme (rund 10 MB); die vier
