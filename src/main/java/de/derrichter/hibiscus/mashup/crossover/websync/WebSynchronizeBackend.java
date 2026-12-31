@@ -16,6 +16,7 @@ import de.derrichter.finance.websync.utils.check.JavaVersion;
 import de.derrichter.hibiscus.mashup.HibiscusMashup;
 import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
+import de.derrichter.hibiscus.mashup.crossover.utils.SyncPropertiesHelper;
 import de.derrichter.hibiscus.mashup.utils.JameicaNewVersion;
 import de.derrichter.hibiscus.mashup.utils.SysUtils;
 import de.willuhn.annotation.Lifecycle;
@@ -59,7 +60,9 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
    @Override
    public List<String> getPropertyNames(Konto konto) {
       try {
-         return konto != null && !konto.hasFlag(1) ? MashupChecker.getWebSyncAbruf(konto).insertProperties(konto) : null;
+         List<String> properties = konto != null && !konto.hasFlag(1) ? MashupChecker.getWebSyncAbruf(konto).insertProperties(konto) : null;
+         // Fork 1.0.25: Ablagepfad fuer alle Collector mit Support-Paket-Option ergaenzen
+         return SyncPropertiesHelper.addSupportPackPath(properties);
       } catch (RemoteException re) {
          Logger.error("unable to determine property-names", re);
          return null;

@@ -100,31 +100,31 @@ public class AccountAssistantWizard extends Dialog {
       if (System.getProperty("os.name").contains("Mac")) {
          searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 14;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Win") && bounds.width <= 1920) {
          searchFont = "Lucida Sans";
          searchTextSize = 20;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 12;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Win") && bounds.width > 1920) {
          searchFont = "Lucida Sans";
          searchTextSize = 14;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 10;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Linux") && bounds.width <= 1920) {
          searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 14;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       } else if (System.getProperty("os.name").contains("Linux") && bounds.width > 1920) {
          searchFont = display.getSystemFont().getFontData()[0].getName();
          searchTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 14;
          String buttonFont = display.getSystemFont().getFontData()[0].getName();
       }

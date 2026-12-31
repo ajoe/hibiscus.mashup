@@ -175,6 +175,15 @@
       <version>1.2</version>
       <scope>provided</scope>
     </dependency>
+    <!-- Fork 1.0.25: Jameica referenziert org.apache.commons.lang.StringUtils (commons-lang 2.6).
+         Nur für den Maven-/SpotBugs-Classpath; das Plugin selbst verwendet commons-lang3 und liefert
+         commons-lang nicht mit. -->
+    <dependency>
+      <groupId>commons-lang</groupId>
+      <artifactId>commons-lang</artifactId>
+      <version>2.6</version>
+      <scope>provided</scope>
+    </dependency>
 
     <!-- ============ Im Plugin mitgelieferte Bibliotheken (landen samt Abhängigkeiten in lib/) ============
          Selenium, HtmlUnit und POI kamen bisher aus den Add-ons hibiscus.scripting.selenium,

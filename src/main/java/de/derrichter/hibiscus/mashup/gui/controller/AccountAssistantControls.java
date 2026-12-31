@@ -117,19 +117,19 @@ public class AccountAssistantControls {
       String labelFont = null;
       int labelTextSize = 0;
       if (System.getProperty("os.name").contains("Mac")) {
-         labelFont = "Open Sans";
+         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 14;
       } else if (System.getProperty("os.name").contains("Win") && boundsWith <= 1920) {
-         labelFont = "Open Sans";
+         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 11;
       } else if (System.getProperty("os.name").contains("Win") && boundsWith > 1920) {
-         labelFont = "Open Sans";
+         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 9;
       } else if (System.getProperty("os.name").contains("Linux") && boundsWith <= 1920) {
-         labelFont = "Open Sans";
+         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 12;
       } else if (System.getProperty("os.name").contains("Linux") && boundsWith > 1920) {
-         labelFont = "Open Sans";
+         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 12;
       }
 

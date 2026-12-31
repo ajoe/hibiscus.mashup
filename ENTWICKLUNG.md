@@ -325,6 +325,8 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
   `InvocationTargetException` (sonst wäre ein Abbruch durch den Benutzer nicht mehr erkannt worden).
 * Nur der Login-Aufruf in `crossover/interact/Auth` bleibt reflektiv (wählt die Institutsklasse
   zur Laufzeit) – mit angepassten Parameterlisten.
+* `img/300/eye.png` (1.0.25): Von 512×512 auf 48×48 Pixel verkleinert. Das Symbol für den Passwort-
+  Sichtbarkeitsknopf bleibt gleich; nur die HiDPI-Datei entspricht jetzt den anderen 300-%-Symbolen.
 
 **Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
 Build-Konfiguration:
@@ -394,10 +396,12 @@ Build-Konfiguration:
   alles gibt es in 31.1. Entfallen sind auch Guavas Begleit-Jars. In `pom.xml` als `provided`.
   `jspecify` war in 1.0.6 ebenfalls ausgeschlossen, ist ab 1.0.7 aber wieder enthalten, weil
   `selenium-json` 4.55 die Annotation `@Nullable` zur Laufzeit abfragt.
-* Nicht aus der Basis nutzbar: Hibiscus' `httpclient5` (HtmlUnit braucht – auch in der neuesten
+* Nicht als mitgelieferte Plugin-Bibliothek: Hibiscus' `httpclient5` (HtmlUnit braucht – auch in der neuesten
   Version 5.9 – `httpclient` 4.5 im Paket `org.apache.http`, fest verbaut in `WebClient`, `Cookie`,
   `XMLHttpRequest`), Jameicas Rhino (HtmlUnit nutzt den eigenen Fork `htmlunit-core-js`),
-  `commons-lang` 2 und `commons-collections` 3 (andere Pakete als lang3/collections4).
+  `commons-lang` 2 und `commons-collections` 3 (andere Pakete als lang3/collections4). Jameica referenziert
+  selbst `org.apache.commons.lang.StringUtils`; `commons-lang` 2.6 steht deshalb zusätzlich als `provided` in
+  `pom.xml`, damit SpotBugs den Analyse-Classpath vollständig hat. Es wird nicht ins Plugin-ZIP kopiert.
 * Neu: `connector/BrowserFactory` + `BrowserOptions` – ein einziger Startpunkt für alle
   26 Sammler/Überweisungen (vorher je ein eigener Block mit Gecko-/Chrome-/Proxy-Varianten).
   Chrome oder Edge, Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
@@ -417,6 +421,9 @@ Build-Konfiguration:
 * Die vorhandenen Hinweise `htmlunit_info.xml` und `fonts_info.xml` wurden auf die aktuelle HtmlUnit-Projekt-
   und Apache-Lizenz-URL beziehungsweise die in den Font-Dateien enthaltenen GPL-/OFL-Angaben angeglichen;
   `URHEBER.md` nennt für Linux Biolinum nun ebenfalls GPL mit Font-Exception und SIL OFL 1.1.
+* Seit 1.0.25 sind die mitgelieferten Fonts Open Sans und Linux Biolinum entfernt (auch `fonts_info.xml`
+  und die Einträge in `URHEBER.md`); die Dialoge verwenden die Systemschrift. Jameica liefert keine eigenen
+  Font-Dateien mit.
 * `InfoDialog` (Menü „Über“) zeigt seit 1.0.22 keine E-Mail-Adresse des Originalautors mehr und nennt in
   der Lizenzzeile zusätzlich die Freigabe vom 04.12.2026. Der Absatz „Weiterentwicklung (Fork)“ steht jetzt
   ganz oben (`// Fork 1.0.22`).
@@ -546,6 +553,14 @@ Build-Konfiguration:
   nicht bestehen kann; die übrigen Qualitätswerkzeuge prüfen weiter. In GitHub Actions läuft sie immer.
 
 ### Neue Funktionen
+
+**Ablagepfad des Support-Pakets in den Synchronisierungsoptionen (1.0.25)**:
+* `WebSynchronizeBackend.getPropertyNames` ergänzt über `SyncPropertiesHelper.addSupportPackPath` direkt hinter dem Schalter
+  „Erstelle ein Support-Paket bei einem Websync-Fehler“ eine Zeile `Ablagepfad: … (label)` für alle Collector mit dieser Option.
+  Der Zielordner kommt weiterhin aus `FileSysUtils.getUsersDesktop()`; die Checkbox und ihr Meta-Schlüssel bleiben unverändert.
+* Hibiscus' `SynchronizeOptionsDialog` erkennt den Marker `(label)`, zeigt die Zeile als umbrochenen `LabelInput` und überspringt sie beim
+  Speichern. Dafür ist die angepasste Hibiscus-Fassung nötig. `SyncPropertiesHelperTest` prüft Position, unveränderte Ausgangsliste und
+  den Fall ohne Support-Paket-Schalter.
 
 **Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
 * Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas

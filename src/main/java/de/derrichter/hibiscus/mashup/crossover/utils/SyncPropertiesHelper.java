@@ -11,11 +11,33 @@
  */
 package de.derrichter.hibiscus.mashup.crossover.utils;
 
+import de.derrichter.finance.websync.utils.FileSysUtils;
 import java.util.ArrayList;
 import java.util.List;
 
 public class SyncPropertiesHelper {
+   private static final String SUPPORT_PACK_META_KEY = "Erstelle ein Support-Paket bei einem Websync-Fehler";
+   private static final String SUPPORT_PACK_PROPERTY = SUPPORT_PACK_META_KEY + " (true/false)";
+   private static final String SUPPORT_PACK_PROPERTY_WITH_LABEL =
+      SUPPORT_PACK_META_KEY + "|Erstelle ein support-paket im Falle eines Websync-Fehlers (true/false)";
+
    public static List<String> insertProperties() {
       return new ArrayList<>();
+   }
+
+   // Fork 1.0.25: Ablagepfad als nicht speicherbare Infozeile hinter dem Support-Paket-Schalter
+   public static List<String> addSupportPackPath(List<String> properties) {
+      if (properties == null) {
+         return null;
+      }
+
+      List<String> result = new ArrayList<>(properties);
+      int supportPack = result.indexOf(SUPPORT_PACK_PROPERTY);
+      if (supportPack >= 0) {
+         // Der Hibiscus-Dialog verwendet den Text nach "|" nur als Anzeigename.
+         result.set(supportPack, SUPPORT_PACK_PROPERTY_WITH_LABEL);
+         result.add(supportPack + 1, "Ablagepfad: " + FileSysUtils.getUsersDesktop() + " (label)");
+      }
+      return result;
    }
 }

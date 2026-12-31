@@ -29,21 +29,13 @@ import de.willuhn.jameica.util.CustomDecimalFormat;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
-import java.awt.Font;
-import java.awt.GraphicsEnvironment;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.rmi.RemoteException;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Properties;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.ArrayUtils;
-import org.eclipse.swt.graphics.FontData;
-import org.eclipse.swt.widgets.Display;
 
 public class HibiscusMashup extends AbstractPlugin {
    public static DateFormat LONGDATEFORMAT = new SimpleDateFormat("dd.MM.yyyy HH:mm");
@@ -70,72 +62,8 @@ public class HibiscusMashup extends AbstractPlugin {
          Logger.error("Migration der Datenbank fehlerhaft:\n", error);
       }
 
-      Application.getCallback().getStartupMonitor().setStatusText("hibiscus.mashup: loading fonts");
-      Logger.info("loading fonts to hibiscus mashup");
-
-      try {
-         ArrayList<String> loadingFonts = new ArrayList<>();
-         loadingFonts.add("resources/fonts/linux-biolinum-bold.otf");
-         loadingFonts.add("resources/fonts/linux-biolinum-italic.otf");
-         loadingFonts.add("resources/fonts/linux-biolinum-regular.otf");
-         loadingFonts.add("resources/fonts/open-sans-bold.ttf");
-         loadingFonts.add("resources/fonts/open-sans-bolditalic.ttf");
-         loadingFonts.add("resources/fonts/open-sans-italic.ttf");
-         loadingFonts.add("resources/fonts/open-sans-regular.ttf");
-         ArrayList<InputStream> inputStreamFontsAWT = new ArrayList<>();
-
-         for (int resource = 0; resource < loadingFonts.size(); resource++) {
-            inputStreamFontsAWT.add(this.getClass().getClassLoader().getResourceAsStream(loadingFonts.get(resource)));
-         }
-
-         for (int stream = 0; stream < inputStreamFontsAWT.size(); stream++) {
-            try {
-               GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(Font.createFont(0, inputStreamFontsAWT.get(stream)));
-               inputStreamFontsAWT.get(stream).close();
-            } catch (Exception error) {
-               Logger.error("error createFont: " + loadingFonts.get(stream) + ":", error);
-            }
-         }
-
-         ArrayList<InputStream> inputStreamFontsSWT = new ArrayList<>();
-
-         for (int resource = 0; resource < loadingFonts.size(); resource++) {
-            inputStreamFontsSWT.add(this.getClass().getClassLoader().getResourceAsStream(loadingFonts.get(resource)));
-         }
-
-         for (int resource = 0; resource < loadingFonts.size(); resource++) {
-            File tempfile_Font = File.createTempFile(loadingFonts.get(resource), loadingFonts.get(resource).substring(loadingFonts.get(resource).length() - 4));
-
-            try {
-               FileUtils.copyInputStreamToFile(inputStreamFontsSWT.get(resource), tempfile_Font);
-            } catch (Exception error) {
-               Logger.error("error write font to file: " + loadingFonts.get(resource) + " to " + tempfile_Font.getAbsolutePath() + ":", error);
-            }
-
-            Display.getCurrent().loadFont(tempfile_Font.getAbsolutePath());
-         }
-      } catch (Exception error) {
-         Logger.error("Schriftarten einlesen fehlerhaft: ", error);
-      }
-
-      Logger.trace("*** Check if known Fonts are loaded in List all AWT-Font (is it not loaded, then list and show nothing here):");
-      String[] fontsAWT = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-
-      for (int i = 0; i < fontsAWT.length; i++) {
-         if (fontsAWT[i].contains("Linux") || fontsAWT[i].contains("Open Sans")) {
-            Logger.trace("found loaded awt-font: " + fontsAWT[i]);
-         }
-      }
-
-      Logger.trace("*** Check if known Fonts are loaded in List all SWT-Fonts (is it not loaded, then list and show nothing here):");
-      FontData[] fontsSWT = Display.getCurrent().getFontList(null, true);
-
-      for (int i = 0; i < fontsSWT.length; i++) {
-         if (fontsSWT[i].getName().contains("Linux") || fontsSWT[i].getName().contains("Open Sans")) {
-            Logger.trace("found loaded swt-font: " + fontsSWT[i].getName() + " " + fontsSWT[i].getStyle());
-         }
-      }
-
+      // Fork 1.0.25: Mitgelieferte Fonts (Open Sans / Linux Biolinum) entfernt; die Dialoge
+      // verwenden jetzt die Systemschrift. Jameica liefert keine eigenen Font-Dateien mit.
       Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getSettings().setAttribute("jameicaVersionHasChecked", false);
    }
 
@@ -237,21 +165,6 @@ public class HibiscusMashup extends AbstractPlugin {
       deleteQuietly(new File(System.getProperty("java.io.tmpdir"), "syncWebClient_ScreenCaptureTmp"), "Sichtkontrolle-Temp");
       deleteQuietly(new File(SysUtils.SUPPORT_TEMP_PATH), "SupportPack-Temp");
 
-      File folder = new File(System.getProperty("java.io.tmpdir"));
-      File[] fonts = folder.listFiles((dir, name) -> name.matches("^(linux-biolinum[^.]+|open-sans[^.]+)\\.[^.]+(\\.ttf|\\.otf)$"));
-      Logger.debug("deleting temp-fonts: " + ArrayUtils.toString(fonts));
-
-      for (File file : fonts) {
-         if (!file.delete()) {
-            Logger.info("can't remove (maybe is in use), set it to delete on exit: " + file.getAbsolutePath());
-
-            try {
-               FileUtils.forceDeleteOnExit(file);
-            } catch (IOException error) {
-               Logger.info("forceDeleteOnExit failed");
-            }
-         }
-      }
 
       super.shutDown();
    }

@@ -1,0 +1,47 @@
+/*
+ * Originalprojekt: The Hibiscus-Mashup Project
+ * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
+ * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
+ * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ *
+ * Neu im Fork (1.0.25): Test der Infozeile mit dem Ablagepfad des Support-Pakets. Nutzung, Veränderung und Weitergabe nur
+ * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+ */
+package de.derrichter.hibiscus.mashup.crossover.utils;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import de.derrichter.finance.websync.utils.FileSysUtils;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class SyncPropertiesHelperTest {
+   private static final String SUPPORT_PACK = "Erstelle ein Support-Paket bei einem Websync-Fehler (true/false)";
+   private static final String SUPPORT_PACK_WITH_LABEL =
+      "Erstelle ein Support-Paket bei einem Websync-Fehler|Erstelle ein support-paket im Falle eines Websync-Fehlers (true/false)";
+
+   @Test
+   void ablagepfadStehtDirektHinterDemSupportPackSchalter() {
+      List<String> original = new ArrayList<>(List.of("Erste Option", SUPPORT_PACK, "Letzte Option"));
+      List<String> result = SyncPropertiesHelper.addSupportPackPath(original);
+
+      assertEquals(
+         List.of("Erste Option", SUPPORT_PACK_WITH_LABEL, "Ablagepfad: " + FileSysUtils.getUsersDesktop() + " (label)", "Letzte Option"),
+         result
+      );
+      assertEquals(List.of("Erste Option", SUPPORT_PACK, "Letzte Option"), original);
+   }
+
+   @Test
+   void ohneSupportPackSchalterBleibtDieListeUnveraendert() {
+      List<String> properties = List.of("Erste Option", "Letzte Option");
+      assertEquals(properties, SyncPropertiesHelper.addSupportPackPath(properties));
+   }
+
+   @Test
+   void ohneOptionenBleibtEsBeiNull() {
+      assertNull(SyncPropertiesHelper.addSupportPackPath(null));
+   }
+}

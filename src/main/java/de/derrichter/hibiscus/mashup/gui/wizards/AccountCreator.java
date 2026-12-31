@@ -168,27 +168,27 @@ public class AccountCreator extends Dialog {
       int errorFontSize = 0;
       int hidpiWin = 0;
       if (System.getProperty("os.name").contains("Mac")) {
-         headerFont = "Linux Biolinum O";
+         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          headerTextSize = 24;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 16;
          fieldFont = display.getSystemFont().getFontData()[0].getName();
          fieldTextSize = 14;
          buttonFont = display.getSystemFont().getFontData()[0].getName();
          errorFontSize = 11;
       } else if (System.getProperty("os.name").contains("Win") && bounds.width <= 1920) {
-         headerFont = "Linux Biolinum O";
+         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          headerTextSize = 20;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 12;
          fieldFont = display.getSystemFont().getFontData()[0].getName();
          fieldTextSize = 12;
          buttonFont = display.getSystemFont().getFontData()[0].getName();
          errorFontSize = 9;
       } else if (System.getProperty("os.name").contains("Win") && bounds.width > 1920) {
-         headerFont = "Linux Biolinum O";
+         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          headerTextSize = 16;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 12;
          fieldFont = display.getSystemFont().getFontData()[0].getName();
          fieldTextSize = 12;
@@ -196,18 +196,18 @@ public class AccountCreator extends Dialog {
          errorFontSize = 8;
          hidpiWin = 8;
       } else if (System.getProperty("os.name").contains("Linux") && bounds.width <= 1920) {
-         headerFont = "Linux Biolinum O";
+         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          headerTextSize = 18;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 14;
          fieldFont = display.getSystemFont().getFontData()[0].getName();
          fieldTextSize = 12;
          buttonFont = display.getSystemFont().getFontData()[0].getName();
          errorFontSize = 9;
       } else if (System.getProperty("os.name").contains("Linux") && bounds.width > 1920) {
-         headerFont = "Linux Biolinum O";
+         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          headerTextSize = 18;
-         labelFont = "Open Sans";
+         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
          labelTextSize = 14;
          fieldFont = display.getSystemFont().getFontData()[0].getName();
          fieldTextSize = 12;
