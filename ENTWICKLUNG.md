@@ -331,6 +331,7 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
   `ingdibasepa` (Ausschnitt des alten Logos ohne „DiBa“ und SEPA-Zeichen), `barclaysvisa` (easybank-Logo aus `barclays`, Visa-Zeichen aus
   `original/nicht-genutzt/300/institutlogo-amazonvisa.png`), `weltsparen` (Höhe auf zwei Drittel, damit das Zeichen wieder ein Kreis ist) und
   `c24` (neu verkleinert aus der Fassung in Commit 27b7cc8, 1280×895). Neue Logos nie auf 120×40 strecken, sondern mit Rand einpassen.
+  Alle vier haben weißen Grund: Dunkle Schrift auf Transparenz ist bei dunkler Oberfläche kaum zu lesen.
 
 **Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
 Build-Konfiguration:
