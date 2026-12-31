@@ -605,8 +605,10 @@ Build-Konfiguration:
 * Das alte Format `.xls` liefert keine Bank mehr, das Lesen ist seit 1.0.25 entfernt: `downloadStatementAndConvert` bricht bei einer unbekannten Dateiart mit
   einer Meldung ab (vorher kam ein Abruf ohne Umsätze heraus), `Dateiaufbau` nennt eine `.xls` nur noch mit Namen, ohne Inhalt. Die „.xls“ der Openbank war eine
   HTML-Tabelle, auch dieser Abruf ist seit 1.0.25 entfernt.
-* Stand 30.12.2026: Der Leser ist mit echtem Konto nur bei der Akbank bestätigt (1.0.24-test9, damals noch mit dem poi-Kern für Datumswerte).
-  Barclays-/easybank-Kreditkarte und Bank of Scotland sind mit erfundenen Auszügen geprüft, `ExcelDatum` ist mit keinem echten Konto geprüft.
+* Stand 31.12.2026: Bei der Akbank von einem Nutzer bestätigt, auch Buchungs- und Wertstellungsdatum
+  ([#22](https://github.com/ajoe/hibiscus.mashup/issues/22#issuecomment-8256971113), Version nicht genannt; vorher mit 1.0.24-test9). Bei der
+  Barclays-/easybank-Kreditkarte durch die erfolgreichen Abrufe von zwei Nutzern mit 1.0.25 und 1.0.26-test1 bestätigt
+  ([#74](https://github.com/ajoe/hibiscus.mashup/issues/74), [#42](https://github.com/ajoe/hibiscus.mashup/issues/42)). Die Bank of Scotland ist nur mit erfundenen Auszügen geprüft.
 * Vor der Umstellung im Vergleich mit POI gefunden und behoben (1.0.25): Datumswerte ab 1904 lagen vier Jahre daneben, maskierte Zeichen wie `_x000D_` blieben im
   Text stehen, eine Zelle mit leerem `<v>` brach den Abruf ab, `t="n"` ohne `<v>` ergab „0.0“ statt leer.
 * Tests: `XlsxTextLeserTest` (alle Zellarten und Formate gegen POI, von Hand geschriebene Dateien), `XlsxBankauszugTest` (erfundene Auszüge im Aufbau der drei
@@ -1753,7 +1755,7 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
-| Akbank | 👍 von einem Nutzer bestätigt | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24), am 29.12.2026 mit 1.0.24-test9 bestätigt, auch mit dem eigenen `.xlsx`-Leser ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
+| Akbank | 👍 von einem Nutzer bestätigt | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24), am 29.12.2026 mit 1.0.24-test9 bestätigt ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)); eigener `.xlsx`-Leser einschließlich Datum am 31.12.2026 bestätigt ([#22](https://github.com/ajoe/hibiscus.mashup/issues/22)), siehe [Akbank](#akbank) |
 | American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
 | BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ entfernt | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
@@ -1908,7 +1910,7 @@ Nach Version geordnet.
   test13 dazu und waren in keiner Testversion. Kein Test von 1.0.24 beim Maintainer in Jameica vor dem Release.
 * **1.0.25 (31.12.2026):** PayPal beim Maintainer mit dem Entwicklungsstand geprüft, N26 mit 1.0.25-test3 von einem Nutzer (ohne neue Umsätze). Die zweite
   TAN-Abfrage der easybank-Kreditkarte wurde noch am 31.12.2026 mit 1.0.25 von zwei Nutzern bestätigt. Nicht mit echtem Zugang
-  geprüft: easybank-Kreditkarte (Excel-Auszug), Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
+  geprüft: Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
   American Express und Raisin im Camouflage-Modus, Firefox. Kein Test von 1.0.25 beim Maintainer in Jameica vor dem Release.
 * **1.0.26 (31.12.2026):** easybank-Kreditkarte mit 1.0.26-test1 (langsame Umsatzseite) und Ikea Family Visa mit 1.0.26-test2 von je einem Nutzer bestätigt. test2
   enthielt auch schon den Wegfall der Mashup-Datenbank. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release.
