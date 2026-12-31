@@ -1,6 +1,9 @@
 Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.28 (Fork hibiscus.mashup-finance.websync, noch nicht veröffentlicht)
+  - Mashup-Menü: Alle neun Einträge haben jetzt je ein eigenes Standard-Icon der Basis (plugin.xml). Bisher tauchten `network-transmit-receive.png` dreimal (GitHub, Fehler melden, Support) und `gtk-info.png` dreimal (Diagnose-Bericht, Rundgang, Über) auf. Neu: Projektseite `internet-web-browser.png`, Diagnose-Bericht `computer.png`, Rundgang `system-search.png`, Fehler melden `dialog-error.png`, Support `contact-new.png`, FAQ `text-x-generic.png` (statt der 72×72-Dialog-Variante `dialog-question-large.png`, die im Menü übergroß dargestellt wird); `gtk-info.png` nur noch bei „Über“. Alle Icon-Namen sind in der Mindestversion (Jameica 2.12.0, Hibiscus 2.12.1) vorhanden
+
 1.0.27 (Fork hibiscus.mashup-finance.websync, 31.12.2026)
   - Getestet: Build mit allen Qualitätswerkzeugen (691 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. C24-Pocket, DWS Altersvorsorge (außer Käufen) und die Frage nach der Kontoart vom Maintainer mit Entwicklungsständen in Jameica bestätigt. Nicht mit echtem Zugang geprüft: die Änderungen bei Trade Republic und der Abruf der Hanseatic Bank nach dem Refactoring
   - Doku (kein Plugin-Code geändert): In der FAQ steht „Suresse Direkt Bank“ jetzt als Hinweis zur Browser-Voraussetzung statt als Komponente; der Abruf über die JSON-API benötigt keinen Browser
