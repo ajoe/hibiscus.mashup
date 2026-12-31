@@ -73,6 +73,21 @@ class DiagnoseMaskierungTest {
       );
    }
 
+   /** Der Ordner kann anders heißen als der angemeldete Benutzer (Issue #74). */
+   @ParameterizedTest(name = "{0}")
+   @CsvSource(delimiter = '|', value = {
+      "userDataDir: C:\\Users\\erimu\\AppData\\Loca...}, x      | userDataDir: C:\\Users\\[entfernt]\\AppData\\Loca...}, x",
+      "C:\\Users\\Erika Muster\\AppData                      | C:\\Users\\[entfernt]\\AppData",
+      "C:\\\\Users\\\\erimu\\\\AppData                           | C:\\\\Users\\\\[entfernt]\\\\AppData",
+      "Datei file:///home/erimu/Downloads/a.csv fehlt     | Datei file:///home/[entfernt]/Downloads/a.csv fehlt",
+      "Ordner /Users/erimu fehlt                          | Ordner /Users/[entfernt] fehlt",
+      "https://bank.example/home/start/umsatz             | https://bank.example/home/start/umsatz",
+      "C:\\Users\\[entfernt]\\AppData                          | C:\\Users\\[entfernt]\\AppData",
+   })
+   void entferntNamenAusBenutzerordnern(String eingabe, String erwartet) {
+      assertEquals(erwartet, DiagnoseMaskierung.maskieren(eingabe, null));
+   }
+
    @Test
    void nullErgibtLeerenText() {
       assertEquals("", DiagnoseMaskierung.maskieren(null, List.of("x")));

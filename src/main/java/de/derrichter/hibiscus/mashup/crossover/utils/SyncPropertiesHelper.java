@@ -12,7 +12,9 @@
 package de.derrichter.hibiscus.mashup.crossover.utils;
 
 import de.derrichter.finance.websync.utils.FileSysUtils;
+import de.willuhn.jameica.hbci.gui.dialogs.SynchronizeOptionsDialog;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class SyncPropertiesHelper {
@@ -27,8 +29,21 @@ public class SyncPropertiesHelper {
 
    // Fork 1.0.25: Ablagepfad als nicht speicherbarer Bestandteil des Support-Paket-Anzeigenamens
    public static List<String> addSupportPackPath(List<String> properties) {
-      if (properties == null) {
-         return null;
+      return addSupportPackPath(properties, dialogKenntAnzeigenamen());
+   }
+
+   /** Das offizielle Hibiscus speichert den ganzen Text als Schlüssel; der Schalter wäre dann wirkungslos. */
+   private static boolean dialogKenntAnzeigenamen() {
+      try {
+         return Arrays.stream(SynchronizeOptionsDialog.class.getDeclaredFields()).anyMatch(feld -> "DATAKEY_WRAPPED_LABEL".equals(feld.getName()));
+      } catch (LinkageError nichtLesbar) {
+         return false;
+      }
+   }
+
+   static List<String> addSupportPackPath(List<String> properties, boolean mitAnzeigename) {
+      if (properties == null || !mitAnzeigename) {
+         return properties;
       }
 
       List<String> result = new ArrayList<>(properties);

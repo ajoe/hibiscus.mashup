@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Ersetzt in einem Text alles, was nach persönlichen Daten aussieht, durch Platzhalter: IBAN, E-Mail-Adressen,
- * Beträge, lange Nummern (Konto-, Karten-, Kundennummern) und mitgegebene Wörter (z. B. den Benutzernamen
+ * Beträge, lange Nummern (Konto-, Karten-, Kundennummern), Namen in Pfaden von Benutzerordnern und mitgegebene Wörter (z. B. den Benutzernamen
  * des Betriebssystems). Lieber zu viel als zu wenig: Versionsnummern mit drei Teilen (2.14.0), Datum und
  * Uhrzeit bleiben erhalten, zweiteilige Zahlen wie 4.39 gelten als Betrag.
  *
@@ -45,6 +45,13 @@ public final class DiagnoseMaskierung {
    private static final Pattern API_SCHLUESSEL_MUSTER = Pattern.compile("\\bsk_[A-Za-z0-9_-]{8,}");
    /** Kunden- und Anlagekennungen von Raisin in Gruppen zu drei Zeichen (Adresse der Seite) oder am Stück (Unterkonto). */
    private static final Pattern KENNUNG_MUSTER = Pattern.compile("(?<![A-Za-z0-9])[A-Z]{3}(?:(?:_[A-Z0-9]{3}){4}|\\d{12})(?![A-Za-z0-9])");
+   /**
+    * Name im Pfad eines Benutzerordners (Issue #74), auch mit Leerzeichen, z. B. {@code C:\\Users\\Erika Muster\\AppData}. Vor {@code /home} und
+    * {@code /Users} steht kein Wortzeichen, damit Adressen wie bank.example/home/start lesbar bleiben.
+    */
+   private static final Pattern BENUTZERORDNER_MUSTER = Pattern.compile(
+      "((?:\\b[A-Za-z]:[\\\\/]+Users|(?<![\\p{L}\\p{N}.-])/(?:home|Users))[\\\\/]+)(?:[^\\\\/:*?\"<>|\\r\\n]{1,40}(?=[\\\\/])|[^\\\\/\\s,;:\"')\\]}]+)"
+   );
    /** Kürzere Wörter würden zu viel ersetzen; ersetzt wird ohnehin nur das ganze Wort. */
    private static final int MINDESTLAENGE_WORT = 3;
 
@@ -78,6 +85,7 @@ public final class DiagnoseMaskierung {
          }
       }
 
+      ergebnis = BENUTZERORDNER_MUSTER.matcher(ergebnis).replaceAll("$1" + WORT);
       ergebnis = API_SCHLUESSEL_MUSTER.matcher(ergebnis).replaceAll(WORT);
       ergebnis = EMAIL_MUSTER.matcher(ergebnis).replaceAll(EMAIL);
       ergebnis = IBAN_MUSTER.matcher(ergebnis).replaceAll(IBAN);

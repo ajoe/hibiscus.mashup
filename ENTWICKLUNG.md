@@ -128,12 +128,9 @@ hibiscus.mashup/
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
 │                                 Programmteile für vier Betriebssysteme – siehe „Selenium Manager
-│                                 im Build“), HtmlUnit 5.10, commons-lang3/-text/-io/
-│                                 -compress, json, opencsv u. a. (37 JARs)
-├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
-├── sql/                       ← h2-create.sql, mysql-create.sql
+│                                 im Build“), HtmlUnit 5.10, commons-lang3/-io/-codec, json,
+│                                 opencsv u. a. (28 JARs in lib/, plus hibiscus.mashup.jar)
 ├── img/                       ← Icons und Institutslogos beider Plugins
-├── resources/                 ← Schriften, Chrome-Erweiterungen
 ├── FAQ.md, LICENSE.md, URHEBER.md, Freigabe-Sebastian-Richter-2026-12-04.md
 ├── LICENSE.txt
 └── ChangeLog.txt
@@ -378,7 +375,7 @@ Build-Konfiguration:
 * Ab 1.0.8 nicht mehr enthalten, weil nicht benötigt: die 11 OpenTelemetry-Artefakte von
   `selenium-remote-driver` (rund 1 MB). Die einzigen OpenTelemetry-Aufrufe von Selenium sitzen im
   `enableTracing`-Zweig der `RemoteWebDriver(URL,…)`-Konstruktoren (Property
-  `webdriver.remote.enableTracing`); das Plugin baut nur lokale `ChromeDriver`/`EdgeDriver` mit
+  `webdriver.remote.enableTracing`); das Plugin baut nur lokale `ChromeDriver`/`EdgeDriver`/`FirefoxDriver` mit
   fertigem `CommandExecutor` und erreicht diesen Zweig nie. Die 8 Tracing-Klassen von Selenium
   bleiben im Jar; `io/opentelemetry/` ist in der Bibliotheksprüfung als entbehrlich dokumentiert.
 * Ab 1.0.25 nicht mehr enthalten: `commons-compress` (1,1 MB). Nur `ZipFileUtils` nutzte es, und das Plugin packt damit nur
@@ -410,8 +407,8 @@ Build-Konfiguration:
   `pom.xml`, damit SpotBugs den Analyse-Classpath vollständig hat. Es wird nicht ins Plugin-ZIP kopiert.
 * Neu: `connector/BrowserFactory` + `BrowserOptions` – ein einziger Startpunkt für alle
   26 Sammler/Überweisungen (vorher je ein eigener Block mit Gecko-/Chrome-/Proxy-Varianten).
-  Chrome oder Edge, Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
-  Camouflage-Modus (gepatchter Treiber, Buster-Erweiterung) unverändert.
+  Chrome, Edge oder Firefox (ab 1.0.25), Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
+  Camouflage-Modus mit gepatchtem Treiber bei Chromium und dynamisch geladener Buster-Erweiterung 3.4.2.
 * Neu: `connector/NetworkCapture` – liest Netzwerk-Antworten über das DevTools-Protokoll
   (ersetzt den HAR-Mitschnitt von BrowserUp).
 * commons-lang 2 → commons-lang3.
@@ -560,13 +557,33 @@ Build-Konfiguration:
 
 ### Neue Funktionen
 
+**Ressourcen und toter Code bereinigt (1.0.27)**:
+* `FileSysUtils.forceDeleteTarget`: Der beim Fallback von `Files.walkFileTree` geöffnete `Stream<Path>` wird nun mit
+  Try-with-Resources auch bei einem Fehler geschlossen. Der Löschalgorithmus und die öffentlichen Signaturen bleiben
+  unverändert.
+* `FileSysUtils.replaceKeyWithRadndomInBinary`: Eingabe-, Ausgabe- und Zwischenspeicher werden mit Try-with-Resources
+  geschlossen. Zufallskennung, binäre Ersetzung und die öffentliche Methode bleiben unverändert.
+* `hanseaticbank/WebPull`: Das feste `localTest = false` und der damit unerreichbare `else`-Zweig zum Lesen einer lokalen
+  CSV-Datei sind entfernt. Der bisher ausgeführte Browserablauf bleibt unverändert; ein Abruf mit echtem Zugang wurde
+  nicht durchgeführt.
+* `SeleniumUtils`: Der doppelte Import von `EntwicklerHinweis` ist entfernt.
+* `SysUtils` und `StatementWorker`: Produktionscode unverändert. `SysUtilsDatumTest`, `StatementWorkerTest` und
+  `ZipUndDateiUtilsTest` sichern das bisherige Verhalten bei ungültigen Daten, Locale, Zeitzone, Sortierung und binären
+  Dateien. Eine Umstellung auf `java.time` ist deshalb nicht Teil dieses Stands.
+
+**Kontonummer aus der IBAN vorschlagen (1.0.27)**:
+* `AccountCreator.schlageKontonummerVor` füllt die leere Kontonummer einmalig mit den letzten 10 Ziffern der eingegebenen IBAN. Aufgerufen wird es bei
+  jeder Änderung des Felds IBAN, der Vorschlag bleibt änderbar. Bisher füllte nur „Prüfen“ (`AccountAssistantWizard.checkIBAN`) die Nummer aus.
+* `IbanTeile.kontonummerVorschlag` verlangt eine gültige deutsche IBAN mit einer BLZ des Instituts. Etwas Falsches kann der Vorschlag kaum eintragen:
+  `createHibiscusAccount` lehnt eine Kontonummer, die nicht in der deutschen IBAN steht, ohnehin ab.
+* Nur bei der ersten Kontoart (`ACCOUNT_ART_IDENT` 1): Kreditkarten und das Depot von Trade Republic haben eigene Nummern.
+
 **Ablagepfad des Support-Pakets in den Synchronisierungsoptionen (1.0.25)**:
-* `WebSynchronizeBackend.getPropertyNames` ergänzt über `SyncPropertiesHelper.addSupportPackPath` direkt hinter dem Schalter
-  „Erstelle ein Support-Paket bei einem Websync-Fehler“ eine Zeile `Ablagepfad: … (label)` für alle Collector mit dieser Option.
-  Der Zielordner kommt weiterhin aus `FileSysUtils.getUsersDesktop()`; die Checkbox und ihr Meta-Schlüssel bleiben unverändert.
-* Hibiscus' `SynchronizeOptionsDialog` erkennt den Marker `(label)`, zeigt die Zeile als umbrochenen `LabelInput` und überspringt sie beim
-  Speichern. Dafür ist die angepasste Hibiscus-Fassung nötig. `SyncPropertiesHelperTest` prüft Position, unveränderte Ausgangsliste und
-  den Fall ohne Support-Paket-Schalter.
+* `WebSynchronizeBackend.getPropertyNames` ersetzt über `SyncPropertiesHelper.addSupportPackPath` den Schalter „Erstelle ein Support-Paket bei
+  einem Websync-Fehler“ durch `Schlüssel|Anzeigename (true/false)`; der Anzeigename nennt den Ordner aus `FileSysUtils.getUsersDesktop()`.
+* Diese Schreibweise kennt nur eine angepasste Hibiscus-Fassung (`SynchronizeOptionsDialog`, Konstante `DATAKEY_WRAPPED_LABEL`). Das offizielle
+  Hibiscus würde den ganzen Text als Schlüssel speichern, der Schalter wäre wirkungslos. Fehlt die Konstante, bleibt er deshalb unverändert.
+  `SyncPropertiesHelperTest` prüft beide Fälle.
 
 **Browser sichtbar starten (1.0.8)**, [#6](https://github.com/ajoe/hibiscus.mashup/issues/6):
 * Die Original-Plugins starteten den Browser immer unsichtbar. Neu ist ein Reiter „Mashup“ in Jameicas
@@ -609,8 +626,10 @@ Build-Konfiguration:
 * Das alte Format `.xls` liefert keine Bank mehr, das Lesen ist seit 1.0.25 entfernt: `downloadStatementAndConvert` bricht bei einer unbekannten Dateiart mit
   einer Meldung ab (vorher kam ein Abruf ohne Umsätze heraus), `Dateiaufbau` nennt eine `.xls` nur noch mit Namen, ohne Inhalt. Die „.xls“ der Openbank war eine
   HTML-Tabelle, auch dieser Abruf ist seit 1.0.25 entfernt.
-* Stand 30.12.2026: Der Leser ist mit echtem Konto nur bei der Akbank bestätigt (1.0.24-test9, damals noch mit dem poi-Kern für Datumswerte).
-  Barclays-/easybank-Kreditkarte und Bank of Scotland sind mit erfundenen Auszügen geprüft, `ExcelDatum` ist mit keinem echten Konto geprüft.
+* Stand 31.12.2026: Bei der Akbank von einem Nutzer bestätigt, auch Buchungs- und Wertstellungsdatum
+  ([#22](https://github.com/ajoe/hibiscus.mashup/issues/22#issuecomment-8256971113), Version nicht genannt; vorher mit 1.0.24-test9). Bei der
+  Barclays-/easybank-Kreditkarte durch die erfolgreichen Abrufe von zwei Nutzern mit 1.0.25 und 1.0.26-test1 bestätigt
+  ([#74](https://github.com/ajoe/hibiscus.mashup/issues/74), [#42](https://github.com/ajoe/hibiscus.mashup/issues/42)). Die Bank of Scotland ist nur mit erfundenen Auszügen geprüft.
 * Vor der Umstellung im Vergleich mit POI gefunden und behoben (1.0.25): Datumswerte ab 1904 lagen vier Jahre daneben, maskierte Zeichen wie `_x000D_` blieben im
   Text stehen, eine Zelle mit leerem `<v>` brach den Abruf ab, `t="n"` ohne `<v>` ergab „0.0“ statt leer.
 * Tests: `XlsxTextLeserTest` (alle Zellarten und Formate gegen POI, von Hand geschriebene Dateien), `XlsxBankauszugTest` (erfundene Auszüge im Aufbau der drei
@@ -1178,11 +1197,45 @@ bestätigt: Tagesgeld mit zwei Umsätzen, Anmeldung mit Vertragsnummer. Offen: B
 * Geprüft am 28.12.2026 mit Chrome 159 an einem Nachbau: beide Anmeldearten, beide Reihenfolgen, langsame Antworten, zu viele Treffer, Folgeabruf, keine
   Umsätze, abweichende Anzahl, falsches Passwort, abgelehnter Zeitraum, Abmeldung. Das Eintippen des Datums zusätzlich an der öffentlichen PrimeFaces-Demo.
 
+#### DWS Altersvorsorge
+
+Neu in 1.0.27, [#77](https://github.com/ajoe/hibiscus.mashup/issues/77), am 31.12.2026 vom Maintainer mit echtem Zugang getestet: Anmeldung, Gesamtwert und Bestand (Summe stimmt) gehen, die 3 gelieferten Umsätze hießen „Verwaltungskosten d. Vertrages“ und gelten seitdem als Verkauf (ebenfalls bestätigt). Jeder ausgelassene Umsatz steht mit Bezeichnung und Vorzeichen, ohne Beträge, in `jameica.log`. Gebaut nach dem Rundgang des Maintainers vom 31.12.2026 und dem öffentlichen Skript der Seite
+`online.dws.de`. Pakete `finance/websync/institute/dwsaltersvorsorge` und `crossover/websync/institute/dwsaltersvorsorge` (`Collector` auf Basis von `BrowserAbruf`):
+* **Bankleitzahl:** `99971300` ist keine echte BLZ. StarMoney und MoneyMoney führen das Depot ebenso. **Kontonummer** sind nur die Ziffern der Vertragsnummer, Buchstaben lässt Hibiscus nicht zu.
+* **`WebAuth`:** Felder `username`, `password` und `login-button` (`data-test-id`). Angemeldet ist, wer eine andere Ansicht als `#login` sieht. Der Schlüssel `accessToken` im
+  `sessionStorage` genügt nicht, ihn hat schon die Anmeldeseite. Im Rundgang kam keine TAN-Abfrage.
+* **`Seite`:** Anfragen per `fetch` aus der Seite mit diesem Schlüssel und `x-tenant: dws`.
+* **`WebPull`:** `/api/iks-depot-service/v1/depots` (Liste, `customerId`), `…/<id>` (`balance`), `…/portfolios` und `…/portfolios/<id>/investmentAccounts` (`units`, `fund.isin`, `fund.unitPrice`,
+  `fund.priceDay`). Derselbe Fonds in mehreren Unterkonten wird zusammengefasst. Umsätze aus `/api/iks-transaction-service/v1/depots/<id>/history?since=…&until=…`.
+* **Umsätze** (Aufbau aus dem Skript, durch den Test bestätigt): `isin`, `pending`, `reference`, `typeDescription` und `details` mit `amount`, `currency`, `priceDay`, `unitPrice`, `units`.
+  Bei den Verwaltungskosten sind `units` und `amount` positiv und `credit` ist `false`; vermutlich steht `credit` für einen Zugang, ein Beispiel mit `true` fehlt. Bezeichnungen von Käufen sind noch nicht bekannt. `aktion` erkennt die Richtung an Wörtern und am Vorzeichen, Unklares wird gemeldet.
+  Gebühren (`costInfo`) werden nicht ausgewertet.
+* **Kennung der Aufträge:** aus Referenz, Unterkonto, Bezeichnung, ISIN, Preistag und Anteilen berechnet, weil die Teile einer Umschichtung dieselbe Referenz haben können und der Depot-Viewer nur 50 Zeichen speichert.
+* **Weiter offen:** Meldungen bei falscher PIN, Abmeldung, mehrere Verträge je Zugang.
+* **MorgenFund** (`online.morgenfund.com`) lädt dieselbe Programmdatei. Mit anderer Adresse und anderem `x-tenant` ließe sich der Abruf vermutlich dafür erweitern.
+
+#### Ikea Family Visa
+
+Neu in 1.0.26, [#75](https://github.com/ajoe/hibiscus.mashup/issues/75). Am 31.12.2026 mit 1.0.26-test2 von einem Nutzer bestätigt („Läuft und passt alles“). Gebaut nach dem Rundgang und den Angaben eines Nutzers vom 31.12.2026. Das Portal unter
+`ikanobank.de` hat mit dem des Tagesgelds nichts gemeinsam, deshalb ein eigenes Institut. Pakete `finance/websync/institute/ikeafamilyvisa` und
+`crossover/websync/institute/ikeafamilyvisa` (`Collector` auf Basis von `BrowserAbruf`):
+* **Bankleitzahl:** `00000752` ist frei gewählt. Mit der BLZ der Ikano Bank würde deren Tagesgeld-Abruf das Konto übernehmen.
+* **`WebAuth`:** E-Mail-Adresse in `#log-in-email`, dann bis zu 4 Minuten warten, bis die Adresse mit `/onlinebanking-kreditkarte` beginnt. Es gibt kein Passwort, deshalb
+  läuft die Anmeldung nicht über `Auth.seleniumLogin`. `Auth.ohnePasswort` (`// Fork 1.0.26`) merkt sich nur die Kennung, damit das Support-Paket sie schwärzt.
+* **`Kartenportal`:** Karte in der Übersicht wählen (`a.table-item[data-card-id]`), Beträge aus `.card-details`, Zeitraum in `fromDate` und `toDate`, Knopf „Herunterladen (CSV)“, der eine
+  `Transaction.xlsx` liefert. „Keine Umsätze“ gilt nur, wenn die Seite es ausdrücklich schreibt, sonst bricht der Abruf nach 60 Sekunden ab.
+* **Kontostand:** benutzter Betrag, Vorzeichen aus verfügbarem Betrag, Rahmen und Reservierungen (`Umsatztabelle.kartensaldo`).
+* **`Umsatzdatei`:** keine Überschriften. Zeile 1 enthält den Namen, danach folgen Datum (`TT-MM-JJJJ`), Text und Betrag. Jede andere gefüllte Zeile bricht den Abruf ab.
+* **Offen**, weil der Nutzer keine Einzelheiten nennt: Fehlermeldungen der Anmeldung (gesucht wird nach sichtbaren Elementen mit „error“ in der Klasse), ob der Export dem eingestellten
+  Zeitraum folgt und wie weit er zurückreicht, ob reservierte Umsätze in der Datei stehen, mehrere Karten.
+* Geprüft am 31.12.2026 mit Chrome 159 an einem Nachbau: Anmeldung mit Cookie-Fenster, unbekannte Adresse, ausbleibende Freigabe, eine und zwei Karten, falsche Endziffern, Export, keine
+  Umsätze, Abmeldung.
+
 #### C24 Bank
 
 **Neu in 1.0.22, neu geschrieben in 1.0.23**, nach dem Plugin [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) von cinatic
 ([Erlaubnis](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/issues/1)). Mit 1.0.23-test1 von cinatic am 28.12.2026 mit einem Konto
-bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehrere Konten und Unterkonten sind offen. Klassen in `institute/c24`:
+bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Pockets (Unterkonten) seit 1.0.27, siehe unten. Klassen in `institute/c24`:
 * **`WebAuth`:** öffnet `https://banking.c24.de` im sichtbaren Browser und wartet 4 Minuten auf QR-Code und die 6 Ziffern aus der App (Eingabe im Browser). Angemeldet ist, wer einen Kontolink
   oder den sichtbaren Text „Überweisung“ sieht. Die offene Seite meldet laut Seitencode nach 5 Minuten selbst ab.
 * **Seit 1.0.24** ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)): `/logout` ließ einen Nutzer angemeldet. `abmelden` klickt deshalb zuerst auf
@@ -1191,7 +1244,13 @@ bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehr
   wieder `app-login` sieht oder nach dem Klick weder Symbol noch Konten. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen.
   Abruf und Abmeldung mit 1.0.24-test5 am 29.12.2026 vom Melder bestätigt.
 * **`Kontoseite`:** sucht den Link `/konto/intern/<Kontonummer>/detail` zur Nummer aus Hibiscus (ohne führende Nullen, sonst aus der IBAN). Passt keiner,
-  bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer. Ob Unterkonten ebenso verlinkt sind, ist offen.
+  bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer.
+* **Pockets (1.0.27)**, [#76](https://github.com/ajoe/hibiscus.mashup/issues/76), am 31.12.2026 vom Maintainer mit einem echten Pocket bestätigt (macOS): Laut Rundgang sind sie in der Übersicht als
+  `/pocket/<Kontonummer>` verlinkt und haben eine eigene IBAN. `KONTOLINKS` und `KONTOLINK` kennen beide Adressen. Die Umsatzliste ist dieselbe wie beim
+  Girokonto. Der Saldo steht in `app-account-pocket-fixed-deposit-header`, die vorgemerkten Zinsen dort in `.card-footer` zählen nicht. Bei mehreren
+  verschiedenen Beträgen (vielleicht mit Sparziel) bricht der Abruf ab. Am Nachbau mit Chrome geprüft: Girokonto, Pocket nach Kontonummer und nach IBAN,
+  leeres Pocket, Folgeabruf, langsame Seite, unbekannte Nummer, zwei Beträge.
+* Die Seite bietet auch einen Export der Umsätze als CSV und XLSX mit Verwendungszweck, IBAN und Buchungsart. Der Abruf nutzt ihn nicht.
 * Adresse und Inhalt wechseln nicht zugleich: Gelesen wird erst, wenn der angeklickte Link verschwunden und `app-transaction-list` da ist.
 * Ältere Umsätze lädt die Seite nach, wenn `app-infinite-loading-anchor` ins Bild kommt. Überschriften ohne Datum gelten als Fehler, außer sie nennen
   vorgemerkte Umsätze (Beschriftung geraten).
@@ -1225,7 +1284,22 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * Nach der Eingabe der mTAN lag im unsichtbaren Fenster (1900 × 1000) die Fußzeile über dem Knopf „Weiter“, der Klick brach mit
   `ElementClickInterceptedException` ab. Im sichtbaren, maximierten Fenster trat das bei einem anderen Nutzer nicht auf.
 * `Formularfelder.klickeAuchVerdeckt` klickt wie bisher und löst den Knopf nur in diesem Fall über die Seite selbst aus. Eingesetzt für alle Knöpfe von
-  Anmeldung, mTAN, Umsatzseite, Export und Abmeldung in `WebAuth_Kk` und `WebPull_Kk`. Am Nachbau geprüft, mit Konto unbestätigt.
+  Anmeldung, mTAN, Umsatzseite, Export und Abmeldung in `WebAuth_Kk` und `WebPull_Kk`. Am 31.12.2026 mit 1.0.24 von einem Nutzer bestätigt: Der Klick
+  gelingt, die Anmeldung bei der Bank läuft durch. Der Abruf scheiterte danach an der zweiten TAN-Abfrage (nächster Punkt).
+
+**Zweite TAN-Abfrage trotz richtiger mTAN (1.0.25)**, [#42](https://github.com/ajoe/hibiscus.mashup/issues/42) und [#74](https://github.com/ajoe/hibiscus.mashup/issues/74), mit `// Fork 1.0.25` markiert:
+* Nach „Weiter“ prüfte der Abruf nach einer Sekunde, ob die TAN-Maske noch vorhanden ist, und fragte dann sofort erneut. Prüft die Bank die TAN länger, war
+  die Maske noch da. Während der zweiten Abfrage schloss die Bank die Anmeldung ab, das TAN-Feld fehlte danach (`NoSuchElementException`).
+* `Formularfelder.verschwindet` wartet bis zu 30 Sekunden, bis die Maske entfernt oder unsichtbar ist. Bleibt sie stehen, wird die Seite noch einmal auf
+  eine Fehlermeldung geprüft und dann erneut gefragt. Eingesetzt nach der mTAN in `WebAuth_Kk.loginWithSelenium` und `WebPull_Kk.getTransData`.
+  Am 31.12.2026 mit 1.0.25 von zwei Nutzern bestätigt: bei einem lief der ganze Abruf durch (#74), beim anderen die Anmeldung (#42).
+
+**Langsamer Wechsel zur Umsatzseite (1.0.26)**, [#42](https://github.com/ajoe/hibiscus.mashup/issues/42), mit `// Fork 1.0.26` markiert:
+* `WebPull_Kk.getTransData` klickt den Link „Alle Umsätze“ so lange an, bis er weg ist, bisher mit 2 Sekunden Pause. Kam die neue Seite während des zweiten
+  Versuchs, fehlte der Link beim Hinscrollen (`NoSuchElementException`), und der Abruf brach ab.
+* Jetzt wartet er bis zu 10 Sekunden auf das Verschwinden. Fehlt der Link mitten in einem Versuch, entscheidet die vorhandene Prüfung danach, ob die Seite
+  gewechselt hat. Danach wartet er bis zu 20 Sekunden auf `TransactionViewOTP` oder `DateRangeSelector`. Am 31.12.2026
+  mit 1.0.26-test1 von einem Nutzer bestätigt.
 
 **Semikolon im Buchungstext (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
@@ -1468,21 +1542,21 @@ ein gebuchter ohne Dublette wird. Pakete
 
 #### Trade Republic
 
-Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/institute/traderepublic` und
+Neu in 1.0.24, Konto und Depot am 31.12.2026 von einem Nutzer [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt. Pakete `finance/websync/institute/traderepublic` und
 `crossover/websync/institute/traderepublic`, eingetragen in `MashupChecker`. Ablauf und Formate stammen aus der öffentlichen Webseite der Bank
 (`app.traderepublic.com`) und aus dem Lesen anderer offener Projekte, u. a. hibiscus.syncNorthTommy (GPL). Code wurde nicht übernommen.
 
 * **Anmeldung** (`WebAuth`): normale Seite im **sichtbaren** Browser. Einem unsichtbaren Browser liefert die Bank statt der Skripte HTML, die Seite
   bleibt leer. Das wird nicht umgangen. `STAND` liest im Browser, welchen Schritt die Seite zeigt (Formular, App, Authenticator, SMS, Meldung). Die
   Nummer wird ohne +49 getippt, das Pluszeichen verwirft die Seite. Lehnt die Bank die PIN ab, wird sie vergessen (Sperre nach Fehlversuchen).
-  Seit 1.0.25 erledigt `alleSchritte` mehrere Bestätigungen nacheinander, jede höchstens einmal: Nach dem Authenticator-Code zeigt
-  die Seite immer noch die Freigabe in der App (Skript der Anmeldeseite, gelesen am 31.12.2026). Seit 1.0.25 bleibt die PIN bei Sperrzeit, allgemeinem
+  Seit 1.0.27 erledigt `alleSchritte` mehrere Bestätigungen nacheinander, jede höchstens einmal: Nach dem Authenticator-Code zeigt
+  die Seite immer noch die Freigabe in der App (Skript der Anmeldeseite, gelesen am 31.12.2026). Seit 1.0.27 bleibt die PIN bei Sperrzeit, allgemeinem
   Fehler und Abschlussmeldungen gespeichert (`nachPin`), und ein falscher Code lässt sich neu eingeben, höchstens dreimal (`mitWiederholung`). Beides
   erkennt der Abruf an den deutschen und englischen Texten der Seite; in anderen Sprachen gilt das vorherige Verhalten.
-* **Kontonummer** (`Depotdaten.konto`, seit 1.0.25): Konto- oder Depotnummer muss zu einem Eintrag aus `accountPairs` passen, auch der Kontostand
+* **Kontonummer** (`Depotdaten.konto`, seit 1.0.27): Konto- oder Depotnummer muss zu einem Eintrag aus `accountPairs` passen, auch der Kontostand
   aus `cash` muss zu diesem Eintrag gehören. Sonst bricht der Abruf ab. Vorher galt bei nur einem Konto dessen Stand für jede Nummer, ein
   Gemeinschaftskonto hätte so die Daten des Einzelkontos bekommen (hibiscus.syncNorthTommy, Issue 22).
-* **Gemeinschaftskonto** (`Kontowahl`, seit 1.0.25, nur mit erfundenen Daten geprüft): laut Skript der Seite (31.12.2026) ein eigenes Konto derselben
+* **Gemeinschaftskonto** (`Kontowahl`, seit 1.0.27, nur mit erfundenen Daten geprüft): laut Skript der Seite (31.12.2026) ein eigenes Konto derselben
   Anmeldung. `/api/v1/account-manager/accounts/switchable` listet die Konten (`accountId`, `accountType` `ADULT`/`JOINT`, `status`),
   `POST /api/v2/auth/web/session` mit `subjectId` stellt die Sitzung um. Gewechselt wird nur, wenn die Nummer nicht zum offenen Konto passt. Danach muss
   `authAccountId` aus `accountPairs` das gewünschte Konto nennen. Je Konto ein Export (`WebPull.umsaetze`). Offen: ob der Wechsel ohne Freigabe geht und
@@ -1495,9 +1569,12 @@ Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/ins
   Inflationsfaktor. Ohne Kurs zählt `averageBuyIn`. Fehlt der Bestand, bricht der Abruf ab, denn der Depot-Viewer ersetzt den alten vollständig.
 * **Depot-Viewer** (`DepotMelder`): Queues `depotviewer.transaction` und `depotviewer.portfolio`. Der Kurswert (`kosten`) ist beim Kauf negativ,
   Gebühren und Steuern sind als Abzug positiv. Die Umsätze des Depot-Kontos legt der Depot-Viewer selbst an.
+* **Kontoart bei der IBAN-Prüfung (1.0.27):** Konto und Depot haben dieselbe BLZ, `AccountAssistantWizard.checkIBAN` nahm deshalb immer `ACCOUNTTYPE1`.
+  Jetzt fragt `KontoartDialog` bei allen Instituten mit zwei Kontoarten. Für die zweite werden IBAN, Kontonummer und BLZ nicht vorbelegt, sonst lehnt
+  `AccountCreator` die Depotnummer ab („Kontonummer und IBAN passen nicht zusammen“). Auswahl am 31.12.2026 vom Maintainer in Jameica bestätigt.
 * **Eine Anmeldung für alle Konten:** `crossover/websync/GemeinsameAnmeldung` rund um `AbrufRunde`.
 * Geprüft am 30.12.2026 mit Chrome 159 auf der echten Seite, ohne Anmeldung: Eingabe bis zum PIN-Feld, beide Schnittstellen antworten mit 401, Kurse
-  einer Aktie und eines Kryptowerts im erwarteten Format. Offen: Freigabe, Codes, Export, Kontostand, Bestand, Abmeldung.
+  einer Aktie und eines Kryptowerts im erwarteten Format. Im Einzelnen offen, weil der Nutzer keine Einzelheiten nennt: Anmeldung per Code, Abmeldung.
 
 #### Amazon VISA (Zinia)
 
@@ -1579,7 +1656,7 @@ Neu in 1.0.24, noch mit keinem echten Zugang getestet. Grundlage ist die
 
 #### BBVA
 
-Neu in 1.0.24, **noch nie mit einem echten Zugang abgerufen**. Pakete `finance/websync/institute/bbva` und `crossover/websync/institute/bbva`,
+Neu in 1.0.24, am 31.12.2026 von einem Nutzer [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt. Pakete `finance/websync/institute/bbva` und `crossover/websync/institute/bbva`,
 eingetragen in `MashupChecker`. Nur Girokonto. Grundlage sind die öffentlichen Skripte von `mobile.bbva.de` (Ember, gelesen am 30.12.2026).
 Auch [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) ruft die BBVA ab; Code daraus ist nicht übernommen (GPL 2).
 
@@ -1727,7 +1804,7 @@ zusammen pflegen.
 | Institut | Stand | Hinweis |
 |---|---|---|
 | PayPal (API) | ✅ getestet | Abruf über die NVP-API, zuletzt mit dem Entwicklungsstand von 1.0.25 (31.12.2026, nach der Umstellung des Abrufbeginns auf `java.time`), davor mit 1.0.12 (16.12.2026, Jameica/Hibiscus 2.14.0) |
-| N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt; Übersetzung der Buchungstypen (1.0.4) ungetestet |
+| N26 | 👍 von Nutzern bestätigt | Abruf mit 1.0.1 im Forum bestätigt, mit 1.0.25-test3 am 31.12.2026 von einem Nutzer ([PR 63](https://github.com/ajoe/hibiscus.mashup/pull/63), ohne neue Umsätze); Übersetzung der Buchungstypen (1.0.4) ungetestet |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | neue Login-Adresse (1.0.2): Erfolg mit derselben Änderung im Forum gemeldet; Audi/Skoda/Seat offen. Zwischenseite „Kreditkarte aktivieren“ überspringen (1.0.8, [#5](https://github.com/ajoe/hibiscus.mashup/issues/5)): ungetestet. Abrufzeitraum wieder setzen (1.0.17, [#27](https://github.com/ajoe/hibiscus.mashup/issues/27)): am 20.12.2026 mit 1.0.17-test3 von einem Nutzer bestätigt |
 | DKB-VISA | 👍 von Nutzern bestätigt | Seit der Hibiscus-Nightly vom 21.12.2026 auch über FinTS (ein Nutzer, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); Hinweisfenster und 3 Minuten Wartezeit bei der App-Freigabe (1.0.17, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)), am 23.12.2026 von zwei Nutzern bestätigt; Nightly-Änderungen (1.0.5); auf Friendly Captcha warten (1.0.8, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Zustand der Prüfung im Protokoll, 180 s statt 90 s, neuer Anmelden-Knopf (1.0.14, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)); Popup zur Auswahl des Verfahrens (1.0.15, [#1](https://github.com/ajoe/hibiscus.mashup/issues/1)): Abruf am 17.12.2026 mit 1.0.15 von einem Nutzer bestätigt; Cookie-Overlay früher ablehnen, Felder neu ausfüllen (1.0.17, [#26](https://github.com/ajoe/hibiscus.mashup/issues/26)), von einem Nutzer bestätigt; bei ihm wird die Anti-Roboter-Prüfung aber nicht fertig. Am 21.12.2026 meldet ein zweiter Nutzer, bei dem der Abruf vorher klappte, dasselbe auch mit 1.0.16 ([#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) – vermutlich stuft Friendly Captcha den gesteuerten Browser strenger ein; das Plugin umgeht die Prüfung bewusst nicht. Am 22.12.2026 wurde sie beim ersten Nutzer nach rund 13 Minuten fertig, deshalb bis zu 3 Stunden Wartezeit (1.0.18). Am 22.12.2026 bestätigt ein dritter Nutzer den Abruf mit 1.0.17 (95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)); sein erster Versuch brach beim Warten auf die Ladeanimation ab, behoben in 1.0.18. Am 23.12.2026 Abruf mit 1.0.18-test2 (rund 95 Sekunden Prüfung, [#31](https://github.com/ajoe/hibiscus.mashup/issues/31)) und mit 1.0.17 (zweiter Nutzer, [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)) bestätigt; Abruf nach rund 23 Minuten Prüfung mit 1.0.18-test3 bestätigt, Anmeldung auch nach knapp 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)) |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | neue Anmeldeseite `id.advanzia.com` (1.0.8, [#2](https://github.com/ajoe/hibiscus.mashup/issues/2)); Piwik-PRO-Einwilligungs-Overlay vor dem ersten Klick ausblenden (1.0.15, ungetestet mangels Konto); „Alle ablehnen“ statt „Alle zustimmen“, alle Treffer geprüft, zweiter Blick nach „Anmelden“ (1.0.16, ungetestet); neues Kundenportal (1.0.17, [#25](https://github.com/ajoe/hibiscus.mashup/issues/25)): Anmeldung, Saldo, Umsätze und Abmelden am 20.12.2026 mit 1.0.17-test3 für gebührenfrei und Kreditkarte bestätigt; Filter für abgelehnte Umsätze mit test4 bestätigt; Saldo einer Karte ohne offenen Betrag korrigiert (1.0.19, bestätigt); Fremdwährungen und PDF-Rechnungen über die Schnittstelle des Portals sowie neues Tagesgeld-Portal `mein.advanziakonto.com` (1.0.19, [PR 36](https://github.com/ajoe/hibiscus.mashup/pull/36) und [PR 37](https://github.com/ajoe/hibiscus.mashup/pull/37)): vom Autor mit eigenem Konto geprüft (gebührenfrei, Tagesgeld), die Ergänzungen danach ungetestet; free offen; Kreditkarte mit Fremdwährung am 27.12.2026 von einem Nutzer mit 1.0.19 bestätigt ([#2](https://github.com/ajoe/hibiscus.mashup/issues/2)) |
@@ -1737,23 +1814,25 @@ zusammen pflegen.
 | easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | Anmeldung/TAN an der neu gestalteten easybank-Seite (1.0.12, [#19](https://github.com/ajoe/hibiscus.mashup/issues/19)): Abruf am 16.12.2026 mit 1.0.13 von einem Nutzer bestätigt (Linux, Jameica 2.12.0, Hibiscus 2.12.4, Java 25); dabei lief der ganze Weg bis zur Excel-Auswertung über POI 6 (1.0.7) fehlerfrei durch |
 | easybank / Barclays (Tagesgeld, Festgeld) | 👍 Tagesgeld von einem Nutzer bestätigt | neue Seiten unter `tagesgeld.easybank.de` (1.0.19, [#35](https://github.com/ajoe/hibiscus.mashup/issues/35)), Tagesgeld am 27.12.2026 mit 1.0.19 bestätigt, Festgeld ungetestet; Nightly-Änderungen (1.0.5) |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
-| Akbank | 👍 von einem Nutzer bestätigt | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24), am 29.12.2026 mit 1.0.24-test9 bestätigt, auch mit dem eigenen `.xlsx`-Leser ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)), siehe [Akbank](#akbank) |
+| Akbank | 👍 von einem Nutzer bestätigt | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24), am 29.12.2026 mit 1.0.24-test9 bestätigt ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)); eigener `.xlsx`-Leser einschließlich Datum am 31.12.2026 bestätigt ([#22](https://github.com/ajoe/hibiscus.mashup/issues/22)), siehe [Akbank](#akbank) |
 | American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
 | BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
 | LBB (ADAC Visa, LBB Visa) | ❌ entfernt | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
-| Trade Republic (Konto, Depot) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur ohne Anmeldung geprüft (30.12.2026), siehe [Trade Republic](#trade-republic) |
+| Trade Republic (Konto, Depot) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Konto und Depot am 31.12.2026 [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt, ohne Einzelheiten; Änderungen in 1.0.27 (Kontonummer, Gemeinschaftskonto, Code-Eingabe) noch ohne echten Zugang geprüft, siehe [Trade Republic](#trade-republic) |
 | Amazon VISA (Zinia) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur mit erfundenen Daten geprüft, siehe [Amazon VISA (Zinia)](#amazon-visa-zinia) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
-| BBVA (Girokonto) | 🔧 neu, ungetestet | neues Institut (1.0.24), Anmeldeseite geöffnet, alles Weitere nur am Nachbau geprüft, siehe [BBVA](#bbva) |
+| BBVA (Girokonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), am 31.12.2026 [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt, ohne Einzelheiten; der gemeinsame Ablauf `BrowserAbruf` seit 1.0.25 ist damit noch nicht bestätigt, siehe [BBVA](#bbva) |
 | Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) am 30.12.2026 mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
+| DWS Altersvorsorge (Depot) | ✅ getestet, außer Käufen | neues Institut (1.0.27), siehe [DWS Altersvorsorge](#dws-altersvorsorge) ([#77](https://github.com/ajoe/hibiscus.mashup/issues/77)) |
+| Ikea Family Visa (Ikano Bank) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.26), am 31.12.2026 mit 1.0.26-test2 bestätigt, siehe [Ikea Family Visa](#ikea-family-visa) ([#75](https://github.com/ajoe/hibiscus.mashup/issues/75)) |
 | Openbank S.A. (Spanien) | ❌ entfernt | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Letzter Stand mit Code: 1.0.24 |
 | onvista bank | ❌ entfernt | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; war nicht in `MashupChecker` eingetragen, Code seit 1.0.25 entfernt |
-| C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, Abmeldung mit 1.0.24-test5, siehe [C24 Bank](#c24-bank) |
+| C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, Abmeldung mit 1.0.24-test5, Pocket mit dem Stand von 1.0.27 ([#76](https://github.com/ajoe/hibiscus.mashup/issues/76)), siehe [C24 Bank](#c24-bank) |
 | Consors Finanz | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24) nach einem Rundgang, am 29.12.2026 mit Testversion bestätigt, siehe [Consors Finanz](#consors-finanz) ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)). Seit 1.0.20 in `MashupChecker` eingetragen und wählbar |
 | DAB BNP Paribas | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
@@ -1889,6 +1968,12 @@ Nach Version geordnet.
   Bank Norwegian (Sparkonto nur Kontostand), Bausparkasse Schwäbisch Hall, Ayvens Bank mit 8-stelligem SMS-Code. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA,
   Revolut Business, einzelne Raisin-Anlagen, American Express per CSV, TF Bank Tagesgeld, Akbank, easybank-Knopf „Weiter“. Trade Republic, Amazon VISA und BBVA kamen erst nach
   test13 dazu und waren in keiner Testversion. Kein Test von 1.0.24 beim Maintainer in Jameica vor dem Release.
+* **1.0.25 (31.12.2026):** PayPal beim Maintainer mit dem Entwicklungsstand geprüft, N26 mit 1.0.25-test3 von einem Nutzer (ohne neue Umsätze). Die zweite
+  TAN-Abfrage der easybank-Kreditkarte wurde noch am 31.12.2026 mit 1.0.25 von zwei Nutzern bestätigt. Nicht mit echtem Zugang
+  geprüft: Bank of Scotland (Excel-Auszug), BBVA und Bank Norwegian (gemeinsamer Ablauf `BrowserAbruf`),
+  American Express und Raisin im Camouflage-Modus, Firefox. Kein Test von 1.0.25 beim Maintainer in Jameica vor dem Release.
+* **1.0.26 (31.12.2026):** easybank-Kreditkarte mit 1.0.26-test1 (langsame Umsatzseite) und Ikea Family Visa mit 1.0.26-test2 von je einem Nutzer bestätigt. test2
+  enthielt auch schon den Wegfall der Mashup-Datenbank. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release.
 
 **Zeichensatz des Protokolls (1.0.24):** Jameica schreibt `jameica.log` im Zeichensatz des Systems, der Bericht las es immer als UTF-8. Umlaute waren dann
 unleserlich, und Namen mit Umlauten hätte `DiagnoseMaskierung` nicht erkannt. `DiagnoseSammler.zeilen` liest jede Zeile als UTF-8 und, wenn das nicht passt, als
@@ -1914,11 +1999,11 @@ Windows-1252.
 * Das Plugin-ZIP im GitHub-Release ist nicht signiert; im Plugin-Repository ist es seit 1.0.16 signiert
   (siehe „Signatur des Plugin-Repositorys“). Die Installation aus dem signierten Repository ist in Jameica
   bestätigt (17.12.2026); nicht gegen die Mindestversion 2.12.0 getestet.
-* Das ZIP ist durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
+* Bis 1.0.24 war das ZIP durch die mitgelieferten Bibliotheken rund 32 MB groß (war bis 1.0.8 rund 48 MB; 1.0.9 hat
   zuerst die Programmteile des Selenium Managers für vier Betriebssysteme, 10,9 MB, auf das Nachladen beim
   ersten Browser-Abruf umgestellt – siehe „Selenium Manager im Build“ – und danach `htmlunit-websocket-client`,
   `jsoup`, `commons-validator` und `word-wrap`/`guava-mini` entfernt, zusammen 2,9 MB). 1.0.25 hat Apache POI samt
-  Begleitbibliotheken (siehe „Eigener .xlsx-Leser“) und `commons-compress` entfernt, seitdem rund 20 MB.
+  Begleitbibliotheken (siehe „Eigener .xlsx-Leser“) und `commons-compress` entfernt, das Release ist rund 16 MB groß.
 * Geprüft, aber nicht gemacht: `org.jetbrains:annotations` (30 kB) bleibt, weil 351 Selenium-Klassen auf
   `org.jetbrains.annotations.ApiStatus$Internal` verweisen und die Bibliotheksprüfung jede Lücke meldet;
   `opencsv` (237 kB) und `org.json` (89 kB, PayPal-Antworten) durch andere Bibliotheken zu ersetzen würde

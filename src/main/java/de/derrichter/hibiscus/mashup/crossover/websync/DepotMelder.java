@@ -7,10 +7,9 @@
  * Neu im Fork (1.0.24): gibt Bestand und Aufträge eines Depots an hibiscus.depotviewer weiter. Nutzung, Veränderung und
  * Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
  */
-package de.derrichter.hibiscus.mashup.crossover.websync.institute.traderepublic;
+package de.derrichter.hibiscus.mashup.crossover.websync;
 
-import de.derrichter.finance.websync.institute.traderepublic.Depotdaten;
-import de.derrichter.finance.websync.institute.traderepublic.Umsatzdaten;
+import de.derrichter.finance.websync.utils.Wertpapiere;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.messaging.QueryMessage;
 import de.willuhn.jameica.system.Application;
@@ -25,18 +24,18 @@ import java.util.Map;
  * Hibiscus selbst kennt keine Wertpapiere. Das Plugin hibiscus.depotviewer nimmt sie über zwei Nachrichten entgegen: Der Bestand ersetzt den
  * vorherigen vollständig, Aufträge erkennt es an ihrer Nummer wieder. Die Umsätze des Depot-Kontos legt es selbst an.
  */
-final class DepotMelder {
+public final class DepotMelder {
    private static final String PLUGIN = "hibiscus.depotviewer";
    private static final String EURO = "EUR";
 
    private DepotMelder() {
    }
 
-   static boolean istInstalliert() {
+   public static boolean istInstalliert() {
       return Application.getPluginLoader().getManifestByName(PLUGIN) != null;
    }
 
-   static void melde(Konto konto, List<Umsatzdaten.Auftrag> auftraege, List<Depotdaten.Position> positionen) throws Exception {
+   public static void melde(Konto konto, List<Wertpapiere.Auftrag> auftraege, List<Wertpapiere.Position> positionen) throws Exception {
       if (!auftraege.isEmpty()) {
          sende("depotviewer.transaction", Map.of("konto", konto, "transactions", auftraege(konto, auftraege)));
       }
@@ -48,9 +47,9 @@ final class DepotMelder {
    }
 
    /** Älteste zuerst, damit der Bestand nie unter null fällt. */
-   static ArrayList<Map<String, Object>> auftraege(Konto konto, List<Umsatzdaten.Auftrag> auftraege) {
+   static ArrayList<Map<String, Object>> auftraege(Konto konto, List<Wertpapiere.Auftrag> auftraege) {
       ArrayList<Map<String, Object>> liste = new ArrayList<>();
-      for (Umsatzdaten.Auftrag auftrag : auftraege) {
+      for (Wertpapiere.Auftrag auftrag : auftraege) {
          Map<String, Object> eintrag = wertpapier(konto, auftrag.isin(), auftrag.name());
          eintrag.put("aktion", auftrag.aktion());
          eintrag.put("anzahl", auftrag.anzahl());
@@ -69,9 +68,9 @@ final class DepotMelder {
       return liste;
    }
 
-   static ArrayList<Map<String, Object>> bestand(Konto konto, List<Depotdaten.Position> positionen) {
+   static ArrayList<Map<String, Object>> bestand(Konto konto, List<Wertpapiere.Position> positionen) {
       ArrayList<Map<String, Object>> liste = new ArrayList<>();
-      for (Depotdaten.Position position : positionen) {
+      for (Wertpapiere.Position position : positionen) {
          Map<String, Object> eintrag = wertpapier(konto, position.isin(), position.name());
          eintrag.put("anzahl", position.anzahl());
          eintrag.put("kurs", position.kurs());
@@ -88,7 +87,7 @@ final class DepotMelder {
    private static Map<String, Object> wertpapier(Konto konto, String isin, String name) {
       Map<String, Object> eintrag = new HashMap<>();
       eintrag.put("konto", konto);
-      eintrag.put("wkn", ""); // Trade Republic nennt nur die ISIN
+      eintrag.put("wkn", ""); // die Banken nennen nur die ISIN
       eintrag.put("isin", isin);
       eintrag.put("name", name);
       return eintrag;

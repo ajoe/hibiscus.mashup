@@ -38,6 +38,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException; // Fork 1.0.26
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -183,20 +184,19 @@ public class WebPull_Kk {
                Logger.debug("[WebSync:Barclays] " + getLogMethod + "transPageLink: " + transPageLink);
 
                try {
-                  try {
-                     JavascriptExecutor jsExecutor = (JavascriptExecutor)seleniumWebDriver;
-                     jsExecutor.executeScript("window.scrollTo(document.body.scrollHeight,1920)", new Object[0]);
-                     jsExecutor.executeScript("arguments[0].scrollIntoView(true);", new Object[]{transPageLink});
-                  } catch (Exception error) {
-                     isSelfException = true;
-                     throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-                  }
-
+                  // Fork 1.0.26: inneres try entfernt, der äußere catch meldet dasselbe (Issue #42)
+                  JavascriptExecutor jsExecutor = (JavascriptExecutor)seleniumWebDriver;
+                  jsExecutor.executeScript("window.scrollTo(document.body.scrollHeight,1920)", new Object[0]);
+                  jsExecutor.executeScript("arguments[0].scrollIntoView(true);", new Object[]{transPageLink});
                   wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(transPagePath)));
                   SeleniumUtils.scrollElementInMiddleOfScreen(seleniumWebDriver, transPagePath);
                   Formularfelder.klickeAuchVerdeckt(seleniumWebDriver, transPageLink); // Fork 1.0.24: Issue #42
                   SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-                  Thread.sleep(2000L);
+                  // Fork 1.0.26: Der Wechsel zur Umsatzseite dauert teils länger als die bisherigen 2 Sekunden (Issue #42)
+                  Formularfelder.verschwindet(seleniumWebDriver, By.xpath(transPagePath), Duration.ofSeconds(10L));
+               } catch (NoSuchElementException | StaleElementReferenceException | TimeoutException seiteGewechselt) {
+                  // Fork 1.0.26: Der Link verschwand während eines weiteren Versuchs, die Prüfung danach entscheidet (Issue #42)
+                  Logger.debug("[WebSync:Barclays] " + getLogMethod + "Link zur Umsatzseite ist nicht mehr da: " + seiteGewechselt.getClass().getSimpleName());
                } catch (Exception error) {
                   isSelfException = true;
                   throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
@@ -214,6 +214,13 @@ public class WebPull_Kk {
                   throw new Exception("Die Umsatzseite konnte auch nach 15 Versuchen nicht aufgerufen werden. " + EntwicklerHinweis.TEXT);
                }
             } while (linkPresent);
+
+            // Fork 1.0.26: erst weiter, wenn die Umsatzseite oder ihre TAN-Abfrage zu sehen ist (Issue #42)
+            try {
+               wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//vc-otp-box[@id='TransactionViewOTP'] | //select[contains(@id,'DateRangeSelector')]")));
+            } catch (TimeoutException unbekannteSeite) {
+               Logger.debug("[WebSync:Barclays] " + getLogMethod + "Umsatzseite noch nicht vollständig: " + unbekannteSeite.getClass().getSimpleName());
+            }
 
             pageAfterLoginResponse = seleniumWebDriver.getPageSource();
 
@@ -311,11 +318,16 @@ public class WebPull_Kk {
                   throw new Exception(error.getMessage());
                }
 
-               try {
-                  wait5.until(ExpectedConditions.presenceOfElementLocated(By.xpath(detectTANformPath)));
-                  retryInput = true;
-               } catch (TimeoutException noSecondSec) {
-                  retryInput = false;
+               // Fork 1.0.25: Die TAN-Maske bleibt stehen, bis die Bank die TAN geprüft hat. Bisher fragte der Abruf
+               // nach wenigen Sekunden erneut, obwohl die TAN angenommen war (Issue #42).
+               retryInput = !Formularfelder.verschwindet(seleniumWebDriver, By.xpath(detectTANformPath), Formularfelder.TAN_PRUEFUNG);
+               if (retryInput) {
+                  try {
+                     WebUtils_Kk.checkSeleniumResponseHasError(seleniumWebDriver.getPageSource(), seleniumWebDriver);
+                  } catch (Exception error) {
+                     isSelfException = true;
+                     throw new Exception(error.getMessage());
+                  }
                }
             } while (retryInput);
          } catch (TimeoutException noSecondSec) {

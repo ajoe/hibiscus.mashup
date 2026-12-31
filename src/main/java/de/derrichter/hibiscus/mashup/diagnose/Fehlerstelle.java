@@ -149,6 +149,7 @@ public final class Fehlerstelle {
       }
       try {
          synchronized (Fehlerstelle.class) {
+            Stream.of("user.home", "user.name").map(System::getProperty).filter(name -> name != null).forEach(NAMEN::add); // Issue #74
             namen.stream().filter(name -> name != null).forEach(NAMEN::add);
             NAMEN.addAll(DiagnoseSammler.woerter(konto));
             LETZTE.add(0, beschreibe(institut, konto.getBLZ(), text, Objects.requireNonNullElse(AUFBAU.get(), "Keine Seite festgehalten"), schritte()));

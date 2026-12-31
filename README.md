@@ -10,7 +10,7 @@
 Hibiscus.Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –
 etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in Hibiscus. Dieser Fork vereint die
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
-(Version 1.0.x, aktuell 1.0.24); zusätzliche Add-ons sind nicht mehr nötig.
+(Version 1.0.x, aktuell 1.0.26); zusätzliche Add-ons sind nicht mehr nötig.
 
 Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICKLUNG.md](ENTWICKLUNG.md)
 
@@ -37,7 +37,7 @@ Neue Versionen bietet Jameica dann ebenfalls dort an.
 Wer vom alten Hibiscus.Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
-**Ohne Repository:** `hibiscus.mashup-1.0.24.zip` unter
+**Ohne Repository:** `hibiscus.mashup-1.0.26.zip` unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
 Plugins* beim Eintrag **Hibiscus.Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Plugin manuell installieren…“).
@@ -45,8 +45,11 @@ Erstinstallation „Plugin manuell installieren…“).
 ## Voraussetzungen für den Bank-Abruf
 
 * **Jameica ab 2.12.0** mit **Java 17** oder neuer und **Hibiscus ab 2.12.0**.
-* **Google Chrome oder Microsoft Edge** für Institute, die über den Browser abgerufen werden. Fehlt beides,
-  lädt das Plugin „Chrome for Testing“. Windows 7 wird nicht unterstützt.
+* **Google Chrome, Microsoft Edge oder Firefox** für Institute, die über den Browser abgerufen werden. Bei
+  `browser=auto` versucht das Plugin zuerst Chrome, dann Edge und dann Firefox; `browser=firefox` wählt Firefox
+  direkt. Fehlen Chrome und Edge, lädt das Plugin „Chrome for Testing“. Fehlt Firefox, lädt es unter Linux und
+  macOS die offizielle Version von Mozilla; unter Windows muss Firefox einmal manuell installiert werden.
+  Windows 7 wird nicht unterstützt.
 * Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) braucht Mashup nicht
   mehr. Sie sollten unter *Datei → Einstellungen → Plugins* deinstalliert werden – sie können sonst ältere
   Bibliotheken unterschieben. **Ausnahme:** Verlangt ein anderes Plugin ein Add-on (z. B. SyncusGnampfus oder
@@ -102,9 +105,9 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Institut | Stand | zuletzt geändert |
 |---|---|---|
 | PayPal (API) | ✅ getestet | zuletzt mit dem Stand von 1.0.25 geprüft |
-| N26 | 👍 von Nutzern bestätigt | 1.0.4 (Buchungstypen) |
+| N26 | 👍 von Nutzern bestätigt | 1.0.25 – wartet auf die Download-Seite, mit Testversion bestätigt |
 | Volkswagen Bank (auch Audi/Skoda/Seat) | 👍 von Nutzern bestätigt | 1.0.17 – Abrufzeitraum ([#27](https://github.com/ajoe/hibiscus.mashup/issues/27)), mit Testversion bestätigt; Audi/Skoda/Seat offen |
-| easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)) |
+| easybank / Barclays (Kreditkarte) | 👍 von Nutzern bestätigt | 1.0.12 ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)); 1.0.25 – keine zweite TAN-Abfrage mehr, bestätigt ([#74](https://github.com/ajoe/hibiscus.mashup/issues/74)); bei langsamer Umsatzseite bricht der Abruf bis 1.0.25 ab, erst ab 1.0.26 behoben, mit Testversion bestätigt ([#42](https://github.com/ajoe/hibiscus.mashup/issues/42)) |
 | DKB-VISA | 👍 von Nutzern bestätigt | Mit der Hibiscus-Nightly [auch direkt über FinTS](docs/FAQ.md#dkb-visa-über-fints-abrufen), ohne dieses Plugin. 1.0.18 – länger warten, Abruf direkt am Konto; die [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) kann lange dauern, bei einem Nutzer je nach Rechner 4 Minuten bis 2,5 Stunden ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)); das Plugin wartet deshalb bis zu 3 Stunden |
 | Advanzia Bank (auch gebührenfrei, free, Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.17 – neues Kundenportal ([#25](https://github.com/ajoe/hibiscus.mashup/issues/25)), Kreditkarte und gebührenfrei mit Testversion bestätigt, auch ohne abgelehnte Umsätze. 1.0.19 – Fremdwährungen bestätigt; ältere Umsätze aus PDF-Rechnungen und neues Tagesgeld-Portal in dieser Fassung noch ungetestet; free offen. 1.0.20 – Anmeldung per App wählbar, mit Testversion bestätigt |
 | Santander Consumer Bank | 👍 von Nutzern bestätigt | 1.0.19 – neue Seiten nach der Umstellung auf Openbank ([#21](https://github.com/ajoe/hibiscus.mashup/issues/21)); Giro- und Tagesgeldkonten mit Testversion bestätigt, Kreditkarten bestätigt: ältere Umsätze aus PDF-Abrechnungen ab 1.0.20, richtige Reihenfolge und bis zu 24 Monate ab 1.0.24 |
@@ -114,18 +117,20 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Bank of Scotland (Tagesgeld) | 👍 von Nutzern bestätigt | 1.0.22 – neues Banking (seit 1.0.20) und Konten ohne angezeigten Kontostand ([#38](https://github.com/ajoe/hibiscus.mashup/issues/38)), beides bestätigt |
 | Hanseatic Bank | 🔧 ungetestet | im Fork angepasst |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
+| DWS Altersvorsorge (Depot) | ✅ getestet, außer Käufen | neu ab 1.0.27; nur Altersvorsorgeverträge von `online.dws.de`, nicht MorgenFund; für einzelne Fonds zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#dws-altersvorsorge-einrichten), [#77](https://github.com/ajoe/hibiscus.mashup/issues/77)) |
+| Ikea Family Visa (Ikano Bank) | 👍 von einem Nutzer bestätigt | neu ab 1.0.26, mit Testversion bestätigt; nur E-Mail-Adresse und Freigabe jeder Anmeldung in der App ([Einrichten](docs/FAQ.md#ikea-family-visa-einrichten), [#75](https://github.com/ajoe/hibiscus.mashup/issues/75)) |
 | Consors Finanz | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neues Portal der Bank, mit Testversion bestätigt ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)) |
-| C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt, mehrere Konten offen; Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion; ab 1.0.24 klappt auch die Abmeldung ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)) |
+| C24 Bank | 👍 von Nutzern bestätigt | 1.0.23 – mit Testversion und einem Konto bestätigt; ab 1.0.27 auch Pockets, bestätigt ([#76](https://github.com/ajoe/hibiscus.mashup/issues/76)); Anmeldung per QR-Code mit der C24-App, nach dem [C24-Plugin von cinatic](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus); in 1.0.22 noch ohne Funktion; ab 1.0.24 klappt auch die Abmeldung ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)) |
 | Akbank | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neuer Menüpunkt und Semikolon in der Beschreibung, mit Testversion bestätigt ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)) |
 | American Express | ❔ ungetestet | Amex lässt den Browser des Plugins oft nicht zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)). Erst ab 1.0.24 – [Umsätze aus einer CSV-Datei](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei), mit echter Datei noch ungetestet |
 | BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
-| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, ab 1.0.25 ganz entfernt, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“. Miles & More ruft Hibiscus selbst über FinTS ab ([Einrichten](docs/FAQ.md#miles--more-über-fints-einrichten)) |
+| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien), onvista bank | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, ab 1.0.25 ganz entfernt, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“. Miles & More ruft Hibiscus selbst über FinTS ab ([Einrichten](docs/FAQ.md#miles--more-über-fints-einrichten)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
-| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Kontostand, Umsätze offen); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
-| Trade Republic (Konto, Depot) | 🔧 ungetestet | neu ab 1.0.24; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Anmeldung und Kontostand bestätigt; dort gab es keine Umsätze); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Trade Republic (Konto, Depot) | 👍 von einem Nutzer bestätigt | neu ab 1.0.24, Konto und Depot [im Forum bestätigt](https://homebanking-hilfe.de/forum/topic.php?t=28648), Gemeinschaftskonto ab 1.0.27 noch ungetestet; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
 | Amazon VISA (Zinia) | 🔧 ungetestet | neu ab 1.0.24 ([Einrichten](docs/FAQ.md#amazon-visa-zinia-einrichten)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neu ab 1.0.24, Bausparverträge und Darlehen, auch mehrere ([Unterkonto](docs/FAQ.md#bausparkasse-schwäbisch-hall-umstellung-von-mahoe)); Code bei der Anmeldung noch ungetestet |
-| BBVA (Girokonto) | 🔧 ungetestet | neu ab 1.0.24, höchstens 89 Tage zurück; Anmeldung im sichtbaren Browserfenster, einen SMS-Code geben Sie dort ein |
+| BBVA (Girokonto) | 👍 von einem Nutzer bestätigt | neu ab 1.0.24, [im Forum bestätigt](https://homebanking-hilfe.de/forum/topic.php?t=28648), höchstens 89 Tage zurück; Anmeldung im sichtbaren Browserfenster, einen SMS-Code geben Sie dort ein |
 | Revolut Business (nur Geschäftskonten) | 🔧 ungetestet | neu ab 1.0.24, über die API von Revolut mit eigenem API-Schlüssel ([Einrichten und Umstieg von HibiscusRevolut](docs/FAQ.md#revolut-business-einrichten)) |
 
 ✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ geht derzeit nicht –

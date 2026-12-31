@@ -23,6 +23,7 @@ import de.willuhn.util.ProgressMonitor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.http.HttpClient;
+import java.rmi.RemoteException; // Fork 1.0.26
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -286,6 +287,12 @@ public class Auth {
          Logger.error("Exception bei Auth.Login! Stacktrace:", error);
          throw new Exception("Exception bei Auth.Login! Fehlernachricht: " + error.getMessage());
       }
+   }
+
+   /** Fork 1.0.26: Für Banken, die nur die Kundenkennung und eine Freigabe in der App verlangen; merkt sich, was das Support-Paket schwärzt (Issue #75). */
+   public static void ohnePasswort(Konto konto) throws RemoteException {
+      currentUsername = konto.getKundennummer();
+      currentPassword = currentUsername; // nicht leer, sonst scheitert das Schwärzen
    }
 
    public static void resetPassword(Konto konto, ProgressMonitor monitor, String institutAlias, String login_Benutzer) throws Exception {

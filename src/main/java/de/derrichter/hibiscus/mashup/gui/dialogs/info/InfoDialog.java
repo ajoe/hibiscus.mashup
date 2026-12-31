@@ -12,11 +12,8 @@
 package de.derrichter.hibiscus.mashup.gui.dialogs.info;
 
 import de.derrichter.hibiscus.mashup.HibiscusMashup;
-import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.gui.dialogs.AbstractDialog;
-import de.derrichter.hibiscus.mashup.rmi.Version;
 import de.derrichter.hibiscus.mashup.gui.action.GitHubProjektUrlOpen;
-import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.jameica.gui.Action;
 import de.willuhn.jameica.gui.GUI;
 import de.willuhn.jameica.gui.parts.ButtonArea;
@@ -24,11 +21,8 @@ import de.willuhn.jameica.gui.parts.FormTextPart;
 import de.willuhn.jameica.gui.util.Container;
 import de.willuhn.jameica.gui.util.LabelGroup;
 import de.willuhn.jameica.gui.util.SWTUtil;
-import de.willuhn.jameica.messaging.StatusBarMessage;
 import de.willuhn.jameica.plugin.AbstractPlugin;
 import de.willuhn.jameica.system.Application;
-import de.willuhn.jameica.system.OperationCanceledException;
-import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
 import java.io.File;
@@ -68,9 +62,7 @@ public class InfoDialog extends AbstractDialog<Object> {
          financeWebsyncBuildDate = "09.09.1999";
       }
 
-      DBIterator list = MashupSettings.getDBService().createList(Version.class);
-      list.addFilter("name = ?", new Object[]{"mashup_db"});
-      Version version = (Version)list.next();
+      // Fork 1.0.26: Keine eigene Mashup-Datenbank mehr; Versions-Tabelle und Datenbank-Dialog entfallen.
       Label l = GUI.getStyleFactory().createLabel(parent, 2048);
       l.setImage(SWTUtil.getImage("mashup-about.png"));
       Container container = new LabelGroup(parent, i18n.tr("Versionsinformationen"), true);
@@ -85,8 +77,6 @@ public class InfoDialog extends AbstractDialog<Object> {
             + GitHubProjektUrlOpen.URL
             + "\">github.com/ajoe/hibiscus.mashup</a><br/>Fehler bitte dort als Issue melden (Menü Mashup -> Diagnose-Bericht kopieren).</p><p><b>Hibiscus Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a> – Sebastian Richter entwickelte die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83<br/><br/></p><p>Software-Version: "
             + plugin.getManifest().getVersion()
-            + "<br/>Datenbank-Version: "
-            + version.getVersion()
             + "<br/>Build: "
             + plugin.getManifest().getBuildnumber()
             + " [Datum "
@@ -101,17 +91,6 @@ public class InfoDialog extends AbstractDialog<Object> {
       );
       container.addPart(text);
       ButtonArea buttons = new ButtonArea();
-      buttons.addButton(i18n.tr("Datenbank-Informationen"), context -> {
-         try {
-            new DebugDialog(1).open();
-         } catch (OperationCanceledException oce) {
-            Logger.info(oce.getMessage());
-            return;
-         } catch (Exception e) {
-            Logger.error("unable to display debug dialog", e);
-            Application.getMessagingFactory().sendMessage(new StatusBarMessage(i18n.tr("Fehler beim Anzeigen der Datenbank-Informationen für Mashup"), 1));
-         }
-      }, null, false, "dialog-information.png");
       buttons.addButton(i18n.tr("Schließen"), new Action() {
          @Override
          public void handleAction(Object context) throws ApplicationException {

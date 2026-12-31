@@ -13,9 +13,6 @@ package de.derrichter.hibiscus.mashup;
 
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.hibiscus.mashup.manager.WebPassportUtils;
-import de.derrichter.hibiscus.mashup.rmi.MashupDBService;
-import de.derrichter.hibiscus.mashup.server.DBSupportH2Impl;
-import de.derrichter.hibiscus.mashup.server.MashupDBServiceImpl;
 import de.derrichter.hibiscus.mashup.tools.LegacyAddonsMelder;
 import de.derrichter.hibiscus.mashup.tools.LegacyWebsyncRemover;
 import de.derrichter.hibiscus.mashup.tools.Migration;
@@ -28,10 +25,8 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.util.CustomDecimalFormat;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
-import de.willuhn.util.I18N;
 import java.io.File;
 import java.io.IOException;
-import java.rmi.RemoteException;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -45,7 +40,7 @@ public class HibiscusMashup extends AbstractPlugin {
    @Override
    public void init() throws ApplicationException {
       Logger.info("starting init process for hibiscus mashup");
-      this.call(MashupDBService::checkConsistency);
+      // Fork 1.0.26: Die eigene Mashup-Datenbank mit der Versions-Tabelle entfällt; sie wird nicht mehr angelegt.
       String path = MashupSettings.getWorkPath() + "/passports/";
       Logger.info("MashupPassport-Verzeichnis: " + path);
       File f = new File(path);
@@ -67,11 +62,6 @@ public class HibiscusMashup extends AbstractPlugin {
       Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getSettings().setAttribute("jameicaVersionHasChecked", false);
    }
 
-   @Override
-   public void install() throws ApplicationException {
-      this.call(MashupDBService::install);
-   }
-
    /**
     * Fork: Jameica ruft diese Methode beim ersten Start nach einem Update mit der bisher installierten
     * Version auf (gespeichert in cfg/de.willuhn.jameica.plugin.PluginLoader.properties).
@@ -90,39 +80,6 @@ public class HibiscusMashup extends AbstractPlugin {
             MashupSettings.getWallet().deleteAll(null);
          } catch (Exception e) {
             Logger.error("unable to delete mashup wallet", e);
-         }
-      }
-   }
-
-   private void call(HibiscusMashup.ServiceCall call) throws ApplicationException {
-      if (!Application.inClientMode()) {
-         MashupDBServiceImpl service = null;
-
-         try {
-            service = new MashupDBServiceImpl();
-            service.start();
-            call.call(service);
-         } catch (ApplicationException ae) {
-            throw ae;
-         } catch (Exception e) {
-            Logger.error("unable to init mashup-db service", e);
-            I18N i18n = this.getResources().getI18N();
-            String msg = i18n.tr("HibiscusMashup-Datenbank konnte nicht initialisiert werden.\n\n{0} ", e.getMessage());
-            String driver = MashupDBService.SETTINGS.getString("database.driver", null);
-            if (driver != null && driver.equals(DBSupportH2Impl.class.getName())) {
-               msg = msg
-                  + "\n\nMöglicherweise ist die Hibiscus-Datenbank defekt. Klicken Sie bitte auf \"Datei>Backups verwalten\", wählen Sie das Backup vom letzten Tag aus, an dem der Fehler noch nicht auftrat und klicken Sie anschließend auf \"Ausgewähltes Backup wiederherstellen...\". Beim nächsten Start von Hibiscus wird das Backup automatisch wiederhergestellt. Sollte sich das Problem hierdurch nicht beheben lassen, besuchen Sie bitte http://www.willuhn.de/wiki/doku.php?id=support:fehlermelden";
-            }
-
-            throw new ApplicationException(msg, e);
-         } finally {
-            if (service != null) {
-               try {
-                  service.stop(true);
-               } catch (Exception e) {
-                  Logger.error("error while closing mashup-db service", e);
-               }
-            }
          }
       }
    }
@@ -167,9 +124,5 @@ public class HibiscusMashup extends AbstractPlugin {
 
 
       super.shutDown();
-   }
-
-   private interface ServiceCall {
-      void call(MashupDBService service) throws ApplicationException, RemoteException;
    }
 }

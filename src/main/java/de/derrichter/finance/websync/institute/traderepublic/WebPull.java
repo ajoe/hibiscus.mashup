@@ -11,6 +11,7 @@ package de.derrichter.finance.websync.institute.traderepublic;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
 import de.derrichter.finance.websync.utils.Umsatztabelle;
+import de.derrichter.finance.websync.utils.Wertpapiere;
 import de.willuhn.logging.Logger;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -109,11 +110,11 @@ public final class WebPull {
       );
    }
 
-   public List<Umsatzdaten.Auftrag> auftraege(List<Exportzeile> zeilen, LocalDate von) {
+   public List<Wertpapiere.Auftrag> auftraege(List<Exportzeile> zeilen, LocalDate von) {
       return Umsatzdaten.depot(zeilen, von);
    }
 
-   public List<Depotdaten.Position> bestand(String depotnummer) throws Exception {
+   public List<Wertpapiere.Position> bestand(String depotnummer) throws Exception {
       return Depotdaten.bestand(zugang, depotnummer);
    }
 }
