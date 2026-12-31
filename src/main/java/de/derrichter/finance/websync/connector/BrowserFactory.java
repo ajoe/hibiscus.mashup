@@ -13,7 +13,6 @@
  */
 package de.derrichter.finance.websync.connector;
 
-import de.derrichter.finance.websync.Version;
 import de.derrichter.finance.websync.utils.FileSysUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.jameica.system.Application;
@@ -23,6 +22,7 @@ import de.willuhn.logging.Logger;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -48,6 +48,11 @@ import org.openqa.selenium.chromium.ChromiumOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeDriverService;
 import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxDriverService;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.firefox.GeckoDriverService;
+import org.openqa.selenium.firefox.HasExtensions;
 import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.logging.LoggingPreferences;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -57,28 +62,29 @@ import org.openqa.selenium.remote.service.DriverService;
 /**
  * Startet den Browser für die Selenium-Institute.
  *
- * <p>Verwendet wird der auf dem System installierte Google Chrome oder Microsoft Edge. Den passenden
- * Treiber (chromedriver bzw. msedgedriver) besorgt der Selenium Manager direkt vom Hersteller und legt
+ * <p>Verwendet wird der auf dem System installierte Google Chrome, Microsoft Edge oder Firefox. Den passenden
+ * Treiber (chromedriver, msedgedriver bzw. geckodriver) besorgt der Selenium Manager direkt vom Hersteller und legt
  * ihn unter {@code ~/.cache/selenium} ab. Ist kein Chrome installiert, lädt Selenium Manager
- * "Chrome for Testing" von Google; schlägt Chrome fehl, wird Edge versucht.
+ * "Chrome for Testing" von Google; schlägt Chrome fehl, wird Edge und dann Firefox versucht. Firefox
+ * wird, falls nicht installiert, von Mozilla heruntergeladen (siehe {@link FirefoxDownload}).
  *
  * <p>Das Programm des Selenium Managers wird nicht mehr mit ausgeliefert, sondern beim ersten Abruf
  * von Maven Central in denselben Cache geholt (siehe {@link SeleniumManagerResolver}); danach ist für
  * diese Selenium-Version kein Download mehr nötig.
  *
  * <p>Die Reihenfolge lässt sich in {@code cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties}
- * mit {@code browser=auto|chrome|edge} festlegen.
+ * mit {@code browser=auto|chrome|edge|firefox} festlegen.
  */
 public final class BrowserFactory {
    /** Bevorzugter Browser. */
    public enum Browser {
       AUTO,
       CHROME,
-      EDGE
+      EDGE,
+      FIREFOX // Fork 1.0.25
    }
 
    private static final String LOG_PREFIX = "[WebSync:BrowserFactory] ";
-   private static final String CAMOUFLAGE_EXTENSION = "buster-rapi2.crx";
    private static final Settings SETTINGS = new Settings(BrowserFactory.class);
    private static final File DOWNLOAD_DIR = new File(System.getProperty("java.io.tmpdir"), "chromedriver-downloads");
 
@@ -144,7 +150,7 @@ public final class BrowserFactory {
       for (Browser browser : order(wanted)) {
          // Fork 1.0.20: den Wechsel im Fortschritt begründen, bisher stand der Grund nur im Protokoll (Issue #34)
          if (!failures.isEmpty()) {
-            WebProgressMonitor.log("Warnung: Google Chrome ließ sich nicht starten, versuche Microsoft Edge. Grund: " + failures.get(0));
+            WebProgressMonitor.log("Warnung: " + browserName(order(wanted).get(0)) + " ließ sich nicht starten, versuche " + browserName(browser) + ". Grund: " + failures.get(0)); // Fork 1.0.25: Firefox als dritter Versuch
          }
 
          try {
@@ -165,7 +171,7 @@ public final class BrowserFactory {
       throw new Exception(
          "Es konnte kein Browser gestartet werden. "
             + (download.isEmpty()
-               ? "Benötigt wird Google Chrome oder Microsoft Edge (der passende Treiber wird automatisch geladen, dafür ist beim ersten Start eine Internetverbindung nötig)."
+               ? "Benötigt wird Google Chrome, Microsoft Edge oder Firefox (der passende Treiber wird automatisch geladen, Firefox falls nötig von Mozilla, dafür ist beim ersten Start eine Internetverbindung nötig)."
                : download)
             + "\n" + String.join("\n", failures)
             // Fork 1.0.13: unter Windows 7 erklärt die Meldung den echten Grund (Issue #20)
@@ -217,12 +223,28 @@ public final class BrowserFactory {
             return Arrays.asList(Browser.CHROME);
          case EDGE:
             return Arrays.asList(Browser.EDGE);
+         case FIREFOX: // Fork 1.0.25
+            return Arrays.asList(Browser.FIREFOX);
          default:
-            return Arrays.asList(Browser.CHROME, Browser.EDGE);
+            return Arrays.asList(Browser.CHROME, Browser.EDGE, Browser.FIREFOX); // Fork 1.0.25: Firefox als letzter Versuch
+      }
+   }
+
+   private static String browserName(Browser browser) {
+      switch (browser) {
+         case EDGE:
+            return "Microsoft Edge";
+         case FIREFOX:
+            return "Firefox";
+         default:
+            return "Google Chrome";
       }
    }
 
    private static WebDriver launch(Browser browser, BrowserOptions options) throws Exception {
+      if (browser == Browser.FIREFOX) { // Fork 1.0.25
+         return launchFirefox(options);
+      }
       WebProgressMonitor.log("Browser (" + (browser == Browser.EDGE ? "Microsoft Edge" : "Google Chrome") + ") wird gestartet ...");
       ChromiumOptions<?> browserOptions = browser == Browser.EDGE ? new EdgeOptions() : new ChromeOptions();
       configure(browser, browserOptions, options, null);
@@ -250,9 +272,7 @@ public final class BrowserFactory {
             ((JavascriptExecutor)driver).executeScript("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})");
          }
 
-         TimeUnit.SECONDS.sleep(2L);
-         driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(60L));
-         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(120L));
+         warteUndTimeouts(driver);
          return driver;
       } catch (Exception startFehler) {
          try {
@@ -263,6 +283,72 @@ public final class BrowserFactory {
 
          throw startFehler;
       }
+   }
+
+   /** Fork 1.0.25: gemeinsamer Abschluss für Chromium- und Firefox-Start. */
+   private static void warteUndTimeouts(WebDriver driver) throws InterruptedException {
+      TimeUnit.SECONDS.sleep(2L);
+      driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(60L));
+      driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(120L));
+   }
+
+   /** Fork 1.0.25: Firefox-Start. Geckodriver enthält kein "cdc_"-Merkmal, daher kein gepatchter Treiber. */
+   private static WebDriver launchFirefox(BrowserOptions options) throws Exception {
+      WebProgressMonitor.log("Browser (Firefox) wird gestartet ...");
+      FirefoxOptions firefoxOptions = new FirefoxOptions();
+      configureFirefox(firefoxOptions, options, null);
+      WebDriver driver = newDriverFirefox(firefoxOptions);
+      try {
+         if (options.isCamouflage()) {
+            String userAgent = String.valueOf(((JavascriptExecutor)driver).executeScript("return navigator.userAgent"));
+            driver.quit();
+            configureFirefox(firefoxOptions, options, userAgent.replace("Headless", ""));
+            driver = newDriverFirefox(firefoxOptions);
+            // Fork 1.0.25: Buster für Firefox nach dem Start installieren (Firefox kennt kein --load-extension)
+            ((HasExtensions)driver).installExtension(BusterErweiterung.bereitstellen(Browser.FIREFOX).toPath());
+            ((JavascriptExecutor)driver).executeScript("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})");
+         }
+         warteUndTimeouts(driver);
+         return driver;
+      } catch (Exception startFehler) {
+         try {
+            driver.quit();
+         } catch (Exception schonBeendet) {
+            Logger.debug(LOG_PREFIX + "Browser war bereits beendet: " + schonBeendet.getMessage());
+         }
+         throw startFehler;
+      }
+   }
+
+   private static void configureFirefox(FirefoxOptions target, BrowserOptions options, String userAgent) throws Exception {
+      if (userAgent != null) {
+         target.addPreference("general.useragent.override", userAgent);
+         return;
+      }
+      target.setBinary(FirefoxDownload.bereitstellen().toPath());
+      target.setAcceptInsecureCerts(options.isAcceptInsecureCerts());
+      target.setPageLoadStrategy(PageLoadStrategy.NONE);
+      target.setProxy(jameicaProxy());
+      target.addPreference("browser.download.dir", DOWNLOAD_DIR.getAbsolutePath());
+      target.addPreference("browser.download.folderList", 2);
+      target.addPreference("browser.helperApps.neverAsk.saveToDisk", "application/octet-stream,text/csv,application/pdf");
+      target.addPreference("intl.accept_languages", "de-DE,de,en-US,en");
+      if (options.isCamouflage()) {
+         target.addPreference("dom.webdriver.enabled", false);
+         target.addPreference("marionette.enabled", false);
+      }
+      if (options.isHeadless()) {
+         target.addArguments("-headless");
+      }
+      if (!options.isWebSecurity()) {
+         target.addArguments("--disable-web-security");
+      }
+   }
+
+   private static WebDriver newDriverFirefox(FirefoxOptions options) {
+      File logFile = Path.of(Application.getConfig().getWorkDir()).resolve("geckodriver.log").toFile(); // Fork 1.0.25: über Path, sonst PATH_TRAVERSAL_IN
+      GeckoDriverService.Builder builder = new GeckoDriverService.Builder().withLogFile(logFile);
+      return new FirefoxDriver(builder.build(), options);
    }
 
    private static DriverService defaultService(Browser browser) {
@@ -340,7 +426,10 @@ public final class BrowserFactory {
       if (options.isCamouflage()) {
          target.setExperimentalOption("useAutomationExtension", false);
          target.setExperimentalOption("excludeSwitches", Arrays.asList("enable-automation"));
-         target.addExtensions(new File(pluginDir(), "resources" + File.separator + "extensions" + File.separator + CAMOUFLAGE_EXTENSION));
+         // Fork 1.0.25: Buster-ZIP je Browser von GitHub laden und entpacken statt CRX mitliefern
+         File erweiterung = BusterErweiterung.bereitstellen(browser);
+         args.add("--load-extension=" + erweiterung.getAbsolutePath());
+         args.add("--disable-extensions-except=" + erweiterung.getAbsolutePath());
          args.add("--disable-blink-features=AutomationControlled");
       } else {
          prefs.put("plugins.always_open_pdf_externally", true);
@@ -439,10 +528,6 @@ public final class BrowserFactory {
          codesign.destroy();
          Logger.warn(LOG_PREFIX + "Treiber-Kopie konnte nicht signiert werden, der Browser startet vermutlich nicht");
       }
-   }
-
-   private static File pluginDir() throws Exception {
-      return new File(Version.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
    }
 
    private static void prepareDownloadDir() throws IOException {

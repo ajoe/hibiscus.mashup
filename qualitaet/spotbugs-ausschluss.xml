@@ -20,4 +20,12 @@
   <Match>
     <Bug pattern="CRLF_INJECTION_LOGS"/>
   </Match>
+
+  <!-- Fork 1.0.25: FirefoxDownload ruft nur die festen Systemwerkzeuge tar (Linux) und hdiutil (macOS)
+       mit Cache-Pfaden auf; kein nutzersteuerbarer Befehl. Die Installationspfade sind feste
+       Standardsuchorte, keine Eingabe -->
+  <Match>
+    <Class name="de.derrichter.finance.websync.connector.FirefoxDownload"/>
+    <Bug pattern="COMMAND_INJECTION,DMI_HARDCODED_ABSOLUTE_FILENAME"/>
+  </Match>
 </FindBugsFilter>

@@ -763,6 +763,30 @@ American Express und Openbank:
   signiert sie lokal neu.
 * Geprüft mit Chrome 159 unter macOS: vorher 2 von 12 Starts mit Edge und je ein übriges Chrome, nachher 30 von 30 mit Chrome, nichts übrig.
 
+**Buster-Erweiterung dynamisch geladen (1.0.25)**, mit `// Fork 1.0.25` markiert:
+* Buster ist jetzt 3.4.2 (Manifest Version 3, Chrome ≥ 123) statt 2.0.1 (`buster-rapi2.crx`) und wird nicht mehr
+  mitgeliefert. Die GitHub-Release v3.4.2 (16.11.2026) liefert nur ZIPs, getrennt für Chrome, Edge und Firefox.
+  Neue Klasse `connector/BusterErweiterung` lädt beim ersten Camouflage-Start das ZIP des jeweiligen Browsers
+  von GitHub, vergleicht die festgehaltene SHA-256-Prüfsumme und entpackt es in
+  `~/.cache/hibiscus-mashup/buster/3.4.2/<browser>/`. `BrowserFactory` lädt den entpackten Ordner über
+  `--load-extension` statt über `addExtensions` (Firefox: `HasExtensions.installExtension` nach dem Start).
+  Nur American Express und Weltsparen/Raisin nutzen den Camouflage-Modus; mit echtem Zugang noch nicht geprüft.
+* Abhängigkeit: GPLv3, Urheber Armin Sebastian (`dessant/buster`). Bei einem Update Version, Dateinamen und
+  Prüfsummen in `BusterErweiterung` aus der Release-API übernehmen und Manifest-Version sowie
+  Mindest-Chrome-Version prüfen. Keine automatische Aktualisierung zur Laufzeit.
+
+**Firefox als dritter Browser (1.0.25)**, mit `// Fork 1.0.25` markiert:
+* `BrowserFactory` kennt jetzt `Browser.FIREFOX` (Einstellung `browser=firefox`; `auto` versucht Chrome, Edge,
+  dann Firefox). Treiber ist der Geckodriver über den Selenium Manager; neu ist die Abhängigkeit
+  `selenium-firefox-driver` im `pom.xml`. Firefox-Optionen laufen über `FirefoxOptions` (Präferenzen statt
+  Chromium-Argumenten, `-headless`); im Camouflage-Modus gibt es keinen gepatchten Treiber (kein `cdc_`-Merkmal
+  im Geckodriver), sondern `dom.webdriver.enabled=false` und zweiter Start ohne „Headless“ im User-Agent.
+* Neue Klasse `connector/FirefoxDownload` sucht zuerst einen installierten Firefox (bekannte Pfade,
+  `FIREFOX_BIN`); sonst lädt sie die aktuelle offizielle Version von `download.mozilla.org` in
+  `~/.cache/hibiscus-mashup/firefox/<Version>/` (Linux: `.tar.xz` mit `tar`, macOS: `.dmg` mit `hdiutil`).
+  Windows bietet Mozilla nur einen Installer-EXE an – dort wird eine klare Fehlermeldung gezeigt statt
+  automatisch zu installieren. Mit echtem Zugang noch nicht geprüft.
+
 **HtmlUnit aus einem alten Add-on (1.0.20)**, [#40](https://github.com/ajoe/hibiscus.mashup/issues/40), mit `// Fork 1.0.20` markiert:
 * Mit dem Add-on `hibiscus.scripting.htmlunit` 4.4.0 lädt Jameica dessen HtmlUnit statt des mitgelieferten. Methoden fehlen dann
   (`NoSuchMethodError`), Bankseiten laufen nicht (`CSS.escape`). Betroffen sind die Abrufe mit HtmlUnit: easybank Tagesgeld, Ikano Bank und

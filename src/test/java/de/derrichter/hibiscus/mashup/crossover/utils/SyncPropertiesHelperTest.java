@@ -20,7 +20,8 @@ import org.junit.jupiter.api.Test;
 class SyncPropertiesHelperTest {
    private static final String SUPPORT_PACK = "Erstelle ein Support-Paket bei einem Websync-Fehler (true/false)";
    private static final String SUPPORT_PACK_WITH_LABEL =
-      "Erstelle ein Support-Paket bei einem Websync-Fehler|Erstelle ein support-paket im Falle eines Websync-Fehlers (true/false)";
+      "Erstelle ein Support-Paket bei einem Websync-Fehler|Nur im Falle eines Websync-Fehler automatisch ein Support-Paket an Daten hier erstellen: Ablagepfad: "
+         + FileSysUtils.getUsersDesktop() + " (true/false)";
 
    @Test
    void ablagepfadStehtDirektHinterDemSupportPackSchalter() {
@@ -28,7 +29,7 @@ class SyncPropertiesHelperTest {
       List<String> result = SyncPropertiesHelper.addSupportPackPath(original);
 
       assertEquals(
-         List.of("Erste Option", SUPPORT_PACK_WITH_LABEL, "Ablagepfad: " + FileSysUtils.getUsersDesktop() + " (label)", "Letzte Option"),
+         List.of("Erste Option", SUPPORT_PACK_WITH_LABEL, "Letzte Option"),
          result
       );
       assertEquals(List.of("Erste Option", SUPPORT_PACK, "Letzte Option"), original);
