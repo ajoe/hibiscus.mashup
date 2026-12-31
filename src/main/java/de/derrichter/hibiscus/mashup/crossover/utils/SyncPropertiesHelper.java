@@ -18,14 +18,14 @@ import java.util.List;
 public class SyncPropertiesHelper {
    private static final String SUPPORT_PACK_META_KEY = "Erstelle ein Support-Paket bei einem Websync-Fehler";
    private static final String SUPPORT_PACK_PROPERTY = SUPPORT_PACK_META_KEY + " (true/false)";
-   private static final String SUPPORT_PACK_PROPERTY_WITH_LABEL =
-      SUPPORT_PACK_META_KEY + "|Erstelle ein support-paket im Falle eines Websync-Fehlers (true/false)";
+   private static final String SUPPORT_PACK_LABEL_PREFIX =
+      "Nur im Falle eines Websync-Fehler automatisch ein Support-Paket an Daten hier erstellen: ";
 
    public static List<String> insertProperties() {
       return new ArrayList<>();
    }
 
-   // Fork 1.0.25: Ablagepfad als nicht speicherbare Infozeile hinter dem Support-Paket-Schalter
+   // Fork 1.0.25: Ablagepfad als nicht speicherbarer Bestandteil des Support-Paket-Anzeigenamens
    public static List<String> addSupportPackPath(List<String> properties) {
       if (properties == null) {
          return null;
@@ -35,8 +35,9 @@ public class SyncPropertiesHelper {
       int supportPack = result.indexOf(SUPPORT_PACK_PROPERTY);
       if (supportPack >= 0) {
          // Der Hibiscus-Dialog verwendet den Text nach "|" nur als Anzeigename.
-         result.set(supportPack, SUPPORT_PACK_PROPERTY_WITH_LABEL);
-         result.add(supportPack + 1, "Ablagepfad: " + FileSysUtils.getUsersDesktop() + " (label)");
+         // Der Ablagepfad folgt direkt auf "erstellen:" und wird nicht als Meta-Schluessel gespeichert.
+         String label = SUPPORT_PACK_LABEL_PREFIX + "Ablagepfad: " + FileSysUtils.getUsersDesktop();
+         result.set(supportPack, SUPPORT_PACK_META_KEY + "|" + label + " (true/false)");
       }
       return result;
    }
