@@ -1,6 +1,9 @@
 Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.27 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - Kontoassistent, alle Banken mit deutscher IBAN: Wählt man das Institut aus der Liste und gibt eine vollständige, gültige IBAN dieser Bank ein, trägt der Dialog deren letzte 10 Ziffern als Kontonummer ein. Bisher ging das nur über „Prüfen“. Das geschieht nur einmal und nur bei leerem Feld, der Vorschlag lässt sich ändern. Bei Kreditkarten und Depots als zweiter Kontoart gibt es keinen Vorschlag, sie haben eigene Nummern (ACCOUNT_ART_IDENT muss 1 sein). Neu: AccountCreator.schlageKontonummerVor, aufgerufen bei jeder Änderung des Felds IBAN, und IbanTeile.kontonummerVorschlag. Test in IbanTeileTest
+
 1.0.26 (Fork hibiscus.mashup-finance.websync, 31.12.2026)
   - Getestet: Build mit allen Qualitätswerkzeugen (660 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. easybank-Kreditkarte mit 1.0.26-test1 und Ikea Family Visa mit 1.0.26-test2 von je einem Nutzer. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release
   - easybank-Kreditkarte (früher Barclays), Issue #42: Dauerte der Wechsel zur Umsatzseite länger als 2 Sekunden, klickte der Abruf den Link noch einmal an. Verschwand der Link in diesem Moment, brach er mit „no such element: … TransactionOverviewMenuLabel-btn-box“ ab, obwohl die Umsatzseite schon kam. WebPull_Kk.getTransData wartet jetzt bis zu 10 Sekunden, bis der Link verschwindet, wertet ein Verschwinden während eines weiteren Versuchs nicht mehr als Fehler und wartet danach bis zu 20 Sekunden auf die Umsatzseite oder ihre TAN-Abfrage. Mit 1.0.26-test1 von einem Nutzer bestätigt

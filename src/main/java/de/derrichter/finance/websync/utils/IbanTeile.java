@@ -11,6 +11,7 @@
 package de.derrichter.finance.websync.utils;
 
 import de.speedbanking.iban.Iban;
+import java.util.Collection;
 
 /**
  * Liefert BLZ und Kontonummer aus einer {@link Iban} so, wie es der Code bisher von OBanToo kannte.
@@ -40,6 +41,19 @@ public final class IbanTeile {
    public static String konto(Iban iban) {
       String konto = iban.getAccountNumber();
       return konto == null ? null : konto.replaceFirst("^0+(?!$)", "");
+   }
+
+   /**
+    * Kontonummer als Vorschlag für den Kontoassistenten (Fork 1.0.27): die letzten 10 Ziffern einer vollständigen,
+    * gültigen deutschen IBAN mit einer der angegebenen BLZ, sonst {@code null}. Leerschritte in der IBAN stören nicht.
+    */
+   public static String kontonummerVorschlag(String eingabe, Collection<?> blz) {
+      String iban = eingabe == null ? "" : eingabe.replaceAll("\\s+", "");
+      if (!iban.matches("DE\\d{20}") || !blz.contains(iban.substring(4, 12)) || !NummernPruefung.istGueltigeIban(iban)) {
+         return null;
+      }
+
+      return iban.substring(12);
    }
 
    private static boolean istLeer(String text) {

@@ -557,6 +557,13 @@ Build-Konfiguration:
 
 ### Neue Funktionen
 
+**Kontonummer aus der IBAN vorschlagen (1.0.27)**:
+* `AccountCreator.schlageKontonummerVor` füllt die leere Kontonummer einmalig mit den letzten 10 Ziffern der eingegebenen IBAN. Aufgerufen wird es bei
+  jeder Änderung des Felds IBAN, der Vorschlag bleibt änderbar. Bisher füllte nur „Prüfen“ (`AccountAssistantWizard.checkIBAN`) die Nummer aus.
+* `IbanTeile.kontonummerVorschlag` verlangt eine gültige deutsche IBAN mit einer BLZ des Instituts. Etwas Falsches kann der Vorschlag kaum eintragen:
+  `createHibiscusAccount` lehnt eine Kontonummer, die nicht in der deutschen IBAN steht, ohnehin ab.
+* Nur bei der ersten Kontoart (`ACCOUNT_ART_IDENT` 1): Kreditkarten und das Depot von Trade Republic haben eigene Nummern.
+
 **Ablagepfad des Support-Pakets in den Synchronisierungsoptionen (1.0.25)**:
 * `WebSynchronizeBackend.getPropertyNames` ersetzt über `SyncPropertiesHelper.addSupportPackPath` den Schalter „Erstelle ein Support-Paket bei
   einem Websync-Fehler“ durch `Schlüssel|Anzeigename (true/false)`; der Anzeigename nennt den Ordner aus `FileSysUtils.getUsersDesktop()`.

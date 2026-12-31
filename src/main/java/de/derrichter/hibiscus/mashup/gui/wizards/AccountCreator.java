@@ -32,6 +32,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
 import org.eclipse.swt.SWT;
@@ -88,6 +90,7 @@ public class AccountCreator extends Dialog {
    private Text txtKreditkartennummer;
    private Text txtUnterkonto;
    private Combo cmbUnterkonto;
+   private boolean kontonummerVorgeschlagen; // Fork 1.0.27: der Vorschlag aus der IBAN kommt nur einmal
    private boolean toCheckGetSetIBAN;
    private boolean toCheckGetSetBICtxt;
    private boolean toCheckGetSetBLZtxt;
@@ -360,6 +363,7 @@ public class AccountCreator extends Dialog {
             @Override
             public void modifyText(ModifyEvent e) {
                AccountCreator.this.lblError.setText("");
+               AccountCreator.this.schlageKontonummerVor(); // Fork 1.0.27
             }
          });
          this.txtIBAN.addMouseListener(new MouseAdapter() {
@@ -1218,6 +1222,25 @@ public class AccountCreator extends Dialog {
          return INSTITUTE_OPTIONS.getField(feld).get(null);
       } catch (ReflectiveOperationException nichtVorhanden) {
          return null;
+      }
+   }
+
+   /** Fork 1.0.27: füllt die leere Kontonummer einmalig aus der eingegebenen IBAN. Nicht bei Kreditkarte und Depot, sie haben eigene Nummern. */
+   private void schlageKontonummerVor() {
+      if (ACCOUNT_ART_IDENT != 1
+         || this.kontonummerVorgeschlagen
+         || this.txtKontonummer == null
+         || !this.txtKontonummer.getText().isBlank()) {
+         return;
+      }
+
+      Object blz = freiwilligeAngabe("BLZ"); // einzelne BLZ oder Liste (Santander)
+      String vorschlag = IbanTeile.kontonummerVorschlag(
+         this.txtIBAN.getText(), blz instanceof Collection<?> liste ? liste : Collections.singleton(blz)
+      );
+      if (vorschlag != null) {
+         this.kontonummerVorgeschlagen = true;
+         this.txtKontonummer.setText(vorschlag);
       }
    }
 

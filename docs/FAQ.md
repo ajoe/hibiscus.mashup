@@ -482,7 +482,8 @@ Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus 
 
 1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
 2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
-3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer.
+3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer. Ab 1.0.27 trägt der
+   Assistent sie beim Girokonto selbst ein, sobald Sie die IBAN eingegeben haben.
 
 **Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
 verlangten Code ein. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
@@ -567,7 +568,8 @@ Das frühere „Rundum-Sorglos-Paket“ gibt es nicht mehr; neue Versionen komme
 
 „Non-HBCI“ heißt: ein Institut, das Hibiscus nicht über HBCI/FinTS erreicht. Ein solches Konto legt der
 Assistent im Menü *Mashup → Neues non-HBCI Konto anlegen* an: die IBAN eingeben und mit „Prüfen“
-automatisch ausfüllen lassen oder das Institut aus der Liste wählen. Danach erscheint das Konto in Hibiscus
+automatisch ausfüllen lassen oder das Institut aus der Liste wählen. Geben Sie dort eine deutsche IBAN ein, schlägt der
+Assistent ab 1.0.27 die Kontonummer daraus vor; Sie können sie ändern. Danach erscheint das Konto in Hibiscus
 und wird wie jedes andere Konto abgerufen. Die Optionen des Kontos (z. B. Benutzername, Support-Paket)
 stehen in Hibiscus in den Sync-Optionen des Kontos.
 
