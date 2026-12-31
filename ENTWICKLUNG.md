@@ -332,6 +332,7 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
   `original/nicht-genutzt/300/institutlogo-amazonvisa.png`), `weltsparen` (Höhe auf zwei Drittel, damit das Zeichen wieder ein Kreis ist) und
   `c24` (neu verkleinert aus der Fassung in Commit 27b7cc8, 1280×895). Neue Logos nie auf 120×40 strecken, sondern mit Rand einpassen.
   Alle vier haben weißen Grund: Dunkle Schrift auf Transparenz ist bei dunkler Oberfläche kaum zu lesen.
+  Deshalb ebenso auf weißen Grund gesetzt: `advanziabank`, `banknorwegian`, `bbva`, `crediteuropebank`, `leaseplanbank` und `revolut`.
 
 **Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
 Build-Konfiguration:
