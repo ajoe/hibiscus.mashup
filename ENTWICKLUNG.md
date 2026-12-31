@@ -1237,7 +1237,8 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
 * `WebPull_Kk.getTransData` klickt den Link „Alle Umsätze“ so lange an, bis er weg ist, bisher mit 2 Sekunden Pause. Kam die neue Seite während des zweiten
   Versuchs, fehlte der Link beim Hinscrollen (`NoSuchElementException`), und der Abruf brach ab.
 * Jetzt wartet er bis zu 10 Sekunden auf das Verschwinden. Fehlt der Link mitten in einem Versuch, entscheidet die vorhandene Prüfung danach, ob die Seite
-  gewechselt hat. Danach wartet er bis zu 20 Sekunden auf `TransactionViewOTP` oder `DateRangeSelector`. Mit Konto unbestätigt.
+  gewechselt hat. Danach wartet er bis zu 20 Sekunden auf `TransactionViewOTP` oder `DateRangeSelector`. Am 31.12.2026
+  mit 1.0.26-test1 von einem Nutzer bestätigt.
 
 **Semikolon im Buchungstext (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
