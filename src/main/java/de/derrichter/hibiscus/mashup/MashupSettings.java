@@ -11,24 +11,18 @@
  */
 package de.derrichter.hibiscus.mashup;
 
-import de.derrichter.hibiscus.mashup.rmi.MashupDBService;
-import de.willuhn.datasource.rmi.DBService;
 import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.security.Wallet;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.system.Settings;
 import de.willuhn.logging.Logger;
-import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
-import java.rmi.ConnectException;
-import java.rmi.RemoteException;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.util.Date;
 
 public class MashupSettings {
    private static Settings settings = Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getSettings();
-   private static MashupDBService mashupdbservice = null;
    private static String workPath = null;
    private static Wallet wallet = null;
    private static volatile I18N i18n;
@@ -55,36 +49,6 @@ public class MashupSettings {
 
       workPath = Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getWorkPath();
       return workPath;
-   }
-
-   public static DBService getDBService() throws RemoteException {
-      if (mashupdbservice != null) {
-         return mashupdbservice;
-      }
-
-      try {
-         mashupdbservice = (MashupDBService)Application.getServiceFactory().lookup(HibiscusMashup.class, "mashup_db");
-         return mashupdbservice;
-      } catch (ConnectException ce) {
-         I18N i18n = Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getI18N();
-         String host = Application.getServiceFactory().getLookupHost(HibiscusMashup.class, "mashup_db");
-         int port = Application.getServiceFactory().getLookupPort(HibiscusMashup.class, "mashup_db");
-         String msg = i18n.tr("DB-Server \"{0}\" nicht erreichbar", host + ":" + port);
-
-         try {
-            Application.getCallback().notifyUser(msg);
-            throw new RemoteException(msg);
-         } catch (Exception e) {
-            Logger.error("error while notifying user", e);
-            throw new RemoteException(msg);
-         }
-      } catch (ApplicationException ae) {
-         throw new RemoteException(ae.getMessage());
-      } catch (RemoteException re) {
-         throw re;
-      } catch (Exception e) {
-         throw new RemoteException("unable to open/create database", e);
-      }
    }
 
    public static boolean getCachePin() {

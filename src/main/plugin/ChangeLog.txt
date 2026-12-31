@@ -2,6 +2,7 @@ Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.26 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - Eigene Mashup-Datenbank entfernt: Die Datenbank mit der Versions-Tabelle wird nicht mehr angelegt; Dienst, SQL-Skripte, Datenbank-Updates und der Datenbank-Dialog entfallen. Bereits vorhandene Dateien unter `hibiscus.mashup/h2db/` bleiben unverändert, die Hibiscus-Datenbank ist nicht betroffen
   - easybank-Kreditkarte (früher Barclays), Issue #42: Dauerte der Wechsel zur Umsatzseite länger als 2 Sekunden, klickte der Abruf den Link noch einmal an. Verschwand der Link in diesem Moment, brach er mit „no such element: … TransactionOverviewMenuLabel-btn-box“ ab, obwohl die Umsatzseite schon kam. WebPull_Kk.getTransData wartet jetzt bis zu 10 Sekunden, bis der Link verschwindet, wertet ein Verschwinden während eines weiteren Versuchs nicht mehr als Fehler und wartet danach bis zu 20 Sekunden auf die Umsatzseite oder ihre TAN-Abfrage. Mit echtem Zugang noch nicht geprüft
   - Doku (kein Plugin-Code geändert): easybank-Kreditkarte mit 1.0.25 von einem Nutzer bestätigt (Issue #74), eine TAN-Abfrage, Abruf ohne Fehler
 
