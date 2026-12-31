@@ -1232,7 +1232,13 @@ problemlos durch ([#19](https://github.com/ajoe/hibiscus.mashup/issues/19)):
   die Maske noch da. Während der zweiten Abfrage schloss die Bank die Anmeldung ab, das TAN-Feld fehlte danach (`NoSuchElementException`).
 * `Formularfelder.verschwindet` wartet bis zu 30 Sekunden, bis die Maske entfernt oder unsichtbar ist. Bleibt sie stehen, wird die Seite noch einmal auf
   eine Fehlermeldung geprüft und dann erneut gefragt. Eingesetzt nach der mTAN in `WebAuth_Kk.loginWithSelenium` und `WebPull_Kk.getTransData`.
-  Mit Konto unbestätigt.
+  Am 31.12.2026 mit 1.0.25 von zwei Nutzern bestätigt: bei einem lief der ganze Abruf durch (#74), beim anderen die Anmeldung (#42).
+
+**Langsamer Wechsel zur Umsatzseite (1.0.26)**, [#42](https://github.com/ajoe/hibiscus.mashup/issues/42), mit `// Fork 1.0.26` markiert:
+* `WebPull_Kk.getTransData` klickt den Link „Alle Umsätze“ so lange an, bis er weg ist, bisher mit 2 Sekunden Pause. Kam die neue Seite während des zweiten
+  Versuchs, fehlte der Link beim Hinscrollen (`NoSuchElementException`), und der Abruf brach ab.
+* Jetzt wartet er bis zu 10 Sekunden auf das Verschwinden. Fehlt der Link mitten in einem Versuch, entscheidet die vorhandene Prüfung danach, ob die Seite
+  gewechselt hat. Danach wartet er bis zu 20 Sekunden auf `TransactionViewOTP` oder `DateRangeSelector`. Mit Konto unbestätigt.
 
 **Semikolon im Buchungstext (1.0.24)**, mit `// Fork 1.0.24` markiert:
 * Die Excel-Auswertung wurde in strichpunkt-getrennten Text umgewandelt und wieder zerlegt. Ein Semikolon in einer
