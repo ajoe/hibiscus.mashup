@@ -16,11 +16,24 @@ import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.willuhn.logging.Logger;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.text.WordUtils;
 
 public class ApiUtils {
+   /**
+    * Fork 1.0.25: Beginn des Abrufs, vorher in ApiPull.getTransData. Das ist 0 Uhr deutscher Zeit am Tag des Datums, wie im Original
+    * noch einmal um die Zeitverschiebung zu UTC früher (im Sommer 22 Uhr, im Winter 23 Uhr am Vortag): Der Abruf holt also etwas mehr als nötig.
+    */
+   static Instant abrufBeginn(Instant vonDatum) {
+      ZoneId berlin = ZoneId.of("Europe/Berlin");
+      ZonedDateTime mitternacht = vonDatum.atZone(berlin).toLocalDate().atStartOfDay(berlin);
+      return mitternacht.toInstant().minusSeconds(mitternacht.getOffset().getTotalSeconds());
+   }
+
    public static String checkApiResponse(
       String dataMessage, String details
    ) throws Exception {

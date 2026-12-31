@@ -15,11 +15,28 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class ApiUtilsTest {
+
+   /** Fork 1.0.25: Beginn des Abrufs in UTC, wie ihn PayPal bekommt; geprüft auch an beiden Tagen der Zeitumstellung. */
+   @ParameterizedTest(name = "{0} -> {1}")
+   @CsvSource({
+      "2026-12-16, 2026-12-15T22:00:00Z",
+      "2026-07-01, 2026-06-30T20:00:00Z",
+      "2026-03-29, 2026-03-28T22:00:00Z",
+      "2026-03-30, 2026-03-29T20:00:00Z",
+      "2026-10-25, 2026-10-24T20:00:00Z",
+      "2026-10-26, 2026-10-25T22:00:00Z",
+   })
+   void abrufBeginn(LocalDate tag, Instant erwartet) {
+      assertEquals(erwartet, ApiUtils.abrufBeginn(tag.atStartOfDay(ZoneId.of("Europe/Berlin")).toInstant()));
+   }
 
    @ParameterizedTest(name = "{1}: {0} -> {3}")
    @CsvSource(delimiter = '|', value = {

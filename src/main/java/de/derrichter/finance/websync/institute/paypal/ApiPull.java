@@ -136,38 +136,8 @@ public class ApiPull {
          Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [fromDateSimple]: " + fromDateSimple);
          Date fromDate = simpleDateFormat.parse(fromDateSimple);
          Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [fromDate]: " + fromDate);
-         fromDate = SysUtils.setHour(fromDate, 0);
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [fromDate Hour 0]: " + fromDate);
-         fromDate = SysUtils.setMinutes(fromDate, 0);
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [fromDate Minutes 0]: " + fromDate);
-         fromDate = SysUtils.setSeconds(fromDate, 0);
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [fromDate Seconds 0]: " + fromDate);
-         TimeZone callTimeZone = TimeZone.getTimeZone("Europe/Berlin");
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [callTimeZone]: " + callTimeZone);
-         int callOffset = callTimeZone.getRawOffset();
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [callOffset]: " + callOffset);
-         Calendar callcalendar = Calendar.getInstance(callTimeZone);
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [callcalendar with timezone]: " + callcalendar);
-         callcalendar.set(
-            SysUtils.getYear(fromDate),
-            SysUtils.getMonth(fromDate),
-            SysUtils.getDay(fromDate),
-            SysUtils.getHour(fromDate),
-            SysUtils.getMinutes(fromDate),
-            SysUtils.getSeconds(fromDate)
-         );
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [callcalendar set fromdate]: " + callcalendar);
-         Logger.debug("[WebSync:PayPal] " + getLogMethod + "Abruf-Zeit im Kalender als Offset-Check (mSec): " + callcalendar.getTime());
-         int callTimeDiff;
-         if (callTimeZone.inDaylightTime(callcalendar.getTime())) {
-            callTimeDiff = callOffset * 2;
-         } else {
-            callTimeDiff = callOffset;
-         }
-
-         Logger.debug("[WebSync:PayPal] " + getLogMethod + "Differenz (Zeitverschiebung) der Zeitzone des Abrufers zur UTC-Zeit: " + callTimeDiff);
-         fromDate.setTime(fromDate.getTime() - callTimeDiff);
-         Logger.trace("[WebSync:PayPal] " + getLogMethod + "Entwickler's Datum-Check [fromDate - callTimeDiff]: " + fromDate);
+         fromDate = Date.from(ApiUtils.abrufBeginn(fromDate.toInstant())); // Fork 1.0.25: java.time statt Calendar
+         Logger.debug("[WebSync:PayPal] " + getLogMethod + "Beginn des Abrufs: " + fromDate);
          Date toDate = simpleDateFormat.parse(toDateSimple);
          toDate.setTime(fromDate.getTime() + intervalMillis);
          boolean stopAPIcall = false;
