@@ -508,7 +508,7 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
 ## Ikea Family Visa einrichten
 
-Neu ab 1.0.26 und noch nicht mit echten Konten bestätigt.
+Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
 * Wählen Sie im Assistenten **Ikea Family Visa (Ikano Bank)**. Der Eintrag „Ikano Bank AB (publ)“ gilt nur für das Tagesgeld, es hat ein anderes Portal.
 * **Kundenkennung** ist die E-Mail-Adresse, mit der Sie sich im Onlinebanking der Ikano Bank anmelden. Ein Passwort gibt es nicht.
