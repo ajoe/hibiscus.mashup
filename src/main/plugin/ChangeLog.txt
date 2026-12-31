@@ -1,6 +1,9 @@
 Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
+1.0.27 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - C24 Bank, Issue #76, vom Maintainer mit einem echten Pocket bestätigt: Pockets lassen sich abrufen. In der Übersicht sind sie als /pocket/<Kontonummer> verlinkt, der Abruf suchte nur /konto/intern/<Kontonummer>/detail und meldete, das Konto sei nicht zu finden. Kontoseite.KONTOLINKS und KONTOLINK kennen jetzt beide Adressen. Der Saldo eines Pockets steht im Kopf der Seite (app-account-pocket-fixed-deposit-header), ohne die vorgemerkten Zinsen in der Fußzeile; stehen dort mehrere verschiedene Beträge, bricht der Abruf ab. Hinweis in der Neuanlage: Ein Pocket ist ein eigenes Konto mit eigener Kontonummer (InstitutOptions.ACCOUNTNR_NOTE). Neue Tests in KontoseiteTest
+
 1.0.26 (Fork hibiscus.mashup-finance.websync, 31.12.2026)
   - Getestet: Build mit allen Qualitätswerkzeugen (660 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. easybank-Kreditkarte mit 1.0.26-test1 und Ikea Family Visa mit 1.0.26-test2 von je einem Nutzer. Kein Test von 1.0.26 beim Maintainer in Jameica vor dem Release
   - easybank-Kreditkarte (früher Barclays), Issue #42: Dauerte der Wechsel zur Umsatzseite länger als 2 Sekunden, klickte der Abruf den Link noch einmal an. Verschwand der Link in diesem Moment, brach er mit „no such element: … TransactionOverviewMenuLabel-btn-box“ ab, obwohl die Umsatzseite schon kam. WebPull_Kk.getTransData wartet jetzt bis zu 10 Sekunden, bis der Link verschwindet, wertet ein Verschwinden während eines weiteren Versuchs nicht mehr als Fehler und wartet danach bis zu 20 Sekunden auf die Umsatzseite oder ihre TAN-Abfrage. Mit 1.0.26-test1 von einem Nutzer bestätigt

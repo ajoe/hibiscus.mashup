@@ -47,6 +47,22 @@ class KontoseiteTest {
    }
 
    @Test
+   void pocketHatEineEigeneNummer() {
+      assertTrue(Kontoseite.gehoertZu("/pocket/0012345679", "12345679", null));
+      assertTrue(Kontoseite.gehoertZu("https://banking.c24.de/pocket/12345679?von=start", "", "DE00 5002 4024 0012 3456 79"));
+      assertFalse(Kontoseite.gehoertZu("/pocket/0012345679", "0012345678", null));
+      assertFalse(Kontoseite.gehoertZu("/pocket/anlegen", "0012345679", null));
+      assertFalse(Kontoseite.gehoertZu("/pocket/", "", ""));
+   }
+
+   @Test
+   void saldoDesPocketsMussEindeutigSein() {
+      assertEquals(new BigDecimal("1234.56"), Kontoseite.einzigerBetrag(List.of("Urlaub", "DE00 5002 4024 0012 3456 79", "1.234,56 €", "1.234,56 €")));
+      assertNull(Kontoseite.einzigerBetrag(List.of("Urlaub", "100,00 €", "500,00 €")));
+      assertNull(Kontoseite.einzigerBetrag(List.of("Urlaub", "")));
+   }
+
+   @Test
    void betraege() {
       assertEquals(new BigDecimal("-1234.56"), Kontoseite.betrag("-1.234,56 €"));
       assertEquals(new BigDecimal("-12.30"), Kontoseite.betrag("\u2212 12,30\u00a0€"));

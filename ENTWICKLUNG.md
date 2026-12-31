@@ -1197,7 +1197,7 @@ Neu in 1.0.26, [#75](https://github.com/ajoe/hibiscus.mashup/issues/75). Am 31.1
 
 **Neu in 1.0.22, neu geschrieben in 1.0.23**, nach dem Plugin [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) von cinatic
 ([Erlaubnis](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/issues/1)). Mit 1.0.23-test1 von cinatic am 28.12.2026 mit einem Konto
-bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehrere Konten und Unterkonten sind offen. Klassen in `institute/c24`:
+bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Pockets (Unterkonten) seit 1.0.27, siehe unten. Klassen in `institute/c24`:
 * **`WebAuth`:** öffnet `https://banking.c24.de` im sichtbaren Browser und wartet 4 Minuten auf QR-Code und die 6 Ziffern aus der App (Eingabe im Browser). Angemeldet ist, wer einen Kontolink
   oder den sichtbaren Text „Überweisung“ sieht. Die offene Seite meldet laut Seitencode nach 5 Minuten selbst ab.
 * **Seit 1.0.24** ([#43](https://github.com/ajoe/hibiscus.mashup/issues/43)): `/logout` ließ einen Nutzer angemeldet. `abmelden` klickt deshalb zuerst auf
@@ -1206,7 +1206,13 @@ bestätigt (Linux), mit 1.0.24-test1 von einem zweiten Nutzer (Windows 11). Mehr
   wieder `app-login` sieht oder nach dem Klick weder Symbol noch Konten. Beim Warten auf die Anmeldung wird der Cookie-Hinweis (`app-cookie`) mit „Nur notwendige Cookies“ geschlossen.
   Abruf und Abmeldung mit 1.0.24-test5 am 29.12.2026 vom Melder bestätigt.
 * **`Kontoseite`:** sucht den Link `/konto/intern/<Kontonummer>/detail` zur Nummer aus Hibiscus (ohne führende Nullen, sonst aus der IBAN). Passt keiner,
-  bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer. Ob Unterkonten ebenso verlinkt sind, ist offen.
+  bricht der Abruf ab. Die Vorlage nahm dann das erste Konto. Beim bestätigten Konto passte die Nummer.
+* **Pockets (1.0.27)**, [#76](https://github.com/ajoe/hibiscus.mashup/issues/76), am 31.12.2026 vom Maintainer mit einem echten Pocket bestätigt (macOS): Laut Rundgang sind sie in der Übersicht als
+  `/pocket/<Kontonummer>` verlinkt und haben eine eigene IBAN. `KONTOLINKS` und `KONTOLINK` kennen beide Adressen. Die Umsatzliste ist dieselbe wie beim
+  Girokonto. Der Saldo steht in `app-account-pocket-fixed-deposit-header`, die vorgemerkten Zinsen dort in `.card-footer` zählen nicht. Bei mehreren
+  verschiedenen Beträgen (vielleicht mit Sparziel) bricht der Abruf ab. Am Nachbau mit Chrome geprüft: Girokonto, Pocket nach Kontonummer und nach IBAN,
+  leeres Pocket, Folgeabruf, langsame Seite, unbekannte Nummer, zwei Beträge.
+* Die Seite bietet auch einen Export der Umsätze als CSV und XLSX mit Verwendungszweck, IBAN und Buchungsart. Der Abruf nutzt ihn nicht.
 * Adresse und Inhalt wechseln nicht zugleich: Gelesen wird erst, wenn der angeklickte Link verschwunden und `app-transaction-list` da ist.
 * Ältere Umsätze lädt die Seite nach, wenn `app-infinite-loading-anchor` ins Bild kommt. Überschriften ohne Datum gelten als Fehler, außer sie nennen
   vorgemerkte Umsätze (Beschriftung geraten).
@@ -1772,7 +1778,7 @@ zusammen pflegen.
 | Ikea Family Visa (Ikano Bank) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.26), am 31.12.2026 mit 1.0.26-test2 bestätigt, siehe [Ikea Family Visa](#ikea-family-visa) ([#75](https://github.com/ajoe/hibiscus.mashup/issues/75)) |
 | Openbank S.A. (Spanien) | ❌ entfernt | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Letzter Stand mit Code: 1.0.24 |
 | onvista bank | ❌ entfernt | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; war nicht in `MashupChecker` eingetragen, Code seit 1.0.25 entfernt |
-| C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, Abmeldung mit 1.0.24-test5, siehe [C24 Bank](#c24-bank) |
+| C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, Abmeldung mit 1.0.24-test5, Pocket mit dem Stand von 1.0.27 ([#76](https://github.com/ajoe/hibiscus.mashup/issues/76)), siehe [C24 Bank](#c24-bank) |
 | Consors Finanz | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24) nach einem Rundgang, am 29.12.2026 mit Testversion bestätigt, siehe [Consors Finanz](#consors-finanz) ([#48](https://github.com/ajoe/hibiscus.mashup/issues/48)). Seit 1.0.20 in `MashupChecker` eingetragen und wählbar |
 | DAB BNP Paribas | ❔ ungetestet | unverändert, aber ohne `htmlunit-websocket-client` (1.0.9): die Anmeldeseiten werden mit HtmlUnit und eingeschaltetem JavaScript gelesen – benutzt dort eine Seite `new WebSocket(...)`, bricht dieses Skript ab |
 
