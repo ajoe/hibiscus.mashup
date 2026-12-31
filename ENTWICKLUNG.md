@@ -327,6 +327,12 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
   zur Laufzeit) – mit angepassten Parameterlisten.
 * `img/300/eye.png` (1.0.25): Von 512×512 auf 48×48 Pixel verkleinert. Das Symbol für den Passwort-
   Sichtbarkeitsknopf bleibt gleich; nur die HiDPI-Datei entspricht jetzt den anderen 300-%-Symbolen.
+* **Vier Logos erneuert (1.0.25)**, in allen Stufen (100, 150, 200, 300 %) und ohne Änderung am Java-Code, die Dateinamen bleiben:
+  `ingdibasepa` (Ausschnitt des alten Logos ohne „DiBa“ und SEPA-Zeichen), `barclaysvisa` (easybank-Logo aus `barclays`, Visa-Zeichen aus
+  `original/nicht-genutzt/300/institutlogo-amazonvisa.png`), `weltsparen` (Höhe auf zwei Drittel, damit das Zeichen wieder ein Kreis ist) und
+  `c24` (neu verkleinert aus der Fassung in Commit 27b7cc8, 1280×895). Neue Logos nie auf 120×40 strecken, sondern mit Rand einpassen.
+  Alle vier haben weißen Grund: Dunkle Schrift auf Transparenz ist bei dunkler Oberfläche kaum zu lesen.
+  Deshalb ebenso auf weißen Grund gesetzt: `advanziabank`, `banknorwegian`, `bbva`, `crediteuropebank`, `leaseplanbank` und `revolut`.
 
 **Bereinigung des Repositorys (1.0.9)** – keine Änderung am Plugin-ZIP, nur Ordnerstruktur und
 Build-Konfiguration:
@@ -1854,7 +1860,7 @@ Nach Version geordnet.
   Nicht geprüft: Santander-Kreditkartenabrechnungen, selbstschließendes Fenster zur Advanzia-App mit echtem Konto, Consors Finanz, Browserstart
   unter Windows und Linux. Kein Test von 1.0.21 in Jameica vor dem Release.
 * **1.0.22 (28.12.2026):** Logos und Namen für umbenannte Banken aktualisiert (Ayvens Bank, Raisin, easybank, Nexent Bank, ING, Santander Consumer Bank).
-  Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Namen in InstitutOptions und Collector mit `// Fork 1.0.22` markiert.
+  Neue Logos in Root und HiDPI-Verzeichnissen (150/, 200/, 300/) ersetzt. Bei ING und Santander änderte sich nur der Name, nicht das Logo (ING folgte in 1.0.25). Namen in InstitutOptions und Collector mit `// Fork 1.0.22` markiert.
   Der Kurzname ist auch Teil des Schlüssels gespeicherter Passwörter. Wer ein Institut umbenennt, trägt den alten Namen in `PasswortSchluessel` ein;
   `PasswortSchluesselTest` meldet es sonst.
   Neu: C24 Bank mit QR-Code Login über Banking-App (Fork 1.0.22), ungetestet mangels Testzugang.
