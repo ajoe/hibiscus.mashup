@@ -17,7 +17,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   Jameica-Wiki, Add-ons, die sich nicht vertragen
 * [Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie) –
   Links zu allen bekannten Add-ons und ihren Repositories
-* [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome oder Edge, Firewall,
+* [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome, Edge oder Firefox, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
@@ -165,9 +165,10 @@ Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
 |---|---|---|
 | Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 braucht Java 17, Jameica selbst seit 2.12) |
 | Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava und PDFBox mit |
-| Google Chrome **oder** Microsoft Edge | **ja** bei Browser-Instituten | der eigentliche Browser; fehlt beides, lädt Selenium Manager „Chrome for Testing“ von Google |
-| `hibiscus.scripting.selenium`, `.htmlunit`, `.poi`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting) |
-| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | nicht mehr verwendet |
+| Google Chrome, Microsoft Edge **oder** Firefox | **ja** bei Browser-Instituten | der eigentliche Browser; fehlen Chrome und Edge, lädt Selenium Manager „Chrome for Testing“ von Google; fehlt Firefox, lädt das Plugin unter Linux/macOS die offizielle Version von Mozilla (unter Windows einmal manuell installieren) |
+| `hibiscus.scripting.selenium`, `.htmlunit`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting) |
+| `hibiscus.scripting.poi` | **nein** | Apache POI ist seit 1.0.25 nicht mehr im Plugin, nur noch für Tests; andere Plugins können das Add-on [noch verlangen](#alte-add-ons-hibiscusscripting) |
+| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | das Add-on `.geckodriver` ist nicht mehr nötig – `geckodriver` für Firefox kommt über den Selenium Manager; die übrigen Add-ons werden nicht mehr verwendet |
 | Suresse Direkt Bank | – | braucht keinen Browser (JSON-API) |
 
 Die alte Projektseite nannte noch Java 8 und zwei zusätzliche Plugins – das gilt für den Fork nicht mehr.
@@ -306,15 +307,18 @@ Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.will
 
 ## Browser, Treiber und Selenium Manager
 
-* Der Treiber (`chromedriver` bzw. `msedgedriver`) wird vom **Selenium Manager** passend zur installierten
-  Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Die frühere eigene Download-Quelle
-  (`scripting-updates.derrichter.de`) wird nicht mehr benutzt.
+* Der Treiber (`chromedriver`, `msedgedriver` bzw. `geckodriver`) wird vom **Selenium Manager** passend zur
+  installierten Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Die frühere eigene
+  Download-Quelle (`scripting-updates.derrichter.de`) wird nicht mehr benutzt.
 * Den Selenium Manager (ein kleines Programm, das den Treiber sucht) lädt das Plugin beim ersten Browser-Abruf
   einmal je Selenium-Version von Maven Central nach `~/.cache/selenium/manager/<Selenium-Version>/`. Dafür
   braucht es nur Zugang zu `repo1.maven.org` (Datei `selenium-manager-<Version>.jar` und deren `.sha256`;
   die Prüfsumme wird kontrolliert). Der in Jameica eingestellte Proxy wird benutzt.
 * Den Treiber lädt der Selenium Manager beim Hersteller des Browsers: für Chrome von `googlechromelabs.github.io` und
-  `storage.googleapis.com`, für Edge von `msedgedriver.microsoft.com`. Nach einem Update des Browsers kann das erneut nötig sein.
+  `storage.googleapis.com`, für Edge von `msedgedriver.microsoft.com` und für Firefox `geckodriver` ebenfalls über den
+  Selenium Manager. Fehlt Firefox selbst, lädt `FirefoxDownload` unter Linux und macOS die offizielle Version von Mozilla
+  in `~/.cache/hibiscus-mashup/firefox`; unter Windows muss Firefox einmal manuell installiert werden. Nach einem Update
+  des Browsers kann das erneut nötig sein.
 * **Schlägt ein Download fehl**, nennt die Fehlermeldung ab 1.0.24 die Adresse und den Grund. Öffnen Sie die Adresse im
   Browser: Geht das auch dort nicht, sperrt vermutlich eine Firewall, ein Virenscanner oder ein Proxy den Zugriff.
 * **Kommt der Selenium Manager nicht an** (Firewall, kein Zugang zu Maven Central), hilft eines von drei Dingen:
@@ -336,13 +340,18 @@ Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.will
   Fortschrittsanzeige und Fehlermeldung (seit 1.0.13,
   [#20](https://github.com/ajoe/hibiscus.mashup/issues/20)). Browser-Abrufe (z. B. N26) brauchen ein neueres
   Windows.
-* **Chrome oder Edge:** Zuerst wird Chrome versucht, bei einem Fehlschlag Edge. Ab 1.0.20 nennt das Fortschrittsfenster den Grund. Festlegen lässt sich das in
-  derselben `BrowserFactory.properties` mit `browser=auto` (Standard), `browser=chrome` oder `browser=edge`.
+* **Chrome, Edge oder Firefox:** Bei `browser=auto` wird zuerst Chrome versucht, bei einem Fehlschlag Edge und dann
+  Firefox. Ab 1.0.20 nennt das Fortschrittsfenster den Grund. Festlegen lässt sich das in derselben
+  `BrowserFactory.properties` mit `browser=auto` (Standard), `browser=chrome`, `browser=edge` oder `browser=firefox`.
 * **Browser sichtbar:** Normalerweise läuft der Browser unsichtbar. Zur Fehlersuche lässt er sich unter
   *Datei → Einstellungen → Mashup* mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten sichtbar
   starten (ab 1.0.8, gespeichert als `visible=true` in derselben Datei).
 * Downloads der Banken landen in `<Temp-Ordner>/chromedriver-downloads`, das Treiber-Protokoll in
-  `<Jameica-Ordner>/chromedriver.log`.
+  `<Jameica-Ordner>/chromedriver.log` (bei Firefox: `geckodriver.log`).
+* **Camouflage-Modus (Buster):** Die Erweiterung Buster 3.4.2 wird nicht mehr mitgeliefert. Beim ersten
+  Camouflage-Start lädt `BusterErweiterung` das ZIP des jeweiligen Browsers (Chrome, Edge oder Firefox) von GitHub,
+  prüft die festgehaltene SHA-256-Prüfsumme und entpackt es in
+  `~/.cache/hibiscus-mashup/buster/3.4.2/<browser>/`. Betroffen sind nur American Express und Weltsparen/Raisin.
 
 ## Zertifikat des Plugin-Repositorys
 

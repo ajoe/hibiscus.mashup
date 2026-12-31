@@ -41,9 +41,10 @@ und [`LICENSE.md`](LICENSE.md).
 * **Java-Quelltexte** (`src/main/java`, `src/main/updates`): Kopfkommentar nach der Vorlage des
   Autors in jeder Datei.
 * **`plugin.xml`, `pom.xml`**: XML-Kommentar mit demselben Vermerk.
-* **Dateien ohne Kommentarmöglichkeit** – Bilder (`img/`), Datenbank-Skripte (`sql/`), kompilierte
-  Klassen (`hibiscus.mashup.jar`, `updates/*.class`), Chrome-Erweiterungen und Schriften
-  (`resources/`): Der Vermerk gilt über diese Datei, die im Plugin-ZIP neben ihnen liegt.
+* **Dateien ohne Kommentarmöglichkeit** – Bilder (`img/`), Datenbank-Skripte (`sql/`) und kompilierte
+  Klassen (`hibiscus.mashup.jar`, `updates/*.class`): Der Vermerk gilt über diese Datei, die im
+  Plugin-ZIP neben ihnen liegt. Die früher mitgelieferten Schriften und die Buster-Erweiterung gibt es
+  seit 1.0.25 nicht mehr im ZIP; Buster wird zur Laufzeit geladen.
 
 ## Fremde Bestandteile (nicht von Sebastian Richter)
 
@@ -60,7 +61,7 @@ Für sie gelten ausschließlich ihre eigenen Lizenzen; die Freigabe vom 04.12.20
 | `lib/opencsv` | opencsv-Projekt | Apache 2.0 |
 | `lib/iban-commons` (ab 1.0.8) | SpeedBanking (SpeedBankingDe) | Apache 2.0 |
 | `lib/annotations` (JetBrains), `lib/jspecify` | JetBrains / JSpecify-Autoren | Apache 2.0 |
-| Buster 3.4.2 (Chrome-Erweiterung, zur Laufzeit von GitHub geladen, siehe `connector/BusterErweiterung`) | Armin Sebastian (dessant/buster) | GPLv3 |
+| Buster 3.4.2 (Browser-Erweiterung für Chrome, Edge und Firefox, zur Laufzeit von GitHub geladen, siehe `connector/BusterErweiterung`) | Armin Sebastian (dessant/buster) | GPLv3 |
 | Teile aus Jameica/Hibiscus-Quellen (laut `lib/*-src_info.xml`) | Olaf Willuhn | GPLv2 |
 
 Die seit 1.0.9 entfernten Bibliotheken `jsoup`, `commons-validator`, `word-wrap` und `guava-mini` kommen

@@ -128,12 +128,11 @@ hibiscus.mashup/
 ├── hibiscus.mashup.jar        ← Klassen aus beiden Plugins
 ├── lib/                       ← alle Bibliotheken: Selenium 4.55 (Selenium Manager ohne die
 │                                 Programmteile für vier Betriebssysteme – siehe „Selenium Manager
-│                                 im Build“), HtmlUnit 5.10, commons-lang3/-text/-io/
-│                                 -compress, json, opencsv u. a. (37 JARs)
+│                                 im Build“), HtmlUnit 5.10, commons-lang3/-io/-codec, json,
+│                                 opencsv u. a. (28 JARs in lib/, plus hibiscus.mashup.jar)
 ├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
 ├── sql/                       ← h2-create.sql, mysql-create.sql
 ├── img/                       ← Icons und Institutslogos beider Plugins
-├── resources/                 ← Schriften, Chrome-Erweiterungen
 ├── FAQ.md, LICENSE.md, URHEBER.md, Freigabe-Sebastian-Richter-2026-12-04.md
 ├── LICENSE.txt
 └── ChangeLog.txt
@@ -378,7 +377,7 @@ Build-Konfiguration:
 * Ab 1.0.8 nicht mehr enthalten, weil nicht benötigt: die 11 OpenTelemetry-Artefakte von
   `selenium-remote-driver` (rund 1 MB). Die einzigen OpenTelemetry-Aufrufe von Selenium sitzen im
   `enableTracing`-Zweig der `RemoteWebDriver(URL,…)`-Konstruktoren (Property
-  `webdriver.remote.enableTracing`); das Plugin baut nur lokale `ChromeDriver`/`EdgeDriver` mit
+  `webdriver.remote.enableTracing`); das Plugin baut nur lokale `ChromeDriver`/`EdgeDriver`/`FirefoxDriver` mit
   fertigem `CommandExecutor` und erreicht diesen Zweig nie. Die 8 Tracing-Klassen von Selenium
   bleiben im Jar; `io/opentelemetry/` ist in der Bibliotheksprüfung als entbehrlich dokumentiert.
 * Ab 1.0.25 nicht mehr enthalten: `commons-compress` (1,1 MB). Nur `ZipFileUtils` nutzte es, und das Plugin packt damit nur
@@ -410,8 +409,8 @@ Build-Konfiguration:
   `pom.xml`, damit SpotBugs den Analyse-Classpath vollständig hat. Es wird nicht ins Plugin-ZIP kopiert.
 * Neu: `connector/BrowserFactory` + `BrowserOptions` – ein einziger Startpunkt für alle
   26 Sammler/Überweisungen (vorher je ein eigener Block mit Gecko-/Chrome-/Proxy-Varianten).
-  Chrome oder Edge, Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
-  Camouflage-Modus (gepatchter Treiber, Buster-Erweiterung) unverändert.
+  Chrome, Edge oder Firefox (ab 1.0.25), Treiber über Selenium Manager, Proxy aus den Jameica-Einstellungen,
+  Camouflage-Modus mit gepatchtem Treiber bei Chromium und dynamisch geladener Buster-Erweiterung 3.4.2.
 * Neu: `connector/NetworkCapture` – liest Netzwerk-Antworten über das DevTools-Protokoll
   (ersetzt den HAR-Mitschnitt von BrowserUp).
 * commons-lang 2 → commons-lang3.

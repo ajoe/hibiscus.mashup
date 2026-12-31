@@ -45,8 +45,11 @@ Erstinstallation „Plugin manuell installieren…“).
 ## Voraussetzungen für den Bank-Abruf
 
 * **Jameica ab 2.12.0** mit **Java 17** oder neuer und **Hibiscus ab 2.12.0**.
-* **Google Chrome oder Microsoft Edge** für Institute, die über den Browser abgerufen werden. Fehlt beides,
-  lädt das Plugin „Chrome for Testing“. Windows 7 wird nicht unterstützt.
+* **Google Chrome, Microsoft Edge oder Firefox** für Institute, die über den Browser abgerufen werden. Bei
+  `browser=auto` versucht das Plugin zuerst Chrome, dann Edge und dann Firefox; `browser=firefox` wählt Firefox
+  direkt. Fehlen Chrome und Edge, lädt das Plugin „Chrome for Testing“. Fehlt Firefox, lädt es unter Linux und
+  macOS die offizielle Version von Mozilla; unter Windows muss Firefox einmal manuell installiert werden.
+  Windows 7 wird nicht unterstützt.
 * Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) braucht Mashup nicht
   mehr. Sie sollten unter *Datei → Einstellungen → Plugins* deinstalliert werden – sie können sonst ältere
   Bibliotheken unterschieben. **Ausnahme:** Verlangt ein anderes Plugin ein Add-on (z. B. SyncusGnampfus oder
@@ -119,9 +122,9 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 | Akbank | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neuer Menüpunkt und Semikolon in der Beschreibung, mit Testversion bestätigt ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)) |
 | American Express | ❔ ungetestet | Amex lässt den Browser des Plugins oft nicht zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)). Erst ab 1.0.24 – [Umsätze aus einer CSV-Datei](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei), mit echter Datei noch ungetestet |
 | BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original |
-| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien) | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, ab 1.0.25 ganz entfernt, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“. Miles & More ruft Hibiscus selbst über FinTS ab ([Einrichten](docs/FAQ.md#miles--more-über-fints-einrichten)) |
+| ADAC Visa, LBB Visa, Miles & More, Openbank S.A. (Spanien), onvista bank | ❌ geht nicht mehr | ab 1.0.24 nicht mehr wählbar, ab 1.0.25 ganz entfernt, die alten Anmeldeseiten gibt es nicht mehr ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Kunden der früheren Santander Consumer Bank, die jetzt Openbank heißt, wählen „Santander“. Miles & More ruft Hibiscus selbst über FinTS ab ([Einrichten](docs/FAQ.md#miles--more-über-fints-einrichten)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | erst ab 1.0.24 – Kreditkarte neu, mit Testversion bestätigt; Tagesgeld umgebaut, noch ungetestet ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
-| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Kontostand, Umsätze offen); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
+| Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | erst ab 1.0.24 – neu, mit Testversion bestätigt (Sparkonto: Anmeldung und Kontostand bestätigt; dort gab es keine Umsätze); Freigabe jeder Anmeldung in der App der Bank ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
 | Trade Republic (Konto, Depot) | 🔧 ungetestet | neu ab 1.0.24; Freigabe jeder Anmeldung in der App oder per Code, für einzelne Wertpapiere zusätzlich `hibiscus.depotviewer` ([Einrichten](docs/FAQ.md#trade-republic-konto-und-depot-einrichten)) |
 | Amazon VISA (Zinia) | 🔧 ungetestet | neu ab 1.0.24 ([Einrichten](docs/FAQ.md#amazon-visa-zinia-einrichten)) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neu ab 1.0.24, Bausparverträge und Darlehen, auch mehrere ([Unterkonto](docs/FAQ.md#bausparkasse-schwäbisch-hall-umstellung-von-mahoe)); Code bei der Anmeldung noch ungetestet |
