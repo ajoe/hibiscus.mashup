@@ -38,6 +38,7 @@ Hibiscus.Mashup (inkl. Finance.Websync)
   - Doku (kein Plugin-Code geändert): Akbank von einem Nutzer bestätigt (Issue #53), auch mit dem eigenen .xlsx-Leser (Issue #22)
   - Doku (kein Plugin-Code geändert): DKB-VISA geht mit der Hibiscus-Nightly auch direkt über FinTS (Issue #26), Hinweis in README, FAQ und Wiki-Vorlage
   - Build (kein Plugin-Code geändert): `build.sh` und `build.ps1` registrieren die sieben Basis-Jars aus der lokalen Jameica-/Hibiscus-Installation vor dem Build im Maven-Repository. Die `provided`-Abhängigkeiten bleiben ohne `systemPath`; auch ein frischer Checkout und die GitHub-Builds nutzen diesen Weg
+  - Tests (kein Plugin-Code geändert): Neue Datei src/test/resources/log4j2.component.properties. Die Log4j-API, die nur noch über Apache POI in die Tests kommt, nutzt damit ihren eingebauten einfachen Logger; die Meldung „Log4j API could not find a logging provider“ im Build-Protokoll entfällt
 
 1.0.24 (Fork hibiscus.mashup-finance.websync, 30.12.2026)
   - Getestet: Build mit allen Qualitätswerkzeugen (585 Unit-Tests) gegen die aktuelle Basis und die Mindestversion. Mit Testversionen von Nutzern bestätigt: Ikano Bank, Santander-Kreditkarten, C24-Abmeldung, Consors Finanz, TF Bank (Kreditkarte), Bank Norwegian, Bausparkasse Schwäbisch Hall, Ayvens Bank. Nicht mit echtem Zugang geprüft: Trade Republic, Amazon VISA, BBVA, Revolut Business, Raisin-Anlagen, Amex-CSV, TF Bank Tagesgeld, Akbank. Kein Test von 1.0.24 in Jameica vor dem Release
