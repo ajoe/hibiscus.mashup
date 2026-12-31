@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.TimeZone;
 
 public class SysUtils {
    public static final String SUPPORT_TEMP_PATH = System.getProperty("java.io.tmpdir") + File.separator + "finance.websync.supportpack" + File.separator;
@@ -39,87 +38,6 @@ public class SysUtils {
       Date givenDate = new Date(time.getTime());
       cal.setTime(givenDate);
       return cal.get(7);
-   }
-
-   public static int getDay(Date time) {
-      Calendar cal = Calendar.getInstance();
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      return cal.get(5);
-   }
-
-   public static int getMonth(Date time) {
-      Calendar cal = Calendar.getInstance();
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      return cal.get(2);
-   }
-
-   public static int getYear(Date time) {
-      Calendar cal = Calendar.getInstance();
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      return cal.get(1);
-   }
-
-   public static int getHour(Date time) {
-      Calendar cal = Calendar.getInstance();
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      return cal.get(10);
-   }
-
-   public static int getMinutes(Date time) {
-      Calendar cal = Calendar.getInstance();
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      return cal.get(12);
-   }
-
-   public static int getSeconds(Date time) {
-      Calendar cal = Calendar.getInstance();
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      return cal.get(13);
-   }
-
-   public static Date setHour(Date time, int hours) {
-      System.out.println("Entwickler's Datum-Check [date for cal]: " + String.valueOf(time));
-      Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin"));
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      System.out.println("Entwickler's Datum-Check [cal toSetHour Time]: " + String.valueOf(cal));
-      cal.set(11, hours);
-      System.out.println("Entwickler's Datum-Check [cal Time after set Hour]: " + String.valueOf(cal));
-      Date dateRepresentation = cal.getTime();
-      System.out.println("Entwickler's Datum-Check [dateRepresentation from cal]: " + String.valueOf(dateRepresentation));
-      return dateRepresentation;
-   }
-
-   public static Date setMinutes(Date time, int minutes) {
-      System.out.println("Entwickler's Datum-Check [date for cal]: " + String.valueOf(time));
-      Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin"));
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      System.out.println("Entwickler's Datum-Check [cal toSetMinutes Time]: " + String.valueOf(cal));
-      cal.set(12, minutes);
-      System.out.println("Entwickler's Datum-Check [cal Time after set Minutes]: " + String.valueOf(cal));
-      Date dateRepresentation = cal.getTime();
-      System.out.println("Entwickler's Datum-Check [dateRepresentation from cal]: " + String.valueOf(dateRepresentation));
-      return dateRepresentation;
-   }
-
-   public static Date setSeconds(Date time, int seconds) {
-      System.out.println("Entwickler's Datum-Check [date for cal]: " + String.valueOf(time));
-      Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin"));
-      Date givenDate = new Date(time.getTime());
-      cal.setTime(givenDate);
-      System.out.println("Entwickler's Datum-Check [cal toSetSeconds Time]: " + String.valueOf(cal));
-      cal.set(13, seconds);
-      System.out.println("Entwickler's Datum-Check [cal Time after set Seconds]: " + String.valueOf(cal));
-      Date dateRepresentation = cal.getTime();
-      System.out.println("Entwickler's Datum-Check [dateRepresentation from cal]: " + String.valueOf(dateRepresentation));
-      return dateRepresentation;
    }
 
    public static Double getDoubleFromZahl(String s) {
