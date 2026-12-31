@@ -16,13 +16,6 @@ import java.util.Hashtable;
 import java.util.Properties;
 
 public final class WebPassportUtils {
-   public static final int LOG_NONE = 0;
-   public static final int LOG_ERR = 1;
-   public static final int LOG_WARN = 2;
-   public static final int LOG_INFO = 3;
-   public static final int LOG_DEBUG = 4;
-   public static final int LOG_DEBUG2 = 5;
-   public static final int LOG_INTERN = 6;
    private static Hashtable<ThreadGroup, Properties> configs;
 
    private static void initDataStructures() {

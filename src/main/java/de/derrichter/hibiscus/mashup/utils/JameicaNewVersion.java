@@ -22,8 +22,6 @@ import java.util.Date;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public class JameicaNewVersion {
-   static final String LogIdent = "[WebSync:currentJameicaVersionCheck] ";
-
    public static void check(String newJameicaVer, String newJameicaReleaseDate, ProgressMonitor updateMonitor) throws Exception {
       boolean isSelfException = false;
       updateMonitor.log("Überprüfe Jameica-Version ...");

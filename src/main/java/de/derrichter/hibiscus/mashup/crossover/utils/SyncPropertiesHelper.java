@@ -15,8 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SyncPropertiesHelper {
-   public static final String PROP_OPTIONS = "zusätzliche Optionen";
-
    public static List<String> insertProperties() {
       return new ArrayList<>();
    }

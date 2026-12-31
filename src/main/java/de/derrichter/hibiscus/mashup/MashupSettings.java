@@ -34,7 +34,6 @@ public class MashupSettings {
    private static volatile I18N i18n;
    public static final DateFormat DATEFORMAT = DateFormat.getDateInstance(2, Application.getConfig().getLocale());
    public static final DecimalFormat DECIMALFORMAT = (DecimalFormat)DecimalFormat.getInstance(Application.getConfig().getLocale());
-   public static final String CURRENCY = "EUR";
 
    // Fork 1.0.5: aus Nightly 0.9.48 übernommen (Jameica 2.10.5 vom 11.02.2025)
    public static String getNewJameicaVer() {

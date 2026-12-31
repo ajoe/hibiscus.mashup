@@ -48,7 +48,6 @@ import org.eclipse.swt.widgets.Display;
 public class HibiscusMashup extends AbstractPlugin {
    public static DateFormat LONGDATEFORMAT = new SimpleDateFormat("dd.MM.yyyy HH:mm");
    public static DateFormat DATEFORMAT = new CustomDateFormat("dd.MM.yyyy");
-   public static DateFormat FASTDATEFORMAT = new SimpleDateFormat("ddMMyyyy");
    public static DecimalFormat DECIMALFORMAT = new CustomDecimalFormat();
 
    @Override

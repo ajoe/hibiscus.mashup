@@ -35,9 +35,6 @@ import org.openqa.selenium.support.ui.FluentWait; // Fork 1.0.20
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class WebUtils {
-   static final boolean LOCAL_TRANSACTIONS_READ_TEST = false;
-   static final String LOCAL_TEST_DOWNLOAD_CURRENT_PATH = "/Users/derRichter/Desktop/Kontoauszug_current.pdf";
-   static final String LOACAL_TEST_DOWNLOAD_ARCHIV_PATH = "/Users/derRichter/Desktop/Kontoauszug_archiv.pdf";
    static final String COOKIE_DETECT_PATH = "#usercentrics-root,#focus-lock-id";
    static final String COOKIE_ACCEPT_PATH = "button[data-testid='uc-accept-all-button']";
    static final String LOADER_CATCHSTRING = "DummyCatchString";
