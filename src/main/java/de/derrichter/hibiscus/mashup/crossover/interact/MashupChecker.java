@@ -65,6 +65,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(InstitutOptions_free.class);
          WebSyncInstitutParameters.add(InstitutOptions_gebuehrenfrei.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.ikanobank.InstitutOptions.class);
+         // Fork 1.0.26: Ikea Family Visa (Issue #75)
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.ikeafamilyvisa.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.ingdiba.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.leaseplanbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_MercedesCard.class);
@@ -114,6 +116,8 @@ public class MashupChecker {
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.dkbvisa.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.hanseaticbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.ikanobank.Collector());
+         // Fork 1.0.26: Ikea Family Visa (Issue #75)
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.ikeafamilyvisa.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.ingdiba.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.leaseplanbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.n26.Collector());

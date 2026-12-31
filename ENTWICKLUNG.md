@@ -1174,6 +1174,23 @@ bestätigt: Tagesgeld mit zwei Umsätzen, Anmeldung mit Vertragsnummer. Offen: B
 * Geprüft am 28.12.2026 mit Chrome 159 an einem Nachbau: beide Anmeldearten, beide Reihenfolgen, langsame Antworten, zu viele Treffer, Folgeabruf, keine
   Umsätze, abweichende Anzahl, falsches Passwort, abgelehnter Zeitraum, Abmeldung. Das Eintippen des Datums zusätzlich an der öffentlichen PrimeFaces-Demo.
 
+#### Ikea Family Visa
+
+Neu in 1.0.26, [#75](https://github.com/ajoe/hibiscus.mashup/issues/75), **mit echtem Konto noch ungetestet**. Gebaut nach dem Rundgang und den Angaben eines Nutzers vom 31.12.2026. Das Portal unter
+`ikanobank.de` hat mit dem des Tagesgelds nichts gemeinsam, deshalb ein eigenes Institut. Pakete `finance/websync/institute/ikeafamilyvisa` und
+`crossover/websync/institute/ikeafamilyvisa` (`Collector` auf Basis von `BrowserAbruf`):
+* **Bankleitzahl:** `00000752` ist frei gewählt. Mit der BLZ der Ikano Bank würde deren Tagesgeld-Abruf das Konto übernehmen.
+* **`WebAuth`:** E-Mail-Adresse in `#log-in-email`, dann bis zu 4 Minuten warten, bis die Adresse mit `/onlinebanking-kreditkarte` beginnt. Es gibt kein Passwort, deshalb
+  läuft die Anmeldung nicht über `Auth.seleniumLogin`. `Auth.ohnePasswort` (`// Fork 1.0.26`) merkt sich nur die Kennung, damit das Support-Paket sie schwärzt.
+* **`Kartenportal`:** Karte in der Übersicht wählen (`a.table-item[data-card-id]`), Beträge aus `.card-details`, Zeitraum in `fromDate` und `toDate`, Knopf „Herunterladen (CSV)“, der eine
+  `Transaction.xlsx` liefert. „Keine Umsätze“ gilt nur, wenn die Seite es ausdrücklich schreibt, sonst bricht der Abruf nach 60 Sekunden ab.
+* **Kontostand:** benutzter Betrag, Vorzeichen aus verfügbarem Betrag, Rahmen und Reservierungen (`Umsatztabelle.kartensaldo`).
+* **`Umsatzdatei`:** keine Überschriften. Zeile 1 enthält den Namen, danach folgen Datum (`TT-MM-JJJJ`), Text und Betrag. Jede andere gefüllte Zeile bricht den Abruf ab.
+* **Offen:** Aussehen der Seite während der Freigabe, Fehlermeldungen der Anmeldung (gesucht wird nach sichtbaren Elementen mit „error“ in der Klasse), ob der Export dem eingestellten
+  Zeitraum folgt und wie weit er zurückreicht, ob reservierte Umsätze in der Datei stehen, mehrere Karten.
+* Geprüft am 31.12.2026 mit Chrome 159 an einem Nachbau: Anmeldung mit Cookie-Fenster, unbekannte Adresse, ausbleibende Freigabe, eine und zwei Karten, falsche Endziffern, Export, keine
+  Umsätze, Abmeldung.
+
 #### C24 Bank
 
 **Neu in 1.0.22, neu geschrieben in 1.0.23**, nach dem Plugin [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) von cinatic
@@ -1750,6 +1767,7 @@ zusammen pflegen.
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) am 30.12.2026 mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |
 | Ikano Bank (Fleks Horten Tagesgeld) | 👍 von einem Nutzer bestätigt | neues Portal (1.0.24), am 28.12.2026 mit 1.0.24-test1 bestätigt (Vertragsnummer, zwei Umsätze), siehe [Ikano Bank](#ikano-bank) ([#40](https://github.com/ajoe/hibiscus.mashup/issues/40)) |
+| Ikea Family Visa (Ikano Bank) | 🔧 neu, ungetestet | neues Institut (1.0.26), nur am Nachbau geprüft, siehe [Ikea Family Visa](#ikea-family-visa) ([#75](https://github.com/ajoe/hibiscus.mashup/issues/75)) |
 | Openbank S.A. (Spanien) | ❌ entfernt | Online-Banking seit 15.07.2026 unter `openbank-espana-zweigniederlassung.de`, `openbank.de` gehört jetzt der früheren Santander Consumer Bank (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)). Letzter Stand mit Code: 1.0.24 |
 | onvista bank | ❌ entfernt | Geschäftsbetrieb eingestellt (Meldung auf `onvista-bank.de`, gelesen am 27.12.2026), die Anmeldeadresse leitet dorthin um; war nicht in `MashupChecker` eingetragen, Code seit 1.0.25 entfernt |
 | C24 Bank | 👍 von Nutzern bestätigt | neu in 1.0.22, dort ohne Funktion (falsche BLZ, Browser unsichtbar); 1.0.23-test1 mit einem Konto bestätigt, Abmeldung mit 1.0.24-test5, siehe [C24 Bank](#c24-bank) |

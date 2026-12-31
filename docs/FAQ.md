@@ -25,6 +25,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
 * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
 * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
+* [Ikea Family Visa einrichten](#ikea-family-visa-einrichten) – E-Mail-Adresse, Endziffern, Freigabe in der App
 * [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
   * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
@@ -504,6 +505,15 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 * Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
 * **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
   den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
+
+## Ikea Family Visa einrichten
+
+Neu ab 1.0.26 und noch nicht mit echten Konten bestätigt.
+
+* Wählen Sie im Assistenten **Ikea Family Visa (Ikano Bank)**. Der Eintrag „Ikano Bank AB (publ)“ gilt nur für das Tagesgeld, es hat ein anderes Portal.
+* **Kundenkennung** ist die E-Mail-Adresse, mit der Sie sich im Onlinebanking der Ikano Bank anmelden. Ein Passwort gibt es nicht.
+* **Kontonummer** sind die letzten 4 Ziffern der Karte. Sie zählen nur, wenn zu Ihrem Zugang mehrere Karten gehören.
+* **Jeden Abruf** geben Sie in der App zur Karte frei, dafür haben Sie 4 Minuten Zeit. Ein Abruf ohne Handy ist nicht möglich.
 
 ## Umstieg von den originalen Einzel-Plugins
 
