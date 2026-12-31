@@ -130,8 +130,6 @@ hibiscus.mashup/
 │                                 Programmteile für vier Betriebssysteme – siehe „Selenium Manager
 │                                 im Build“), HtmlUnit 5.10, commons-lang3/-io/-codec, json,
 │                                 opencsv u. a. (28 JARs in lib/, plus hibiscus.mashup.jar)
-├── updates/update0002.class   ← Datenbank-Update der Mashup-DB
-├── sql/                       ← h2-create.sql, mysql-create.sql
 ├── img/                       ← Icons und Institutslogos beider Plugins
 ├── FAQ.md, LICENSE.md, URHEBER.md, Freigabe-Sebastian-Richter-2026-12-04.md
 ├── LICENSE.txt

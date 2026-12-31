@@ -42,18 +42,10 @@
   </files>
 
   <fileSets>
-    <!-- statische Plugin-Dateien: img/, sql/, resources/, lib/*_info.xml, Lizenz, ChangeLog -->
+    <!-- statische Plugin-Dateien: img/, resources/, lib/*_info.xml, Lizenz, ChangeLog -->
     <fileSet>
       <directory>src/main/plugin</directory>
       <outputDirectory>/</outputDirectory>
-    </fileSet>
-    <!-- Datenbank-Updates -->
-    <fileSet>
-      <directory>${project.build.directory}/updates</directory>
-      <outputDirectory>updates</outputDirectory>
-      <includes>
-        <include>*.class</include>
-      </includes>
     </fileSet>
     <!-- mitgelieferte Bibliotheken -->
     <fileSet>

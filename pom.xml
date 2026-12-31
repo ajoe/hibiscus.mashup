@@ -542,23 +542,6 @@
           </compilerArgs>
           <showWarnings>true</showWarnings>
         </configuration>
-        <executions>
-          <!-- Datenbank-Updates (updates/updateNNNN.class) separat übersetzen:
-               Jameica lädt sie als einzelne Klassen aus dem Ordner updates/ -->
-          <execution>
-            <id>compile-db-updates</id>
-            <phase>compile</phase>
-            <goals>
-              <goal>compile</goal>
-            </goals>
-            <configuration>
-              <compileSourceRoots>
-                <compileSourceRoot>${project.basedir}/src/main/updates</compileSourceRoot>
-              </compileSourceRoots>
-              <outputDirectory>${project.build.directory}/updates</outputDirectory>
-            </configuration>
-          </execution>
-        </executions>
       </plugin>
 
       <!-- Fork 1.0.8: Unit-Tests (src/test/java) laufen bei jedem Build -->

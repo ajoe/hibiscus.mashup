@@ -516,7 +516,7 @@ Migration der Daten**: Jameica behandelt ihn wie ein normales Update. Die Kurzfa
 | Non-HBCI-Konten, Umsätze, Salden | Hibiscus-Datenbank (`<Jameica-Ordner>/hibiscus/h2db`) | bleiben |
 | Kontooptionen (Benutzername, Kreditkarten-Nr., Camouflage-Modus …) | an den Konten in der Hibiscus-Datenbank | bleiben |
 | Mashup-Einstellungen | `<Jameica-Ordner>/cfg/de.derrichter.hibiscus.mashup.*.properties` | bleiben |
-| Mashup-Datenbank | `<Jameica-Ordner>/hibiscus.mashup/h2db/mashup` | bleibt; enthält ohnehin nur die Versionstabelle |
+| Mashup-Datenbank | `<Jameica-Ordner>/hibiscus.mashup/h2db/mashup` | wird seit 1.0.26 nicht mehr angelegt; vorhandene Dateien bleiben unverändert |
 | Mashup-Arbeitsordner (`passports/`) | `<Jameica-Ordner>/hibiscus.mashup/` | bleibt |
 | Plugin-Ordner `plugins/hibiscus.mashup`, `plugins/finance.websync` | nur Programmdateien | werden ersetzt bzw. entfernt |
 
