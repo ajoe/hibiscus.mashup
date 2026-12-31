@@ -10,6 +10,7 @@
 package de.derrichter.finance.websync.institute.traderepublic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,6 +55,10 @@ class TradeRepublicTest {
          List<String> texte = new ArrayList<>();
          themen.forEach(thema -> texte.add(antworten.get(thema.getString("type") + thema.optString("id"))));
          return texte;
+      }
+
+      long anfragenMit(String text) {
+         return anfragen.stream().filter(anfrage -> anfrage.contains(text)).count();
       }
 
       Bank mit(String frage, String antwort) {
@@ -198,7 +203,182 @@ class TradeRepublicTest {
       assertTrue(assertThrows(Exception.class, () -> Depotdaten.bestand(ohneBestand, "")).getMessage().contains("nicht erhalten"));
 
       Bank mehrere = new Bank().mit("accountPairs", KONTEN.replace("]}", ",{'productType':'DEFAULT','cashAccountNumber':'9'}]}"));
-      assertTrue(assertThrows(Exception.class, () -> Depotdaten.kontostand(mehrere, "555")).getMessage().contains("keines mit der eingetragenen"));
+      assertTrue(assertThrows(Exception.class, () -> Depotdaten.kontostand(mehrere, "555")).getMessage().contains("kein Konto mit der eingetragenen"));
+   }
+
+   @Test
+   void nimmtNieDenStandEinesAnderenKontos() throws Exception {
+      String einzeln = "[{'accountNumber':'0123456702','amount':123.45}]";
+      Bank bank = new Bank().mit("accountPairs", KONTEN).mit("cash", einzeln);
+      for (String nummer : List.of("0123456702", "123456702", "0123456701", "")) {
+         assertEquals(zahl("123.45"), Depotdaten.kontostand(bank, nummer), nummer);
+      }
+      String fremd = assertThrows(Exception.class, () -> Depotdaten.kontostand(bank, "0999999902")).getMessage();
+      assertTrue(fremd.contains("Konto …6702, Depot …6701"), fremd);
+      assertThrows(Exception.class, () -> Depotdaten.bestand(bank, "0999999901"));
+
+      Bank ausland = new Bank().mit("cash", einzeln)
+         .mit("accountPairs", KONTEN.replace("]}", ",{'productType':'TAX_WRAPPER_FR','securitiesAccountNumber':'0999999901','cashAccountNumber':'0999999902'}]}"));
+      assertEquals(zahl("123.45"), Depotdaten.kontostand(ausland, "0123456702"));
+      String meldung = assertThrows(Exception.class, () -> Depotdaten.kontostand(ausland, "0999999902")).getMessage();
+      assertTrue(meldung.contains("noch nicht unterstützt"), meldung);
+   }
+
+   /** Eine Anmeldung mit Einzel- und Gemeinschaftskonto; jede Antwort gilt nur für das gerade gewählte. */
+   private static final class Haushalt extends Bank {
+      private final List<String> wechsel = new ArrayList<>();
+      private String offen = "ich";
+      private boolean mitKennung = true;
+      private boolean bleibtStehen;
+      private String kontoart = "DEFAULT";
+
+      @Override
+      public String hole(String pfad, JSONObject inhalt, String schritt) {
+         if (pfad.endsWith("/accounts/switchable")) {
+            return "{'accounts':[{'accountId':'ich','accountType':'ADULT','status':'ACTIVE'},{'accountId':'kind','accountType':'CSA','status':'ACTIVE'},"
+               + "{'accountId':'alt','accountType':'JOINT','status':'CLOSED'},{'accountId':'wir','accountType':'JOINT','status':'ACTIVE'}]}";
+         }
+         if (pfad.endsWith("/web/session")) {
+            wechsel.add(inhalt.getString("subjectId"));
+            offen = bleibtStehen ? offen : inhalt.getString("subjectId");
+            return "";
+         }
+         String antwort = super.hole(pfad, inhalt, schritt);
+         return pfad.contains("download") ? antwort.replace("\"n0", "\"" + offen + "0").replace("\"DEFAULT\"", "\"" + kontoart + "\"") : antwort;
+      }
+
+      @Override
+      public List<String> frage(List<JSONObject> themen) {
+         String ende = "ich".equals(offen) ? "1" : "2";
+         mit("accountPairs", "{" + (mitKennung ? "'authAccountId':'" + offen + "'," : "") + "'accounts':[{'productType':'DEFAULT','securitiesAccountNumber':'080000000" + ende
+            + "','cashAccountNumber':'070000000" + ende + "'}]}");
+         mit("cash", "[{'accountNumber':'070000000" + ende + "','amount':" + ende + "00}]");
+         return super.frage(themen);
+      }
+   }
+
+   @Test
+   void ruftEinzelUndGemeinschaftskontoGetrenntAb() throws Exception {
+      for (boolean mitKennung : new boolean[]{true, false}) {
+         Haushalt bank = new Haushalt();
+         bank.mitKennung = mitKennung;
+         WebPull abruf = new WebPull(bank, Duration.ofMillis(1L));
+         List<String> ergebnis = new ArrayList<>();
+         for (String nummer : List.of("0700000001", "0700000002", "0800000002", "0800000001", "")) {
+            List<Exportzeile> zeilen = abruf.umsaetze(abruf.oeffne(nummer), BEGINN);
+            String stand = Depotdaten.kontostand(bank, nummer).toString();
+            ergebnis.add(stand + " " + zeilen.get(zeilen.size() - 1).text("transaction_id"));
+         }
+
+         assertEquals(List.of("100 ich01", "200 wir01", "200 wir01", "100 ich01", "100 ich01"), ergebnis);
+         assertEquals(List.of("wir", "ich"), bank.wechsel);
+         assertEquals(2, bank.anfragenMit("request"));
+      }
+   }
+
+   @Test
+   void wechseltNurWennEsNoetigIst() throws Exception {
+      Haushalt bank = new Haushalt();
+      new WebPull(bank, Duration.ZERO).oeffne("0700000001");
+      assertEquals(List.of(), bank.wechsel);
+   }
+
+   @Test
+   void meldetEineUnbekannteNummerMitAllenKonten() {
+      Haushalt bank = new Haushalt();
+      WebPull abruf = new WebPull(bank, Duration.ZERO);
+      String meldung = assertThrows(Exception.class, () -> abruf.oeffne("0555555555")).getMessage();
+
+      assertTrue(meldung.contains("Konto …0001") && meldung.contains("Konto …0002"), meldung);
+      assertEquals(List.of("wir"), bank.wechsel);
+   }
+
+   @Test
+   void brichtAbWennDerWechselNichtWirkt() {
+      Haushalt bank = new Haushalt();
+      bank.bleibtStehen = true;
+      String meldung = assertThrows(Exception.class, () -> new WebPull(bank, Duration.ZERO).oeffne("0700000002")).getMessage();
+      assertTrue(meldung.contains("nicht zum gewünschten Konto gewechselt"), meldung);
+   }
+
+   @Test
+   void verschweigtKeineUmsaetzeDesGemeinschaftskontos() throws Exception {
+      Haushalt bank = new Haushalt();
+      bank.kontoart = "NEUE_ART";
+      WebPull abruf = new WebPull(bank, Duration.ofMillis(1L));
+      String kennung = abruf.oeffne("0700000002");
+      assertTrue(assertThrows(Exception.class, () -> abruf.umsaetze(kennung, BEGINN)).getMessage().contains("NEUE_ART"));
+   }
+
+   @Test
+   void nimmtDenStandOhneKontonummerNurAlsEinzigen() throws Exception {
+      Bank bank = new Bank().mit("accountPairs", KONTEN).mit("cash", "{'amount':5}");
+      assertEquals(zahl("5"), Depotdaten.kontostand(bank, "0123456702"));
+      bank.mit("cash", "[{'amount':5},{'amount':6}]");
+      assertThrows(Exception.class, () -> Depotdaten.kontostand(bank, "0123456702"));
+   }
+
+   @Test
+   void wartetNachDemCodeAuchAufDieApp() throws Exception {
+      assertEquals(List.of(WebAuth.Schritt.TOTP, WebAuth.Schritt.APP), schritte("TOTP:", "APP:", "ANGEMELDET:"));
+      assertEquals(List.of(WebAuth.Schritt.APP), schritte("APP:", "ANGEMELDET:"));
+      assertEquals(List.of(WebAuth.Schritt.SMS), schritte("SMS:", "FEHLER:Code falsch"));
+      // verlangt die Bank denselben Schritt noch einmal, endet der Ablauf
+      assertEquals(List.of(WebAuth.Schritt.TOTP, WebAuth.Schritt.APP), schritte("TOTP:", "APP:", "TOTP:"));
+   }
+
+   @Test
+   void vergisstDiePinNurWennEsAnIhrLiegt() {
+      for (String text : List.of("FEHLER:Falsche PIN/Telefonnummer", "FEHLER:Incorrect passcode or phone.", "FEHLER:etwas Neues")) {
+         assertTrue(WebAuth.nachPin(WebAuth.Stand.aus(text)).contains(WebAuth.ABGELEHNT), text);
+      }
+      for (String text : List.of(
+         "FEHLER:Erneut versuchen in 0:52.", "FEHLER:Try again in 0:52.", "FEHLER:Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+         "FEHLER:Something went wrong. Please try again.", "ENDE:Anmeldung nicht möglich"
+      )) {
+         String meldung = WebAuth.nachPin(WebAuth.Stand.aus(text));
+         assertFalse(meldung.contains(WebAuth.ABGELEHNT), text);
+         assertTrue(meldung.endsWith(text.substring(text.indexOf(':') + 1)), meldung);
+      }
+   }
+
+   @Test
+   void fragtNachTippfehlerNochmalNachDemCode() throws Exception {
+      assertEquals(1, eingaben("APP:"));
+      assertEquals(2, eingaben("FEHLER:Falscher Code.", "APP:"));
+      assertEquals(3, eingaben("FEHLER:Incorrect code.", "FEHLER:Code bereits verwendet.", "FEHLER:Ungültiger Code.", "APP:"));
+      assertEquals(1, eingaben("FEHLER:Erneut versuchen in 0:30.", "APP:"));
+      assertEquals(1, eingaben("FEHLER:Zu viele Fehlversuche.", "APP:"));
+      assertEquals(1, eingaben("ENDE:Etwas ist schiefgelaufen.", "APP:"));
+   }
+
+   /** @return wie oft der Nutzer einen Code eingeben musste */
+   private static int eingaben(String... antworten) throws Exception {
+      List<String> hinweise = new ArrayList<>();
+      WebAuth.Stand ende = WebAuth.mitWiederholung(hinweis -> {
+         hinweise.add(hinweis);
+         return WebAuth.Stand.aus(antworten[hinweise.size() - 1]);
+      });
+      assertEquals(WebAuth.Stand.aus(antworten[hinweise.size() - 1]), ende);
+      assertEquals("", hinweise.get(0));
+      for (int i = 1; i < hinweise.size(); i++) {
+         assertTrue(hinweise.get(i).contains(WebAuth.Stand.aus(antworten[i - 1]).meldung()), hinweise.get(i));
+      }
+      return hinweise.size();
+   }
+
+   /** @return die Schritte, die der Ablauf erledigt hat; am Ende steht er auf der letzten Seite */
+   private static List<WebAuth.Schritt> schritte(String... seiten) throws Exception {
+      List<WebAuth.Schritt> erledigt = new ArrayList<>();
+      WebAuth.Stand ende = WebAuth.alleSchritte(WebAuth.Stand.aus(seiten[0]), stand -> {
+         if (erledigt.size() == seiten.length - 1) {
+            return stand;
+         }
+         erledigt.add(stand.schritt());
+         return WebAuth.Stand.aus(seiten[erledigt.size()]);
+      });
+      assertEquals(WebAuth.Stand.aus(seiten[seiten.length - 1]), ende);
+      return erledigt;
    }
 
    @Test

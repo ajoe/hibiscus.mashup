@@ -16,7 +16,10 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebDialogs;
 import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import org.json.JSONObject;
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
@@ -36,6 +39,10 @@ public final class WebAuth {
    private static final long NUTZER = 300L;
    private static final int CODE_LAENGE_MIN = 4;
    private static final int CODE_LAENGE_MAX = 8;
+   /** Sperrzeit und allgemeiner Fehler: Über die PIN sagt die Bank damit nichts. */
+   private static final Pattern NICHT_DIE_PIN = Pattern.compile("^(Erneut versuchen in|Try again in|Etwas ist schiefgelaufen|Something went wrong)");
+   /** Danach nimmt die Seite noch einen Code an, anders als nach „Zu viele Fehlversuche“, „abgelaufen“ oder während der Sperrzeit. */
+   private static final Pattern CODE_FALSCH = Pattern.compile("^(Falscher Code|Incorrect code|Ungültiger Code|Invalid code|Code bereits verwendet|Code already used)");
 
    /** Was die Seite gerade zeigt; die Meldung steht hinter dem Doppelpunkt. */
    private static final String STAND = """
@@ -60,6 +67,18 @@ public final class WebAuth {
          int trenner = text.indexOf(':');
          return trenner < 0 ? new Stand(Schritt.LEER, "") : new Stand(Schritt.valueOf(text.substring(0, trenner)), text.substring(trenner + 1));
       }
+   }
+
+   /** Erledigt einen Schritt der Bestätigung. */
+   @FunctionalInterface
+   interface Bestaetigung {
+      Stand erledige(Stand stand) throws Exception;
+   }
+
+   /** Fragt nach einem Code und schickt ihn ab; der Hinweis nennt den Fehler des vorigen Versuchs. */
+   @FunctionalInterface
+   interface Codeeingabe {
+      Stand gib(String hinweis) throws Exception;
    }
 
    private WebAuth() {
@@ -87,9 +106,16 @@ public final class WebAuth {
       schickeAb(seite, FORMULAR);
       Stand stand = nachDem(seite, Schritt.FORMULAR, 60L);
       if (stand.schritt() == Schritt.FEHLER || stand.schritt() == Schritt.ENDE) {
-         throw new Exception(ABGELEHNT + ": " + stand.meldung());
+         throw new Exception(nachPin(stand));
       }
       bestaetige(seite, stand);
+   }
+
+   /** @return Meldung zum Fehler nach der PIN. Nur wenn es an der PIN liegen kann, enthält sie {@link #ABGELEHNT}. */
+   static String nachPin(Stand stand) {
+      boolean pinBleibt = stand.schritt() == Schritt.ENDE || NICHT_DIE_PIN.matcher(stand.meldung()).find();
+      return (pinBleibt ? "Die Anmeldung bei Trade Republic ist gerade nicht möglich, die gespeicherte PIN bleibt erhalten. Meldung der Bank: " : ABGELEHNT + ": ")
+         + stand.meldung();
    }
 
    /** Bis die Seite fertig geladen ist, verwirft sie Eingaben, deshalb mehrere Versuche. @return ob danach das Feld für die PIN da ist */
@@ -127,19 +153,41 @@ public final class WebAuth {
    }
 
    private static void bestaetige(Seite seite, Stand anfang) throws Exception {
-      Stand stand = anfang;
-      if (stand.schritt() == Schritt.APP) {
-         stand = warteAufApp(seite);
-      } else if (stand.schritt() == Schritt.TOTP) {
-         stand = gibCodeEin(seite, stand.schritt(), "form.authenticatorForm", "#totp-input", "Code aus Ihrer Authenticator-App");
-      } else if (stand.schritt() == Schritt.SMS) {
-         stand = gibCodeEin(seite, stand.schritt(), "form.otpForm", "#sms-code-input", "Code, den Trade Republic Ihnen geschickt hat");
-      }
+      Stand stand = alleSchritte(anfang, s -> switch (s.schritt()) {
+         case APP -> warteAufApp(seite);
+         case TOTP -> mitWiederholung(
+            hinweis -> gibCodeEin(seite, s.schritt(), "form.authenticatorForm", "#totp-input", hinweis + "Bitte geben Sie den Code aus Ihrer Authenticator-App ein.")
+         );
+         case SMS -> mitWiederholung(
+            hinweis -> gibCodeEin(seite, s.schritt(), "form.otpForm", "#sms-code-input", hinweis + "Bitte geben Sie den Code ein, den Trade Republic Ihnen geschickt hat.")
+         );
+         default -> s;
+      });
       if (stand.schritt() != Schritt.ANGEMELDET) {
          throw new Exception(
             stand.meldung().isEmpty() ? UNERWARTET + " (" + stand.schritt() + "). " + EntwicklerHinweis.TEXT : "Meldung von Trade Republic: " + stand.meldung()
          );
       }
+   }
+
+   /** Nach dem Code kann die Bank zusätzlich die Freigabe in der App verlangen. Jeder Schritt kommt höchstens einmal dran. */
+   static Stand alleSchritte(Stand anfang, Bestaetigung bestaetigung) throws Exception {
+      Set<Schritt> erledigt = EnumSet.noneOf(Schritt.class);
+      Stand stand = anfang;
+      while (erledigt.add(stand.schritt())) {
+         stand = bestaetigung.erledige(stand);
+      }
+      return stand;
+   }
+
+   /** Nach einem Tippfehler darf der Nutzer den Code neu eingeben, insgesamt höchstens dreimal. */
+   static Stand mitWiederholung(Codeeingabe eingabe) throws Exception {
+      Stand stand = eingabe.gib("");
+      for (int versuch = 1; versuch < VERSUCHE && stand.schritt() == Schritt.FEHLER && CODE_FALSCH.matcher(stand.meldung()).find(); versuch++) {
+         Logger.warn(InstitutOptions.LOGIDENT + "[WebLogin] Code nicht angenommen, neue Eingabe");
+         stand = eingabe.gib("Meldung von Trade Republic: " + stand.meldung() + "\n\n");
+      }
+      return stand;
    }
 
    private static Stand warteAufApp(Seite seite) throws Exception {
@@ -162,18 +210,29 @@ public final class WebAuth {
       }
    }
 
-   private static Stand gibCodeEin(Seite seite, Schritt schritt, String formular, String feld, String art) throws Exception {
+   private static Stand gibCodeEin(Seite seite, Schritt schritt, String formular, String feld, String text) throws Exception {
       String code;
       try {
-         code = WebDialogs.askSecCode("Code", "Bitte geben Sie den " + art + " ein.", CODE_LAENGE_MIN, CODE_LAENGE_MAX, InstitutOptions.LOGO_PATH);
+         code = WebDialogs.askSecCode("Code", text, CODE_LAENGE_MIN, CODE_LAENGE_MAX, InstitutOptions.LOGO_PATH);
       } catch (OperationCanceledException abbruch) {
          throw new Exception("Abbruch der Code-Eingabe durch Benutzer (OperationCanceledException)", abbruch);
       }
       seite.browser().findElement(By.cssSelector(feld)).sendKeys(code.trim());
-      if (stand(seite).schritt() == schritt) { // sonst hat die Seite den vollständigen Code schon selbst abgeschickt
+      Schritt danach = stand(seite).schritt();
+      if (danach == schritt || danach == Schritt.FEHLER) { // sonst hat die Seite den vollständigen Code schon selbst abgeschickt
          schickeAb(seite, formular);
       }
+      warteBisFehlerWeg(seite);
       return nachDem(seite, schritt, 60L);
+   }
+
+   /** Die Meldung zum vorigen Code verschwindet erst kurz nach dem Abschicken und gälte sonst für den neuen. */
+   private static void warteBisFehlerWeg(Seite seite) {
+      try {
+         seite.warten(3L).until(b -> stand(seite).schritt() != Schritt.FEHLER);
+      } catch (TimeoutException neuerFehler) { // NOPMD - dann gehört die Meldung schon zum neuen Code
+         return;
+      }
    }
 
    private static void schickeAb(Seite seite, String formular) {

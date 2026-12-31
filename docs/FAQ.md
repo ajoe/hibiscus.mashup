@@ -471,15 +471,20 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt. Konto und Depot sind 
 1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
 2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
 3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer.
+   Passt die Nummer zu keinem Ihrer Konten, bricht der Abruf ab und nennt die Endziffern der vorhandenen.
 
 **Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
-verlangten Code ein. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
+verlangten Code ein; nach dem Code aus der Authenticator-App ist zusätzlich die Freigabe in der App nötig. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
 sich im Browserfenster selbst an.
 
 **Wertpapiere:** Hibiscus kennt nur den Gesamtwert des Depots. Einzelne Wertpapiere, Käufe und Verkäufe zeigt das Plugin
 [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten **vor** dem ersten Abruf. Kommt es erst
 später dazu, setzen Sie beim Depot-Konto Saldo und Datum zurück ([Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)), damit auch die früheren
 Käufe ankommen. Für Werte ohne aktuellen Kurs (z. B. Private Markets) zählt der durchschnittliche Kaufkurs.
+
+**Gemeinschaftskonto** (ab 1.0.25, noch nicht mit echten Konten bestätigt): Legen Sie es als weiteres Konto „Trade Republic“ an, mit derselben
+Mobilnummer und der Kontonummer des Gemeinschaftskontos, ein Depot dazu ebenso mit dessen Depotnummer. Für alle Konten zusammen genügt eine
+Anmeldung, der Abruf wechselt selbst zwischen ihnen.
 
 **Umstieg von hibiscus.syncNorthTommy:** Die Umsätze haben dort andere Nummern. Prüfen Sie nach dem ersten Abruf den Übergangszeitraum auf
 doppelte Umsätze und legen Sie vorher ein Backup an.

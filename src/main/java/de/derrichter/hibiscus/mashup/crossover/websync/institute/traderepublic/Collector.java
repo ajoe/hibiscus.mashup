@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Map;
 import org.openqa.selenium.WebDriver;
 
-/** Konto und Depot gehören zu einer Anmeldung und werden zusammen abgerufen, damit der Nutzer sie nur einmal freigeben muss. */
+/** Konto und Depot, auch die eines Gemeinschaftskontos, gehören zu einer Anmeldung und werden zusammen abgerufen, damit der Nutzer sie nur einmal freigeben muss. */
 public class Collector extends KontoSyncHandler {
    /** Der zweite Teil eines Abrufs: was nach dem Schließen des Browsers in Hibiscus zu speichern ist. */
    @FunctionalInterface
@@ -128,18 +128,22 @@ public class Collector extends KontoSyncHandler {
          String von = DataWorker.getSimpleFromDate(konto, monitor, runde.mitUmsatz(konto), InstitutOptions.MAX_DATASYNC_TIME);
          beginn.put(konto, runde.mitUmsatz(konto) ? LocalDate.parse(von, Umsatztabelle.DATUM) : LocalDate.now());
       }
-      boolean mitUmsaetzen = false;
-      for (Konto konto : konten) {
-         mitUmsaetzen |= runde.mitUmsatz(konto);
-      }
-      List<Exportzeile> zeilen = mitUmsaetzen ? bank.export(beginn.values().stream().min(LocalDate::compareTo).orElseThrow()) : List.of();
+      LocalDate ab = beginn.values().stream().min(LocalDate::compareTo).orElseThrow();
 
       Map<Konto, Import> importe = new LinkedHashMap<>();
       for (Konto konto : konten) {
-         List<Exportzeile> eigene = runde.mitUmsatz(konto) ? zeilen : List.of();
-         GemeinsameAnmeldung.fuerKonto(konto, runde, this.getShortName() + ": Abruf fehlgeschlagen", () ->
-            importe.put(konto, istDepot(konto) ? depot(bank, konto, eigene, beginn.get(konto), runde, monitor) : giro(bank, konto, eigene, beginn.get(konto), runde, monitor))
-         );
+         GemeinsameAnmeldung.fuerKonto(konto, runde, this.getShortName() + ": Abruf fehlgeschlagen", () -> {
+            try {
+               String kennung = bank.oeffne(konto.getKontonummer());
+               List<Exportzeile> eigene = runde.mitUmsatz(konto) ? bank.umsaetze(kennung, ab) : List.of();
+               importe.put(
+                  konto, istDepot(konto) ? depot(bank, konto, eigene, beginn.get(konto), runde, monitor) : giro(bank, konto, eigene, beginn.get(konto), runde, monitor)
+               );
+            } catch (Exception fehler) { // NOPMD - für den Diagnose-Bericht, solange die Seite noch offen ist
+               Fehlerstelle.halteFest(konto, this.getShortName());
+               throw fehler;
+            }
+         });
       }
       return importe;
    }

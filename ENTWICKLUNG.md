@@ -1475,6 +1475,18 @@ Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/ins
 * **Anmeldung** (`WebAuth`): normale Seite im **sichtbaren** Browser. Einem unsichtbaren Browser liefert die Bank statt der Skripte HTML, die Seite
   bleibt leer. Das wird nicht umgangen. `STAND` liest im Browser, welchen Schritt die Seite zeigt (Formular, App, Authenticator, SMS, Meldung). Die
   Nummer wird ohne +49 getippt, das Pluszeichen verwirft die Seite. Lehnt die Bank die PIN ab, wird sie vergessen (Sperre nach Fehlversuchen).
+  Seit 1.0.25 erledigt `alleSchritte` mehrere Bestätigungen nacheinander, jede höchstens einmal: Nach dem Authenticator-Code zeigt
+  die Seite immer noch die Freigabe in der App (Skript der Anmeldeseite, gelesen am 31.12.2026). Seit 1.0.25 bleibt die PIN bei Sperrzeit, allgemeinem
+  Fehler und Abschlussmeldungen gespeichert (`nachPin`), und ein falscher Code lässt sich neu eingeben, höchstens dreimal (`mitWiederholung`). Beides
+  erkennt der Abruf an den deutschen und englischen Texten der Seite; in anderen Sprachen gilt das vorherige Verhalten.
+* **Kontonummer** (`Depotdaten.konto`, seit 1.0.25): Konto- oder Depotnummer muss zu einem Eintrag aus `accountPairs` passen, auch der Kontostand
+  aus `cash` muss zu diesem Eintrag gehören. Sonst bricht der Abruf ab. Vorher galt bei nur einem Konto dessen Stand für jede Nummer, ein
+  Gemeinschaftskonto hätte so die Daten des Einzelkontos bekommen (hibiscus.syncNorthTommy, Issue 22).
+* **Gemeinschaftskonto** (`Kontowahl`, seit 1.0.25, nur mit erfundenen Daten geprüft): laut Skript der Seite (31.12.2026) ein eigenes Konto derselben
+  Anmeldung. `/api/v1/account-manager/accounts/switchable` listet die Konten (`accountId`, `accountType` `ADULT`/`JOINT`, `status`),
+  `POST /api/v2/auth/web/session` mit `subjectId` stellt die Sitzung um. Gewechselt wird nur, wenn die Nummer nicht zum offenen Konto passt. Danach muss
+  `authAccountId` aus `accountPairs` das gewünschte Konto nennen. Je Konto ein Export (`WebPull.umsaetze`). Offen: ob der Wechsel ohne Freigabe geht und
+  was im Export als `account_type` steht; etwas anderes als `DEFAULT` bricht ab und nennt den Wert. Geschäfts- und Kinderkonten bleiben außen vor.
 * **Umsätze** (`WebPull.export`, `Exportzeile`, `Umsatzdaten`): CSV-Export `/api/v1/portfolio-analytics/transactions/export/` mit `request`,
   `status` und `download`, aus der Seite heraus per `fetch` abgerufen. Spalten werden über ihren Namen gelesen. Wirkung auf das Konto ist
   `amount + fee + tax`; Zeilen ohne Wirkung entfallen, unbekannte Arten werden gebucht. `transaction_id` ist die Transaktions-ID in Hibiscus.

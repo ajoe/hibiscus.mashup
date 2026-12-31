@@ -15,7 +15,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -45,20 +47,22 @@ public final class Depotdaten {
    }
 
    static BigDecimal kontostand(Zugang zugang, String kontonummer) throws Exception {
-      String konto = konten(zugang, KONTO, kontonummer).getString(KONTO);
+      JSONObject konto = konto(zugang, kontonummer);
       Object antwort = lies(zugang.frage(List.of(thema("cash"))).get(0), "Kontostand");
       JSONArray staende = antwort instanceof JSONArray liste ? liste : new JSONArray().put(antwort);
       for (int i = 0; i < staende.length(); i++) {
          JSONObject stand = staende.getJSONObject(i);
-         if (staende.length() == 1 || konto.equals(stand.optString("accountNumber"))) {
+         String nummer = ohneNullen(stand.optString("accountNumber"));
+         if (nummer.isEmpty() ? staende.length() == 1 : gehoertZu(konto, nummer)) {
             return stand.getBigDecimal("amount");
          }
       }
-      throw new Exception("Trade Republic nennt keinen Kontostand. " + EntwicklerHinweis.TEXT);
+      // der Stand eines anderen Kontos darf hier nicht landen
+      throw new Exception("Trade Republic nennt für das eingetragene Konto keinen Kontostand. " + EntwicklerHinweis.TEXT);
    }
 
    static List<Position> bestand(Zugang zugang, String depotnummer) throws Exception {
-      String depot = konten(zugang, DEPOT, depotnummer).getString(DEPOT);
+      String depot = konto(zugang, depotnummer).getString(DEPOT);
       JSONObject antwort = (JSONObject)lies(zugang.frage(List.of(thema("compactPortfolioByTypeV2").put("secAccNo", depot))).get(0), "Depotbestand");
       List<Bestand> bestaende = bestaende(antwort.getJSONArray("categories"));
 
@@ -79,27 +83,73 @@ public final class Depotdaten {
       return positionen;
    }
 
-   /** Wer nur ein Konto hat, muss die Nummer nicht genau treffen; bei mehreren entscheidet sie. */
-   private static JSONObject konten(Zugang zugang, String feld, String nummer) throws Exception {
-      JSONArray konten = ((JSONObject)lies(zugang.frage(List.of(thema("accountPairs"))).get(0), "Liste der Konten")).getJSONArray("accounts");
-      List<JSONObject> normale = new ArrayList<>();
+   /**
+    * Das Konto mit dieser Konto- oder Depotnummer. Eine fremde Nummer bricht ab, auch wenn es nur ein Konto gibt: Sonst landeten dessen Daten
+    * unbemerkt beim falschen Konto. Nur ohne Nummer gilt das einzige normale Konto.
+    */
+   private static JSONObject konto(Zugang zugang, String nummer) throws Exception {
+      JSONObject liste = kontenliste(zugang);
+      List<JSONObject> normale = normale(liste);
       String gesucht = ohneNullen(nummer);
-      for (int i = 0; i < konten.length(); i++) {
-         JSONObject konto = konten.getJSONObject(i);
-         if (!gesucht.isEmpty() && ohneNullen(konto.optString(feld)).endsWith(gesucht)) {
-            return konto;
-         }
-         if ("DEFAULT".equals(konto.optString("productType", "DEFAULT"))) {
-            normale.add(konto);
-         }
-      }
-      if (normale.size() == 1) {
+      if (gesucht.isEmpty() && normale.size() == 1) {
          return normale.get(0);
       }
-      throw new Exception("Trade Republic führt in diesem Zugang " + konten.length() + " Konten, aber keines mit der eingetragenen Kontonummer. Bitte prüfen Sie die Nummer");
+      for (JSONObject konto : normale) {
+         if (!gesucht.isEmpty() && gehoertZu(konto, gesucht)) {
+            return konto;
+         }
+      }
+      if (enthaelt(liste, nummer)) { // z. B. ein Steuersparkonto im Ausland
+         throw new Exception("Diese Art von Konto bei Trade Republic wird noch nicht unterstützt, nur Einzel- und Gemeinschaftskonto. " + EntwicklerHinweis.TEXT);
+      }
+      throw keinesPasst(List.of(liste));
    }
 
-   private static String ohneNullen(String nummer) {
+   /** Die Konto- und Depotnummern des Kontos, das in der Sitzung gerade offen ist. */
+   static JSONObject kontenliste(Zugang zugang) throws Exception {
+      return (JSONObject)lies(zugang.frage(List.of(thema("accountPairs"))).get(0), "Liste der Konten");
+   }
+
+   private static List<JSONObject> konten(JSONObject liste) {
+      JSONArray angaben = liste.getJSONArray("accounts");
+      List<JSONObject> konten = new ArrayList<>();
+      for (int i = 0; i < angaben.length(); i++) {
+         konten.add(angaben.getJSONObject(i));
+      }
+      return konten;
+   }
+
+   private static List<JSONObject> normale(JSONObject liste) {
+      return konten(liste).stream().filter(konto -> "DEFAULT".equals(konto.optString("productType", "DEFAULT"))).toList();
+   }
+
+   static boolean enthaelt(JSONObject liste, String nummer) {
+      String gesucht = ohneNullen(nummer);
+      return !gesucht.isEmpty() && konten(liste).stream().anyMatch(konto -> gehoertZu(konto, gesucht));
+   }
+
+   static Exception keinesPasst(Collection<JSONObject> listen) {
+      List<JSONObject> normale = listen.stream().flatMap(liste -> normale(liste).stream()).toList();
+      return new Exception(
+         "Trade Republic führt in diesem Zugang kein Konto mit der eingetragenen Kontonummer" + endungen(normale) + ". Bitte prüfen Sie die Nummer"
+      );
+   }
+
+   private static boolean gehoertZu(JSONObject konto, String nummer) {
+      return ohneNullen(konto.optString(KONTO)).endsWith(nummer) || ohneNullen(konto.optString(DEPOT)).endsWith(nummer);
+   }
+
+   /** Nur die letzten Ziffern, die Meldung steht auch im Protokoll. */
+   private static String endungen(List<JSONObject> konten) {
+      return konten.isEmpty() ? "" : " (vorhanden: " + konten.stream().map(k -> "Konto …" + ende(k, KONTO) + ", Depot …" + ende(k, DEPOT)).collect(Collectors.joining("; ")) + ")";
+   }
+
+   private static String ende(JSONObject konto, String feld) {
+      String nummer = konto.optString(feld);
+      return nummer.substring(Math.max(0, nummer.length() - 4));
+   }
+
+   static String ohneNullen(String nummer) {
       return nummer == null ? "" : nummer.replaceAll("\\D", "").replaceFirst("^0+", "");
    }
 
