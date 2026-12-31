@@ -171,7 +171,8 @@ Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting) |
 | `hibiscus.scripting.poi` | **nein** | Apache POI ist seit 1.0.25 nicht mehr im Plugin, nur noch für Tests; andere Plugins können das Add-on [noch verlangen](#alte-add-ons-hibiscusscripting) |
 | `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | das Add-on `.geckodriver` ist nicht mehr nötig – `geckodriver` für Firefox kommt über den Selenium Manager; die übrigen Add-ons werden nicht mehr verwendet |
-| Suresse Direkt Bank | – | braucht keinen Browser (JSON-API) |
+
+Suresse Direkt Bank ist eine Ausnahme von der Browser-Voraussetzung: Der Abruf erfolgt über eine JSON-API und benötigt daher keinen Browser.
 
 Die alte Projektseite nannte noch Java 8 und zwei zusätzliche Plugins – das gilt für den Fork nicht mehr.
 

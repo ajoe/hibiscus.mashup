@@ -2,6 +2,7 @@ Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.27 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - Doku (kein Plugin-Code geändert): In der FAQ steht „Suresse Direkt Bank“ jetzt als Hinweis zur Browser-Voraussetzung statt als Komponente; der Abruf über die JSON-API benötigt keinen Browser
   - Neues Institut DWS Altersvorsorge (Depot), Issue #77: Gesamtwert, Bestand und Aufträge des Altersvorsorgedepots von online.dws.de. Anmeldung, Gesamtwert, Bestand und Verwaltungskosten (als Verkauf) mit echtem Zugang bestätigt, Käufe noch nicht. Neue Pakete institute/dwsaltersvorsorge (InstitutOptions, WebAuth, Seite, Zugang, WebPull) und der Collector dazu auf Basis von BrowserAbruf, eingetragen in MashupChecker. Anmeldung mit Vertragsnummer und PIN oder E-Mail-Adresse und Passwort, danach Abfragen der Schnittstelle /api/iks-… aus der Seite heraus. BLZ 99971300 wie bei StarMoney, Kontonummer sind die Ziffern der Vertragsnummer. Umsätze, deren Richtung aus der Bezeichnung nicht hervorgeht, werden gemeldet und nicht übernommen. Einzelne Fonds nur mit hibiscus.depotviewer. Neuer Test DwsAltersvorsorgeTest
   - Trade Republic, mit echtem Konto ungetestet:
     - Verlangt die Bank nach dem Code aus der Authenticator-App (oder per SMS) zusätzlich die Freigabe in der App, wartet der Abruf jetzt auch darauf. Bisher brach er mit „nicht die erwartete Seite (APP)“ ab (WebAuth.bestaetige, neue Methode alleSchritte)
