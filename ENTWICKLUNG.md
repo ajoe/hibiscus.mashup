@@ -1496,7 +1496,7 @@ ein gebuchter ohne Dublette wird. Pakete
 
 #### Trade Republic
 
-Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/institute/traderepublic` und
+Neu in 1.0.24, Konto und Depot am 31.12.2026 von einem Nutzer [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt. Pakete `finance/websync/institute/traderepublic` und
 `crossover/websync/institute/traderepublic`, eingetragen in `MashupChecker`. Ablauf und Formate stammen aus der öffentlichen Webseite der Bank
 (`app.traderepublic.com`) und aus dem Lesen anderer offener Projekte, u. a. hibiscus.syncNorthTommy (GPL). Code wurde nicht übernommen.
 
@@ -1513,7 +1513,7 @@ Neu in 1.0.24, **mit echtem Konto noch ungetestet**. Pakete `finance/websync/ins
   Gebühren und Steuern sind als Abzug positiv. Die Umsätze des Depot-Kontos legt der Depot-Viewer selbst an.
 * **Eine Anmeldung für alle Konten:** `crossover/websync/GemeinsameAnmeldung` rund um `AbrufRunde`.
 * Geprüft am 30.12.2026 mit Chrome 159 auf der echten Seite, ohne Anmeldung: Eingabe bis zum PIN-Feld, beide Schnittstellen antworten mit 401, Kurse
-  einer Aktie und eines Kryptowerts im erwarteten Format. Offen: Freigabe, Codes, Export, Kontostand, Bestand, Abmeldung.
+  einer Aktie und eines Kryptowerts im erwarteten Format. Im Einzelnen offen, weil der Nutzer keine Einzelheiten nennt: Anmeldung per Code, Abmeldung.
 
 #### Amazon VISA (Zinia)
 
@@ -1595,7 +1595,7 @@ Neu in 1.0.24, noch mit keinem echten Zugang getestet. Grundlage ist die
 
 #### BBVA
 
-Neu in 1.0.24, **noch nie mit einem echten Zugang abgerufen**. Pakete `finance/websync/institute/bbva` und `crossover/websync/institute/bbva`,
+Neu in 1.0.24, am 31.12.2026 von einem Nutzer [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt. Pakete `finance/websync/institute/bbva` und `crossover/websync/institute/bbva`,
 eingetragen in `MashupChecker`. Nur Girokonto. Grundlage sind die öffentlichen Skripte von `mobile.bbva.de` (Ember, gelesen am 30.12.2026).
 Auch [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) ruft die BBVA ab; Code daraus ist nicht übernommen (GPL 2).
 
@@ -1759,10 +1759,10 @@ zusammen pflegen.
 | LBB (ADAC Visa, LBB Visa) | ❌ entfernt | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |
-| Trade Republic (Konto, Depot) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur ohne Anmeldung geprüft (30.12.2026), siehe [Trade Republic](#trade-republic) |
+| Trade Republic (Konto, Depot) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Konto und Depot am 31.12.2026 [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt, ohne Einzelheiten, siehe [Trade Republic](#trade-republic) |
 | Amazon VISA (Zinia) | 🔧 neu, ungetestet | neues Institut (1.0.24), nur mit erfundenen Daten geprüft, siehe [Amazon VISA (Zinia)](#amazon-visa-zinia) |
 | Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | neues Institut (1.0.24), Abruf am 30.12.2026 mit einem Vertrag und mit drei Verträgen (Spar- und Darlehensphase) bestätigt, Code ungetestet, siehe [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall) |
-| BBVA (Girokonto) | 🔧 neu, ungetestet | neues Institut (1.0.24), Anmeldeseite geöffnet, alles Weitere nur am Nachbau geprüft, siehe [BBVA](#bbva) |
+| BBVA (Girokonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), am 31.12.2026 [im Forum](https://homebanking-hilfe.de/forum/topic.php?t=28648) bestätigt, ohne Einzelheiten; der gemeinsame Ablauf `BrowserAbruf` seit 1.0.25 ist damit noch nicht bestätigt, siehe [BBVA](#bbva) |
 | Revolut Business | 🔧 neu, ungetestet | neues Institut (1.0.24) über die API von Revolut, nur mit Unit-Tests geprüft, siehe [Revolut Business](#revolut-business) |
 | Ayvens Bank (früher LeasePlan Bank) | 👍 von einem Nutzer bestätigt | neues Online-Banking `sparen.ayvensbank.de` (1.0.19, [#33](https://github.com/ajoe/hibiscus.mashup/issues/33)), am 26.12.2026 mit 1.0.19-test4 bestätigt; SMS-Code mit 8 Stellen (1.0.24) am 30.12.2026 mit Testversion bestätigt |
 | Raisin (früher WeltSparen) | 👍 von einem Nutzer bestätigt | neue Seiten unter `raisin.com` (1.0.19, [#34](https://github.com/ajoe/hibiscus.mashup/issues/34)), Abruf am 27.12.2026 mit 1.0.19 bestätigt; einzelne Tages- und Festgelder (1.0.24) ungetestet |

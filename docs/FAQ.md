@@ -478,7 +478,7 @@ sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](ht
 
 ## Trade Republic: Konto und Depot einrichten
 
-Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
+Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
 
 1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
 2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
