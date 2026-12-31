@@ -76,8 +76,11 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
 Voraussetzungen: JDK 17 oder neuer (für Error Prone JDK 21 oder neuer), Maven 3.9 oder neuer, eine
 lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in Maven Central).
 
-* **Maven Wrapper:** `./mvnw` (Linux/macOS, Git Bash mit `unzip`) bzw. `mvnw.cmd` (Windows) laden
-  Maven 3.10.3 (mit SHA-256-Prüfung) und bauen damit; ein installiertes Maven ab 3.9 geht ebenso.
+* **Maven Wrapper und Build-Skripte:** `./build.sh` (Linux/macOS, Git Bash mit `unzip`) bzw.
+  `powershell -NoProfile -File .\build.ps1` (Windows) registrieren die sieben Basis-Jars vor dem Build
+  und rufen danach den Maven Wrapper auf. `./mvnw` (Linux/macOS, Git Bash mit `unzip`) bzw. `mvnw.cmd`
+  (Windows) laden Maven 3.10.3 (mit SHA-256-Prüfung); ein installiertes Maven ab 3.9 geht ebenso.
+  Ein direkter Aufruf setzt bereits registrierte Basis-Jars voraus.
   In Git Bash **ohne** `unzip` lädt `./mvnw` die `.tar.gz`-Fassung, deren Prüfsumme nicht passt –
   dort `mvnw.cmd` oder das installierte `mvn` nehmen. `.mvn/jvm.config` öffnet die Compiler-Pakete
   für Error Prone (unter JDK 17 wirkungslos, aber unschädlich).
@@ -86,12 +89,12 @@ lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in 
   `-Djameica.home=…` und `-Dhibiscus.home=…` (der Plugin-Ordner von Hibiscus, also
   `…/plugins/hibiscus`). Am besten die Version verwenden, mit der auch getestet wird. Liegt in `lib/swt` von Jameica
   kein Ordner `win64`, zusätzlich `-Dswt.platform=<Ordner>` (z. B. `linux64`, siehe `ENTWICKLUNG.md` „Bauen“).
-* `mvn -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
-  und prüft die Bibliotheken (siehe Abschnitt 4).
-* `mvn -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung
+* `./build.sh -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
+  und prüft die Bibliotheken (siehe Abschnitt 4). Windows entsprechend mit `build.ps1`.
+* `./build.sh -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung
   (die Qualitätswerkzeuge laufen trotzdem; einzeln abschalten z. B. mit `-Dspotbugs.skip -Dpmd.skip
   -Dcpd.skip -Djacoco.skip -P!errorprone`). In **PowerShell** solche Optionen einzeln **anführen**
-  (`.\mvnw.cmd -B "-DskipTests" "-Dspotbugs.skip"`): sonst zerlegt PowerShell `-Dspotbugs.skip` in
+  (`powershell -NoProfile -File .\build.ps1 -B "-DskipTests" "-Dspotbugs.skip"`): sonst zerlegt PowerShell `-Dspotbugs.skip` in
   zwei Argumente und Maven meldet „Unknown lifecycle phase '.skip'“. In Git Bash und `cmd.exe`
   ist das nicht nötig.
 * Der Selenium Manager wird im Build verkleinert (`maven-antrun-plugin`, Phase `prepare-package`):
@@ -113,7 +116,7 @@ lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in 
   zwei Läufen: gegen die **aktuelle** Version und gegen die **Mindestversion** (Jameica 2.12.0,
   Hibiscus 2.12.1 – 2.12.0 gibt es nicht mehr). Bei neuer Mindestversion die Matrix in `build.yml` anpassen
   und hängt das ZIP als Artefakt an den Lauf. Der Lauf „aktuell“ nutzt Java 21 (damit Error Prone läuft),
-  „mindestversion“ Java 17; beide bauen mit `./mvnw` und hängen die Berichte der Qualitätswerkzeuge an.
+  „mindestversion“ Java 17; beide bauen mit `./build.sh` bzw. `build.ps1` und hängen die Berichte der Qualitätswerkzeuge an.
   So fallen neue Basisversionen früh auf (Beispiel: Hibiscus 2.14 ergänzte `getIdentifier()` in
   `Configuration`). Methoden, die erst eine neuere Basis verlangt, **ohne `@Override`** ergänzen,
   damit der Code auch gegen die Mindestversion kompiliert.

@@ -7,12 +7,12 @@
   Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
   Weiterentwicklung/Fork: hibiscus.mashup-finance.websync (Zusammenführung beider Plugins)
 
-  Build:   mvn package
+  Build:   ./build.sh -B package (Windows: build.ps1)
   Ergebnis: target/hibiscus.mashup-<version>.zip  (Jameica-Plugin-ZIP, Ordner "hibiscus.mashup/")
 
-  Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central. Ihre Jars müssen vor dem ersten Build
-  einmalig mit install:install-file aus einer lokalen Installation registriert werden (der GitHub-Workflow
-  macht das automatisch). Pfade über -D... oder .mvn/maven.config setzen:
+  Jameica, Hibiscus und Obantoo gibt es nicht in Maven Central. Ihre Jars werden vor dem ersten Build
+  von build.sh (Linux/macOS) bzw. build.ps1 (Windows) mit install:install-file registriert; der
+  GitHub-Workflow nutzt denselben Weg. Pfade über -D... oder .mvn/maven.config setzen:
     jameica.home  = Programmordner von Jameica (enthält jameica.jar und lib/)
     hibiscus.home = Plugin-Ordner von Hibiscus (enthält hibiscus.jar und lib/)
 -->
@@ -89,8 +89,8 @@
   </properties>
 
   <dependencies>
-    <!-- Fork 1.0.25: Jameica/Hibiscus und die SWT-Jars vor dem ersten lokalen Build mit
-         install:install-file im Maven-Repository registrieren; der GitHub-Workflow macht das automatisch. -->
+    <!-- Fork 1.0.25: Jameica/Hibiscus und die SWT-Jars registriert build.sh bzw. build.ps1 vor dem
+         ersten Build mit install:install-file im Maven-Repository; der GitHub-Workflow nutzt denselben Weg. -->
     <dependency>
       <groupId>de.willuhn.jameica</groupId>
       <artifactId>jameica</artifactId>

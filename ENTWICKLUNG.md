@@ -88,7 +88,8 @@ geprüft wird über die Rückmeldung des Nutzers.
 
 Voraussetzungen: JDK 17 oder neuer (JDK 21 oder neuer, damit auch Error Prone prüft), eine lokale
 Jameica-Installation mit Hibiscus und Maven 3.9 oder neuer – oder der mitgelieferte Maven Wrapper
-(`./mvnw` bzw. `mvnw.cmd`, lädt Maven 3.10.3).
+(`./mvnw` bzw. `mvnw.cmd`, lädt Maven 3.10.3). Für einen frischen Checkout werden `build.sh`
+(Linux/macOS/Git Bash) bzw. `build.ps1` (Windows/PowerShell) verwendet.
 
 Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der lokalen Installation
 gelesen. Die Pfade stehen in `.mvn/maven.config` (nicht in Git; Vorlage `.mvn/maven.config.example`):
@@ -96,13 +97,20 @@ gelesen. Die Pfade stehen in `.mvn/maven.config` (nicht in Git; Vorlage `.mvn/ma
 meist `<Jameica-Ordner>/plugins/hibiscus` (Linux `~/.jameica`, macOS `~/Library/jameica`, Windows
 `C:\Users\<Name>\.jameica`).
 
+Die Basis-Jars werden von diesen Skripten vor dem Build mit sieben separaten `install:install-file`-Aufrufen
+im lokalen Maven-Repository registriert. Dabei verwenden sie ein leeres POM, damit Maven nicht schon die
+Projekt-POM mit den noch fehlenden Basis-Artefakten auflöst. Dabei werden auch `-Dmaven.repo.local` und Settings
+aus `.mvn/maven.config` an die Registrierung weitergereicht; Optionen auf der Kommandozeile haben Vorrang.
+Danach startet dasselbe Skript den normalen Maven-Build mit allen übergebenen Argumenten. Ein direkter
+`./mvnw`-Aufruf setzt dagegen bereits registrierte Basis-Jars voraus.
+
 Die Oberflächenbibliothek SWT kommt aus `lib/swt/<Ordner>` von Jameica. Voreingestellt ist `win64` (auch für die
-GitHub-Builds, die unter Linux das win64-Paket nutzen). Enthält das eigene Jameica-Paket nur einen anderen Ordner, meldet Maven
+GitHub-Builds, die unter Linux das win64-Paket nutzen). Enthält das eigene Jameica-Paket nur einen anderen Ordner, meldet das Build-Skript
 ein fehlendes `swt.jar`; dann `-Dswt.platform=` mit dem Ordnernamen in `.mvn/maven.config` ergänzen: `linux64`, `linux-arm64`,
 `macos64`, `macos-aarch64` oder `win-aarch64` (ab 1.0.20). Es zählt das Paket, nicht das Betriebssystem. Dann:
 
 ```bash
-./mvnw -B verify          # Windows: mvnw.cmd -B verify
+./build.sh -B verify          # Windows: powershell -NoProfile -File .\build.ps1 -B verify
 ```
 
 `verify` kompiliert, führt die Unit-Tests aus, prüft die Bibliotheken gegen die angegebene
@@ -137,7 +145,7 @@ Programmteilen aller vier Betriebssysteme mitliefern) und `bibliotheken-pruefung
 
 ## Plugin lokal testen
 
-1. ZIP bauen (`./mvnw -B verify`, schneller mit `-DskipTests`).
+1. ZIP bauen (`./build.sh -B verify`, schneller mit `-DskipTests`; Windows entsprechend mit `build.ps1`).
 2. In Jameica unter *Datei → Einstellungen → Plugins* beim Eintrag **Hibiscus.Mashup** „Manuell
    aktualisieren…“ wählen und `target/hibiscus.mashup-<version>.zip` einspielen; Jameica neu starten.
 3. Protokoll: `<Jameica-Ordner>/jameica.log`. Mehr Einzelheiten mit dem Log-Level DEBUG oder TRACE in den
