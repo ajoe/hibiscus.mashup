@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.derrichter.finance.websync.utils.Umsatztabelle;
+import de.derrichter.finance.websync.utils.Wertpapiere;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -110,11 +111,11 @@ class TradeRepublicTest {
 
    @Test
    void liestAuftraegeFuerDasDepot() throws Exception {
-      List<Umsatzdaten.Auftrag> auftraege = Umsatzdaten.depot(Exportzeile.lies(beispiel()), BEGINN);
+      List<Wertpapiere.Auftrag> auftraege = Umsatzdaten.depot(Exportzeile.lies(beispiel()), BEGINN);
 
-      assertEquals(List.of("n07", "n06", "n04", "n03"), auftraege.stream().map(Umsatzdaten.Auftrag::kennung).toList());
+      assertEquals(List.of("n07", "n06", "n04", "n03"), auftraege.stream().map(Wertpapiere.Auftrag::kennung).toList());
       assertEquals(
-         new Umsatzdaten.Auftrag(
+         new Wertpapiere.Auftrag(
             "n06", Instant.parse("2026-02-01T10:00:00Z"), "VERKAUF", AKTIE, "Beispiel AG", zahl("1.0000000000"), zahl("120.000000"), zahl("120.000000"),
             zahl("1.00"), zahl("5.28")
          ),
@@ -182,14 +183,14 @@ class TradeRepublicTest {
          .mit("ticker" + AKTIE + ".LSX", "{'last':{'time':1767225600000,'price':'120.10'},'bid':{'price':'119'}}")
          .mit("tickerDE0001102580.LSX", "{'bid':{'price':'98.5'}}");
 
-      List<Depotdaten.Position> positionen = new WebPull(bank, Duration.ZERO).bestand("");
+      List<Wertpapiere.Position> positionen = new WebPull(bank, Duration.ZERO).bestand("");
 
       assertEquals(
-         new Depotdaten.Position(AKTIE, "Beispiel AG", zahl("1.5"), zahl("120.10"), Instant.ofEpochMilli(1767225600000L), false), positionen.get(0)
+         new Wertpapiere.Position(AKTIE, "Beispiel AG", zahl("1.5"), zahl("120.10"), Instant.ofEpochMilli(1767225600000L), false), positionen.get(0)
       );
-      assertEquals(List.of(zahl("180.15"), zahl("985.00"), zahl("20.00")), positionen.stream().map(Depotdaten.Position::wert).toList());
-      assertEquals(List.of(false, false, true), positionen.stream().map(Depotdaten.Position::geschaetzt).toList());
-      assertEquals(zahl("1185.15"), Depotdaten.summe(positionen));
+      assertEquals(List.of(zahl("180.15"), zahl("985.00"), zahl("20.00")), positionen.stream().map(Wertpapiere.Position::wert).toList());
+      assertEquals(List.of(false, false, true), positionen.stream().map(Wertpapiere.Position::geschaetzt).toList());
+      assertEquals(zahl("1185.15"), Wertpapiere.summe(positionen));
    }
 
    @Test

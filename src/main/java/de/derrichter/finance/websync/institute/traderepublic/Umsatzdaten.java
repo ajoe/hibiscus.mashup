@@ -10,6 +10,8 @@
 package de.derrichter.finance.websync.institute.traderepublic;
 
 import de.derrichter.finance.websync.utils.Umsatztabelle;
+import de.derrichter.finance.websync.utils.Wertpapiere;
+import de.derrichter.finance.websync.utils.Wertpapiere.Auftrag;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -22,8 +24,8 @@ import java.util.regex.Pattern;
 
 public final class Umsatzdaten {
    private static final Pattern ISIN = Pattern.compile("\\b[A-Z]{2}[A-Z0-9]{9}\\d\\b");
-   private static final String KAUF = "KAUF";
-   private static final String VERKAUF = "VERKAUF";
+   private static final String KAUF = Wertpapiere.KAUF;
+   private static final String VERKAUF = Wertpapiere.VERKAUF;
    private static final Map<String, String> ARTEN = Map.ofEntries(
       Map.entry("CUSTOMER_INPAYMENT", "Einzahlung"),
       Map.entry("CUSTOMER_INBOUND", "Überweisungseingang"),
@@ -44,19 +46,6 @@ public final class Umsatzdaten {
       Map.entry("BUY", "Kauf"),
       Map.entry("SELL", "Verkauf")
    );
-
-   /**
-    * Ein Kauf, Verkauf, Ein- oder Ausgang von Wertpapieren.
-    *
-    * @param aktion so, wie hibiscus.depotviewer sie erwartet
-    * @param betrag Kurswert ohne Gebühren und Steuern, beim Kauf negativ
-    * @param gebuehren als Abzug positiv, ebenso die Steuern
-    */
-   public record Auftrag(
-      String kennung, Instant zeitpunkt, String aktion, String isin, String name, BigDecimal anzahl, BigDecimal kurs, BigDecimal betrag, BigDecimal gebuehren,
-      BigDecimal steuern
-   ) {
-   }
 
    private Umsatzdaten() {
    }

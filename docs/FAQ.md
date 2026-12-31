@@ -25,6 +25,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
 * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
 * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
+* [DWS Altersvorsorge einrichten](#dws-altersvorsorge-einrichten) – Vertragsnummer, Depot-Viewer, Unterschied zu MorgenFund
 * [Ikea Family Visa einrichten](#ikea-family-visa-einrichten) – E-Mail-Adresse, Endziffern, Freigabe in der App
 * [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
   * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
@@ -506,6 +507,22 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 * Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
 * **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
   den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
+
+## DWS Altersvorsorge einrichten
+
+Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
+Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
+
+* Gilt für Altersvorsorgeverträge (z. B. Riester), die Sie unter `online.dws.de` sehen. Normale DWS-Depots führt seit Dezember 2022 MorgenFund;
+  sie werden nicht abgerufen.
+* **Kundenkennung** ist die Vertragsnummer (ein Buchstabe und 7 Ziffern), **Passwort** die PIN. Alternativ gehen E-Mail-Adresse und Passwort.
+* **Kontonummer** sind die Ziffern der Vertragsnummer ohne den Buchstaben. Hibiscus lässt dort nur Ziffern zu.
+* **Einzelne Fonds:** Hibiscus kennt nur den Gesamtwert. Bestand, Käufe und Verkäufe zeigt das Plugin
+  [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten vor dem ersten Abruf.
+* Meldet der Abruf „Nicht übernommen, weil Kauf oder Verkauf unklar ist“, schreiben Sie die genannten Bezeichnungen bitte in
+  [#77](https://github.com/ajoe/hibiscus.mashup/issues/77). Gesamtwert und Bestand stimmen trotzdem.
+  Spätere Abrufe lesen nur die letzten Wochen. Um ältere Umsätze nachzuholen, setzen Sie beim Konto Saldo und Datum zurück
+  (Kontextmenü in der Kontenliste) und rufen erneut ab.
 
 ## Ikea Family Visa einrichten
 

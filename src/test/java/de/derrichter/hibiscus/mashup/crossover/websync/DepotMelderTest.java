@@ -7,12 +7,11 @@
  * Neu im Fork: Tests für Trade Republic mit erfundenen Daten. Nutzung, Veränderung und Weitergabe nur
  * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
  */
-package de.derrichter.hibiscus.mashup.crossover.websync.institute.traderepublic;
+package de.derrichter.hibiscus.mashup.crossover.websync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import de.derrichter.finance.websync.institute.traderepublic.Depotdaten;
-import de.derrichter.finance.websync.institute.traderepublic.Umsatzdaten;
+import de.derrichter.finance.websync.utils.Wertpapiere;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Date;
@@ -23,8 +22,8 @@ import org.junit.jupiter.api.Test;
 class DepotMelderTest {
    private static final Instant ZEIT = Instant.parse("2026-02-01T10:00:00Z");
 
-   private static Umsatzdaten.Auftrag auftrag(String kennung, String aktion, String betrag) {
-      return new Umsatzdaten.Auftrag(
+   private static Wertpapiere.Auftrag auftrag(String kennung, String aktion, String betrag) {
+      return new Wertpapiere.Auftrag(
          kennung, ZEIT, aktion, "DE000A0D6554", "Beispiel AG", BigDecimal.ONE, BigDecimal.TEN, new BigDecimal(betrag), BigDecimal.ONE, BigDecimal.ZERO
       );
    }
@@ -41,7 +40,7 @@ class DepotMelderTest {
    @Test
    void uebergibtDenBestandMitWert() {
       Map<String, Object> eintrag = DepotMelder.bestand(
-         null, List.of(new Depotdaten.Position("DE000A0D6554", "Beispiel AG", new BigDecimal("1.5"), BigDecimal.TEN, ZEIT, false))
+         null, List.of(new Wertpapiere.Position("DE000A0D6554", "Beispiel AG", new BigDecimal("1.5"), BigDecimal.TEN, ZEIT, false))
       ).get(0);
 
       assertEquals(new BigDecimal("15.00"), eintrag.get("wert"));

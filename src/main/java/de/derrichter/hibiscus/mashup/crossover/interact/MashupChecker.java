@@ -61,6 +61,8 @@ public class MashupChecker {
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.crediteuropebank.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.dabbnpparibas.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.dkbvisa.InstitutOptions.class);
+         // Fork 1.0.27: DWS-Altersvorsorge (Issue #77)
+         WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.dwsaltersvorsorge.InstitutOptions.class);
          WebSyncInstitutParameters.add(de.derrichter.finance.websync.institute.hanseaticbank.InstitutOptions.class);
          WebSyncInstitutParameters.add(InstitutOptions_free.class);
          WebSyncInstitutParameters.add(InstitutOptions_gebuehrenfrei.class);
@@ -114,6 +116,8 @@ public class MashupChecker {
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.crediteuropebank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.dabbnpparibas.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.dkbvisa.Collector());
+         // Fork 1.0.27: DWS-Altersvorsorge (Issue #77)
+         PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.dwsaltersvorsorge.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.hanseaticbank.Collector());
          PinTanWebCollectors.add(new de.derrichter.hibiscus.mashup.crossover.websync.institute.ikanobank.Collector());
          // Fork 1.0.26: Ikea Family Visa (Issue #75)
