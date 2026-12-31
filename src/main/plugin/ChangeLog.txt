@@ -2,6 +2,7 @@ Hibiscus.Mashup (inkl. Finance.Websync)
 =======================================
 
 1.0.27 (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)
+  - C24 Bank, Issue #76, vom Maintainer mit einem echten Pocket bestätigt: Pockets lassen sich abrufen. In der Übersicht sind sie als /pocket/<Kontonummer> verlinkt, der Abruf suchte nur /konto/intern/<Kontonummer>/detail und meldete, das Konto sei nicht zu finden. Kontoseite.KONTOLINKS und KONTOLINK kennen jetzt beide Adressen. Der Saldo eines Pockets steht im Kopf der Seite (app-account-pocket-fixed-deposit-header), ohne die vorgemerkten Zinsen in der Fußzeile; stehen dort mehrere verschiedene Beträge, bricht der Abruf ab. Hinweis in der Neuanlage: Ein Pocket ist ein eigenes Konto mit eigener Kontonummer (InstitutOptions.ACCOUNTNR_NOTE). Neue Tests in KontoseiteTest
   - Kontoassistent, alle Banken mit deutscher IBAN: Wählt man das Institut aus der Liste und gibt eine vollständige, gültige IBAN dieser Bank ein, trägt der Dialog deren letzte 10 Ziffern als Kontonummer ein. Bisher ging das nur über „Prüfen“. Das geschieht nur einmal und nur bei leerem Feld, der Vorschlag lässt sich ändern. Bei Kreditkarten und Depots als zweiter Kontoart gibt es keinen Vorschlag, sie haben eigene Nummern (ACCOUNT_ART_IDENT muss 1 sein). Neu: AccountCreator.schlageKontonummerVor, aufgerufen bei jeder Änderung des Felds IBAN, und IbanTeile.kontonummerVorschlag. Test in IbanTeileTest
 
 1.0.26 (Fork hibiscus.mashup-finance.websync, 31.12.2026)

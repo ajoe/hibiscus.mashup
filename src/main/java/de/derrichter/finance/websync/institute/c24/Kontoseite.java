@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
@@ -42,14 +43,16 @@ import org.openqa.selenium.support.ui.FluentWait;
  * lesbar, bricht der Abruf ab, statt falsche oder unvollständige Daten zu übernehmen.
  */
 class Kontoseite {
-   static final By KONTOLINKS = By.cssSelector("a[href*='/konto/intern/'][href*='/detail']");
+   static final By KONTOLINKS = By.cssSelector("a[href*='/konto/intern/'][href*='/detail'], a[href*='/pocket/']");
    static final By SALDO = By.cssSelector("div.card-body.font-size-lg div.col-5 span");
+   /** Kopf eines Pockets: Name, IBAN und Saldo; die vorgemerkten Zinsen stehen in der Fußzeile. */
+   static final By SALDO_POCKET = By.cssSelector("app-account-pocket-fixed-deposit-header span:not(.card-footer *)");
    static final By LISTE = By.cssSelector("app-transaction-list");
    static final By UMSAETZE = By.cssSelector("app-transaction-list .transaction-link");
    /** Steht unter der Liste; kommt er ins Bild, lädt die Seite ältere Umsätze nach. */
    static final By ANKER = By.cssSelector("app-infinite-loading-anchor");
 
-   private static final Pattern KONTOLINK = Pattern.compile("/konto/intern/([^/?#]+)/detail");
+   private static final Pattern KONTOLINK = Pattern.compile("/konto/intern/([^/?#]+)/detail|/pocket/([^/?#]+)");
    private static final Pattern BETRAG = Pattern.compile("[+-]?(\\d{1,3}(\\.\\d{3})+|\\d+),\\d{2}");
    private static final Pattern VORGEMERKT = Pattern.compile("(?i).*(vorgemerkt|vormerk|ausstehend|anstehend|geplant|demnächst|zukünftig).*");
    private static final DateTimeFormatter TAG = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMAN);
@@ -88,8 +91,8 @@ class Kontoseite {
          ziel = pfad(link.getDomAttribute("href"));
       } catch (TimeoutException fehlt) {
          throw new Exception(
-            "Das Konto ist in der Übersicht der C24 Bank nicht zu finden (Konten dort: " + browser.findElements(KONTOLINKS).size()
-               + "). Bitte prüfen Sie Kontonummer und IBAN in Hibiscus. Sind sie richtig: " + EntwicklerHinweis.TEXT, fehlt
+            "Das Konto ist in der Übersicht der C24 Bank nicht zu finden (Konten und Pockets dort: " + browser.findElements(KONTOLINKS).size()
+               + "). Bitte prüfen Sie Kontonummer und IBAN in Hibiscus, ein Pocket hat eigene. Sind sie richtig: " + EntwicklerHinweis.TEXT, fehlt
          );
       }
 
@@ -140,7 +143,7 @@ class Kontoseite {
       if (!link.find()) {
          return false;
       }
-      String nummer = ohneNullen(link.group(1));
+      String nummer = ohneNullen(link.group(1) == null ? link.group(2) : link.group(1));
       String ausIban = iban == null ? "" : iban.replaceAll("\\s", "");
       return !nummer.isEmpty()
          && (nummer.equals(ohneNullen(kontonummer)) || ausIban.length() == 22 && nummer.equals(ohneNullen(ausIban.substring(12))));
@@ -158,6 +161,9 @@ class Kontoseite {
    double saldo() throws Exception {
       try {
          BigDecimal saldo = warten(30L).until(b -> {
+            if (pfad(b.getCurrentUrl()).startsWith("/pocket/")) {
+               return einzigerBetrag(b.findElements(SALDO_POCKET).stream().map(WebElement::getText).toList());
+            }
             List<WebElement> felder = b.findElements(SALDO);
             return felder.isEmpty() ? null : betrag(felder.get(0).getText());
          });
@@ -165,6 +171,12 @@ class Kontoseite {
       } catch (TimeoutException fehlt) {
          throw new Exception("Der Saldo auf der Seite des Kontos bei der C24 Bank ist nicht lesbar. " + EntwicklerHinweis.TEXT, fehlt);
       }
+   }
+
+   /** Bei mehreren verschiedenen Beträgen, zum Beispiel mit einem Sparziel, ist unklar, welcher der Saldo ist: dann {@code null}. */
+   static BigDecimal einzigerBetrag(List<String> texte) {
+      List<BigDecimal> betraege = texte.stream().map(Kontoseite::betrag).filter(Objects::nonNull).distinct().toList();
+      return betraege.size() == 1 ? betraege.get(0) : null;
    }
 
    List<Buchung> umsaetze(double saldo, LocalDate von, LocalDate heute) throws Exception {
