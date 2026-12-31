@@ -20,6 +20,15 @@ Alle Berichte verlinkt die Übersichtsseite **`target/berichte.html`** (Vorlage 
 Ordner, kopiert in `prepare-package`). In GitHub Actions liegt sie mit den Berichten im Artefakt
 `qualitaet-aktuell` bzw. `qualitaet-mindestversion` des Laufs.
 
+**Nullen in `target/spotbugsXml.xml`:** In `<FindBugsSummary>` stehen `total_classes`, `total_size` und
+`referenced_classes` immer auf 0, obwohl alle Klassen geprüft werden. Das ist ein Fehler in SpotBugs
+(gesehen mit 4.10.5): Entstehen HTML und XML im selben Lauf (`htmlOutput` im `pom.xml`), bekommt nur der
+HTML-Bericht diese Zahlen. Die Funde stimmen, Baseline und Build nutzen die Zahlen nicht; die richtigen
+Werte stehen in `target/reports/spotbugs.html`. Gemeldet als
+[spotbugs#4529](https://github.com/spotbugs/spotbugs/issues/4529), Korrektur in
+[spotbugs#4530](https://github.com/spotbugs/spotbugs/pull/4530) (am 31.12.2026 noch offen). Den Absatz
+entfernen, sobald eine SpotBugs-Version mit der Korrektur im `pom.xml` steht.
+
 ## Was tun, wenn der Build wegen eines neuen Fundes abbricht?
 
 1. **Beheben**, wenn es ein echter Fehler ist (im übernommenen Code mit `// Fork x.y.z: Grund`,
