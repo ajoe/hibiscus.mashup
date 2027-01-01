@@ -14,8 +14,8 @@ package de.derrichter.finance.websync.institute.santanderconsumerbank;
 import java.util.ArrayList;
 
 public class InstitutOptions {
-   public static final String SHORT_NAME = "Santander";
-   public static final String LONG_NAME = "Santander Consumer Bank AG (heute: Openbank)"; // Fork 1.0.22: Hinweis auf Umbenennung
+   public static final String SHORT_NAME = "Openbank"; // Fork 1.0.28: neuer Name
+   public static final String LONG_NAME = "Openbank (früher Santander Consumer Bank AG)"; // Fork 1.0.28: neuer Name, alter Name in Klammern
    public static final String LOGIDENT = "[WebSync:Santander] ";
    public static final ArrayList<String> BLZ = new ArrayList<>() {
       {
@@ -34,7 +34,7 @@ public class InstitutOptions {
    public static final String URL = "https://securebank.santander.de";
    public static final String LOGIN_URL = "https://meine.santander.de/olb";
    public static final String LOGO_PATH = "institutlogo-santanderconsumerbank.png";
-   public static final String AD_URL = "https://www.santander.de/de/privatkunden/services/online-banking/informationen_onlinebanking.html";
+   public static final String AD_URL = "https://www.openbank.de/"; // Fork 1.0.28: alte Santander-URL lieferte 404, Openbank-Seite geprueft (200)
    public static final String USERNAME_NOTE = "Ihr(e) Zugangsnummer/Benutzername für den Login auf der Webseite des Online-Banking";
    public static final String ACCOUNTNR_NOTE = "Die IBAN des abzurufenden Kontos welche die Kontonummer enthält, finden Sie unter https://meine.santander.de/olb";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};

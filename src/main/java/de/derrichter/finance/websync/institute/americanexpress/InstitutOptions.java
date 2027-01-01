@@ -31,7 +31,7 @@ public class InstitutOptions {
    public static final String SELECT_URL = "https://global.americanexpress.com/activity?inav=de_myca_pc_statement_transactions";
    public static final String LOGOUT_URL = "https://global.americanexpress.com/myca/logon/emea/action?request_type=LogLogoffConfirmHandler&Face=de_DE&BUnit=null&inav=de_utility_logout";
    public static final String LOGO_PATH = "institutlogo-americanexpress.png";
-   public static final String AD_URL = "http://www.amex.de/freunde/sebasrixTf";
+   public static final String AD_URL = "https://www.americanexpress.com/de/"; // Fork 1.0.28: alter Referral-Link tot (426), offizielle Seite geprueft (200)
    public static final String USERNAME_NOTE = "Ihr Login-Benutzername der Online-Services";
    public static final String ACCOUNTNR_NOTE = "";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {

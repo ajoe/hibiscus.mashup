@@ -28,7 +28,7 @@ public class InstitutOptions_Tg {
    public static final String LOGIN_URL_TG = "https://tagesgeld.easybank.de/"; // Fork 1.0.19 (Issue #35)
    public static final String ACCESS_URL_TG = "https://tagesgeld.easybank.de/<kontoart>/index?_toktok_="; // Fork 1.0.19
    public static final String LOGO_PATH = "institutlogo-barclays.png";
-   public static final String AD_URL = "https://www.barclays.de";
+   public static final String AD_URL = "https://www.easybank.de/"; // Fork 1.0.28: barclays.de leitet auf easybank.de um
    public static final String USERNAME_NOTE = "Ihr Benutzername für den Login auf der Webseite des Online-Banking";
    public static final String ACCOUNTNR_NOTE = "Diese finden Sie im Online-Banking auf der Startseite nach dem Login als IBAN (Die letzen 10 Stellen)";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};

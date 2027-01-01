@@ -23,7 +23,7 @@ public class InstitutOptions_gebuehrenfrei {
    public static final String BIC = "ADVZLULLXXX";
    public static final String LOGIN_URL = "https://mein.gebuhrenfrei.com/b2c/de/";
    public static final String LOGO_PATH = "institutlogo-gebuehrenfrei.png";
-   public static final String AD_URL = "https://gebührenfrei.de";
+   public static final String AD_URL = "https://www.advanzia.com/de-de/privatkunden"; // Fork 1.0.28: gebührenfrei.de nicht mehr erreichbar, Advanzia-Seite geprueft (200)
    public static final String USERNAME_NOTE = "Ihre Anmeldekennung wie beim Online-Banking";
    public static final String ACCOUNTNR_NOTE = "Die letzten 13 Stellen der IBAN des abzurufenden Kontos; finden Sie in einer PDF-Rechnung";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};

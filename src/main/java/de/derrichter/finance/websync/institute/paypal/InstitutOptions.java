@@ -36,7 +36,7 @@ public class InstitutOptions {
    public static final String API_URL = "https://api-3t.paypal.com/nvp?";
    public static final String API_VERSION = "204";
    public static final String LOGO_PATH = "institutlogo-paypal.png";
-   public static final String AD_URL = "http://www.paypal.de";
+   public static final String AD_URL = "https://www.paypal.com/de/"; // Fork 1.0.28: HTTPS statt HTTP
    public static final String USERNAME_NOTE = "Ihre E-Mail-Adresse für den Login auf der PayPal-Webseite";
    public static final String ACCOUNTNR_NOTE = "";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {

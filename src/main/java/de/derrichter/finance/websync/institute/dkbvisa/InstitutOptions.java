@@ -15,7 +15,7 @@ import java.util.ArrayList;
 
 public class InstitutOptions {
    public static final String SHORT_NAME = "DKB-Visa";
-   public static final String LONG_NAME = "Deutsche Kreditbank AG (VISA)";
+   public static final String LONG_NAME = "Deutsche Kreditbank AG (DKB) (VISA)"; // Fork 1.0.28: Kurzname (DKB) fuer die Bank-Suche
    public static final String LOGIDENT = "[WebSync:DKB-Visa] ";
    public static final String BLZ = "12030000";
    public static final String KONTONUMMER = "0001999333";

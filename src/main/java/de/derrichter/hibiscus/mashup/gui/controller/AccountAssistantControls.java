@@ -101,10 +101,12 @@ public class AccountAssistantControls {
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       imageBankLogo.setCursor(SWTResourceManager.getCursor(21));
-      imageBankLogo.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false)); // Fork 1.0.28: nicht auf die ganze Zelle ziehen
+      GridData logoPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: nicht auf die ganze Zelle ziehen
+      logoPlatz.widthHint = 140; // Fork 1.0.28: einheitliche Spaltenbreite
+      imageBankLogo.setLayoutData(logoPlatz);
       imageBankLogo.setToolTipText(DESCRIPTION);
       imageBankLogo.setImage(SWTUtil.getImage(LOGO_PATH));
-      imageBankLogo.setBackground(SWTResourceManager.getThemeBackground());
+      imageBankLogo.setBackground(SWTResourceManager.getColor(SWT.COLOR_WHITE)); // Fork 1.0.28: Logos ohne eigenen Hintergrund (z. B. Easy Bank, Schwäbisch Hall) sollen weiß statt Theme-Grau zeigen
       return imageBankLogo;
    }
 
@@ -125,7 +127,9 @@ public class AccountAssistantControls {
       Label lblBankDescription = GUI.getStyleFactory().createLabel(banksComposite, 16777216);
       lblBankDescription.setBackground(SWTResourceManager.getThemeBackground());
       lblBankDescription.setForeground(SWTResourceManager.getThemeForeground());
-      lblBankDescription.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
+      GridData beschreibungPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: gueltige Ausrichtung statt SWT.BORDER-Wert
+      beschreibungPlatz.widthHint = 320; // Fork 1.0.28: einheitliche Spaltenbreite
+      lblBankDescription.setLayoutData(beschreibungPlatz);
       lblBankDescription.setToolTipText(DESCRIPTION);
       lblBankDescription.setText(DESCRIPTION + DatenHinweis.zusatz(InstituteOptions)); // Fork 1.0.20: Hinweis auf fehlende Daten
       return lblBankDescription;
@@ -184,7 +188,9 @@ public class AccountAssistantControls {
       final Button knopf = GUI.getStyleFactory().createButton(banksComposite); // Fork 1.0.28: wie Hibiscus/Jameica (StyleFactory, Font.DEFAULT, kein eigenes Hover)
       knopf.setText(BUTTONTEXT);
       knopf.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
-      knopf.setLayoutData(new GridData(1808));
+      GridData knopfPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: keine Greifen – bei wenigen Treffern soll der Button nicht die ganze Spalte aufziehen
+      knopfPlatz.widthHint = 210; // Fork 1.0.28: einheitliche Spaltenbreite
+      knopf.setLayoutData(knopfPlatz);
       knopf.addListener(SWT.Selection, ereignis -> oeffneKontoErstellung(shell, instituteOptions, BUTTONTEXT, buttonArt));
       return knopf;
    }

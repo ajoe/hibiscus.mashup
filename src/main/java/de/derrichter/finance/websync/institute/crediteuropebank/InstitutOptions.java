@@ -29,7 +29,7 @@ public class InstitutOptions {
    public static final long MAX_DATASYNC_TIME = new Date().getTime() - new GregorianCalendar(2008, 0, 1).getTimeInMillis();
    public static final String LOGIN_URL = "https://banking.crediteurope.de/web/#";
    public static final String LOGO_PATH = "institutlogo-crediteuropebank.png";
-   public static final String AD_URL = "http://www.crediteuropebank.de";
+   public static final String AD_URL = "https://www.nexent.de/"; // Fork 1.0.28: crediteuropebank.de nicht mehr erreichbar, Nexent-Seite geprueft (200)
    public static final String USERNAME_NOTE = "Ihre Kundennummer bei der Credit Europe Bank";
    public static final String ACCOUNTNR_NOTE = "Ihre Kontonummer des abzurufenden Kontos";
    public static final ArrayList<String> FIXACCOUNTNR_LIST = new ArrayList<>() {};

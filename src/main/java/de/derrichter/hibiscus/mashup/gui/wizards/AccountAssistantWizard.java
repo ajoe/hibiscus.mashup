@@ -23,8 +23,11 @@ import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
 import java.lang.reflect.Field;
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
  import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.ScrolledComposite;
@@ -81,6 +84,27 @@ public class AccountAssistantWizard extends Dialog {
       return this.result;
    }
 
+   /** Sortiert eine Kopie der Institut-Liste alphabetisch nach Bankname (LONG_NAME, deutsches Sortierkriterium); die gemeinsame Liste bleibt unveraendert. */
+   private static List<Class<?>> sortiereNachBankname(List<Class<?>> institute) {
+      List<Class<?>> sortiert = new ArrayList<>(institute);
+      Collator collator = Collator.getInstance(Locale.GERMANY);
+      sortiert.sort(Comparator.comparing((Class<?> optionsClass) -> bankname(optionsClass), collator));
+      return sortiert;
+   }
+
+   private static String bankname(Class<?> optionsClass) {
+      try {
+         Object instance = optionsClass.getDeclaredConstructor().newInstance();
+         Field fieldDeclaration = instance.getClass().getDeclaredField("LONG_NAME");
+         fieldDeclaration.setAccessible(true);
+         String name = (String)fieldDeclaration.get(null); // Fork 1.0.28: LONG_NAME ist statisch – null statt new String() (SpotBugs DM_STRING_VOID_CTOR)
+         return name == null ? "" : name;
+      } catch (Exception error) {
+         Logger.error("Institut-Bezeichnung 'LONG_NAME' konnte nicht gelesen werden; Sortierung faellt auf den Klassennamen zurueck; Fehlermeldung: ", error);
+         return optionsClass.getName();
+      }
+   }
+
    private void createContents() {
       Display display = Display.getCurrent();
       Monitor primary = display.getPrimaryMonitor();
@@ -116,19 +140,19 @@ public class AccountAssistantWizard extends Dialog {
       this.shell.setLayout(layout);
       Rectangle shellBounds = this.shell.getBounds();
       this.shell.setLocation(bounds.x + (bounds.width - shellBounds.width) / 2, bounds.y + (bounds.height - shellBounds.height) / 2);
+      Composite suche = new Composite(this.shell, 0); // Fork 1.0.28: IBAN-Ueberschrift, Eingabe und Pruefen in einer Layout-Zeile
+      suche.setLayout(new GridLayout(3, false));
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
-      this.ibanLabel = GUI.getStyleFactory().createLabel(this.shell, 16777216);
+      this.ibanLabel = GUI.getStyleFactory().createLabel(suche, 16777216);
       this.ibanLabel.setBackground(SWTResourceManager.getThemeBackground());
       this.ibanLabel.setForeground(SWTResourceManager.getThemeForeground());
-      this.ibanLabel.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false)); // Fork 1.0.28
+      this.ibanLabel.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false)); // Fork 1.0.28
       this.ibanLabel.setText("Mit IBAN prüfen und automatisch ausfüllen");
-      Composite suche = new Composite(this.shell, 0); // Fork 1.0.28: IBAN-Eingabe und Pruefen in einer Layout-Zeile
-      suche.setLayout(new GridLayout(2, false));
       suche.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
       this.ibanInput = GUI.getStyleFactory().createText(suche, 16777216);
       this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
-      GridData ibanPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
-      ibanPlatz.widthHint = 530;
+      GridData ibanPlatz = new GridData(SWT.FILL, SWT.CENTER, false, false); // Fork 1.0.28: kein Greifen – widthHint ist die Breite
+      ibanPlatz.widthHint = 220; // Fork 1.0.28: IBAN (deutsch 22 Stellen) braucht keine 530 px
       this.ibanInput.setLayoutData(ibanPlatz);
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       this.ibanInput.addModifyListener(new ModifyListener() {
@@ -186,12 +210,22 @@ public class AccountAssistantWizard extends Dialog {
       searchSeparator.setLayoutData(trennPlatz);
       searchSeparator.setForeground(SWTResourceManager.getThemeForeground());
       searchSeparator.setBackground(SWTResourceManager.getThemeForeground());
+      // Fork 1.0.28: Bank-Suche – Teilstring des Banknamens (LONG_NAME), case-insensitiv
+      Composite bankSucheZeile = new Composite(this.shell, 0);
+      bankSucheZeile.setLayout(new GridLayout(2, false));
+      bankSucheZeile.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      Label bankSucheLabel = GUI.getStyleFactory().createLabel(bankSucheZeile, 0);
+      bankSucheLabel.setText("Bank suchen:");
+      final Text bankSuche = GUI.getStyleFactory().createText(bankSucheZeile, 16777216);
+      GridData bankSuchePlatz = new GridData(SWT.FILL, SWT.CENTER, false, false); // Fork 1.0.28: kein Greifen – widthHint ist die Breite
+      bankSuchePlatz.widthHint = 220;
+      bankSuche.setLayoutData(bankSuchePlatz);
       final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, 512);
       GridData scrollGridData = new GridData(4, 4, true, true);
       scrolledBanksComposite.setLayoutData(scrollGridData);
       scrolledBanksComposite.setMinHeight(72 * INSTITUT_COUNT);
       scrolledBanksComposite.setExpandVertical(true);
-      scrolledBanksComposite.setExpandHorizontal(true);
+      scrolledBanksComposite.setExpandHorizontal(true); // Fork 1.0.28: wie urspruenglich – mit festen Spaltenbreiten (widthHint) bleibt das Raster trotzdem gleichmässig
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
       scrolledBanksComposite.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true)); // Fork 1.0.28
       scrolledBanksComposite.setBackground(SWTResourceManager.getThemeBackground());
@@ -199,11 +233,14 @@ public class AccountAssistantWizard extends Dialog {
       banksComposite.setBackground(SWTResourceManager.getThemeBackground());
       GridLayout gl_banksComposite = new GridLayout(4, false);
       gl_banksComposite.marginLeft = 20;
-      gl_banksComposite.horizontalSpacing = 25;
-      gl_banksComposite.verticalSpacing = 30;
+      gl_banksComposite.horizontalSpacing = 15; // Fork 1.0.28: engeres Raster bei festen Spaltenbreiten
+      gl_banksComposite.verticalSpacing = 15; // Fork 1.0.28: engeres Raster
       gl_banksComposite.marginWidth = 0;
       gl_banksComposite.marginHeight = 20;
       banksComposite.setLayout(gl_banksComposite);
+      List<Class<?>> instituteSortiert = sortiereNachBankname(INSTITUTS_PARAMETERS); // Fork 1.0.28: Banken alphabetisch nach Bankname (LONG_NAME)
+      final String[] bankNamen = new String[INSTITUT_COUNT];
+      final Control[][] bankSteuerung = new Control[INSTITUT_COUNT][];
       Button[] acountLogo = new Button[INSTITUT_COUNT]; // Fork 1.0.28: Logo-Buttons
       Label[] accountDescription = new Label[INSTITUT_COUNT];
       final Button[] acountCreateButton = new Button[INSTITUT_COUNT]; // Fork 1.0.28: echte Buttons
@@ -212,10 +249,11 @@ public class AccountAssistantWizard extends Dialog {
       int banksCompositeWithAfterButton = 0;
 
       for (int i = 0; i < INSTITUT_COUNT; i++) {
+         int kinderStart = banksComposite.getChildren().length; // Fork 1.0.28: fuer die Bank-Suche
          Object optionsClass = null;
 
          try {
-            optionsClass = INSTITUTS_PARAMETERS.get(i).getDeclaredConstructor().newInstance();
+            optionsClass = instituteSortiert.get(i).getDeclaredConstructor().newInstance();
          } catch (Exception error1) {
             Logger.error("Parameter dieses Instituts konnten nicht initalisiert werden; Institut wird ausgelassen; Fehlermeldung: ", error1);
             continue;
@@ -232,9 +270,10 @@ public class AccountAssistantWizard extends Dialog {
             continue;
          }
 
+         bankNamen[i] = bankDescription; // Fork 1.0.28: fuer die Bank-Suche
          Logger.debug(">>> Institut das nun zuder Liste hinzugefügt wird: " + bankDescription + " <<<");
-         acountLogo[i] = AccountAssistantControls.getAccountLogoLabel(banksComposite, INSTITUTS_PARAMETERS.get(i));
-         accountDescription[i] = AccountAssistantControls.getAccountDescriptionLabel(banksComposite, INSTITUTS_PARAMETERS.get(i), bounds.width);
+         acountLogo[i] = AccountAssistantControls.getAccountLogoLabel(banksComposite, instituteSortiert.get(i));
+         accountDescription[i] = AccountAssistantControls.getAccountDescriptionLabel(banksComposite, instituteSortiert.get(i), bounds.width);
          String accountType1 = null;
 
          try {
@@ -260,16 +299,19 @@ public class AccountAssistantWizard extends Dialog {
 
          Logger.debug("Bei dieser Bank kann eine Kreditkarte abgerufen werden: " + haveCreditCardSync);
          if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1)) {
-            acountCreateButton[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 1, display);
+            acountCreateButton[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, instituteSortiert.get(i), 1, display);
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton[i]);
          } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && haveCreditCardSync) {
-            acountCreateButton[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 2, display);
+            acountCreateButton[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, instituteSortiert.get(i), 2, display);
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton[i]);
          } else {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
+            GridData platzhalterPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: wie die Buttons, sonst greift der Platzhalter
+            platzhalterPlatz.widthHint = 210;
+            lblPlatzhalter.setLayoutData(platzhalterPlatz);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
             lblPlatzhalter.setText("#Error ACCOUNTTYPE1");
          }
@@ -300,28 +342,37 @@ public class AccountAssistantWizard extends Dialog {
          Logger.debug("Anzahl der festen Unterkonto-Angaben: " + fixSubAccount.size());
          if (!StringCharUtils.isNullOrEmptyOrNothing(accountType2) && fixSubAccount.size() == 0) {
             // Fork 1.0.24: 3 statt 1, sonst trägt der zweite Knopf den Namen der ersten Kontoart (bisher nutzte kein Institut ACCOUNTTYPE2)
-            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 3, display);
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, instituteSortiert.get(i), 3, display);
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
-            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 2, display);
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, instituteSortiert.get(i), 2, display);
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType2) && fixSubAccount.size() > 0) {
-            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, INSTITUTS_PARAMETERS.get(i), 3, display);
+            acountCreateButton2[i] = AccountAssistantControls.getCreateAccountButton(this.shell, banksComposite, instituteSortiert.get(i), 3, display);
             this.BUTTONSCOUNT++;
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && !haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
+            GridData platzhalterPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: wie die Buttons, sonst greift der Platzhalter
+            platzhalterPlatz.widthHint = 210;
+            lblPlatzhalter.setLayoutData(platzhalterPlatz);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
          } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && StringCharUtils.isNullOrEmptyOrNothing(accountType2) && haveCreditCardSync) {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
+            GridData platzhalterPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: wie die Buttons, sonst greift der Platzhalter
+            platzhalterPlatz.widthHint = 210;
+            lblPlatzhalter.setLayoutData(platzhalterPlatz);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
          } else {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
             Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
+            GridData platzhalterPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false); // Fork 1.0.28: wie die Buttons, sonst greift der Platzhalter
+            platzhalterPlatz.widthHint = 210;
+            lblPlatzhalter.setLayoutData(platzhalterPlatz);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
             lblPlatzhalter.setText("#Error KontoType2");
          }
@@ -331,6 +382,7 @@ public class AccountAssistantWizard extends Dialog {
             banksCompositeWithAfterButton = banksComposite.getBounds().width;
             Logger.debug("banksComposite With after pack: " + banksCompositeWithAfterButton);
          }
+         bankSteuerung[i] = java.util.Arrays.copyOfRange(banksComposite.getChildren(), kinderStart, banksComposite.getChildren().length); // Fork 1.0.28: fuer die Bank-Suche
       }
 
       int widthShell = banksCompositeWithAfterButton + 70;
@@ -342,6 +394,26 @@ public class AccountAssistantWizard extends Dialog {
       this.shell.setSize(widthShell, 680);
       shellBounds = this.shell.getBounds(); // Fork 1.0.28: nur noch zentrieren, Positionen kommen vom Layout
       this.shell.setLocation(bounds.x + (bounds.width - shellBounds.width) / 2, bounds.y + (bounds.height - shellBounds.height) / 2);
+      bankSuche.addModifyListener(event -> { // Fork 1.0.28: nur Banken zeigen, deren Name den Suchbegriff enthaelt
+         String suchbegriff = bankSuche.getText().trim().toLowerCase(Locale.GERMANY);
+         for (int j = 0; j < INSTITUT_COUNT; j++) {
+            if (bankSteuerung[j] == null) {
+               continue;
+            }
+            boolean sichtbar = suchbegriff.isEmpty() || (bankNamen[j] != null && bankNamen[j].toLowerCase(Locale.GERMANY).contains(suchbegriff));
+            for (Control steuerung : bankSteuerung[j]) {
+               steuerung.setVisible(sichtbar);
+               if (steuerung.getLayoutData() instanceof GridData gd) {
+                  gd.exclude = !sichtbar; // Fork 1.0.28: Layout soll die Zelle wirklich ueberspringen, sonst bleibt eine Luecke stehen
+               }
+            }
+         }
+         banksComposite.layout(true, true);
+         scrolledBanksComposite.setContent(banksComposite); // Fork 1.0.28: Inhalt neu vermessen und nach oben springen, sonst bleiben Treffer an alter Scrollposition
+         scrolledBanksComposite.setMinSize(banksComposite.computeSize(-1, -1));
+         scrolledBanksComposite.setOrigin(0, 0);
+         scrolledBanksComposite.layout(true, true); // Fork 1.0.28: Scroll-Container nach dem Filtern neu ausrichten
+      });
       scrolledBanksComposite.setContent(banksComposite);
       scrolledBanksComposite.setMinSize(banksComposite.computeSize(-1, -1));
       this.ibanInput.addTraverseListener(event -> {
