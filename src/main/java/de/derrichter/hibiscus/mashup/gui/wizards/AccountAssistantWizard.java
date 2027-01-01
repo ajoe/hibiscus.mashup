@@ -144,24 +144,29 @@ public class AccountAssistantWizard extends Dialog {
       this.shell.setBackgroundMode(1);
       this.shell.setBackground(SWTResourceManager.getThemeBackground());
       this.shell.setSize(bounds.width / 2, 680);
-      Rectangle clientArea = this.shell.getClientArea();
       this.shell.setText(this.getText());
-      this.shell.setLayout(null);
+      GridLayout layout = new GridLayout(1, false); // Fork 1.0.28: GridLayout statt Null-Layout
+      layout.marginWidth = 10;
+      layout.marginHeight = 10;
+      this.shell.setLayout(layout);
       Rectangle shellBounds = this.shell.getBounds();
-      int x = bounds.x + (bounds.width - shellBounds.width) / 2;
-      int y = bounds.y + (bounds.height - shellBounds.height) / 2;
-      this.shell.setLocation(x, y);
+      this.shell.setLocation(bounds.x + (bounds.width - shellBounds.width) / 2, bounds.y + (bounds.height - shellBounds.height) / 2);
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
       this.ibanLabel = new Label(this.shell, 16777216);
       this.ibanLabel.setBackground(SWTResourceManager.getThemeBackground());
       this.ibanLabel.setForeground(SWTResourceManager.getThemeForeground());
       this.ibanLabel.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-      this.ibanLabel.setBounds(10, 15, shellBounds.width - 20, 35);
+      this.ibanLabel.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false)); // Fork 1.0.28
       this.ibanLabel.setText("Mit IBAN prüfen und automatisch ausfüllen");
-      this.ibanInput = new Text(this.shell, 16777216);
+      Composite suche = new Composite(this.shell, 0); // Fork 1.0.28: IBAN-Eingabe und Pruefen in einer Layout-Zeile
+      suche.setLayout(new GridLayout(2, false));
+      suche.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+      this.ibanInput = new Text(suche, 16777216);
       this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
       this.ibanInput.setFont(SWTResourceManager.getFont(searchFont, searchTextSize, 0));
-      this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
+      GridData ibanPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      ibanPlatz.widthHint = 530;
+      this.ibanInput.setLayoutData(ibanPlatz);
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       this.ibanInput.addModifyListener(new ModifyListener() {
          @Override
@@ -180,13 +185,15 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
-      final Button btnPruefen = new Button(this.shell, 8388608);
+      final Button btnPruefen = new Button(suche, 8388608);
       btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
       btnPruefen.setForeground(SWTResourceManager.getThemeForeground());
       btnPruefen.setBackground(SWTResourceManager.getThemeBackground());
       btnPruefen.addListener(SWT.Selection, ereignis -> AccountAssistantWizard.this.checkIBAN()); // Fork 1.0.28: Selection statt mouseDown
       btnPruefen.setCursor(SWTResourceManager.getCursor(21));
-      btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
+      GridData pruefenPlatz = new GridData(SWT.CENTER, SWT.CENTER, false, false);
+      pruefenPlatz.widthHint = 105;
+      btnPruefen.setLayoutData(pruefenPlatz);
       btnPruefen.setText("Prüfen");
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
       btnPruefen.addMouseTrackListener(new MouseTrackAdapter() {
@@ -215,7 +222,9 @@ public class AccountAssistantWizard extends Dialog {
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
       Label searchSeparator = new Label(this.shell, 258);
-      searchSeparator.setBounds(10, 104, shellBounds.width - 20, 2);
+      GridData trennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      trennPlatz.heightHint = 2;
+      searchSeparator.setLayoutData(trennPlatz);
       searchSeparator.setForeground(SWTResourceManager.getThemeForeground());
       searchSeparator.setBackground(SWTResourceManager.getThemeForeground());
       final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, 512);
@@ -225,7 +234,7 @@ public class AccountAssistantWizard extends Dialog {
       scrolledBanksComposite.setExpandVertical(true);
       scrolledBanksComposite.setExpandHorizontal(true);
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
-      scrolledBanksComposite.setBounds(10, 112, shellBounds.width - 20, shellBounds.height - 112 - 35);
+      scrolledBanksComposite.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true)); // Fork 1.0.28
       scrolledBanksComposite.setBackground(SWTResourceManager.getThemeBackground());
       Composite banksComposite = new Composite(scrolledBanksComposite, 0);
       banksComposite.setBackground(SWTResourceManager.getThemeBackground());
@@ -236,7 +245,7 @@ public class AccountAssistantWizard extends Dialog {
       gl_banksComposite.marginWidth = 0;
       gl_banksComposite.marginHeight = 20;
       banksComposite.setLayout(gl_banksComposite);
-      Label[] acountLogo = new Label[INSTITUT_COUNT];
+      Button[] acountLogo = new Button[INSTITUT_COUNT]; // Fork 1.0.28: Logo-Buttons
       Label[] accountDescription = new Label[INSTITUT_COUNT];
       final Button[] acountCreateButton = new Button[INSTITUT_COUNT]; // Fork 1.0.28: echte Buttons
       Button[] acountCreateButton2 = new Button[INSTITUT_COUNT];
@@ -372,17 +381,10 @@ public class AccountAssistantWizard extends Dialog {
 
       Logger.debug("widthShell: " + widthShell);
       this.shell.setSize(widthShell, 680);
-      clientArea = this.shell.getClientArea();
-      shellBounds = this.shell.getBounds();
-      x = bounds.x + (bounds.width - shellBounds.width) / 2;
-      y = bounds.y + (bounds.height - shellBounds.height) / 2;
-      this.shell.setLocation(x, y);
-      this.ibanLabel.setBounds(10, 15, clientArea.width - 20, 35);
-      this.ibanInput.setBounds((shellBounds.width - 530 - 110) / 2, 50, 530, 30);
-      btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
-      searchSeparator.setBounds(10, 104, clientArea.width - 20, 2);
-      scrolledBanksComposite.setBounds(10, 112, clientArea.width - 20, clientArea.height - 112 - 10);
+      shellBounds = this.shell.getBounds(); // Fork 1.0.28: nur noch zentrieren, Positionen kommen vom Layout
+      this.shell.setLocation(bounds.x + (bounds.width - shellBounds.width) / 2, bounds.y + (bounds.height - shellBounds.height) / 2);
       scrolledBanksComposite.setContent(banksComposite);
+      scrolledBanksComposite.setMinSize(banksComposite.computeSize(-1, -1));
       this.ibanInput.addTraverseListener(event -> {
          if (event.detail == 16) {
             event.doit = false;

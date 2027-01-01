@@ -9,6 +9,7 @@
  */
 package de.derrichter.hibiscus.mashup.gui.dialogs.security;
 
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.gui.dialogs.AbstractDialog;
 import de.derrichter.hibiscus.mashup.utils.SWTUtil;
 import de.willuhn.jameica.gui.internal.action.Program;
@@ -58,26 +59,26 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
       flaeche.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
       text(flaeche, this.erklaerung);
 
-      text(flaeche, "Öffentlicher Schlüssel für die Bank:");
+      text(flaeche, MashupSettings.i18n().tr("api.schluessel.label"));
       Text schluessel = new Text(flaeche, SWT.MULTI | SWT.BORDER | SWT.READ_ONLY);
       schluessel.setText(this.oeffentlicherSchluessel);
       GridData platz = breite();
       platz.heightHint = ZEILEN * schluessel.getLineHeight();
       schluessel.setLayoutData(platz);
       Composite hilfen = knopfzeile(flaeche, SWT.BEGINNING);
-      knopf(hilfen, "Schlüssel kopieren", this::kopiere);
-      knopf(hilfen, "Anleitung der Bank öffnen", this::oeffneAnleitung);
+      knopf(hilfen, MashupSettings.i18n().tr("api.schluessel.kopieren"), this::kopiere);
+      knopf(hilfen, MashupSettings.i18n().tr("api.schluessel.anleitung"), this::oeffneAnleitung);
 
-      text(flaeche, "API-Schlüssel von der Bank:");
+      text(flaeche, MashupSettings.i18n().tr("api.schluessel.feld"));
       Text feld = new Text(flaeche, SWT.SINGLE | SWT.BORDER | SWT.PASSWORD);
       feld.setLayoutData(breite());
       this.hinweis = text(flaeche, "");
 
       Composite knoepfe = knopfzeile(flaeche, SWT.END);
-      knopf(knoepfe, "Abbrechen", () -> {
+      knopf(knoepfe, MashupSettings.i18n().tr("api.schluessel.abbrechen"), () -> {
          throw new OperationCanceledException("Einrichten des API-Schlüssels abgebrochen");
       });
-      getShell().setDefaultButton(knopf(knoepfe, "Übernehmen", () -> uebernimm(feld.getText())));
+      getShell().setDefaultButton(knopf(knoepfe, MashupSettings.i18n().tr("api.schluessel.uebernehmen"), () -> uebernimm(feld.getText())));
       feld.setFocus();
    }
 
@@ -87,7 +88,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
          this.eingabe = schluessel;
          close();
       } else {
-         this.hinweis.setText("Das ist kein vollständiger API-Schlüssel. Bitte kopieren Sie ihn noch einmal bei der Bank.");
+         this.hinweis.setText(MashupSettings.i18n().tr("api.schluessel.fehler"));
       }
    }
 
@@ -103,7 +104,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
       } finally {
          zwischenablage.dispose();
       }
-      this.hinweis.setText("Der öffentliche Schlüssel ist kopiert.");
+      this.hinweis.setText(MashupSettings.i18n().tr("api.schluessel.kopiert"));
    }
 
    private void oeffneAnleitung() {
@@ -111,7 +112,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
          new Program().handleAction(this.anleitung);
       } catch (ApplicationException nichtGeoeffnet) {
          Logger.error("Anleitung nicht geöffnet", nichtGeoeffnet);
-         this.hinweis.setText("Der Browser ließ sich nicht öffnen. Adresse der Anleitung: " + this.anleitung);
+         this.hinweis.setText(MashupSettings.i18n().tr("api.schluessel.browser.fehler") + " " + this.anleitung);
       }
    }
 

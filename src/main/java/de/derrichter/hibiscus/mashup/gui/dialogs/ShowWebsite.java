@@ -14,7 +14,6 @@ package de.derrichter.hibiscus.mashup.gui.dialogs;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.browser.Browser;
 import org.eclipse.swt.layout.FillLayout;
-import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Dialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
@@ -52,7 +51,6 @@ public class ShowWebsite extends Dialog {
       this.shell = new Shell(this.getParent(), 133216 | SWT.RESIZE); // Fork 1.0.28: Fenster verkleiner-/vergrößerbar
       this.shell.setSize(950, 750);
       this.shell.setText("Sichtkontrolle aktuelle WebClient-Seite");
-      Rectangle clientArea = this.shell.getClientArea();
       Browser browser = new Browser(this.shell, 0);
       if (!websiteURL.contains("base64") && !websiteURL.endsWith(".png") && !websiteURL.endsWith(".gif") && !websiteURL.endsWith(".jpg")) {
          browser.setEnabled(false);

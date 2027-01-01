@@ -41,7 +41,7 @@ public class AccountAssistantControls {
    private static String LOGO_PATH = null;
    private static String BUTTONTEXT = null;
 
-   public static Label getAccountLogoLabel(Composite banksComposite, final Class<?> InstituteOptions) {
+   public static Button getAccountLogoLabel(Composite banksComposite, final Class<?> InstituteOptions) {
       DESCRIPTION = null;
       LOGO_PATH = null;
       Object optionsClass = null;
@@ -76,17 +76,15 @@ public class AccountAssistantControls {
          LOGO_PATH = "Abfragefehler 'LOGO_PATH' #null";
       }
 
-      Label imageBankLogo = new Label(banksComposite, 16777216);
-      imageBankLogo.addMouseListener(new MouseAdapter() {
-         @Override
-         public void mouseDown(MouseEvent e) {
+      Button imageBankLogo = new Button(banksComposite, SWT.PUSH); // Fork 1.0.28: echter Button, auch per Tastatur erreichbar
+      imageBankLogo.addListener(SWT.Selection, ereignis -> {
             AccountAssistantControls.AD_URL = null;
 
             try {
                Object optionsClassx = InstituteOptions.getDeclaredConstructor().newInstance();
                Field fieldDeclaration = optionsClassx.getClass().getDeclaredField("AD_URL");
                fieldDeclaration.setAccessible(true);
-               AccountAssistantControls.AD_URL = (String)fieldDeclaration.get(new String());
+               AccountAssistantControls.AD_URL = (String)fieldDeclaration.get(null);
             } catch (Exception error) {
                Logger.error("'AD_URL' konnte nicht gelesen werden; Fehlermeldung:", error);
             }
@@ -100,7 +98,6 @@ public class AccountAssistantControls {
             } catch (URISyntaxException error) {
                Logger.error("URL-Syntax fehlerhaft:\n", error);
             }
-         }
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       imageBankLogo.setCursor(SWTResourceManager.getCursor(21));
@@ -249,7 +246,7 @@ public class AccountAssistantControls {
          try {
             Field fieldDeclaration = optionsClass.getDeclaredField("SHORT_NAME");
             fieldDeclaration.setAccessible(true);
-            alias = (String)fieldDeclaration.get(new String());
+            alias = (String)fieldDeclaration.get(null);
          } catch (Exception error) {
             Logger.error("'SHORT_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
          }

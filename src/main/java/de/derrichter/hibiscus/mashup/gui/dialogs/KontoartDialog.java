@@ -54,7 +54,8 @@ public final class KontoartDialog extends AbstractDialog<Integer> {
       Composite knoepfe = Fenster.knopfzeile(eltern);
       Fenster.knopf(knoepfe, MashupSettings.i18n().tr("kontoart.abbrechen"), this::close);
       Fenster.knopf(knoepfe, this.zweite, () -> waehle(ZWEITE));
-      Fenster.knopf(knoepfe, this.erste, () -> waehle(ERSTE));
+      this.getShell().setDefaultButton(Fenster.knopf(knoepfe, this.erste, () -> waehle(ERSTE))); // Fork 1.0.28: Standard-Button
+      this.getShell().getDefaultButton().setFocus();
    }
 
    private void waehle(int kontoart) {

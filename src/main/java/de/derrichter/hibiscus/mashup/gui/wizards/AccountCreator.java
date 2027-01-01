@@ -232,9 +232,8 @@ public class AccountCreator extends Dialog {
       this.shell.setBackgroundMode(1);
       this.shell.setBackground(SWTResourceManager.getThemeBackground());
       this.shell.setSize(600, 680);
-      Rectangle clientArea = this.shell.getClientArea();
       this.shell.setText(this.getText());
-      this.shell.setLayout(null);
+      this.shell.setLayout(new GridLayout(1, false)); // Fork 1.0.28: GridLayout statt Null-Layout
       Rectangle rect = this.shell.getBounds();
       int x = bounds.x + (bounds.width - rect.width) / 2;
       int y = bounds.y + (bounds.height - rect.height) / 2;
@@ -242,10 +241,13 @@ public class AccountCreator extends Dialog {
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       Composite header = new Composite(this.shell, 0);
       header.setBackground(SWTResourceManager.getThemeBackground());
-      header.setBounds(0, 0, clientArea.width, 100);
-      header.setLayout(null);
-      Label logoHeader = new Label(header, 0);
-      logoHeader.setBounds(10, 10, 120, 40);
+      header.setLayout(new GridLayout(1, false));
+      header.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false)); // Fork 1.0.28
+      Button logoHeader = new Button(header, SWT.PUSH); // Fork 1.0.28: echter Button statt Label
+      GridData logoPlatz = new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false);
+      logoPlatz.widthHint = 120;
+      logoPlatz.heightHint = 40;
+      logoHeader.setLayoutData(logoPlatz);
       String logoPath = null;
 
       try {
@@ -261,15 +263,13 @@ public class AccountCreator extends Dialog {
          logoHeader.setText("Abfragefehler 'LOGO_PATH' #null");
       }
 
-      logoHeader.addMouseListener(new MouseAdapter() {
-         @Override
-         public void mouseDown(MouseEvent e) {
+      logoHeader.addListener(SWT.Selection, ereignis -> { // Fork 1.0.28: Selection statt mouseDown
             String adurl = null;
 
             try {
                Field fieldDeclaration = AccountCreator.INSTITUTE_OPTIONS.getDeclaredField("AD_URL");
                fieldDeclaration.setAccessible(true);
-               adurl = (String)fieldDeclaration.get(new String());
+               adurl = (String)fieldDeclaration.get(null);
             } catch (Exception error) {
                Logger.error("'AD_URL' konnte nicht gelesen werden; Fehlermeldung:", error);
             }
@@ -283,12 +283,11 @@ public class AccountCreator extends Dialog {
             } catch (URISyntaxException error) {
                Logger.error("URL-Syntax fehlerhaft:\n", error);
             }
-         }
       });
       logoHeader.setCursor(SWTResourceManager.getCursor(21));
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Schwarz
       this.lblHeader = new Label(header, 16777216);
-      this.lblHeader.setBounds(0, 60, clientArea.width, 40);
+      this.lblHeader.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
       this.lblHeader.setFont(SWTResourceManager.getFont(headerFont, headerTextSize, 1));
       this.lblHeader.setText("Das ist ein Testkonto");
       this.lblHeader.setForeground(SWTResourceManager.getThemeForeground());
@@ -298,14 +297,18 @@ public class AccountCreator extends Dialog {
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       Label headerSeparator = new Label(this.shell, 258);
-      headerSeparator.setBounds(0, 100, clientArea.width, 2);
+      GridData kopfTrennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      kopfTrennPlatz.heightHint = 2;
+      headerSeparator.setLayoutData(kopfTrennPlatz);
       headerSeparator.setBackground(SWTResourceManager.getThemeBackground());
       headerSeparator.setForeground(SWTResourceManager.getThemeBackground());
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
       ScrolledComposite scrolledComposite = new ScrolledComposite(this.shell, 512);
       scrolledComposite.setExpandHorizontal(true);
       scrolledComposite.setBackground(SWTResourceManager.getThemeBackground());
-      scrolledComposite.setBounds(0, 100, clientArea.width, 460);
+      GridData scrollPlatz = new GridData(SWT.FILL, SWT.FILL, true, true);
+      scrollPlatz.heightHint = 460;
+      scrolledComposite.setLayoutData(scrollPlatz);
       scrolledComposite.setExpandVertical(true);
       Composite comData = new Composite(scrolledComposite, 0);
       comData.setBackground(SWTResourceManager.getThemeBackground());
@@ -656,6 +659,7 @@ public class AccountCreator extends Dialog {
                      }
                   }
                });
+                linkTastatur(lblInfoAccountNr, labelLink); // Fork 1.0.28: auch per Tastatur
             }
          }
       }
@@ -753,6 +757,7 @@ public class AccountCreator extends Dialog {
                      }
                   }
                });
+                linkTastatur(lblInfoCreditcardNr, labelLink); // Fork 1.0.28: auch per Tastatur
             }
          }
 
@@ -808,6 +813,7 @@ public class AccountCreator extends Dialog {
                      }
                   }
                });
+                linkTastatur(lblInfoUsername, labelLink); // Fork 1.0.28: auch per Tastatur
             }
          }
 
@@ -917,6 +923,7 @@ public class AccountCreator extends Dialog {
                      }
                   }
                });
+                linkTastatur(lblInfoSubAccount, labelLink); // Fork 1.0.28: auch per Tastatur
             }
          }
 
@@ -947,7 +954,10 @@ public class AccountCreator extends Dialog {
          lblExtraAttributesArea.setForeground(SWTResourceManager.getThemeForeground());
          lblExtraAttributesArea.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          Label extraSeparator = new Label(comData, 258);
-         extraSeparator.setBounds(10, 0, 500, 2);
+         GridData extraPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
+         extraPlatz.widthHint = 500;
+         extraPlatz.heightHint = 2;
+         extraSeparator.setLayoutData(extraPlatz); // Fork 1.0.28
          GridData gd_ExtraSeparator = new GridData(16777216, 16777216, true, false, 1, 1);
          gd_ExtraSeparator.minimumWidth = 500;
          extraSeparator.setLayoutData(gd_ExtraSeparator);
@@ -994,6 +1004,7 @@ public class AccountCreator extends Dialog {
                      }
                   }
                });
+                linkTastatur(lblInfoExtraAtt, labelLink); // Fork 1.0.28: auch per Tastatur
             }
          }
 
@@ -1039,13 +1050,17 @@ public class AccountCreator extends Dialog {
       Label footerSeparator = new Label(this.shell, 258);
       footerSeparator.setBackground(SWTResourceManager.getThemeBackground());
       footerSeparator.setForeground(SWTResourceManager.getThemeBackground());
-      footerSeparator.setBounds(0, 560, clientArea.width, 2);
+      GridData fussTrennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
+      fussTrennPlatz.heightHint = 2;
+      footerSeparator.setLayoutData(fussTrennPlatz);
       Composite footer = new Composite(this.shell, 0);
       footer.setBackground(SWTResourceManager.getThemeBackground());
-      footer.setBounds(0, 560, clientArea.width, 100);
-      footer.setLayout(null);
+      footer.setLayout(new GridLayout(3, false)); // Fork 1.0.28: Zurueck / Fehler / Anlegen in einer Layout-Zeile
+      footer.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
       final Button btnBack = new Button(footer, 8388608);
-      btnBack.setBounds(10, 45, 150, 30);
+      GridData zurueckPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
+      zurueckPlatz.widthHint = 150;
+      btnBack.setLayoutData(zurueckPlatz);
       btnBack.setEnabled(true);
       btnBack.setCursor(SWTResourceManager.getCursor(21));
       btnBack.setForeground(SWTResourceManager.getThemeForeground());
@@ -1122,9 +1137,11 @@ public class AccountCreator extends Dialog {
       this.lblError.setFont(SWTResourceManager.getFont(display.getSystemFont().getFontData()[0].getName(), errorFontSize, 1));
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Dunkelrot
       this.lblError.setForeground(SWTResourceManager.getThemeForeground());
-      this.lblError.setBounds(173, 10, 250, 80);
+      this.lblError.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
       final Button btnCreateAccount = new Button(footer, 8388608);
-      btnCreateAccount.setBounds(432, 45, 150, 30);
+      GridData anlegenPlatz = new GridData(SWT.END, SWT.CENTER, false, false);
+      anlegenPlatz.widthHint = 150;
+      btnCreateAccount.setLayoutData(anlegenPlatz);
       btnCreateAccount.setEnabled(true);
       btnCreateAccount.setImage(SWTUtil.getImage("ok.png"));
       btnCreateAccount.setForeground(SWTResourceManager.getThemeForeground());
@@ -1185,27 +1202,25 @@ public class AccountCreator extends Dialog {
       Logger.debug("widthShell: " + widthShell);
       this.shell.setSize(widthShell, 680);
       this.shell.setMinimumSize(600, 680);
-      clientArea = this.shell.getClientArea();
-      Logger.debug("clientArea.width: " + clientArea.width);
-      Rectangle shellBounds = this.shell.getBounds();
-      x = bounds.x + (bounds.width - shellBounds.width) / 2;
-      y = bounds.y + (bounds.height - shellBounds.height) / 2;
-      this.shell.setLocation(x, y);
-      header.setBounds(0, 0, clientArea.width, 100);
-      logoHeader.setBounds(10, 10, 120, 40);
-      this.lblHeader.setBounds(0, 55, clientArea.width, 45);
-      headerSeparator.setBounds(0, 100, clientArea.width, 2);
-      scrolledComposite.setBounds(0, 100, clientArea.width, 460);
+      Rectangle shellBounds = this.shell.getBounds(); // Fork 1.0.28: nur noch zentrieren, Positionen kommen vom Layout
+      this.shell.setLocation(bounds.x + (bounds.width - shellBounds.width) / 2, bounds.y + (bounds.height - shellBounds.height) / 2);
       scrolledComposite.setContent(comData);
       scrolledComposite.setMinSize(comData.computeSize(-1, -1));
-      footerSeparator.setBounds(0, 560, clientArea.width, 2);
-      footer.setBounds(0, 560, clientArea.width, 100);
-      int btnWidths = 150;
-      int defaultMargin = 10;
-      btnBack.setBounds(defaultMargin, 45, btnWidths, 30);
-      this.lblError.setBounds(defaultMargin + btnWidths + defaultMargin, 10, clientArea.width - (defaultMargin + btnWidths + defaultMargin) * 2, 80);
-      btnCreateAccount.setBounds(clientArea.width - defaultMargin - btnWidths, 45, btnWidths, 30);
       scrolledComposite.setFocus();
+   }
+
+   /** Fork 1.0.28: Link-Label per Enter/Leertaste öffnen (Maus bleibt wie bisher). */
+   private static void linkTastatur(org.eclipse.swt.widgets.Control ziel, String link) {
+      ziel.addTraverseListener(event -> {
+         if (event.detail == 4) {
+            event.doit = false;
+            try {
+               BrowseURL.browse(new URI(link));
+            } catch (Exception ex) {
+               Logger.error("Open URI for Link-Event failed: ", ex);
+            }
+         }
+      });
    }
 
    /** Fork 1.0.24: Angabe, die nur einzelne Institute in InstitutOptions haben, sonst {@code null}. */
