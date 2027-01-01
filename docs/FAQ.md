@@ -782,6 +782,9 @@ Komplettabruf.
 Erst ab 1.0.28 passt der Abruf zur umgebauten Seite der Bank; mit echtem Zugang ist er noch ungetestet.
 Abgerufen werden nur Kreditkarten, Girokonten gehen über FinTS direkt in Hibiscus.
 
+**Versuchen Sie es zuerst mit FinTS:** Nach einer Rückmeldung
+([#78](https://github.com/ajoe/hibiscus.mashup/issues/78)) lässt sich auch die Kreditkarte so abrufen, ganz ohne dieses Plugin.
+
 * Kundenkennung ist die **Postbank ID** (nicht nur Ziffern).
 * Ins Feld „Unterkonto“ gehört die 16-stellige Kartennummer ohne Leerzeichen, vollständig oder so maskiert wie
   im Online-Banking (`1234********5678`).

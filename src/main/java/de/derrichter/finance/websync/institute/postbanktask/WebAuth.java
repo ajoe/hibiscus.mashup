@@ -18,6 +18,7 @@ import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
 import java.util.function.Consumer;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 
@@ -71,6 +72,8 @@ public final class WebAuth {
       WebDriver browser = seite.browser();
       warteAuf(seite, KENNUNG, "Postbank ID");
       Formularfelder.fuelle(() -> browser.findElement(KENNUNG), "Postbank ID", kennung, () -> seite.js(COOKIES));
+      // Die Seite übernimmt die Postbank ID erst, wenn das Feld den Fokus verliert; der Klick über die Seite nimmt ihn nicht weg (#78)
+      browser.findElement(KENNUNG).sendKeys(Keys.TAB);
       Formularfelder.klicke(browser, browser.findElement(WEITER));
       warteAuf(seite, PASSWORT, "Passwort");
       Formularfelder.fuelle(() -> browser.findElement(PASSWORT), "Passwort", passwort, () -> seite.js(COOKIES));

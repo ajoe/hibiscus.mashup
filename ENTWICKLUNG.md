@@ -1223,6 +1223,7 @@ Skript der Seite `banking.postbank.de`. Der alte Ablauf erkannte die Freigabe mi
 `WebUtils` und die Zweige für Tagesgeld-, Spar- und Anlagekonten entfallen; `isSupported` ließ schon immer nur Kreditkarten zu und ist unverändert.
 * **`WebAuth`:** Formulare `oneIdForm` und `passwordForm` (`data-test`), das Cookie-Fenster von Usercentrics liegt im Shadow DOM von `#usercentrics-root`. `db-banking-2fa-panel` bedeutet Freigabe mit
   BestSign. Angemeldet ist, wer eine andere Ansicht als `#/login` sieht. Den Hinweis `alertNotification` zeigt die Bank allen, er ist kein Fehler.
+  Das Feld der Postbank ID übernimmt die Seite erst beim Verlassen (`updateOn: "blur"`), deshalb die Tabulatortaste vor „Weiter“; ohne sie meldet die Bank ein leeres Feld (1.0.28-test1).
 * **`Bankseite`:** öffnet `#/banking/financial-overview/turnovers/<id>?date_start=…&date_end=…` und liest die Antworten von `api.olb.postbank.de` mit (`Antwortsammler`): `…/financial-overview`,
   `/products/<id>/balances`, `/products/credit-cards/<id>/limits` und `/products/<id>/transactions`. Steht in der Antwort `next`, klickt sie „Weitere Umsätze laden“.
 * **Kein CSV-Export:** Bei Kreditkarten gibt es ihn nur je Abrechnungsmonat. Die JSON-Daten liefern den Zeitraum direkt und je Umsatz eine feste `id`.
