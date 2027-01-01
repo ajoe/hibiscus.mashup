@@ -12,440 +12,129 @@
 package de.derrichter.finance.websync.institute.postbanktask;
 
 import de.derrichter.finance.websync.utils.EntwicklerHinweis;
-import de.derrichter.finance.websync.utils.webdrivertools.SeleniumUtils;
+import de.derrichter.finance.websync.utils.webdrivertools.Formularfelder;
+import de.derrichter.hibiscus.mashup.crossover.callback.AppFreigabeHinweis;
+import de.derrichter.hibiscus.mashup.crossover.callback.WebProgressMonitor;
 import de.willuhn.logging.Logger;
-import java.time.Duration;
-import org.apache.commons.lang3.exception.ExceptionUtils;
+import java.util.function.Consumer;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-public class WebAuth {
-   private static String logIdent = "[[WebSync:Postbank] ] ";
+// Fork 1.0.28: ganz neu für die umgebaute Anmeldung der Postbank; der alte Ablauf erkannte die Freigabe mit BestSign nicht mehr
+public final class WebAuth {
+   private static final By KENNUNG = By.cssSelector("form[data-test='oneIdForm'] input");
+   private static final By WEITER = By.cssSelector("form[data-test='oneIdForm'] button[type='submit']");
+   private static final By PASSWORT = By.cssSelector("form[data-test='passwordForm'] input[type='password']");
+   private static final By EINLOGGEN = By.cssSelector("form[data-test='passwordForm'] button[type='submit']");
+   private static final By ABMELDEN = By.cssSelector("[data-test='metaNavBarMenuLogout']");
+   private static final long APP_FREIGABE = 300L;
+   private static final String ANGEMELDET = "ANGEMELDET";
+   private static final String FREIGABE = "FREIGABE";
 
-   public static WebDriver loginWithSelenium(
-      String responseLogin,
-      String responsePassword,
-      WebDriver seleniumWebDriver,
-      String optionalOptions
-   ) throws Exception {
-      String getLogMethod = "[WebLogin] ";
-      boolean isSelfException = false;
-      WebDriverWait wait1 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(1L));
-      WebDriverWait wait30 = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(30L));
+   /** „ANGEMELDET“, „FREIGABE“, eine Meldung der Bank oder leer. Allgemeine Hinweise der Bank ({@code alertNotification}) sind kein Fehler. */
+   private static final String STAND = """
+      if (/^#\\/(?!login|logout)./.test(location.hash)) return 'ANGEMELDET';
+      const da = e => e.getClientRects().length > 0;
+      if ([...document.querySelectorAll('db-banking-2fa-panel, [data-test="availableMfaMethods"]')].some(da)) return 'FREIGABE';
+      const stellen = '[data-test="oneIdError"], [data-test="passwordError"], [data-test="loginContent"] .db-alert__title, '
+        + '[data-test="loginContent"] .db-alert__content, .db-toast__content-container';
+      const texte = [...document.querySelectorAll(stellen)].filter(e => da(e) && !e.closest('[data-test="alertNotification"]'))
+        .map(e => e.innerText.replace(/\\s+/g, ' ').trim());
+      return texte.filter((t, i) => t && texte.indexOf(t) === i).join(' – ');
+      """;
+   /** Das Cookie-Fenster liegt in einem eigenen Teilbaum, den die Suche des Treibers nicht erreicht. */
+   private static final String COOKIES = """
+      const fenster = document.querySelector('#usercentrics-root');
+      const knopf = fenster && fenster.shadowRoot && fenster.shadowRoot.querySelector('button[data-testid="uc-deny-all-button"]');
+      if (knopf) knopf.click();
+      """;
+   private static final String ABGEMELDET = "return /^#\\/(banking|logout)/.test(location.hash) ? '' : 'ja';";
 
+   private WebAuth() {
+   }
+
+   public static WebDriver loginWithSelenium(String kennung, String passwort, WebDriver browser, String optionen) throws Exception {
       try {
-         Logger.info("[WebSync:Postbank] " + getLogMethod + "Postbank" + "-Login aufrufen ... (GET " + "https://banking.postbank.de/#/login" + ")");
-
-         try {
-            seleniumWebDriver.get("https://banking.postbank.de/#/login");
-            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-            Logger.debug(
-               "[WebSync:Postbank] " + getLogMethod + "loginpage: current webdriver hash: " + seleniumWebDriver.getWindowHandle().hashCode()
-            );
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         String pageLoginResponse = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageLoginResponse, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("Fehler auf der Login-Seite: " + error.getMessage());
-         }
-
-         Thread.sleep(2000L);
-         SeleniumUtils.closeCookieLaw(
-            seleniumWebDriver,
-            "[WebSync:Postbank] ",
-            "Postbank AG",
-            "institutlogo-postbankcreditcard.png",
-            WebUtils.COOKIE_DETECT_PATH,
-            WebUtils.COOKIE_ACCEPT_PATH,
-            WebUtils.LOADER_CATCHSTRING,
-            WebUtils.LOADER_EXCLUSIONS,
-            WebUtils.LOADER_PATH,
-            WebUtils.LOADER_TEXT
-         );
-
-         try {
-            String userIDpath = "//input[contains(@id,'db-input')]";
-            wait30.until(ExpectedConditions.presenceOfElementLocated(By.xpath(userIDpath)));
-            WebElement postbankId = seleniumWebDriver.findElement(By.xpath(userIDpath));
-            Logger.debug("[WebSync:Postbank] " + getLogMethod + "postbankId: " + postbankId);
-            WebElement submitID = seleniumWebDriver.findElement(By.xpath("//button[contains(@class,'db-button')]"));
-            Logger.debug("[WebSync:Postbank] " + getLogMethod + "submitID: " + submitID);
-            postbankId.click();
-            postbankId.sendKeys(new CharSequence[]{responseLogin});
-            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-            String oldBanking = "//button[contains(@data-test-anchor,'migrationwizard')]";
-            WebElement oldBankingButton = null;
-
-            try {
-               Logger.debug(
-                  logIdent
-                     + getLogMethod
-                     + "Gefundener Verweis zum bisherigen Online-Banking: "
-                     + wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath(oldBanking)))
-               );
-               oldBankingButton = seleniumWebDriver.findElement(By.xpath(oldBanking));
-            } catch (TimeoutException | NoSuchElementException notFounderr) {
-               Logger.debug("OK. Button zum bisherigen Online-Banking nicht gefunden. xPathExpression " + oldBanking + " ergab kein Ergebnis");
-            }
-
-            if (!submitID.isEnabled() || oldBankingButton != null) {
-               isSelfException = true;
-               throw new Exception(
-                  "Um das Postbank Banking nutzen zu können, legen Sie sich bitte hier eine Postbank ID an: https://meine.postbank.de/#/migrationsassistent"
-               );
-            }
-         } catch (Exception error) {
-            if (isSelfException) {
-               throw new Exception(error.getMessage());
-            }
-
-            isSelfException = true;
-            throw new Exception(
-               "Fehler beim Setzen des PostbankID-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
-                  + ExceptionUtils.getStackTrace(error)
-            );
-         }
-
-         Thread.sleep(1000L);
-         SeleniumUtils.closeCookieLaw(
-            seleniumWebDriver,
-            "[WebSync:Postbank] ",
-            "Postbank AG",
-            "institutlogo-postbankcreditcard.png",
-            WebUtils.COOKIE_DETECT_PATH,
-            WebUtils.COOKIE_ACCEPT_PATH,
-            WebUtils.LOADER_CATCHSTRING,
-            WebUtils.LOADER_EXCLUSIONS,
-            WebUtils.LOADER_PATH,
-            WebUtils.LOADER_TEXT
-         );
-
-         try {
-            String loginButtonPath = "//button[contains(@class,'primary')]";
-            SeleniumUtils.clickElementHandleErrors(
-               seleniumWebDriver,
-               "submitUsername",
-               loginButtonPath,
-               WebUtils.LOADER_CATCHSTRING,
-               WebUtils.LOADER_EXCLUSIONS,
-               WebUtils.LOADER_PATH,
-               WebUtils.LOADER_TEXT,
-               true
-            );
-            WebUtils.waitButtonLoader(seleniumWebDriver, loginButtonPath);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         String pageAfterLoginResponse = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageAfterLoginResponse, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         try {
-            try {
-               Logger.debug(
-                  logIdent
-                     + getLogMethod
-                     + "Das Standart-Sicherheitsverfahren wird angefragt, Authentifizierungsaufforderung wird angezeigt ..."
-                     + wait1.until(
-                        ExpectedConditions.presenceOfElementLocated(
-                           By.xpath("//span[contains(.,'Um sich mit Ihrer Postbank ID') and contains(.,'legitimieren Sie sich bitte')]")
-                        )
-                     )
-               );
-
-               try {
-                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//span[contains(.,'BestSign')] | //div[contains(.,'Ihrer BestSign App')]")));
-                  WebUtils.authBestSign(seleniumWebDriver, false);
-               } catch (TimeoutException | NoSuchElementException noBestSign) {
-                  Logger.debug(logIdent + getLogMethod + "Sicherheitsverfahren BestSign wird NICHT angeboten ...");
-               }
-
-               Thread.sleep(1000L);
-               SeleniumUtils.closeCookieLaw(
-                  seleniumWebDriver,
-                  "[WebSync:Postbank] ",
-                  "Postbank AG",
-                  "institutlogo-postbankcreditcard.png",
-                  WebUtils.COOKIE_DETECT_PATH,
-                  WebUtils.COOKIE_ACCEPT_PATH,
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT
-               );
-
-               try {
-                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.id("button_chipTan")));
-                  WebUtils.authChipTAN(seleniumWebDriver, false);
-               } catch (TimeoutException | NoSuchElementException noChipTan) {
-                  Logger.debug(logIdent + getLogMethod + "Sicherheitsverfahren chipTan wird NICHT angeboten ...");
-               }
-
-               try {
-                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.id("button_mobileTan")));
-                  WebUtils.authMTAN(seleniumWebDriver, false);
-               } catch (TimeoutException | NoSuchElementException noMTan) {
-                  Logger.debug(logIdent + getLogMethod + "Sicherheitsverfahren mobileTan wird NICHT angeboten ...");
-               }
-            } catch (TimeoutException | NoSuchElementException defaultMethod) {
-               Logger.debug(
-                  logIdent + getLogMethod + "Scheinbar kein Standard-Sicherheitsverfahren eingestellt, mache mit Authentifizierung mit Passwort weiter ..."
-               );
-               Thread.sleep(2000L);
-               SeleniumUtils.closeCookieLaw(
-                  seleniumWebDriver,
-                  "[WebSync:Postbank] ",
-                  "Postbank AG",
-                  "institutlogo-postbankcreditcard.png",
-                  WebUtils.COOKIE_DETECT_PATH,
-                  WebUtils.COOKIE_ACCEPT_PATH,
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT
-               );
-
-               try {
-                  String passPath = "//input[contains(@id,'db-input')]";
-                  wait30.until(ExpectedConditions.presenceOfElementLocated(By.xpath(passPath)));
-                  WebElement inputPasswd = seleniumWebDriver.findElement(By.xpath(passPath));
-                  Logger.debug("[WebSync:Postbank] " + getLogMethod + "inputPasswd: " + inputPasswd);
-                  inputPasswd.click();
-                  inputPasswd.sendKeys(new CharSequence[]{responsePassword});
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception(
-                     "Fehler beim Setzen des Passwort-Formulars oder der Felder (siehe Log - " + EntwicklerHinweis.TEXT + ")\nLog-Eintrag: "
-                        + ExceptionUtils.getStackTrace(error)
-                  );
-               }
-
-               try {
-                  SeleniumUtils.clickElementHandleErrors(
-                     seleniumWebDriver,
-                     "submitPassword",
-                     "//button[contains(@class,'db-button--primary')]",
-                     WebUtils.LOADER_CATCHSTRING,
-                     WebUtils.LOADER_EXCLUSIONS,
-                     WebUtils.LOADER_PATH,
-                     WebUtils.LOADER_TEXT,
-                     true
-                  );
-                  WebUtils.waitButtonLoader(
-                     seleniumWebDriver, "//button[contains(@class,'db-button--primary')]"
-                  );
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-               }
-
-               pageAfterLoginResponse = seleniumWebDriver.getPageSource();
-
-               try {
-                  WebUtils.checkSeleniumResponseHasError(
-                     pageAfterLoginResponse, seleniumWebDriver
-                  );
-               } catch (Exception error) {
-                  isSelfException = true;
-                  throw new Exception(error.getMessage());
-               }
-
-               Thread.sleep(2000L);
-               SeleniumUtils.closeCookieLaw(
-                  seleniumWebDriver,
-                  "[WebSync:Postbank] ",
-                  "Postbank AG",
-                  "institutlogo-postbankcreditcard.png",
-                  WebUtils.COOKIE_DETECT_PATH,
-                  WebUtils.COOKIE_ACCEPT_PATH,
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT
-               );
-            }
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         pageAfterLoginResponse = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageAfterLoginResponse, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         try {
-            try {
-               try {
-                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//span[contains(.,'BestSign')] | //div[contains(.,'Ihrer BestSign App')]")));
-                  WebUtils.authBestSign(seleniumWebDriver, false);
-               } catch (TimeoutException | NoSuchElementException noBestSign) {
-                  Logger.debug(logIdent + getLogMethod + "Sicherheitsverfahren BestSign wird NICHT angeboten ...");
-               }
-
-               Thread.sleep(2000L);
-               SeleniumUtils.closeCookieLaw(
-                  seleniumWebDriver,
-                  "[WebSync:Postbank] ",
-                  "Postbank AG",
-                  "institutlogo-postbankcreditcard.png",
-                  WebUtils.COOKIE_DETECT_PATH,
-                  WebUtils.COOKIE_ACCEPT_PATH,
-                  WebUtils.LOADER_CATCHSTRING,
-                  WebUtils.LOADER_EXCLUSIONS,
-                  WebUtils.LOADER_PATH,
-                  WebUtils.LOADER_TEXT
-               );
-
-               try {
-                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.id("button_chipTan")));
-                  if (seleniumWebDriver.findElement(By.id("button_chipTan")).getAttribute("outerHTML").contains("aria-selected=\"true\"")) {
-                     WebUtils.authChipTAN(seleniumWebDriver, true);
-                  } else {
-                     Logger.debug(
-                        logIdent + getLogMethod + "Sicherheitsverfahren chipTan wird angeboten, der Tab ist aber nicht aktiv?! Versuche weiter ..."
-                     );
-                  }
-               } catch (TimeoutException | NoSuchElementException noChipTan) {
-                  Logger.debug(logIdent + getLogMethod + "Sicherheitsverfahren chipTan wird NICHT angeboten ...");
-               }
-
-               try {
-                  wait1.until(ExpectedConditions.presenceOfElementLocated(By.id("button_mobileTan")));
-                  if (seleniumWebDriver.findElement(By.id("button_mobileTan")).getAttribute("outerHTML").contains("aria-selected=\"true\"")) {
-                     WebUtils.authMTAN(seleniumWebDriver, true);
-                  } else {
-                     Logger.debug(
-                        logIdent + getLogMethod + "Sicherheitsverfahren mobileTan wird angeboten, der Tab ist aber nicht aktiv?! Versuche weiter ..."
-                     );
-                  }
-               } catch (TimeoutException | NoSuchElementException noMTan) {
-                  Logger.debug(logIdent + getLogMethod + "Sicherheitsverfahren mobileTan wird NICHT angeboten ...");
-               }
-            } catch (TimeoutException | NoSuchElementException defaultMethod) {
-               Logger.debug(logIdent + getLogMethod + "Scheinbar war ein Standard-Sicherheitsverfahren eingestellt, mache mit Abruf weiter ...");
-            }
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         pageAfterLoginResponse = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(pageAfterLoginResponse, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         try {
-            WebElement checkLoginField = seleniumWebDriver.findElement(By.xpath("//input[contains(@id,'db-input')]"));
-            isSelfException = true;
-            throw new Exception("Die Loginseite wird trotz keinem bekannten Fehler noch immer angezeigt. " + EntwicklerHinweis.TEXT);
-         } catch (TimeoutException | NoSuchElementException ignored) {
-            return seleniumWebDriver;
-         }
-      } catch (Exception error) {
-         if (isSelfException) {
-            throw new Exception(error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
-         }
-
-         Logger.error(
-            "[WebSync:Postbank] "
-               + getLogMethod
-               + "Fehlermeldung/Exception des Systems:\n"
-               + ExceptionUtils.getStackTrace(error).replace(responseLogin, "*******").replace(responsePassword, "*******")
-         );
-         throw new Exception("Fehlermeldung des Systems: " + error.getMessage().replace(responseLogin, "*******").replace(responsePassword, "*******"));
+         Logger.info(InstitutOptions.LOGIDENT + "[WebLogin] Anmeldung aufrufen ... (GET " + InstitutOptions.LOGIN_URL + ")");
+         browser.get(InstitutOptions.LOGIN_URL);
+         melde(new Bankseite(browser, 60L), kennung.trim(), passwort, APP_FREIGABE, WebProgressMonitor::log);
+         return browser;
+      } catch (Exception fehler) { // NOPMD - Zugangsdaten dürfen in keiner Meldung stehen
+         String text = String.valueOf(fehler.getMessage()).replace(kennung.trim(), "*******").replace(passwort, "*******");
+         Logger.error(InstitutOptions.LOGIDENT + "[WebLogin] Fehler (" + fehler.getClass().getSimpleName() + "): " + text);
+         throw new Exception(text); // NOPMD - ohne Ursache, deren Text könnte die Zugangsdaten enthalten
       }
    }
 
-   public static void logoutWithSelenium(
-      WebDriver seleniumWebDriver, String optionalOptions
-   ) throws Exception {
-      String getLogMethod = "[WebLogout] ";
-      boolean isSelfException = false;
-      WebDriverWait wait = new WebDriverWait(seleniumWebDriver, Duration.ofSeconds(15L));
+   static void melde(Bankseite seite, String kennung, String passwort, long freigabe, Consumer<String> fortschritt) throws Exception {
+      WebDriver browser = seite.browser();
+      warteAuf(seite, KENNUNG, "Postbank ID");
+      Formularfelder.fuelle(() -> browser.findElement(KENNUNG), "Postbank ID", kennung, () -> seite.js(COOKIES));
+      Formularfelder.klicke(browser, browser.findElement(WEITER));
+      warteAuf(seite, PASSWORT, "Passwort");
+      Formularfelder.fuelle(() -> browser.findElement(PASSWORT), "Passwort", passwort, () -> seite.js(COOKIES));
+      Formularfelder.klicke(browser, browser.findElement(EINLOGGEN));
 
+      String stand = stand(seite, 60L, "nach dem Passwort");
+      if (FREIGABE.equals(stand)) {
+         fortschritt.accept("Bitte geben Sie die Anmeldung jetzt mit BestSign frei ...");
+         stand = warteAufFreigabe(seite, freigabe);
+      }
+      if (!ANGEMELDET.equals(stand)) {
+         throw new Exception("Meldung der Postbank: " + stand);
+      }
+   }
+
+   private static void warteAuf(Bankseite seite, By feld, String name) throws Exception {
       try {
-         JavascriptExecutor jse = (JavascriptExecutor)seleniumWebDriver;
-         jse.executeScript("window.scrollTo(document.body.scrollHeight,0)", new Object[0]);
-         String logoutXpath = "//button[contains(@id,'logout')]";
-         Logger.info("[WebSync:Postbank] " + getLogMethod + "Abmelden aufrufen durch klicken ... ");
+         seite.warten(60L).until(b -> !b.findElements(feld).isEmpty() || !seite.js(STAND).isEmpty());
+      } catch (TimeoutException fehlt) {
+         throw new Exception("Die Anmeldeseite der Postbank zeigt das Feld „" + name + "“ nicht. " + EntwicklerHinweis.TEXT, fehlt);
+      }
+      if (seite.browser().findElements(feld).isEmpty()) {
+         throw new Exception("Meldung der Postbank: " + seite.js(STAND));
+      }
+   }
 
-         try {
-            Logger.debug(
-               logIdent + getLogMethod + "Gefundener Logout-Button: " + wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(logoutXpath)))
-            );
-            WebElement logoutButton = seleniumWebDriver.findElement(By.xpath(logoutXpath));
-            logoutButton.click();
-            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-         } catch (TimeoutException | NoSuchElementException notFounderr) {
-            isSelfException = true;
-            throw new Exception("Logout-Button nicht gefunden! xPathExpression \"" + logoutXpath + "\" ergab kein Ergebnis");
-         } catch (Exception error) {
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
+   private static String stand(Bankseite seite, long sekunden, String wann) throws Exception {
+      try {
+         return seite.warten(sekunden).until(b -> {
+            String stand = seite.js(STAND);
+            return stand.isEmpty() ? null : stand;
+         });
+      } catch (TimeoutException bleibt) {
+         throw new Exception("Die Postbank zeigt " + wann + " nicht die erwartete Seite. " + EntwicklerHinweis.TEXT, bleibt);
+      }
+   }
+
+   private static String warteAufFreigabe(Bankseite seite, long sekunden) throws Exception {
+      try (AppFreigabeHinweis hinweis = AppFreigabeHinweis.zeige(
+         "Postbank: Freigabe mit BestSign",
+         "Bitte geben Sie die Anmeldung mit BestSign frei. Die Anfrage geht an Ihr bevorzugtes Gerät.\n\nDieses Fenster schließt sich danach von selbst.",
+         InstitutOptions.LOGO_PATH
+      )) {
+         String stand = seite.warten(sekunden).until(b -> {
+            String neu = hinweis.istAbgebrochen() ? FREIGABE : seite.js(STAND);
+            return hinweis.istAbgebrochen() || !neu.isEmpty() && !FREIGABE.equals(neu) ? neu : null;
+         });
+         if (FREIGABE.equals(stand)) {
+            throw new Exception("Warten auf die Freigabe mit BestSign durch Benutzer abgebrochen (OperationCanceledException)");
          }
+         return stand;
+      } catch (TimeoutException keineFreigabe) {
+         throw new Exception("Die Anmeldung bei der Postbank wurde nicht rechtzeitig mit BestSign freigegeben.", keineFreigabe);
+      }
+   }
 
-         Logger.debug("[WebSync:Postbank] " + getLogMethod + "postLogoutPage: " + seleniumWebDriver);
-         String postLogoutPage = seleniumWebDriver.getPageSource();
-
-         try {
-            WebUtils.checkSeleniumResponseHasError(postLogoutPage, seleniumWebDriver);
-         } catch (Exception error) {
-            isSelfException = true;
-            throw new Exception(error.getMessage());
-         }
-
-         String successLogoutXpath = "//*[contains(.,'Sie haben sich erfolgreich abgemeldet')]";
-
-         try {
-            Logger.debug(
-               logIdent
-                  + getLogMethod
-                  + "Gefundene Logout-Bestätigung: "
-                  + wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath(successLogoutXpath)))
-            );
-            SeleniumUtils.waitForJSandJQueryToLoad(seleniumWebDriver);
-         } catch (TimeoutException | NoSuchElementException notFounderr) {
-            throw new Exception("Seite nach Logout-Aufruf unbekannt; " + EntwicklerHinweis.TEXT);
-         } catch (Exception error) {
-            throw new Exception("WebDriver-Fehler: " + ExceptionUtils.getStackTrace(error));
-         }
-
-         Logger.info(logIdent + getLogMethod + "Logout bei der '" + "Postbank AG" + "' war erfolgreich");
-      } catch (Exception error) {
-         if (isSelfException) {
-            throw new Exception(error.getMessage());
-         }
-
-         Logger.error("[WebSync:Postbank] " + getLogMethod + "WebLogout fehlerhaft! Stacktrace:\n" + ExceptionUtils.getStackTrace(error));
-         throw new Exception("WebLogout fehlerhaft! Fehlermeldung:" + error.getMessage());
+   public static void logoutWithSelenium(WebDriver browser, String optionen) throws Exception {
+      Bankseite seite = new Bankseite(browser, 30L);
+      try {
+         seite.warten(15L).until(b -> !b.findElements(ABMELDEN).isEmpty());
+         Formularfelder.klicke(browser, browser.findElement(ABMELDEN));
+         seite.warten(30L).until(b -> !seite.js(ABGEMELDET).isEmpty());
+      } catch (TimeoutException bleibt) {
+         throw new Exception("Die Postbank hat die Abmeldung nicht bestätigt", bleibt);
       }
    }
 }

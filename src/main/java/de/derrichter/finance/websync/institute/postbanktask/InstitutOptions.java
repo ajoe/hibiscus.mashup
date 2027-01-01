@@ -48,7 +48,7 @@ public class InstitutOptions {
    public static final long MAX_DATASYNC_TIME_TAGESGELD = 31536000000L;
    public static final long MAX_DATASYNC_TIME_SPAR = 31536000000L;
    public static final long MAX_DATASYNC_TIME_ANLAGE = 8553600000L;
-   public static final long MAX_DATASYNC_TIME_KREDITKARTE = 473040000000L;
+   public static final long MAX_DATASYNC_TIME_KREDITKARTE = 47347200000L; // Fork 1.0.28: die Bank zeigt höchstens 18 Monate (vorher 15 Jahre)
    public static final String LOGIN_URL = "https://banking.postbank.de/#/login";
    public static final String LOGO_PATH = "institutlogo-postbankcreditcard.png";
    public static final String AD_URL = "http://www.postbank.de";

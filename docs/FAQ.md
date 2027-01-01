@@ -783,9 +783,22 @@ Kontostand bestätigt, Umsätze gab es dort keine.
 Nur das Girokonto wird abgerufen, höchstens 89 Tage zurück. Die Anmeldung läuft im sichtbaren
 Browserfenster; einen SMS-Code geben Sie dort ein. Tagesgeld und Karten: SyncusGnampfus laut Projekt.
 
+### Postbank (Kreditkarte)
+
+Erst ab 1.0.28 passt der Abruf zur umgebauten Seite der Bank; mit echtem Zugang ist er noch ungetestet.
+Abgerufen werden nur Kreditkarten, Girokonten gehen über FinTS direkt in Hibiscus.
+
+* Kundenkennung ist die **Postbank ID** (nicht nur Ziffern).
+* Ins Feld „Unterkonto“ gehört die 16-stellige Kartennummer ohne Leerzeichen, vollständig oder so maskiert wie
+  im Online-Banking (`1234********5678`).
+* Jede Anmeldung kann eine Freigabe mit BestSign verlangen. Die Anfrage geht an Ihr bevorzugtes Gerät.
+* Die Bank zeigt höchstens 18 Monate. Hält sie Umsätze zurück, die älter als 90 Tage sind, steht eine Warnung
+  im Synchronisations-Protokoll.
+* Vorgemerkte Umsätze fehlen, bis die Bank sie gebucht hat.
+
 ### Ungetestete Institute
 
-BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank und Suresse Direkt Bank sind unverändert
+BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING und Suresse Direkt Bank sind unverändert
 aus dem Original übernommen und noch ungetestet. ING führt nur den Saldo ab und Überweisungen aus
 (Überweisungen: [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)). Suresse Direkt Bank
 braucht keinen Browser (JSON-API). DAB BNP Paribas kann am HtmlUnit-Konflikt mit

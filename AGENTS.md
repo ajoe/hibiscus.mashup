@@ -220,7 +220,8 @@ markieren, Test bzw. `@SuppressWarnings` anpassen, ChangeLog-Eintrag, Zeile hier
 | Stelle | Fehler | Warum nicht behoben | Test / Markierung |
 |---|---|---|---|
 | `passports/pintanweb/server/PassportImpl.getHandle` | Cast von `PassportHandleImpl` auf Hibiscus' `PassportHandle` ist unmöglich → `ClassCastException`, falls Hibiscus die Methode aufruft | richtige Umsetzung unklar; offenbar nie aufgerufen | SpotBugs-Baseline (`BC_IMPOSSIBLE_CAST`) |
-| `postbanktask/WebPull.getTransData` (Weiter-Knopf) | `while (haveNextButton)` ohne Änderung der Bedingung; endet nur über eine Ausnahme | Ablauf der Bankseite ungetestet | SpotBugs-Baseline (`IL_INFINITE_LOOP`) |
+
+Entfallen in 1.0.28: Endlosschleife am Weiter-Knopf in `postbanktask/WebPull` (Abruf ganz neu geschrieben).
 
 Entfallen in 1.0.25: `SysUtils.getHour` und `.setDateTimeToZero` (12-Stunden-Uhr), beide ohne Aufrufer.
 

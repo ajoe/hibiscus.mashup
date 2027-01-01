@@ -774,7 +774,7 @@ nachgebauten Seite in Chrome geprüft.
   und war immer falsch; jetzt `InstitutOptions.BLZ.contains(konto.getBLZ())` wie bei der Postbank. Konten wurden
   bisher nur über die BIC `SCFBDE33XXX` erkannt (die beide BLZ haben); neu erkannt werden Konten ohne oder mit
   abweichender BIC.
-* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. Endlosschleife beim Postbank-Weiter-Knopf, unmöglicher
+* Gefundene, aber bewusst **nicht** behobene Fehler (z. B. unmöglicher
   Cast in `PassportImpl.getHandle`): Tabelle in [AGENTS.md](AGENTS.md), Abschnitt 6; an den Stellen
   mit `@SuppressWarnings` und `// Fork 1.0.10` begründet.
 
@@ -1215,6 +1215,21 @@ bestätigt: Tagesgeld mit zwei Umsätzen, Anmeldung mit Vertragsnummer. Offen: B
   hunderte Anfragen an die Bank.
 * Geprüft am 28.12.2026 mit Chrome 159 an einem Nachbau: beide Anmeldearten, beide Reihenfolgen, langsame Antworten, zu viele Treffer, Folgeabruf, keine
   Umsätze, abweichende Anzahl, falsches Passwort, abgelehnter Zeitraum, Abmeldung. Das Eintippen des Datums zusätzlich an der öffentlichen PrimeFaces-Demo.
+
+#### Postbank
+
+Neu gebaut in 1.0.28, [#78](https://github.com/ajoe/hibiscus.mashup/issues/78), **mit echtem Zugang ungetestet**. Grundlage sind ein Rundgang mit einer Karte ohne Umsätze und das öffentliche
+Skript der Seite `banking.postbank.de`. Der alte Ablauf erkannte die Freigabe mit BestSign nicht mehr. `WebAuth`, `WebPull` und der `Collector` (jetzt auf Basis von `BrowserAbruf`) sind ersetzt,
+`WebUtils` und die Zweige für Tagesgeld-, Spar- und Anlagekonten entfallen; `isSupported` ließ schon immer nur Kreditkarten zu und ist unverändert.
+* **`WebAuth`:** Formulare `oneIdForm` und `passwordForm` (`data-test`), das Cookie-Fenster von Usercentrics liegt im Shadow DOM von `#usercentrics-root`. `db-banking-2fa-panel` bedeutet Freigabe mit
+  BestSign. Angemeldet ist, wer eine andere Ansicht als `#/login` sieht. Den Hinweis `alertNotification` zeigt die Bank allen, er ist kein Fehler.
+* **`Bankseite`:** öffnet `#/banking/financial-overview/turnovers/<id>?date_start=…&date_end=…` und liest die Antworten von `api.olb.postbank.de` mit (`Antwortsammler`): `…/financial-overview`,
+  `/products/<id>/balances`, `/products/credit-cards/<id>/limits` und `/products/<id>/transactions`. Steht in der Antwort `next`, klickt sie „Weitere Umsätze laden“.
+* **Kein CSV-Export:** Bei Kreditkarten gibt es ihn nur je Abrechnungsmonat. Die JSON-Daten liefern den Zeitraum direkt und je Umsatz eine feste `id`.
+* **`Kartendaten`:** Datum ist der Eingangstag (`receiptDate`, sonst `bookingDate`, `takenDate`), Valuta der Belegtag (`voucherDate`). Fremdwährung und Kurs stehen im Verwendungszweck. Saldo ist
+  `bookedBalance`; `authorizations` und `prenotes` (vorgemerkt) fehlen. Umsätze mit künftigem `bookingDate` nennt die Seite „vorgebucht“; sie werden übernommen, ihre Anzahl steht in `jameica.log`.
+* **Grenzen:** Der Filter der Bank erlaubt 18 Monate. Die Meldung `2fa-required-for-more-transactions` heißt, dass Umsätze vor den letzten 90 Tagen fehlen; der Abruf warnt dann nur.
+* **Offen:** echte Umsätze (Felder, Vorzeichen des Saldos), mehrere Karten je Zugang, Zwischenseiten nach der Anmeldung.
 
 #### DWS Altersvorsorge
 
@@ -1835,7 +1850,8 @@ zusammen pflegen.
 | Santander Consumer Bank | 👍 von Nutzern bestätigt, Kreditkarten mit 1.0.24-test1 (28.12.2026) | Netzwerk-Mitschnitt über CDP statt BrowserUp; Erkennung über die BLZ (1.0.10); neue mobileTAN-Felder (1.0.17, [#21](https://github.com/ajoe/hibiscus.mashup/issues/21)), Giro- und Tagesgeldkonten auf den neuen Openbank-Seiten (1.0.19-test1 und -test2); Kreditkarten: Kartenseite läuft (1.0.19), PDF-Abrechnungen neu gelesen (1.0.20, von einem Nutzer bestätigt), Reihenfolge innerhalb eines Tages korrigiert (1.0.24, von einem Nutzer bestätigt), Komplettabruf bis zu 24 Monate ohne doppelte Umsätze (1.0.24-test8 und -test11, von zwei Nutzern bestätigt am 30.12.2026) |
 | Akbank | 👍 von einem Nutzer bestätigt | Menüpunkt „Ersparnisse“ und Semikolon in der Beschreibung (1.0.24), am 29.12.2026 mit 1.0.24-test9 bestätigt ([#53](https://github.com/ajoe/hibiscus.mashup/issues/53)); eigener `.xlsx`-Leser einschließlich Datum am 31.12.2026 bestätigt ([#22](https://github.com/ajoe/hibiscus.mashup/issues/22)), siehe [Akbank](#akbank) |
 | American Express | ❔ ungetestet | Abruf mit dem Browser unverändert aus dem Original, Amex lässt ihn oft nicht zu; 1.0.24 – CSV-Datei als zweiter Weg ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)), nur mit erfundenen Dateien geprüft |
-| BW-Bank, Credit Europe Bank, ING, Postbank, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| BW-Bank, Credit Europe Bank, ING, Suresse Direkt Bank | ❔ ungetestet | unverändert aus dem Original übernommen (nur gemeinsamer Browserstart, neue Bibliotheken) |
+| Postbank (Kreditkarte) | 🔧 neu, ungetestet | Abruf für die umgebaute Seite ganz neu (1.0.28, [#78](https://github.com/ajoe/hibiscus.mashup/issues/78)), nur an einer nachgebauten Seite geprüft, siehe [Postbank](#postbank) |
 | LBB (ADAC Visa, LBB Visa) | ❌ entfernt | Kreditkartengeschäft abgegeben, `adac.lbb.de` und `kkb.lbb.de` sind nicht mehr auflösbar (geprüft 29.12.2026); seit 1.0.24 nicht mehr in der Auswahl von `MashupChecker`, Code seit 1.0.25 entfernt ([#54](https://github.com/ajoe/hibiscus.mashup/issues/54)) |
 | TF Bank (Kreditkarte, Tagesgeld) | 👍 Kreditkarte von einem Nutzer bestätigt | Abruf aus den JSON-Daten der Seite, Kreditkarte neu (1.0.24), am 29.12.2026 mit Testversion bestätigt, Tagesgeld ungetestet, siehe [TF Bank](#tf-bank) ([#52](https://github.com/ajoe/hibiscus.mashup/issues/52)) |
 | Bank Norwegian (Kreditkarte, Sparkonto) | 👍 von einem Nutzer bestätigt | neues Institut (1.0.24), Kreditkarte am 30.12.2026 mit 1.0.24-test10 bestätigt, auch die vorgemerkten Umsätze; Sparkonto am 30.12.2026 bestätigt (Anmeldung und Kontostand, Umsätze gab es dort keine), siehe [Bank Norwegian](#bank-norwegian) ([#51](https://github.com/ajoe/hibiscus.mashup/issues/51)) |

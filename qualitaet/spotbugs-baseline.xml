@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2026-12-31.
+<!-- Neu im Fork (1.0.10): Funde von SpotBugs/FindSecBugs im rekonstruierten Code, Stand 2027-01-01.
      Sie brechen den Build nicht ab (Klasse + Methode/Feld + Fehlerart, ohne Zeilennummern).
      Erzeugt mit qualitaet/BaselineErzeugen.java, siehe qualitaet/README.md.
      Nur kürzen (wenn Funde behoben sind), nie von Hand ergänzen. -->
 <FindBugsFilter xmlns="https://github.com/spotbugs/filter/3.0.0">
   <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="camouflageDriver"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="configure"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="launch"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="newDriver"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="pluginDir"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="quitCurrent"/><Bug pattern="USO_UNSAFE_STATIC_METHOD_SYNCHRONIZATION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.connector.BrowserFactory"/><Method name="start"/><Bug pattern="USO_UNSAFE_STATIC_METHOD_SYNCHRONIZATION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.connector.HtmlUnitWebClientInit"/><Method name="connConfig"/><Bug pattern="DLS_DEAD_LOCAL_STORE"/></Match>
@@ -87,7 +85,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.dkbvisa.WebUtils"/><Method name="checkSeleniumResponseHasError"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.InstitutOptions"/><Field name="ACCOUNTS_DETAIL_URL"/><Bug pattern="MS_SHOULD_BE_FINAL"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.InstitutOptions"/><Field name="ACCOUNT_URL"/><Bug pattern="MS_SHOULD_BE_FINAL"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.hanseaticbank.WebPull"/><Method name="getTransData"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
@@ -132,18 +129,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.paypal.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.paypal.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.InstitutOptions"/><Field name="BLZ"/><Bug pattern="MS_MUTABLE_COLLECTION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="IL_INFINITE_LOOP"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="RV_RETURN_VALUE_IGNORED"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="SBSC_USE_STRINGBUFFER_CONCATENATION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_CONDITION"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebUtils"/><Field name="xpathSearchString"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebUtils"/><Field name="xpathSearchStringExclusion"/><Bug pattern="MS_FINAL_PKGPROTECT"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebUtils"/><Method name="authBestSign"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.institute.postbanktask.WebUtils"/><Method name="waitButtonLoader"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions"/><Field name="BLZ"/><Bug pattern="MS_MUTABLE_COLLECTION"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebAuth"/><Method name="logoutWithSelenium"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.santanderconsumerbank.WebPull"/><Method name="getTransData"/><Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/></Match>
@@ -183,7 +168,6 @@
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.institute.weltsparen.WebPull"/><Method name="getTransData"/><Bug pattern="UC_USELESS_OBJECT"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="fileEncodingConverter"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="forceDeleteTarget"/><Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getTheNewestFiles"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="getUsersDesktop"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.finance.websync.utils.FileSysUtils"/><Method name="lastFileModified"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
@@ -242,12 +226,9 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="&lt;init&gt;"/><Bug pattern="CT_CONSTRUCTOR_THROW"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="&lt;init&gt;"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="init"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="init"/><Bug pattern="REC_CATCH_EXCEPTION"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="init"/><Bug pattern="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="shutDown"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.HibiscusMashup"/><Method name="shutDown"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.MashupSettings"/><Field name="DATEFORMAT"/><Bug pattern="STCAL_STATIC_SIMPLE_DATE_FORMAT_INSTANCE"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.MashupSettings"/><Method name="getDBService"/><Bug pattern="LI_LAZY_INIT_STATIC"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.MashupSettings"/><Method name="getWallet"/><Bug pattern="LI_LAZY_INIT_UPDATE_STATIC"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.MashupSettings"/><Method name="getWallet"/><Bug pattern="STCAL_INVOKE_ON_STATIC_DATE_FORMAT_INSTANCE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.MashupSettings"/><Method name="getWorkPath"/><Bug pattern="LI_LAZY_INIT_STATIC"/></Match>
@@ -313,8 +294,6 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.paypal.ApiCollector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.paypal.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.paypal.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.postbanktask.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.postbanktask.Collector"/><Method name="run"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector"/><Method name="run"/><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector"/><Method name="run"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.crossover.websync.institute.santanderconsumerbank.Collector"/><Method name="run"/><Bug pattern="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"/></Match>
@@ -336,11 +315,6 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls"/><Method name="getAccountDescriptionLabel"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls"/><Method name="getAccountLogoLabel"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls"/><Method name="getCreateAccountButton"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls$1"/><Method name="mouseDown"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls$1"/><Method name="mouseDown"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls$2$1"/><Method name="run"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls$4$1"/><Method name="run"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls$5$1"/><Method name="run"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.LicenseControl"/><Method name="getLibList"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.controller.LicenseControl"/><Method name="getLibList"/><Bug pattern="POTENTIAL_XML_INJECTION"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.AbstractDialog$4"/><Method name="run"/><Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/></Match>
@@ -352,7 +326,6 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.AuthDialog"/><Field name="labelText"/><Bug pattern="UWF_UNWRITTEN_FIELD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.AuthDialog"/><Method name="setMinMaxLenght"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.BankingAppTransactionDialog"/><Field name="errorText"/><Bug pattern="UWF_NULL_FIELD"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.CaptchaDialog"/><Method name="&lt;init&gt;"/><Bug pattern="NP_LOAD_OF_KNOWN_NULL_VALUE"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.ImageTANAuthDialog"/><Method name="setMinMaxLenght"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.PasswordDialog"/><Method name="paint"/><Bug pattern="DM_BOXED_PRIMITIVE_FOR_PARSING"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.dialogs.security.PinDialog"/><Method name="setMinMaxLenght"/><Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/></Match>
@@ -366,7 +339,6 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.wizards.AccountCreator"/><Method name="createContents"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.wizards.AccountCreator"/><Method name="createHibiscusAccount"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.gui.wizards.AccountCreator"/><Method name="createHibiscusAccount"/><Bug pattern="REC_CATCH_EXCEPTION"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.gui.wizards.AccountCreator$2"/><Method name="mouseDown"/><Bug pattern="DM_STRING_VOID_CTOR"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.manager.WebPassportUtils"/><Method name="init"/><Bug pattern="USO_UNSAFE_STATIC_METHOD_SYNCHRONIZATION"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.manager.WebPassportUtils"/><Method name="initThread"/><Bug pattern="USO_UNSAFE_STATIC_METHOD_SYNCHRONIZATION"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.passport.AbstractPinTanWebPassport"/><Method name="&lt;init&gt;"/><Bug pattern="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"/></Match>
@@ -397,13 +369,6 @@
   <Match><Class name="de.derrichter.hibiscus.mashup.passports.pintanweb.server.PassportHandleImpl"/><Field name="handler"/><Bug pattern="SE_BAD_FIELD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.passports.pintanweb.server.PassportImpl"/><Field name="konto"/><Bug pattern="SE_BAD_FIELD"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.passports.pintanweb.server.PassportImpl"/><Method name="getHandle"/><Bug pattern="BC_IMPOSSIBLE_CAST"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.AbstractDBSupportImpl"/><Method name="checkConnection"/><Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.AbstractDBSupportImpl"/><Method name="execute"/><Bug pattern="DM_DEFAULT_ENCODING"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.AbstractDBSupportImpl"/><Method name="execute"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.MashupDBServiceImpl"/><Method name="&lt;init&gt;"/><Bug pattern="CT_CONSTRUCTOR_THROW"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.MashupDBServiceImpl"/><Method name="executeUpdate"/><Bug pattern="SQL_INJECTION_JDBC"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.MashupDBServiceImpl"/><Method name="install"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
-  <Match><Class name="de.derrichter.hibiscus.mashup.server.MashupDBUpdateProvider"/><Method name="getUpdatePath"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.tools.LegacyWebsyncRemover"/><Method name="findLegacyDirs"/><Bug pattern="PATH_TRAVERSAL_IN"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.tools.Migration"/><Method name="getKnownBLZ"/><Bug pattern="LI_LAZY_INIT_UPDATE_STATIC"/></Match>
   <Match><Class name="de.derrichter.hibiscus.mashup.tools.Migration"/><Method name="getKnownBLZonly"/><Bug pattern="LI_LAZY_INIT_UPDATE_STATIC"/></Match>
