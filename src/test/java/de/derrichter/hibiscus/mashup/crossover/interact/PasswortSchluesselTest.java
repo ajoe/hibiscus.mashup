@@ -39,5 +39,7 @@ class PasswortSchluesselTest {
       assertEquals("leaseplanbank", PasswortSchluessel.name("AyvensBank"));
       assertEquals("barclays", PasswortSchluessel.name("easybank"));
       assertEquals("crediteuropebank", PasswortSchluessel.name("NexentBank"));
+   assertEquals("santander", PasswortSchluessel.name("Openbank")); // Fork 1.0.28: neuer Kurzname, alter Schlüssel bleibt
+   assertEquals("santander", PasswortSchluessel.name("Santander"));
    }
 }

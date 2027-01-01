@@ -21,7 +21,8 @@ final class PasswortSchluessel {
       "ayvensbank", "leaseplanbank",
       "raisin", "weltsparen",
       "easybank", "barclays",
-      "nexentbank", "crediteuropebank"
+      "nexentbank", "crediteuropebank",
+      "openbank", "santander" // Fork 1.0.28: neuer Kurzname, alter Schlüssel bleibt
    );
 
    private PasswortSchluessel() {

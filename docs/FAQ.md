@@ -145,7 +145,7 @@ Hibiscus, enthält der Bericht den Aufbau der heruntergeladenen Datei.
 Benutzername des Rechners ersetzt, seit 1.0.19 auch Inhaber, Konto- und Kundennummer der Mashup-Konten. Andere Namen in
 Fehlermeldungen kann das Plugin nicht erkennen – deshalb den Bericht vor dem Absenden durchsehen; „Wort überall entfernen“
 hilft dabei. Im Aufbau einer Seite bleiben nur Wörter aus einer festen Liste lesbar („Umsätze“, „Anmelden“ …), alle anderen
-erscheinen als `X`, Zahlen als `#`. Was in Eingabefeldern steht, liest das Plugin nicht. Kann das Plugin eine Kartenabrechnung von Santander nicht lesen, beschreibt der
+erscheinen als `X`, Zahlen als `#`. Was in Eingabefeldern steht, liest das Plugin nicht. Kann das Plugin eine Kartenabrechnung von Openbank nicht lesen, beschreibt der
 Bericht (seit 1.0.19) auch deren Aufbau: Ziffern erscheinen als `#`, Wörter außer Überschriften wie „Betrag“ als `X`.
 
 Ist die Selenium-Version im Bericht älter als die im Plugin (4.55.0 seit 1.0.7), lädt ein altes Add-on –
@@ -222,7 +222,9 @@ Jameica dann das ältere HtmlUnit lädt ([#40](https://github.com/ajoe/hibiscus.
 Seit 1.0.13 schreibt das Plugin beim Start ins Protokoll (`<Jameica-Ordner>/jameica.log`), welche dieser
 Add-ons es noch findet – mit `WARN`, wenn `.selenium`, `.htmlunit` oder `.poi` dabei sind. Ab 1.0.20 steht dabei,
 welche weg können und welche ein anderes Plugin noch verlangt. Der Diagnose-Bericht zeigt sie in der Zeile
-„Frühere Add-ons“.
+„Frühere Add-ons“. Gelöscht werden diese Add-ons dabei nicht: Anders als das alte
+`finance.websync` erhält kein `hibiscus.scripting.*`-Ordner einen `.deletemarker`; die Deinstallation
+bleibt manuell (siehe oben).
 
 Wer selbst nachsehen will: Im Ordner `<Jameica-Ordner>/plugins` liegt je Plugin ein Unterordner. Unter
 Linux und macOS geht das auch im Terminal (unter macOS `~/.jameica` durch `~/Library/jameica` ersetzen):
@@ -480,7 +482,7 @@ im Zweifel das Backup zurückspielen. Umsätze vorher löschen ist nicht nötig:
 ### Überweisungen und die Empfängerprüfung
 
 Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
-Bankseiten ausführt (ING, N26, Santander/Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
+Bankseiten ausführt (ING, N26, Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
 Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
 
 ## Banken und Institute im Einzelnen
@@ -806,7 +808,7 @@ ein neues Konto an.
 ### Santander Consumer Bank / Openbank
 <a id="santander-consumer-bank-openbank"></a>
 
-Im Assistenten „Santander“ wählen; die frühere Santander Consumer Bank heißt jetzt Openbank.
+Im Assistenten „Openbank“ wählen; die frühere Santander Consumer Bank AG heißt jetzt Openbank.
 Giro- und Tagesgeldkonten sowie Kreditkarten sind bestätigt; ältere Kreditkarten-Umsätze kommen aus
 PDF-Abrechnungen (ab 1.0.20), beim Komplettabruf bis zu 24 Monate zurück. Überweisungen:
 [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung).
@@ -845,7 +847,7 @@ doppelte Umsätze und legen Sie vorher ein Backup an.
 
 ### Ungetestete Institute
 
-BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING und Suresse Direkt Bank sind unverändert
+BW-Bank, Nexent Bank (früher Credit Europe Bank N.V.), DAB BNP Paribas, ING und Suresse Direkt Bank sind unverändert
 aus dem Original übernommen und noch ungetestet. ING führt nur den Saldo ab und Überweisungen aus
 (Überweisungen: [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)). Suresse Direkt Bank
 braucht keinen Browser (JSON-API). DAB BNP Paribas kann am HtmlUnit-Konflikt mit
