@@ -233,7 +233,7 @@ public class PasswordDialog extends AbstractDialog {
          }
       });
       ButtonArea buttons = new ButtonArea();
-      buttons.addButton("    " + this.i18n.tr("OK") + "    ", new Action() {
+      buttons.addButton(this.i18n.tr("OK"), new Action() {
          @Override
          public void handleAction(Object context) throws ApplicationException {
             PasswordDialog.this.retries++;

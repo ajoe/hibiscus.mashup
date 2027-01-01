@@ -118,7 +118,7 @@ public class NotifyDialog extends SimpleDialog {
       }
 
       ButtonArea buttons = new ButtonArea();
-      buttons.addButton("   " + Application.getI18n().tr("OK") + "   ", new Action() {
+      buttons.addButton(Application.getI18n().tr("OK"), new Action() {
          @Override
          public void handleAction(Object context) throws ApplicationException {
             NotifyDialog.this.close();

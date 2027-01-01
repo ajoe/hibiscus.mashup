@@ -67,7 +67,10 @@ final class Fenster {
 
    static Composite knopfzeile(Composite eltern) {
       Composite zeile = new Composite(eltern, SWT.NONE);
-      zeile.setLayout(new RowLayout());
+      RowLayout layout = new RowLayout(); // Fork 1.0.28: umbrechen statt überlaufen, Abstand statt Leerzeichen in Beschriftungen
+      layout.wrap = true;
+      layout.spacing = 8;
+      zeile.setLayout(layout);
       zeile.setLayoutData(new GridData(SWT.END, SWT.END, true, false));
       return zeile;
    }

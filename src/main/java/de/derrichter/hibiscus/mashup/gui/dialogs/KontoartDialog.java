@@ -10,6 +10,7 @@
 package de.derrichter.hibiscus.mashup.gui.dialogs;
 
 import de.derrichter.finance.websync.utils.StringCharUtils;
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import org.eclipse.swt.widgets.Composite;
 
 /** Führt ein Institut zwei Kontoarten unter einer BLZ, verrät die IBAN nicht, welche gemeint ist. */
@@ -27,7 +28,7 @@ public final class KontoartDialog extends AbstractDialog<Integer> {
 
    private KontoartDialog(String bank, String erste, String zweite) {
       super(POSITION_CENTER);
-      this.setTitle("Kontoart auswählen");
+      this.setTitle(MashupSettings.i18n().tr("kontoart.titel")); // Fork 1.0.28: Plugin-i18n
       this.bank = bank;
       this.erste = erste;
       this.zweite = zweite;
@@ -51,7 +52,7 @@ public final class KontoartDialog extends AbstractDialog<Integer> {
    protected void paint(Composite eltern) {
       Fenster.text(eltern, text(this.bank, this.erste, this.zweite), BREITE);
       Composite knoepfe = Fenster.knopfzeile(eltern);
-      Fenster.knopf(knoepfe, "Abbrechen", this::close);
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("kontoart.abbrechen"), this::close);
       Fenster.knopf(knoepfe, this.zweite, () -> waehle(ZWEITE));
       Fenster.knopf(knoepfe, this.erste, () -> waehle(ERSTE));
    }

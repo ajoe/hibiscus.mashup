@@ -1120,7 +1120,7 @@ public class AccountCreator extends Dialog {
          btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
       btnBack.addListener(27, e ->
          btnBack.setBackground(SWTResourceManager.getThemeBackground()));
-      btnBack.setText("zurück");
+      btnBack.setText("Zurück"); // Fork 1.0.28: einheitliche Schreibweise
       this.lblError = new Label(footer, 16777280);
       this.lblError.setFont(SWTResourceManager.getFont(display.getSystemFont().getFontData()[0].getName(), errorFontSize, 1));
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Dunkelrot
@@ -1163,7 +1163,7 @@ public class AccountCreator extends Dialog {
             btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground());
          }
       });
-      btnCreateAccount.setText("Konto anlegen ...");
+      btnCreateAccount.setText("Konto anlegen"); // Fork 1.0.28: ohne Auslassungspunkte
       if (this.txtBLZ != null) {
          this.txtBLZ.addModifyListener(new ModifyListener() {
             @Override

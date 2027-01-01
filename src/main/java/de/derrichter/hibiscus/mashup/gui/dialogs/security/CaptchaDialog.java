@@ -99,7 +99,7 @@ public class CaptchaDialog extends PasswordDialog {
          this.setText(i18n.tr("Bitte geben Sie den in der Grafik angezeigten Text ein\num die Anmeldung abzuschließen für:\n{0}", dialogText));
       } else {
          this.setTitle(i18n.tr("Captcha lösen"));
-         this.setText(i18n.tr("Bitte geben Sie den in der Grafik angezeigten Text ein" + dialogText));
+         this.setText(i18n.tr("Bitte geben Sie den in der Grafik angezeigten Text ein um die Anmeldung abzuschließen")); // Fork 1.0.28: dialogText ist hier null, sonst "null" im Text
       }
 
       this.image = imageStream;

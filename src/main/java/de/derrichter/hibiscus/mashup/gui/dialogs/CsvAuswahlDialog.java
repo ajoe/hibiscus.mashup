@@ -9,6 +9,7 @@
  */
 package de.derrichter.hibiscus.mashup.gui.dialogs;
 
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.willuhn.jameica.gui.internal.action.Program;
 import de.willuhn.util.ApplicationException;
 import java.io.IOException;
@@ -68,15 +69,15 @@ public final class CsvAuswahlDialog extends AbstractDialog<CsvAuswahlDialog.Ausw
       Fenster.text(eltern, this.anleitung, BREITE);
       Composite schritte = Fenster.knopfzeile(eltern);
       schritte.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, true, false));
-      Fenster.knopf(schritte, "Seite der Bank öffnen", this::oeffneBank);
-      Fenster.knopf(schritte, "CSV-Datei auswählen …", this::waehle);
-      this.stand = Fenster.text(eltern, "Noch keine Datei ausgewählt\n ", BREITE);
+      Fenster.knopf(schritte, MashupSettings.i18n().tr("csv.bank.seite"), this::oeffneBank);
+      Fenster.knopf(schritte, MashupSettings.i18n().tr("csv.datei.auswaehlen"), this::waehle);
+      this.stand = Fenster.text(eltern, MashupSettings.i18n().tr("csv.noch.keine") + "\n ", BREITE);
       Fenster.text(eltern, "Offener Betrag der Karte laut Bank in Euro. Leer lassen, wenn das Plugin den Kontostand aus den neuen Umsätzen berechnen soll:", BREITE);
       this.betrag = new Text(eltern, SWT.BORDER);
       this.betrag.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
       Composite knoepfe = Fenster.knopfzeile(eltern);
-      Fenster.knopf(knoepfe, "Abbrechen", this::close);
-      this.uebernehmen = Fenster.knopf(knoepfe, "Umsätze übernehmen", this::uebernimm);
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("csv.abbrechen"), this::close);
+      this.uebernehmen = Fenster.knopf(knoepfe, MashupSettings.i18n().tr("csv.umsatz.uebernehmen"), this::uebernimm);
       this.uebernehmen.setEnabled(false);
    }
 

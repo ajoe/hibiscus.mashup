@@ -672,7 +672,7 @@ public class AccountAssistantWizard extends Dialog {
                   this.ibanLabel.setForeground(SWTResourceManager.getThemeForeground());
                }
             } else {
-               Logger.error("Es werden nur deutsche IBAN bei der Suche unterstützt. Bitte wählen Sie ein Institut aus der Liste");
+               Logger.error("Bei der Suche werden nur deutsche IBAN unterstützt. Bitte wählen Sie ein Institut aus der Liste");
                this.ibanLabel.setText("Es werden nur deutsche IBAN bei der Suche unterstützt. Bitte wählen Sie ein Institut aus der Liste");
                this.ibanLabel.setForeground(SWTResourceManager.getThemeForeground());
             }

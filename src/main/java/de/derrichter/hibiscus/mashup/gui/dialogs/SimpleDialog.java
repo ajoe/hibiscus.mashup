@@ -51,7 +51,7 @@ public class SimpleDialog extends AbstractDialog {
       Container c = new SimpleContainer(parent, true);
       c.addText(this.text, true);
       ButtonArea buttons = new ButtonArea();
-      buttons.addButton("   " + Application.getI18n().tr("OK") + "   ", new Action() {
+      buttons.addButton(Application.getI18n().tr("OK"), new Action() {
          @Override
          public void handleAction(Object context) throws ApplicationException {
             SimpleDialog.this.close();

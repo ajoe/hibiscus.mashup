@@ -160,7 +160,7 @@ public class PinTanTransactionDialog extends AbstractDialog<Object> {
          }
       });
       ButtonArea buttons = new ButtonArea();
-      buttons.addButton("    " + this.i18n.tr("Ausführen") + "    ", new Action() {
+      buttons.addButton(this.i18n.tr("Ausführen"), new Action() {
          @Override
          public void handleAction(Object context) throws ApplicationException {
             PinTanTransactionDialog.this.retries++;
@@ -177,7 +177,7 @@ public class PinTanTransactionDialog extends AbstractDialog<Object> {
             }
          }
       }, null, false, "ok.png");
-      buttons.addButton("    " + this.i18n.tr("Sichtkontrolle") + "    ", new Action() {
+      buttons.addButton(this.i18n.tr("Sichtkontrolle"), new Action() {
          @Override
          public void handleAction(Object context) throws ApplicationException {
             try {

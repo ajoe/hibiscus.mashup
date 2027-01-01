@@ -90,7 +90,7 @@ public class TANAuthDialog extends PasswordDialog {
          this.setText(i18n.tr("Authentifizierungsanfrage mit TAN zu Konto:<br><br>{0}", dialogText));
       } else {
          this.setTitle(i18n.tr(tanArt + "-Abfrage non-HBCI"));
-         this.setText(i18n.tr("Bitte geben Sie die generierte TAN zum Konto ein.<br<br>>"));
+         this.setText(i18n.tr("Bitte geben Sie die generierte TAN zum Konto ein.<br><br>"));
       }
    }
 

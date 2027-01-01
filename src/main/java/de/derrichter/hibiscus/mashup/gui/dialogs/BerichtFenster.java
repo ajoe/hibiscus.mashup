@@ -10,6 +10,7 @@
 package de.derrichter.hibiscus.mashup.gui.dialogs;
 
 import de.derrichter.finance.websync.utils.FileSysUtils;
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.diagnose.MeldeAdresse;
 import de.derrichter.hibiscus.mashup.utils.SWTUtil;
 import de.willuhn.jameica.gui.internal.action.Program;
@@ -50,7 +51,7 @@ public final class BerichtFenster {
 
    private BerichtFenster(Shell eltern, String institut) {
       this.institut = institut;
-      this.fenster = Fenster.neu(eltern, "Bericht für die Fehlermeldung", SWT.RESIZE | SWT.MAX);
+      this.fenster = Fenster.neu(eltern, MashupSettings.i18n().tr("bericht.titel"), SWT.RESIZE | SWT.MAX); // Fork 1.0.28: Plugin-i18n
    }
 
    /** Öffnet das Fenster; {@code institut} ist leer, wenn es keins gibt. Nur aus der Oberfläche aufrufen. */
@@ -95,10 +96,10 @@ public final class BerichtFenster {
       Composite zeile = new Composite(this.fenster, SWT.NONE);
       zeile.setLayout(new GridLayout(3, false));
       zeile.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-      new Label(zeile, SWT.NONE).setText("Wort überall entfernen:");
+      new Label(zeile, SWT.NONE).setText(MashupSettings.i18n().tr("bericht.entfernen.label"));
       Text wort = new Text(zeile, SWT.BORDER);
       wort.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-      Fenster.knopf(zeile, "Entfernen", () -> {
+      Fenster.knopf(zeile, MashupSettings.i18n().tr("bericht.entfernen"), () -> {
          this.bericht.setText(entferne(this.bericht.getText(), wort.getText()));
          wort.setText("");
       });
