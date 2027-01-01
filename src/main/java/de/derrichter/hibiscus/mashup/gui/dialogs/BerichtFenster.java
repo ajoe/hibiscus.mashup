@@ -65,8 +65,7 @@ public final class BerichtFenster {
    private void baue(String text) {
       Fenster.text(
          this.fenster,
-         "Bitte einmal durchsehen: Persönliche Angaben sind automatisch ersetzt, andere Namen kann das Plugin aber übersehen. "
-            + "Der Text lässt sich ändern. Gesendet wird nichts, Sie fügen ihn auf GitHub selbst ein.",
+         MashupSettings.i18n().tr("bericht.hinweis"), // Fork 1.0.28: Plugin-i18n
          BREITE
       );
       this.bericht = new Text(this.fenster, SWT.MULTI | SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL);
@@ -80,16 +79,16 @@ public final class BerichtFenster {
       this.hinweis = Fenster.text(
          this.fenster,
          text.length() > MAX_ZWISCHENABLAGE
-            ? "Der Bericht ist für das Formular zu lang. Bitte speichern und die Datei auf GitHub in das Textfeld ziehen."
-            : "Auf GitHub (Konto nötig) in das Feld „Diagnose-Bericht“ einfügen. "
-               + (this.institut.isEmpty() ? "Die Versionen sind" : "Institut und Versionen sind") + " dort schon eingetragen.",
+            ? MashupSettings.i18n().tr("bericht.zu.lang")
+            : MashupSettings.i18n().tr("bericht.einfuegen") + " " + (this.institut.isEmpty() ? MashupSettings.i18n().tr("bericht.versionen") : MashupSettings.i18n().tr("bericht.institut.versionen")) + " " + MashupSettings.i18n().tr("bericht.dort.eingetragen"),
          BREITE
       );
       Composite knoepfe = Fenster.knopfzeile(this.fenster);
-      Fenster.knopf(knoepfe, "Schließen", this.fenster::close);
-      Fenster.knopf(knoepfe, "Als Datei speichern…", this::speichere);
-      Fenster.knopf(knoepfe, "Kopieren und vorhandene Meldungen ansehen", () -> kopiereUndOeffne(MeldeAdresse.vorhandene(this.institut)));
-      this.fenster.setDefaultButton(Fenster.knopf(knoepfe, "Kopieren und neu melden", () -> kopiereUndOeffne(MeldeAdresse.neu(this.institut))));
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("bericht.schliessen"), this.fenster::close); // Fork 1.0.28
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("bericht.speichern"), this::speichere);
+      Composite kopieren = Fenster.knopfzeile(this.fenster); // Fork 1.0.28: Kopieren in eigener Zeile
+       Fenster.knopf(kopieren, MashupSettings.i18n().tr("bericht.kopieren.vorhandene"), () -> kopiereUndOeffne(MeldeAdresse.vorhandene(this.institut)));
+      this.fenster.setDefaultButton(Fenster.knopf(kopieren, MashupSettings.i18n().tr("bericht.kopieren.neu"), () -> kopiereUndOeffne(MeldeAdresse.neu(this.institut))));
    }
 
    private void baueErsetzen() {

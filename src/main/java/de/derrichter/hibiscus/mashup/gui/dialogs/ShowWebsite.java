@@ -11,7 +11,9 @@
  */
 package de.derrichter.hibiscus.mashup.gui.dialogs;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.browser.Browser;
+import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Dialog;
 import org.eclipse.swt.widgets.Display;
@@ -47,7 +49,7 @@ public class ShowWebsite extends Dialog {
    }
 
    private void createContents() {
-      this.shell = new Shell(this.getParent(), 133216);
+      this.shell = new Shell(this.getParent(), 133216 | SWT.RESIZE); // Fork 1.0.28: Fenster verkleiner-/vergrößerbar
       this.shell.setSize(950, 750);
       this.shell.setText("Sichtkontrolle aktuelle WebClient-Seite");
       Rectangle clientArea = this.shell.getClientArea();
@@ -64,7 +66,7 @@ public class ShowWebsite extends Dialog {
          browser.setText("<html><body><img src='" + websiteURL + "' width='920'/></body></html>");
       }
 
-      browser.setBounds(10, 10, clientArea.width - 20, clientArea.height - 20);
+      this.shell.setLayout(new FillLayout()); // Fork 1.0.28: Browser füllt das Fenster, kein festes Bounds
       if (!websiteURL.contains("base64")) {
          browser.addListener(3, event -> {
             System.out.println(">> MouseDown on Browser: " + event);

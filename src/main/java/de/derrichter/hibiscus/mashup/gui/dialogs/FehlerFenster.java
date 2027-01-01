@@ -9,6 +9,7 @@
  */
 package de.derrichter.hibiscus.mashup.gui.dialogs;
 
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.diagnose.DiagnoseSammler;
 import de.willuhn.jameica.gui.GUI;
 import de.willuhn.jameica.system.Settings;
@@ -60,22 +61,21 @@ public final class FehlerFenster {
       String kurz = meldung.split("\n\\s+at |\n\nTipp:", 2)[0].trim();
       MELDUNGEN.put(institut, kurz.length() > MAX_MELDUNG ? kurz.substring(0, MAX_MELDUNG) + "…" : kurz);
 
-      Shell fenster = Fenster.neu(eltern, "Abruf fehlgeschlagen", SWT.NONE);
+      Shell fenster = Fenster.neu(eltern, MashupSettings.i18n().tr("fehler.titel"), SWT.NONE);
       Fenster.text(fenster, MELDUNGEN.entrySet().stream().map(eintrag -> eintrag.getKey() + ":\n" + eintrag.getValue()).collect(Collectors.joining("\n\n")), BREITE);
       Fenster.text(
          fenster,
-         "Stimmen die Zugangsdaten und klappt die Anmeldung im Browser, hat die Bank vermutlich ihre Seiten geändert. Dann hilft eine Meldung: "
-            + "Das Plugin hat den Aufbau der Seite schon festgehalten, ohne Namen, Beträge und Kontonummern. Vor dem Absenden sehen Sie alles.",
+         MashupSettings.i18n().tr("fehler.hinweis"),
          BREITE
       );
       Button aus = new Button(fenster, SWT.CHECK);
-      aus.setText("Dieses Fenster nicht mehr zeigen");
+      aus.setText(MashupSettings.i18n().tr("fehler.nicht.mehr.zeigen"));
       aus.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
       aus.addListener(SWT.Selection, ereignis -> setAktiv(!aus.getSelection()));
 
       Composite knoepfe = Fenster.knopfzeile(fenster);
-      Fenster.knopf(knoepfe, "Schließen", fenster::close);
-      fenster.setDefaultButton(Fenster.knopf(knoepfe, "Problem melden…", () -> {
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("fehler.schliessen"), fenster::close);
+      fenster.setDefaultButton(Fenster.knopf(knoepfe, MashupSettings.i18n().tr("fehler.problem.melden"), () -> {
          fenster.close();
          BerichtFenster.oeffne(eltern, DiagnoseSammler.erstellen(), institut);
       }));

@@ -26,13 +26,11 @@ import java.net.URISyntaxException;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.MouseAdapter;
 import org.eclipse.swt.events.MouseEvent;
-import org.eclipse.swt.events.MouseTrackAdapter;
-import org.eclipse.swt.events.TraverseEvent;
-import org.eclipse.swt.events.TraverseListener;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.wb.swt.SWTResourceManager;
@@ -155,7 +153,7 @@ public class AccountAssistantControls {
       return lblBankDescription;
    }
 
-   public static Composite getCreateAccountButton(
+   public static Button getCreateAccountButton(
       final Shell shell, Composite banksComposite, final Class<?> instituteOptions, final int buttonArt, Display display
    ) {
       int boundsWith = display.getBounds().x;
@@ -224,213 +222,52 @@ public class AccountAssistantControls {
          Logger.error("'LONG_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
-      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
-      final Composite comButtonBox = new Composite(banksComposite, 2048);
-      comButtonBox.setCursor(SWTResourceManager.getCursor(21));
-      comButtonBox.setForeground(SWTResourceManager.getThemeForeground());
-      comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
-      comButtonBox.setLayoutData(new GridData(4, 16777216, false, false, 1, 1));
-      GridLayout gl_comButtonBox = new GridLayout();
-      gl_comButtonBox.numColumns = 1;
-      comButtonBox.setLayout(gl_comButtonBox);
-      comButtonBox.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
-      // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Grau
-      final Label lblBottonText = new Label(comButtonBox, 8388608);
-      lblBottonText.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
-      lblBottonText.setText(BUTTONTEXT);
-      lblBottonText.setFont(SWTResourceManager.getFont(buttonFont, buttonTextSize, 0));
-      lblBottonText.setForeground(SWTResourceManager.getThemeForeground());
-      lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
-      GridData gd_lblButtonText = new GridData(1808);
-      gd_lblButtonText.verticalAlignment = 16777216;
-      gd_lblButtonText.horizontalAlignment = 16777216;
-      lblBottonText.setLayoutData(gd_lblButtonText);
-      lblBottonText.pack();
-      lblBottonText.addMouseListener(new MouseAdapter() {
-         private String btnText = AccountAssistantControls.BUTTONTEXT;
-         private Class<?> optionsClass = instituteOptions;
-         private int accountArt = buttonArt;
+      // Fork 1.0.28: echter SWT-Button statt Label-Composite mit drei Handlern – Fokus, Enter/Leertaste und Klick kommen vom Button
+      final Button knopf = new Button(banksComposite, SWT.PUSH);
+      knopf.setText(BUTTONTEXT);
+      knopf.setFont(SWTResourceManager.getFont(buttonFont, buttonTextSize, 0));
+      knopf.setForeground(SWTResourceManager.getThemeForeground());
+      knopf.setBackground(SWTResourceManager.getThemeBackground());
+      knopf.setCursor(SWTResourceManager.getCursor(21));
+      knopf.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
+      knopf.setLayoutData(new GridData(1808));
+      knopf.addListener(SWT.Selection, ereignis -> oeffneKontoErstellung(shell, instituteOptions, BUTTONTEXT, buttonArt));
+      return knopf;
+   }
 
-         @Override
-         public void mouseDown(MouseEvent e) {
-            try {
-               SWTUtil.disposeChildren(shell);
-               shell.close();
-               shell.dispose();
-            } catch (Exception error) {
-               Logger.error("Closing the newAccountWizard-Shell failed:\n", error);
-            }
-
-            Display.getDefault().asyncExec(new Runnable() {
-               @Override
-               public void run() {
-                  String alias = null;
-
-                  try {
-                     Field fieldDeclaration = optionsClass.getDeclaredField("SHORT_NAME");
-                     fieldDeclaration.setAccessible(true);
-                     alias = (String)fieldDeclaration.get(new String());
-                  } catch (Exception error) {
-                     Logger.error("'SHORT_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
-                  }
-
-                  if (StringCharUtils.isNullOrEmptyOrNothing(alias)) {
-                     alias = "Abfragefehler 'SHORT_NAME' #null";
-                  }
-
-                  AccountCreator createAccountDialog = new AccountCreator(GUI.getShell(), 32768);
-
-                  try {
-                     AccountCreator.setInstitutOptionsClass(optionsClass);
-                     AccountCreator.setAccountArtIdent(accountArt);
-                     AccountCreator.setAccountArtHeader(btnText);
-                     createAccountDialog.open();
-                  } catch (OperationCanceledException oce) {
-                     Logger.info(oce.getMessage());
-                     return;
-                  } catch (Exception er) {
-                     Logger.error("error while opening create-" + alias + " dialog", er);
-                  }
-               }
-            });
+   /** Schließt den Assistenten und öffnet AccountCreator für das gewählte Institut. */
+   private static void oeffneKontoErstellung(Shell shell, Class<?> optionsClass, String btnText, int accountArt) {
+      try {
+         SWTUtil.disposeChildren(shell);
+         shell.close();
+         shell.dispose();
+      } catch (Exception error) {
+         Logger.error("Closing the newAccountWizard-Shell failed:\n", error);
+      }
+      Display.getDefault().asyncExec(() -> {
+         String alias = null;
+         try {
+            Field fieldDeclaration = optionsClass.getDeclaredField("SHORT_NAME");
+            fieldDeclaration.setAccessible(true);
+            alias = (String)fieldDeclaration.get(new String());
+         } catch (Exception error) {
+            Logger.error("'SHORT_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
+         }
+         if (StringCharUtils.isNullOrEmptyOrNothing(alias)) {
+            alias = "Abfragefehler 'SHORT_NAME' #null";
+         }
+         AccountCreator createAccountDialog = new AccountCreator(GUI.getShell(), 32768);
+         try {
+            AccountCreator.setInstitutOptionsClass(optionsClass);
+            AccountCreator.setAccountArtIdent(accountArt);
+            AccountCreator.setAccountArtHeader(btnText);
+            createAccountDialog.open();
+         } catch (OperationCanceledException oce) {
+            Logger.info(oce.getMessage());
+            return;
+         } catch (Exception er) {
+            Logger.error("error while opening create-" + alias + " dialog", er);
          }
       });
-      // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
-      lblBottonText.addMouseTrackListener(new MouseTrackAdapter() {
-         @Override
-         public void mouseEnter(MouseEvent e) {
-            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-         }
-
-         @Override
-         public void mouseExit(MouseEvent e) {
-            lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
-            comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
-         }
-      });
-      comButtonBox.addListener(26, e -> {
-         lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
-         comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW));
-      });
-      comButtonBox.addListener(27, e -> {
-         lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
-         comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
-      });
-      comButtonBox.addTraverseListener(new TraverseListener() {
-         private String btnText = AccountAssistantControls.BUTTONTEXT;
-         private Class<?> optionsClass = instituteOptions;
-         private int accountArt = buttonArt;
-
-         @Override
-         public void keyTraversed(TraverseEvent event) {
-            if (event.detail == 4) {
-               try {
-                  SWTUtil.disposeChildren(shell);
-                  shell.close();
-                  shell.dispose();
-               } catch (Exception error) {
-                  Logger.error("Closing the newAccountWizard-Shell failed:\n", error);
-               }
-
-               Display.getDefault().asyncExec(new Runnable() {
-                  @Override
-                  public void run() {
-                     String alias = null;
-
-                     try {
-                        Field fieldDeclaration = optionsClass.getDeclaredField("SHORT_NAME");
-                        fieldDeclaration.setAccessible(true);
-                        alias = (String)fieldDeclaration.get(new String());
-                     } catch (Exception error) {
-                        Logger.error("'SHORT_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
-                     }
-
-                     if (StringCharUtils.isNullOrEmptyOrNothing(alias)) {
-                        alias = "Abfragefehler 'SHORT_NAME' #null";
-                     }
-
-                     AccountCreator createAccountDialog = new AccountCreator(GUI.getShell(), 32768);
-
-                     try {
-                        AccountCreator.setInstitutOptionsClass(optionsClass);
-                        AccountCreator.setAccountArtIdent(accountArt);
-                        AccountCreator.setAccountArtHeader(btnText);
-                        createAccountDialog.open();
-                     } catch (OperationCanceledException oce) {
-                        Logger.info(oce.getMessage());
-                        return;
-                     } catch (Exception er) {
-                        Logger.error("error while opening create-" + alias + " dialog", er);
-                     }
-                  }
-               });
-            }
-         }
-      });
-      comButtonBox.addMouseListener(new MouseAdapter() {
-         private String btnText = AccountAssistantControls.BUTTONTEXT;
-         private Class<?> optionsClass = instituteOptions;
-         private int accountArt = buttonArt;
-
-         @Override
-         public void mouseDown(MouseEvent e) {
-            try {
-               SWTUtil.disposeChildren(shell);
-               shell.close();
-               shell.dispose();
-            } catch (Exception error) {
-               Logger.error("Closing the newAccountWizard-Shell failed:\n", error);
-            }
-
-            Display.getDefault().asyncExec(new Runnable() {
-               @Override
-               public void run() {
-                  String alias = null;
-
-                  try {
-                     Field fieldDeclaration = optionsClass.getDeclaredField("SHORT_NAME");
-                     fieldDeclaration.setAccessible(true);
-                     alias = (String)fieldDeclaration.get(new String());
-                  } catch (Exception error) {
-                     Logger.error("'SHORT_NAME' konnte nicht gelesen werden; Fehlermeldung:", error);
-                  }
-
-                  if (StringCharUtils.isNullOrEmptyOrNothing(alias)) {
-                     alias = "Abfragefehler 'SHORT_NAME' #null";
-                  }
-
-                  AccountCreator createAccountDialog = new AccountCreator(GUI.getShell(), 32768);
-
-                  try {
-                     AccountCreator.setInstitutOptionsClass(optionsClass);
-                     AccountCreator.setAccountArtIdent(accountArt);
-                     AccountCreator.setAccountArtHeader(btnText);
-                     createAccountDialog.open();
-                  } catch (OperationCanceledException oce) {
-                     Logger.info(oce.getMessage());
-                     return;
-                  } catch (Exception er) {
-                     Logger.error("error while opening create-" + alias + " dialog", er);
-                  }
-               }
-            });
-         }
-      });
-      // Fork 1.0.22: Dark-Mode-Support – Systemfarben für Hover/Effekt
-      comButtonBox.addMouseTrackListener(new MouseTrackAdapter() {
-         @Override
-         public void mouseEnter(MouseEvent e) {
-            comButtonBox.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-            lblBottonText.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-         }
-
-         @Override
-         public void mouseExit(MouseEvent e) {
-            comButtonBox.setBackground(SWTResourceManager.getThemeBackground());
-            lblBottonText.setBackground(SWTResourceManager.getThemeBackground());
-         }
-      });
-      return comButtonBox;
    }
 }

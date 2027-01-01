@@ -184,12 +184,7 @@ public class AccountAssistantWizard extends Dialog {
       btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
       btnPruefen.setForeground(SWTResourceManager.getThemeForeground());
       btnPruefen.setBackground(SWTResourceManager.getThemeBackground());
-      btnPruefen.addMouseListener(new MouseAdapter() {
-         @Override
-         public void mouseDown(MouseEvent e) {
-            AccountAssistantWizard.this.checkIBAN();
-         }
-      });
+      btnPruefen.addListener(SWT.Selection, ereignis -> AccountAssistantWizard.this.checkIBAN()); // Fork 1.0.28: Selection statt mouseDown
       btnPruefen.setCursor(SWTResourceManager.getCursor(21));
       btnPruefen.setBounds(this.ibanInput.getBounds().x + 530 + 5, 50, 105, 30);
       btnPruefen.setText("Prüfen");
@@ -243,9 +238,9 @@ public class AccountAssistantWizard extends Dialog {
       banksComposite.setLayout(gl_banksComposite);
       Label[] acountLogo = new Label[INSTITUT_COUNT];
       Label[] accountDescription = new Label[INSTITUT_COUNT];
-      final Composite[] acountCreateButton = new Composite[INSTITUT_COUNT];
-      Composite[] acountCreateButton2 = new Composite[INSTITUT_COUNT];
-      final ArrayList<Composite> tabListCreateButtonsList = new ArrayList<>();
+      final Button[] acountCreateButton = new Button[INSTITUT_COUNT]; // Fork 1.0.28: echte Buttons
+      Button[] acountCreateButton2 = new Button[INSTITUT_COUNT];
+      final ArrayList<Button> tabListCreateButtonsList = new ArrayList<>();
       int banksCompositeWithAfterButton = 0;
 
       for (int i = 0; i < INSTITUT_COUNT; i++) {
@@ -444,7 +439,7 @@ public class AccountAssistantWizard extends Dialog {
                event.doit = false;
                int buttonround = 0;
 
-               for (Composite currentButton : tabListCreateButtonsList) {
+               for (Button currentButton : tabListCreateButtonsList) {
                   if (currentButton.isFocusControl()) {
                      Logger.debug("current aktiv button, come from: " + currentButton.toString() + " | " + currentButton.getToolTipText());
                      if (buttonround < AccountAssistantWizard.this.BUTTONSCOUNT - 1) {
@@ -461,7 +456,7 @@ public class AccountAssistantWizard extends Dialog {
                event.doit = false;
                int buttonround = 0;
 
-               for (Composite currentButton : tabListCreateButtonsList) {
+               for (Button currentButton : tabListCreateButtonsList) {
                   if (currentButton.isFocusControl()) {
                      Logger.debug("current aktiv button, come from: " + currentButton.toString() + " | " + currentButton.getToolTipText());
                      if (buttonround == 0) {
@@ -483,7 +478,7 @@ public class AccountAssistantWizard extends Dialog {
          }
       };
 
-      for (Composite currentButton : tabListCreateButtonsList) {
+      for (Button currentButton : tabListCreateButtonsList) {
          currentButton.addTraverseListener(tabbedAction);
          currentButton.addListener(26, scrollAutomator);
          Logger.trace("success added tabbed- and scroll-action to button: " + currentButton.getToolTipText());

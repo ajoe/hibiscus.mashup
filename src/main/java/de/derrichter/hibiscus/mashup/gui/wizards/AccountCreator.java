@@ -1062,9 +1062,7 @@ public class AccountCreator extends Dialog {
             btnBack.setBackground(SWTResourceManager.getThemeBackground());
          }
       });
-      btnBack.addMouseListener(new MouseAdapter() {
-         @Override
-         public void mouseDown(MouseEvent e) {
+      btnBack.addListener(SWT.Selection, ereignis -> { // Fork 1.0.28: Selection statt mouseDown
             try {
                SWTUtil.disposeChildren(AccountCreator.this.shell);
                AccountCreator.this.shell.close();
@@ -1085,7 +1083,6 @@ public class AccountCreator extends Dialog {
                   Logger.error("error while opening AccountAssistantWizard dialog", er);
                }
             });
-         }
       });
       btnBack.addTraverseListener(new TraverseListener() {
          @Override
@@ -1133,12 +1130,7 @@ public class AccountCreator extends Dialog {
       btnCreateAccount.setForeground(SWTResourceManager.getThemeForeground());
       btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground());
       btnCreateAccount.setCursor(SWTResourceManager.getCursor(21));
-      btnCreateAccount.addMouseListener(new MouseAdapter() {
-         @Override
-         public void mouseDown(MouseEvent e) {
-            AccountCreator.this.createHibiscusAccount();
-         }
-      });
+      btnCreateAccount.addListener(SWT.Selection, ereignis -> AccountCreator.this.createHibiscusAccount()); // Fork 1.0.28: Selection statt mouseDown
       btnCreateAccount.addTraverseListener(new TraverseListener() {
          @Override
          public void keyTraversed(TraverseEvent event) {

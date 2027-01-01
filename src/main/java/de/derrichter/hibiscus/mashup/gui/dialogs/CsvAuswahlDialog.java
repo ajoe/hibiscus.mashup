@@ -72,9 +72,10 @@ public final class CsvAuswahlDialog extends AbstractDialog<CsvAuswahlDialog.Ausw
       Fenster.knopf(schritte, MashupSettings.i18n().tr("csv.bank.seite"), this::oeffneBank);
       Fenster.knopf(schritte, MashupSettings.i18n().tr("csv.datei.auswaehlen"), this::waehle);
       this.stand = Fenster.text(eltern, MashupSettings.i18n().tr("csv.noch.keine") + "\n ", BREITE);
-      Fenster.text(eltern, "Offener Betrag der Karte laut Bank in Euro. Leer lassen, wenn das Plugin den Kontostand aus den neuen Umsätzen berechnen soll:", BREITE);
+      Fenster.text(eltern, MashupSettings.i18n().tr("csv.betrag.hinweis"), BREITE);
       this.betrag = new Text(eltern, SWT.BORDER);
       this.betrag.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+       this.betrag.setFocus(); // Fork 1.0.28: Eingabefeld sofort bedienbar
       Composite knoepfe = Fenster.knopfzeile(eltern);
       Fenster.knopf(knoepfe, MashupSettings.i18n().tr("csv.abbrechen"), this::close);
       this.uebernehmen = Fenster.knopf(knoepfe, MashupSettings.i18n().tr("csv.umsatz.uebernehmen"), this::uebernimm);
@@ -85,13 +86,13 @@ public final class CsvAuswahlDialog extends AbstractDialog<CsvAuswahlDialog.Ausw
       try {
          new Program().handleAction(this.adresse);
       } catch (ApplicationException nichtGeoeffnet) {
-         melde("Der Browser ließ sich nicht öffnen. Adresse: " + this.adresse);
+         melde(MashupSettings.i18n().tr("csv.browser.fehler") + " " + this.adresse);
       }
    }
 
    private void waehle() {
       FileDialog dialog = new FileDialog(this.getShell(), SWT.OPEN);
-      dialog.setText("CSV-Datei der Bank auswählen");
+      dialog.setText(MashupSettings.i18n().tr("csv.datei.titel"));
       dialog.setFilterExtensions(new String[]{"*.csv;*.CSV", "*.*"});
       Path downloads = Path.of(System.getProperty("user.home"), "Downloads");
       if (Files.isDirectory(downloads)) {
@@ -120,7 +121,7 @@ public final class CsvAuswahlDialog extends AbstractDialog<CsvAuswahlDialog.Ausw
          this.auswahl = new Auswahl(this.datei, eingabe.isBlank() ? null : this.betragLeser.apply(eingabe));
          this.close();
       } catch (IllegalArgumentException keinBetrag) {
-         melde("Der offene Betrag ist nicht lesbar. Bitte so eingeben: 1.234,56");
+         melde(MashupSettings.i18n().tr("csv.betrag.fehler"));
          this.betrag.setFocus();
       }
    }

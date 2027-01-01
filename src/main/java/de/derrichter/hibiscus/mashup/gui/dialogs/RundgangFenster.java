@@ -13,6 +13,7 @@ import de.derrichter.finance.websync.connector.BrowserFactory;
 import de.derrichter.finance.websync.connector.BrowserOptions;
 import de.derrichter.finance.websync.utils.aufbau.Anonym;
 import de.derrichter.finance.websync.utils.aufbau.Rundgang;
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.diagnose.DiagnoseSammler;
 import de.derrichter.hibiscus.mashup.diagnose.Fehlerstelle;
 import de.willuhn.logging.Logger;
@@ -59,7 +60,7 @@ public final class RundgangFenster {
    private RundgangFenster(Shell eltern, Collection<String> namen) {
       this.eltern = eltern;
       this.namen = namen;
-      this.fenster = Fenster.neu(eltern, "Rundgang durch die Seiten der Bank", SWT.NONE);
+      this.fenster = Fenster.neu(eltern, MashupSettings.i18n().tr("rundgang.titel"), SWT.NONE);
    }
 
    /** Fragt nach der Adresse der Bank. Nur aus der Oberfläche aufrufen. */
@@ -73,21 +74,20 @@ public final class RundgangFenster {
    private void frageAdresse(String vorschlag) {
       Fenster.text(
          this.fenster,
-         "Wenn eine Bank ihre Seiten umgebaut hat, hilft ein Rundgang: Sie bedienen die Bank im Browser wie gewohnt, das Plugin zeichnet nur den Aufbau der "
-            + "Seiten auf. Eingaben wie Passwort und TAN liest es nicht, Namen, Beträge und Nummern ersetzt es. Am Ende sehen Sie alles, bevor Sie es weitergeben.\n\n"
-            + "Bitte solange keinen Abruf starten. Adresse der Anmeldeseite:",
+         MashupSettings.i18n().tr("rundgang.adresse.hinweis"),
          BREITE
       );
       Text adresse = new Text(this.fenster, SWT.BORDER);
       adresse.setText(vorschlag.isEmpty() ? "https://" : vorschlag);
       adresse.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+       adresse.setFocus(); // Fork 1.0.28: Eingabe sofort bedienbar
       Label fehler = Fenster.text(this.fenster, "", BREITE);
       Composite knoepfe = Fenster.knopfzeile(this.fenster);
-      Fenster.knopf(knoepfe, "Abbrechen", this.fenster::close);
-      this.fenster.setDefaultButton(Fenster.knopf(knoepfe, "Browser öffnen", () -> {
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("rundgang.abbrechen"), this.fenster::close);
+      this.fenster.setDefaultButton(Fenster.knopf(knoepfe, MashupSettings.i18n().tr("rundgang.browser.oeffnen"), () -> {
          String ziel = pruefe(adresse.getText());
          if (ziel.isEmpty()) {
-            fehler.setText("Bitte eine vollständige Adresse eingeben, z. B. https://www.meine-bank.de/");
+            fehler.setText(MashupSettings.i18n().tr("rundgang.adresse.fehler"));
          } else {
             zeigeSchritte();
             this.helfer.execute(() -> starte(ziel));
@@ -112,16 +112,15 @@ public final class RundgangFenster {
       List.of(this.fenster.getChildren()).forEach(kind -> kind.dispose());
       Fenster.text(
          this.fenster,
-         "Bitte im Browserfenster der Reihe nach:\n\n1. anmelden, auch mit TAN\n2. das Konto oder die Karte öffnen\n3. die Umsätze anzeigen, am besten mit einem Zeitraum\n"
-            + "4. die Umsätze herunterladen, falls die Bank das anbietet (CSV vor PDF)\n5. abmelden\n\nAuf jeder Seite kurz warten, bis sie hier gezählt ist. Danach auf „Fertig“ klicken.",
+         MashupSettings.i18n().tr("rundgang.schritte"),
          BREITE
       );
-      this.stand = Fenster.text(this.fenster, "Der Browser wird gestartet …", BREITE);
+      this.stand = Fenster.text(this.fenster, MashupSettings.i18n().tr("rundgang.startet"), BREITE);
       Composite knoepfe = Fenster.knopfzeile(this.fenster);
-      Fenster.knopf(knoepfe, "Abbrechen", this.fenster::close);
-      this.festhalten = Fenster.knopf(knoepfe, "Diese Ansicht festhalten", () -> this.helfer.execute(() -> schaue(true)));
-      this.fertig = Fenster.knopf(knoepfe, "Fertig", () -> {
-         this.stand.setText("Der Bericht wird zusammengestellt …");
+      Fenster.knopf(knoepfe, MashupSettings.i18n().tr("rundgang.abbrechen"), this.fenster::close);
+      this.festhalten = Fenster.knopf(knoepfe, MashupSettings.i18n().tr("rundgang.festhalten"), () -> this.helfer.execute(() -> schaue(true)));
+      this.fertig = Fenster.knopf(knoepfe, MashupSettings.i18n().tr("rundgang.fertig"), () -> {
+         this.stand.setText(MashupSettings.i18n().tr("rundgang.zusammensetzt"));
          this.helfer.execute(this::schliesseAb);
       });
       this.festhalten.setEnabled(false);
@@ -134,7 +133,7 @@ public final class RundgangFenster {
          this.browser = BrowserFactory.start(new BrowserOptions().headless(false));
          this.rundgang = new Rundgang(this.browser, Path.of(BrowserFactory.downloadDir()).toFile(), new Anonym(List.of(), this.namen));
          this.rundgang.beginne(adresse);
-         melde("Aufgezeichnet: noch nichts", true);
+         melde(MashupSettings.i18n().tr("rundgang.aufgezeichnet.nichts"), true);
          this.helfer.scheduleWithFixedDelay(() -> schaue(false), PAUSE_MS, PAUSE_MS, TimeUnit.MILLISECONDS);
       } catch (Exception | LinkageError fehler) { // NOPMD - sonst bliebe das Fenster ohne Meldung bei „wird gestartet“ stehen
          Logger.error("Rundgang nicht gestartet", fehler);
@@ -152,7 +151,7 @@ public final class RundgangFenster {
          } else {
             this.rundgang.schaue();
          }
-         melde("Aufgezeichnet: " + this.rundgang.stand(), true);
+         melde(MashupSettings.i18n().tr("rundgang.aufgezeichnet") + ": " + this.rundgang.stand(), true);
       } catch (NoSuchSessionException | NoSuchWindowException | UnreachableBrowserException geschlossen) {
          Logger.info("Rundgang beendet, Browser nicht mehr erreichbar: " + geschlossen.getClass().getSimpleName() + ": " + String.valueOf(geschlossen.getMessage()).lines().findFirst().orElse("")); // Fork 1.0.24
          schliesseAb();
