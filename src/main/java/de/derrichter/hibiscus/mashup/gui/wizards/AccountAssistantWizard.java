@@ -11,8 +11,10 @@
  */
 package de.derrichter.hibiscus.mashup.gui.wizards;
 
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.crossover.interact.MashupChecker;
+import de.derrichter.hibiscus.mashup.gui.action.BrowseURL;
 import de.derrichter.hibiscus.mashup.gui.controller.AccountAssistantControls;
 import de.derrichter.hibiscus.mashup.gui.dialogs.KontoartDialog; // Fork 1.0.27
 // Fork 1.0.8: iban-commons statt OBanToo (Issue #14)
@@ -23,6 +25,8 @@ import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
 import java.lang.reflect.Field;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -49,6 +53,7 @@ import org.eclipse.swt.widgets.Dialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Monitor;
 import org.eclipse.swt.widgets.Shell;
@@ -212,7 +217,7 @@ public class AccountAssistantWizard extends Dialog {
       searchSeparator.setBackground(SWTResourceManager.getThemeForeground());
       // Fork 1.0.28: Bank-Suche – Teilstring des Banknamens (LONG_NAME), case-insensitiv
       Composite bankSucheZeile = new Composite(this.shell, 0);
-      bankSucheZeile.setLayout(new GridLayout(2, false));
+      bankSucheZeile.setLayout(new GridLayout(3, false)); // Fork 1.0.28: dritte Spalte fuer den README-Link rechts
       bankSucheZeile.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
       Label bankSucheLabel = GUI.getStyleFactory().createLabel(bankSucheZeile, 0);
       bankSucheLabel.setText("Bank suchen:");
@@ -220,6 +225,17 @@ public class AccountAssistantWizard extends Dialog {
       GridData bankSuchePlatz = new GridData(SWT.FILL, SWT.CENTER, false, false); // Fork 1.0.28: kein Greifen – widthHint ist die Breite
       bankSuchePlatz.widthHint = 220;
       bankSuche.setLayoutData(bankSuchePlatz);
+      // Fork 1.0.28: Link rechts zur Instituts-Tabelle in der README
+      Link readmeLink = new Link(bankSucheZeile, SWT.NONE);
+      readmeLink.setLayoutData(new GridData(SWT.END, SWT.CENTER, true, false));
+      readmeLink.setText("<a>" + MashupSettings.i18n().tr("konto.hilfe.institute") + "</a>");
+      readmeLink.addListener(SWT.Selection, ereignis -> {
+         try {
+            BrowseURL.browse(new URI("https://github.com/ajoe/hibiscus.mashup/blob/main/README.md#stand-der-institute"));
+         } catch (URISyntaxException error) {
+            Logger.error("README-Link fehlerhaft", error);
+         }
+      });
       final ScrolledComposite scrolledBanksComposite = new ScrolledComposite(this.shell, 512);
       GridData scrollGridData = new GridData(4, 4, true, true);
       scrolledBanksComposite.setLayoutData(scrollGridData);
