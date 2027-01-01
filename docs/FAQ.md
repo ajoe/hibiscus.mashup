@@ -11,6 +11,8 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Testversion ausprobieren](#testversion-ausprobieren) – eine Korrektur vor dem Release testen
 * [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
   das Support-Paket nicht verschickt werden soll
+  * [Rundgang durch umgebaute Bankseiten](#rundgang-durch-umgebaute-bankseiten)
+  * [Support-Paket](#support-paket)
 * [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
   * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
 * [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Tabelle im
@@ -20,28 +22,45 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 * [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome, Edge oder Firefox, Firewall,
   Windows 7, Browser sichtbar starten
 * [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
-* [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
-* [DKB-VISA über FinTS abrufen](#dkb-visa-über-fints-abrufen) – Abruf mit Hibiscus selbst, ohne dieses Plugin
-* [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
-* [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
-* [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
-* [DWS Altersvorsorge einrichten](#dws-altersvorsorge-einrichten) – Vertragsnummer, Depot-Viewer, Unterschied zu MorgenFund
-* [Ikea Family Visa einrichten](#ikea-family-visa-einrichten) – E-Mail-Adresse, Endziffern, Freigabe in der App
-* [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
-  * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
 * [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
 * [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
   * [Neues non-HBCI-Konto anlegen](#neues-non-hbci-konto-anlegen)
   * [Welche Umsätze werden abgerufen?](#welche-umsätze-werden-abgerufen)
   * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
-  * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
-  * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
-  * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
+  * [Überweisungen und die Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)
+* [Banken und Institute im Einzelnen](#banken-und-institute-im-einzelnen) – Einrichten und Besonderheiten je Institut
+  * [Advanzia: Anmeldung per App statt SMS](#advanzia-anmeldung-per-app-statt-sms)
+  * [Akbank](#akbank)
+  * [Amazon VISA (Zinia) einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
   * [American Express: Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
-  * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
-* [Institute im Einzelnen](#institute-im-einzelnen) – kurze Hinweise zu Banken ohne eigenen Abschnitt oben
-* [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
+  * [Ayvens Bank (früher LeasePlan Bank)](#ayvens-bank-früher-leaseplan-bank)
+  * [Bank Norwegian (Kreditkarte, Sparkonto)](#bank-norwegian-kreditkarte-sparkonto)
+  * [Bank of Scotland (Tagesgeld)](#bank-of-scotland-tagesgeld)
+  * [Bausparkasse Schwäbisch Hall: Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+  * [BBVA (Girokonto)](#bbva-girokonto)
+  * [C24 Bank](#c24-bank)
+  * [Consors Finanz](#consors-finanz)
+  * [DKB-VISA](#dkb-visa)
+    * [DKB-VISA über FinTS abrufen](#dkb-visa-über-fints-abrufen) – Abruf mit Hibiscus selbst, ohne dieses Plugin
+    * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
+  * [DWS Altersvorsorge einrichten](#dws-altersvorsorge-einrichten) – Vertragsnummer, Depot-Viewer, Unterschied zu MorgenFund
+  * [easybank / Barclays](#easybank--barclays)
+  * [gebührenfrei.de: nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
+  * [Hanseatic Bank](#hanseatic-bank)
+  * [Ikano Bank (Fleks Horten Tagesgeld)](#ikano-bank-fleks-horten-tagesgeld)
+  * [Ikea Family Visa einrichten](#ikea-family-visa-einrichten) – E-Mail-Adresse, Endziffern, Freigabe in der App
+  * [Miles & More über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
+  * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
+  * [Postbank (Kreditkarte)](#postbank-kreditkarte) – Postbank ID, Kartennummer, BestSign
+  * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
+  * [Revolut Business einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
+    * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
+  * [Santander Consumer Bank / Openbank](#santander-consumer-bank--openbank)
+  * [TF Bank (Kreditkarte, Tagesgeld)](#tf-bank-kreditkarte-tagesgeld)
+  * [Trade Republic: Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
+  * [Ungetestete Institute](#ungetestete-institute)
+  * [Volkswagen Bank: Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
 
 **Jameica-Ordner:** Wo hier `<Jameica-Ordner>` steht, ist der Arbeitsordner von Jameica gemeint – unter
@@ -381,167 +400,6 @@ automatisch aktualisieren; ohne Signatur geht das nicht.
 * **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
   einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
 
-## Revolut Business einrichten
-
-Ab 1.0.24 ruft Hibiscus.Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
-solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
-
-**Voraussetzung** ist ein Tarif mit Zugriff auf die Business API. Laut Revolut sind das Grow, Scale und Enterprise, nicht Basic.
-
-1. Legen Sie das Konto an ([Anleitung](#neues-non-hbci-konto-anlegen)) und wählen Sie *Revolut Business*. Als Anmeldekennung tragen Sie einen Namen
-   für Ihren Schlüssel ein, z. B. `Revolut`. Als Kontonummer nehmen Sie die letzten 10 Ziffern der IBAN.
-2. Rufen Sie das Konto ab. Beim ersten Mal öffnet sich ein Fenster mit einem öffentlichen Schlüssel. Klicken Sie auf *Schlüssel kopieren*.
-3. Öffnen Sie die [API-Konsole von Revolut](https://developer.revolut.com/docs/guides/api-console/create-key) und legen Sie einen API-Schlüssel an.
-   Er braucht nur Leserechte: unter *Accounts* für *Accounts* und *Transactions*. Bitte geben Sie ihm keine Rechte für Zahlungen.
-4. Fügen Sie dort im Schritt für die Signatur den öffentlichen Schlüssel ein.
-5. Kopieren Sie den API-Schlüssel in das Fenster von Hibiscus. Revolut zeigt ihn nur einmal an.
-
-Hibiscus speichert den Schlüssel mit dem Master-Passwort verschlüsselt, auch wenn das Speichern von PINs ausgeschaltet ist.
-
-**Mehrere Währungen:** Jede Währung ist bei Revolut ein eigenes Konto. Legen Sie in Hibiscus für jede ein Konto an, alle mit derselben Anmeldekennung.
-Dann reicht ein Schlüssel. Passt die IBAN zu mehreren Konten, fragt der erste Abruf, welches gemeint ist.
-
-**Gebühren** erscheinen als eigener Umsatz. **Offene Zahlungen** kommen erst nach Hibiscus, wenn sie gebucht sind.
-
-**Neuer Schlüssel oder falsches Konto gewählt:** Haken Sie in den Sync-Optionen des Kontos *API-Schlüssel neu eingeben* an, fragt der nächste
-Abruf wieder nach dem Schlüssel. Leeren Sie dort die *Konto-ID bei Revolut*, können Sie das Konto neu wählen.
-
-### Umstieg von HibiscusRevolut
-
-Das Add-on [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) meldet sich mit `client_id` und `client_secret` an. Diesen Weg führt Revolut
-als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neuen API-Schlüssel (siehe oben).
-
-1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
-2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus.Mashup)*.
-3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus.Mashup das Konto.
-4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
-
-Hat das Konto schon Umsätze, zum Beispiel aus einem CSV-Import, können sie beim ersten Abruf doppelt erscheinen. Legen Sie in dem Fall besser
-ein neues Konto an.
-
-## Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
-
-Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
-Hibiscus.Mashup. Beim Start fragt Hibiscus.Mashup, ob die bestehenden Konten umgestellt werden sollen:
-
-* **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
-* **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
-
-Vor der Umstellung empfehlen wir ein Backup unter *Datei → Backups verwalten*.
-
-**Unterkonto:** Der Kontoassistent fragt das Unterkonto nicht ab. Haben mehrere Verträge dieselbe Kontonummer
-(z. B. Bausparvertrag Sparphase und Darlehensphase), tragen Sie es danach in den Kontodaten von Hibiscus im Feld
-*Unterkonto* ein, und zwar als Code und Vertragstyp, getrennt durch `%`, z. B. `T04%Bausparvertrag Sparphase`.
-Code und Typ stehen in MEIN KONTO bei den Verträgen. Ohne Unterkonto nimmt der Abruf nur die Kontonummer; ist sie
-nicht eindeutig, bricht er mit einem Hinweis ab.
-
-**Kontonummer:** Es ist die Bausparnummer ohne den Buchstaben und die Ziffern dahinter, also nur die Ziffern vor dem
-Buchstaben. Die Kundenkennung ist die E-Mail-Adresse oder die Online-Kundennummer aus MEIN KONTO, nicht der VR-Login.
-Die BLZ ist 62220000. Der Abruf geht erst ab 1.0.24 und zeigt das laufende Jahr und die zwei davor.
-
-**Wenn ein Konto nicht abgerufen werden kann:** Die anderen Konten derselben Anmeldung werden trotzdem abgerufen. Die
-Fehlermeldung erscheint nur bei dem Konto, das nicht geklappt hat. Typische Ursache: falsches Unterkonto oder eine
-Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
-
-**Warnungen im Abruf:**
-
-* *„… Umsätze ohne Betrag … ausgelassen“:* Die Bank hat bei einigen Umsätzen keinen Betrag geliefert. Diese Umsätze fehlen
-  im Konto. Prüfen Sie den Zeitraum in MEIN KONTO.
-* *„Kontostand und Umsätze … passen nicht zusammen“:* Die Summe der Umsätze ergibt nicht den Kontostand der Bank. Prüfen
-  Sie das Konto, bevor Sie sich auf die Salden verlassen.
-
-**Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
-Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
-
-## DKB-VISA über FinTS abrufen
-
-Hibiscus kann die Karte inzwischen selbst über FinTS abrufen, ohne Browser und Anti-Roboter-Prüfung. Ein Nutzer hat so
-umgestellt ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)).
-
-1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
-2. Backup anlegen: *Datei → Backups verwalten*.
-3. Den Bankzugang (PIN/TAN) der DKB in Hibiscus einmal neu synchronisieren. Hibiscus legt für die Karte ein neues Konto an, das Sie wie
-   gewohnt abrufen.
-4. Bisherige Umsätze übernehmen: aus dem alten Konto exportieren und in das neue importieren. Danach auf doppelte Umsätze prüfen, vor
-   allem im Zeitraum, den beide Konten enthalten.
-5. Das alte Konto deaktivieren, sonst ruft das Plugin es weiter ab.
-
-Das alte Konto selbst auf FinTS umzustellen, klappte bei dem Nutzer nicht, es kam immer eine Fehlermeldung.
-
-Mit älteren Hibiscus-Versionen geht der Abruf weiter über dieses Plugin.
-
-## Miles & More über FinTS einrichten
-
-Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Hibiscus ruft sie selbst über FinTS ab; in diesem Plugin ist
-sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](https://github.com/ajoe/hibiscus.mashup/issues/59)).
-
-1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
-2. In Hibiscus einen Bankzugang (PIN/TAN) mit BLZ `50070439` und Adresse `fints.miles-and-more-kreditkarte.com` anlegen.
-3. Benutzerkennung ist die Deutsche Bank ID, die Freigabe läuft über BestSign.
-
-## Trade Republic: Konto und Depot einrichten
-
-Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
-
-1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
-   Für das Depot den Knopf „Neues Depot“ nehmen und das Feld IBAN leer lassen. Bis 1.0.26 legt „Prüfen“ mit der IBAN immer ein Girokonto an,
-   ab 1.0.27 fragt es nach der Kontoart. Den Namen des Kontos zu ändern macht aus einem Girokonto kein Depot.
-2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
-3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer. Ab 1.0.27 trägt der
-   Assistent sie beim Girokonto selbst ein, sobald Sie die IBAN eingegeben haben. Passt die Nummer zu keinem Ihrer Konten, bricht der
-   Abruf ab 1.0.27 ab und nennt die Endziffern der vorhandenen.
-
-**Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
-verlangten Code ein; nach dem Code aus der Authenticator-App ist zusätzlich die Freigabe in der App nötig. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
-sich im Browserfenster selbst an.
-
-**Wertpapiere:** Hibiscus kennt nur den Gesamtwert des Depots. Einzelne Wertpapiere, Käufe und Verkäufe zeigt das Plugin
-[hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten **vor** dem ersten Abruf. Kommt es erst
-später dazu, setzen Sie beim Depot-Konto Saldo und Datum zurück ([Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)), damit auch die früheren
-Käufe ankommen. Für Werte ohne aktuellen Kurs (z. B. Private Markets) zählt der durchschnittliche Kaufkurs.
-
-**Gemeinschaftskonto** (ab 1.0.27, noch nicht mit echten Konten bestätigt): Legen Sie es als weiteres Konto „Trade Republic“ an, mit derselben
-Mobilnummer und der Kontonummer des Gemeinschaftskontos, ein Depot dazu ebenso mit dessen Depotnummer. Für alle Konten zusammen genügt eine
-Anmeldung, der Abruf wechselt selbst zwischen ihnen.
-
-**Umstieg von hibiscus.syncNorthTommy:** Die Umsätze haben dort andere Nummern. Prüfen Sie nach dem ersten Abruf den Übergangszeitraum auf
-doppelte Umsätze und legen Sie vorher ein Backup an.
-
-## Amazon VISA (Zinia) einrichten
-
-Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
-
-* **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
-* **Kontonummer** sind die letzten 4 Ziffern der Karte. Nach einem Kartentausch tragen Sie dort die neuen Ziffern ein.
-* Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
-* **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
-  den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
-
-## DWS Altersvorsorge einrichten
-
-Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
-Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
-
-* Gilt für Altersvorsorgeverträge (z. B. Riester), die Sie unter `online.dws.de` sehen. Normale DWS-Depots führt seit Dezember 2022 MorgenFund;
-  sie werden nicht abgerufen.
-* **Kundenkennung** ist die Vertragsnummer (ein Buchstabe und 7 Ziffern), **Passwort** die PIN. Alternativ gehen E-Mail-Adresse und Passwort.
-* **Kontonummer** sind die Ziffern der Vertragsnummer ohne den Buchstaben. Hibiscus lässt dort nur Ziffern zu.
-* **Einzelne Fonds:** Hibiscus kennt nur den Gesamtwert. Bestand, Käufe und Verkäufe zeigt das Plugin
-  [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten vor dem ersten Abruf.
-* Meldet der Abruf „Nicht übernommen, weil Kauf oder Verkauf unklar ist“, schreiben Sie die genannten Bezeichnungen bitte in
-  [#77](https://github.com/ajoe/hibiscus.mashup/issues/77). Gesamtwert und Bestand stimmen trotzdem.
-  Spätere Abrufe lesen nur die letzten Wochen. Um ältere Umsätze nachzuholen, setzen Sie beim Konto Saldo und Datum zurück
-  (Kontextmenü in der Kontenliste) und rufen erneut ab.
-
-## Ikea Family Visa einrichten
-
-Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
-
-* Wählen Sie im Assistenten **Ikea Family Visa (Ikano Bank)**. Der Eintrag „Ikano Bank AB (publ)“ gilt nur für das Tagesgeld, es hat ein anderes Portal.
-* **Kundenkennung** ist die E-Mail-Adresse, mit der Sie sich im Onlinebanking der Ikano Bank anmelden. Ein Passwort gibt es nicht.
-* **Kontonummer** sind die letzten 4 Ziffern der Karte. Sie zählen nur, wenn zu Ihrem Zugang mehrere Karten gehören.
-* **Jeden Abruf** geben Sie in der App zur Karte frei, dafür haben Sie 4 Minuten Zeit. Ein Abruf ohne Handy ist nicht möglich.
-
 ## Umstieg von den originalen Einzel-Plugins
 
 Der Umstieg von den getrennten Original-Plugins (Hibiscus.Mashup 0.9.48 und Finance.Websync) läuft **ohne
@@ -619,16 +477,19 @@ zurücksetzen…** wählen. Der nächste Abruf ist dann ein Komplettabruf. Die g
 Vorhandene erkennt das Plugin nur, wenn die Bank sie unverändert liefert. Deshalb danach prüfen, ob etwas doppelt ist, und
 im Zweifel das Backup zurückspielen. Umsätze vorher löschen ist nicht nötig: Was die Bank nicht mehr liefert, käme nicht zurück.
 
-### Volkswagen Bank: Es fehlen Umsätze
+### Überweisungen und die Empfängerprüfung
 
-Vor Version 1.0.17 konnte das Plugin den Abrufzeitraum bei der Volkswagen Bank (auch Audi, Skoda, Seat) nicht mehr setzen und
-bekam nur den Zeitraum, den die Bank vorgibt: bei den meisten Konten ab Beginn des Vormonats. Lücken kann es daher geben, wenn
-das Konto neu angelegt wurde oder zwischen zwei Abrufen mehr als ein Monat lag.
+Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
+Bankseiten ausführt (ING, N26, Santander/Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
+Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
 
-Spätere Abrufe füllen solche Lücken nicht von selbst, weil sie erst 14 Tage vor dem letzten Abruf beginnen. Mit 1.0.17 holt ein
-Komplettabruf die Umsätze nach, siehe [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen). **Achtung:** Die Bank liefert
-höchstens 15 Monate, bei Kreditkarten 12. Ältere Umsätze, die in Hibiscus gelöscht wurden, kommen nicht zurück. Wer ältere
-Umsätze in Hibiscus hat, löscht sie besser nicht und trägt die fehlenden von Hand nach.
+## Banken und Institute im Einzelnen
+
+<a id="institute-im-einzelnen"></a>
+
+Kurze Hinweise zu Banken, für die oben kein eigener Abschnitt steht. Der
+[Stand der Institute](../README.md#stand-der-institute) nennt zu jeder Bank Stand und letzte Änderung;
+hier stehen nur Besonderheiten, die beim Einrichten oder Abrufen wichtig sind.
 
 ### Advanzia: Anmeldung per App statt SMS
 
@@ -638,34 +499,19 @@ verwendet, wenn die Bank sie auf der Anmeldeseite anbietet, also die Smartphone-
 bleibt es beim SMS-Versand. Beim Abruf zeigt das Plugin den dreistelligen Code zum Vergleich mit der
 Advanzia-App an und wartet auf die Freigabe in der App; das Fenster schließt sich danach von selbst (ab 1.0.20).
 
-### gebührenfrei.de: nur die letzten Monate
+### Akbank
 
-Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den
-PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine
-Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
+Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversion bestätigt.
 
-### Überweisungen und die Empfängerprüfung
+### Amazon VISA (Zinia) einrichten
 
-Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
-Bankseiten ausführt (ING, N26, Santander/Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
-Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
+Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
-### Raisin: einzelne Tages- und Festgelder
-
-Das Raisin-Konto selbst wird wie bisher abgerufen. Ab Version 1.0.24 kann jedes Tages- oder Festgeld zusätzlich ein eigenes
-Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmeldungen sind willkommen.
-
-1. Bei Raisin die Anlage öffnen. In der Adresszeile steht hinter `depositId=` die Kennung, z. B. `ABC_111_222_333_444`.
-2. In Hibiscus mit dem Assistenten ein weiteres Raisin-Konto anlegen, mit derselben Kontonummer und Kundenkennung (E-Mail-Adresse).
-3. In den Kontodaten von Hibiscus die Kennung **ohne Unterstriche** ins Feld *Unterkonto* eintragen, also `ABC111222333444`, und dem Konto eine
-   passende Bezeichnung geben. Das Raisin-Konto selbst behält ein leeres Unterkonto.
-
-**Reihenfolge beachten:** Das Unterkonto vor dem ersten Abruf eintragen, sonst landen die Umsätze des Raisin-Kontos im neuen Konto.
-
-* **Mehrere Konten:** Beim Synchronisieren reicht eine Anmeldung für alle Raisin-Konten mit derselben Kundenkennung.
-* **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
-* **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
-* **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
+* **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
+* **Kontonummer** sind die letzten 4 Ziffern der Karte. Nach einem Kartentausch tragen Sie dort die neuen Ziffern ein.
+* Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
+* **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
+  den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
 
 ### American Express: Umsätze aus einer CSV-Datei
 
@@ -690,7 +536,91 @@ die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet;
   rufen Sie dann beide Konten ab. Das klappt nur mit allen Details, weil sonst keine Kartennummer in der Datei steht.
 * **Datei löschen:** Das Plugin lässt die Datei liegen. Sie enthält Ihre Umsätze, löschen Sie sie, wenn Sie sie nicht mehr brauchen.
 
-### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
+### Ayvens Bank (früher LeasePlan Bank)
+
+Neues Online-Banking unter `sparen.ayvensbank.de`; der SMS-Code hat 8 Stellen (ab 1.0.24).
+
+### Bank Norwegian (Kreditkarte, Sparkonto)
+
+Neu ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede
+Anmeldung muss in der App der Bank freigegeben werden. Beim Sparkonto wurden bisher Anmeldung und
+Kontostand bestätigt, Umsätze gab es dort keine.
+
+### Bank of Scotland (Tagesgeld)
+
+Nur das Tagesgeld wird abgerufen, Festgeld nicht. Manche Konten zeigen keinen Kontostand an; der
+Abruf rechnet dann aus den Umsätzen. Altes `hibiscus.scripting.poi`-Add-on kann den Abruf stören.
+
+### Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
+
+Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
+Hibiscus.Mashup. Beim Start fragt Hibiscus.Mashup, ob die bestehenden Konten umgestellt werden sollen:
+
+* **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
+* **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
+
+Vor der Umstellung empfehlen wir ein Backup unter *Datei → Backups verwalten*.
+
+**Unterkonto:** Der Kontoassistent fragt das Unterkonto nicht ab. Haben mehrere Verträge dieselbe Kontonummer
+(z. B. Bausparvertrag Sparphase und Darlehensphase), tragen Sie es danach in den Kontodaten von Hibiscus im Feld
+*Unterkonto* ein, und zwar als Code und Vertragstyp, getrennt durch `%`, z. B. `T04%Bausparvertrag Sparphase`.
+Code und Typ stehen in MEIN KONTO bei den Verträgen. Ohne Unterkonto nimmt der Abruf nur die Kontonummer; ist sie
+nicht eindeutig, bricht er mit einem Hinweis ab.
+
+**Kontonummer:** Es ist die Bausparnummer ohne den Buchstaben und die Ziffern dahinter, also nur die Ziffern vor dem
+Buchstaben. Die Kundenkennung ist die E-Mail-Adresse oder die Online-Kundennummer aus MEIN KONTO, nicht der VR-Login.
+Die BLZ ist 62220000. Der Abruf geht erst ab 1.0.24 und zeigt das laufende Jahr und die zwei davor.
+
+**Wenn ein Konto nicht abgerufen werden kann:** Die anderen Konten derselben Anmeldung werden trotzdem abgerufen. Die
+Fehlermeldung erscheint nur bei dem Konto, das nicht geklappt hat. Typische Ursache: falsches Unterkonto oder eine
+Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
+
+**Warnungen im Abruf:**
+
+* *„… Umsätze ohne Betrag … ausgelassen“:* Die Bank hat bei einigen Umsätzen keinen Betrag geliefert. Diese Umsätze fehlen
+  im Konto. Prüfen Sie den Zeitraum in MEIN KONTO.
+* *„Kontostand und Umsätze … passen nicht zusammen“:* Die Summe der Umsätze ergibt nicht den Kontostand der Bank. Prüfen
+  Sie das Konto, bevor Sie sich auf die Salden verlassen.
+
+**Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
+Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
+
+### BBVA (Girokonto)
+
+Nur das Girokonto wird abgerufen, höchstens 89 Tage zurück. Die Anmeldung läuft im sichtbaren
+Browserfenster; einen SMS-Code geben Sie dort ein. Tagesgeld und Karten: SyncusGnampfus laut Projekt.
+
+### C24 Bank
+
+Anmeldung per QR-Code mit der C24-App (BLZ 50024024); ab 1.0.27 auch Pockets. Die Abmeldung klappt
+erst ab 1.0.24. Alternativ gibt es das C24-Plugin von cinatic (siehe
+[Welche Add-ons für Hibiscus gibt es?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie)).
+
+### Consors Finanz
+
+Neues Portal der Bank (ab 1.0.24). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und
+den Abruf wiederholen.
+
+### DKB-VISA
+
+#### DKB-VISA über FinTS abrufen
+
+Hibiscus kann die Karte inzwischen selbst über FinTS abrufen, ohne Browser und Anti-Roboter-Prüfung. Ein Nutzer hat so
+umgestellt ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)).
+
+1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
+2. Backup anlegen: *Datei → Backups verwalten*.
+3. Den Bankzugang (PIN/TAN) der DKB in Hibiscus einmal neu synchronisieren. Hibiscus legt für die Karte ein neues Konto an, das Sie wie
+   gewohnt abrufen.
+4. Bisherige Umsätze übernehmen: aus dem alten Konto exportieren und in das neue importieren. Danach auf doppelte Umsätze prüfen, vor
+   allem im Zeitraum, den beide Konten enthalten.
+5. Das alte Konto deaktivieren, sonst ruft das Plugin es weiter ab.
+
+Das alte Konto selbst auf FinTS umzustellen, klappte bei dem Nutzer nicht, es kam immer eine Fehlermeldung.
+
+Mit älteren Hibiscus-Versionen geht der Abruf weiter über dieses Plugin.
+
+#### DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig
 
 Die DKB lässt den Browser beim Anmelden eine Rechenaufgabe lösen (Friendly Captcha). Oft dauert das ein bis zwei Minuten.
 Der Anbieter macht die Aufgabe aber schwerer, wenn ihm ein Browser verdächtig vorkommt oder viele Anfragen hintereinander
@@ -712,11 +642,21 @@ bei anderen nach etwa 95 Sekunden ([#31](https://github.com/ajoe/hibiscus.mashup
 Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der
 DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet bis zu 3 Minuten darauf.
 
-## Institute im Einzelnen
+### DWS Altersvorsorge einrichten
 
-Kurze Hinweise zu Banken, für die oben kein eigener Abschnitt steht. Der
-[Stand der Institute](../README.md#stand-der-institute) nennt zu jeder Bank Stand und letzte Änderung;
-hier stehen nur Besonderheiten, die beim Einrichten oder Abrufen wichtig sind.
+Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
+Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
+
+* Gilt für Altersvorsorgeverträge (z. B. Riester), die Sie unter `online.dws.de` sehen. Normale DWS-Depots führt seit Dezember 2022 MorgenFund;
+  sie werden nicht abgerufen.
+* **Kundenkennung** ist die Vertragsnummer (ein Buchstabe und 7 Ziffern), **Passwort** die PIN. Alternativ gehen E-Mail-Adresse und Passwort.
+* **Kontonummer** sind die Ziffern der Vertragsnummer ohne den Buchstaben. Hibiscus lässt dort nur Ziffern zu.
+* **Einzelne Fonds:** Hibiscus kennt nur den Gesamtwert. Bestand, Käufe und Verkäufe zeigt das Plugin
+  [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten vor dem ersten Abruf.
+* Meldet der Abruf „Nicht übernommen, weil Kauf oder Verkauf unklar ist“, schreiben Sie die genannten Bezeichnungen bitte in
+  [#77](https://github.com/ajoe/hibiscus.mashup/issues/77). Gesamtwert und Bestand stimmen trotzdem.
+  Spätere Abrufe lesen nur die letzten Wochen. Um ältere Umsätze nachzuholen, setzen Sie beim Konto Saldo und Datum zurück
+  (Kontextmenü in der Kontenliste) und rufen erneut ab.
 
 ### easybank / Barclays
 
@@ -725,21 +665,11 @@ Bei der Kreditkarte kann eine langsame Umsatzseite den Abruf brechen – erst ab
 Alte Add-ons `hibiscus.scripting.*` können den Abruf stören, siehe
 [Alte Add-ons](#alte-add-ons-hibiscusscripting).
 
-### Santander Consumer Bank / Openbank
+### gebührenfrei.de: nur die letzten Monate
 
-Im Assistenten „Santander“ wählen; die frühere Santander Consumer Bank heißt jetzt Openbank.
-Giro- und Tagesgeldkonten sowie Kreditkarten sind bestätigt; ältere Kreditkarten-Umsätze kommen aus
-PDF-Abrechnungen (ab 1.0.20), beim Komplettabruf bis zu 24 Monate zurück. Überweisungen:
-[Empfängerprüfung](#überweisungen-und-die-empfängerprüfung).
-
-### Ayvens Bank (früher LeasePlan Bank)
-
-Neues Online-Banking unter `sparen.ayvensbank.de`; der SMS-Code hat 8 Stellen (ab 1.0.24).
-
-### Bank of Scotland (Tagesgeld)
-
-Nur das Tagesgeld wird abgerufen, Festgeld nicht. Manche Konten zeigen keinen Kontostand an; der
-Abruf rechnet dann aus den Umsätzen. Altes `hibiscus.scripting.poi`-Add-on kann den Abruf stören.
+Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den
+PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine
+Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
 
 ### Hanseatic Bank
 
@@ -753,58 +683,25 @@ Neues Portal der Bank (ab 1.0.24), mit Testversion bestätigt. Der Eintrag „Ik
 gilt nur für das Tagesgeld; die Kreditkarte ist als Ikea Family Visa abrufbar:
 [Ikea Family Visa einrichten](#ikea-family-visa-einrichten).
 
-### Consors Finanz
+### Ikea Family Visa einrichten
 
-Neues Portal der Bank (ab 1.0.24). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und
-den Abruf wiederholen.
+Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
-### C24 Bank
+* Wählen Sie im Assistenten **Ikea Family Visa (Ikano Bank)**. Der Eintrag „Ikano Bank AB (publ)“ gilt nur für das Tagesgeld, es hat ein anderes Portal.
+* **Kundenkennung** ist die E-Mail-Adresse, mit der Sie sich im Onlinebanking der Ikano Bank anmelden. Ein Passwort gibt es nicht.
+* **Kontonummer** sind die letzten 4 Ziffern der Karte. Sie zählen nur, wenn zu Ihrem Zugang mehrere Karten gehören.
+* **Jeden Abruf** geben Sie in der App zur Karte frei, dafür haben Sie 4 Minuten Zeit. Ein Abruf ohne Handy ist nicht möglich.
 
-Anmeldung per QR-Code mit der C24-App (BLZ 50024024); ab 1.0.27 auch Pockets. Die Abmeldung klappt
-erst ab 1.0.24. Alternativ gibt es das C24-Plugin von cinatic (siehe
-[Welche Add-ons für Hibiscus gibt es?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie)).
+### Miles & More über FinTS einrichten
 
-### Akbank
+Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Hibiscus ruft sie selbst über FinTS ab; in diesem Plugin ist
+sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](https://github.com/ajoe/hibiscus.mashup/issues/59)).
 
-Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversion bestätigt.
+1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
+2. In Hibiscus einen Bankzugang (PIN/TAN) mit BLZ `50070439` und Adresse `fints.miles-and-more-kreditkarte.com` anlegen.
+3. Benutzerkennung ist die Deutsche Bank ID, die Freigabe läuft über BestSign.
 
-### TF Bank (Kreditkarte, Tagesgeld)
-
-Kreditkarte neu ab 1.0.24, mit Testversion bestätigt; das Tagesgeld ist umgebaut und noch ungetestet.
-
-### Bank Norwegian (Kreditkarte, Sparkonto)
-
-Neu ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede
-Anmeldung muss in der App der Bank freigegeben werden. Beim Sparkonto wurden bisher Anmeldung und
-Kontostand bestätigt, Umsätze gab es dort keine.
-
-### BBVA (Girokonto)
-
-Nur das Girokonto wird abgerufen, höchstens 89 Tage zurück. Die Anmeldung läuft im sichtbaren
-Browserfenster; einen SMS-Code geben Sie dort ein. Tagesgeld und Karten: SyncusGnampfus laut Projekt.
-
-### Postbank (Kreditkarte)
-
-Erst ab 1.0.28 passt der Abruf zur umgebauten Seite der Bank; mit echtem Zugang ist er noch ungetestet.
-Abgerufen werden nur Kreditkarten, Girokonten gehen über FinTS direkt in Hibiscus.
-
-* Kundenkennung ist die **Postbank ID** (nicht nur Ziffern).
-* Ins Feld „Unterkonto“ gehört die 16-stellige Kartennummer ohne Leerzeichen, vollständig oder so maskiert wie
-  im Online-Banking (`1234********5678`).
-* Jede Anmeldung kann eine Freigabe mit BestSign verlangen. Die Anfrage geht an Ihr bevorzugtes Gerät.
-* Die Bank zeigt höchstens 18 Monate. Hält sie Umsätze zurück, die älter als 90 Tage sind, steht eine Warnung
-  im Synchronisations-Protokoll.
-* Vorgemerkte Umsätze fehlen, bis die Bank sie gebucht hat.
-
-### Ungetestete Institute
-
-BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING und Suresse Direkt Bank sind unverändert
-aus dem Original übernommen und noch ungetestet. ING führt nur den Saldo ab und Überweisungen aus
-(Überweisungen: [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)). Suresse Direkt Bank
-braucht keinen Browser (JSON-API). DAB BNP Paribas kann am HtmlUnit-Konflikt mit
-`hibiscus.scripting.htmlunit` scheitern.
-
-## PayPal
+### PayPal
 
 PayPal wird über die **klassische NVP-API** von PayPal abgerufen; so ist der Abruf im Fork getestet. Das
 Auslesen der PayPal-Webseite ist noch im Plugin enthalten, aber ungetestet.
@@ -837,6 +734,133 @@ Anhaltspunkte aus der alten Projektseite: rund `4032` Stunden (etwa ein halbes J
 wenigen Umsätzen, `168` Stunden (eine Woche) für kleine Unternehmen, unter `24` Stunden für große. Je kleiner
 das Intervall, desto mehr Anfragen braucht ein Abruf und desto länger dauert er – vor allem der erste
 Komplettabruf.
+
+### Postbank (Kreditkarte)
+
+Erst ab 1.0.28 passt der Abruf zur umgebauten Seite der Bank; mit echtem Zugang ist er noch ungetestet.
+Abgerufen werden nur Kreditkarten, Girokonten gehen über FinTS direkt in Hibiscus.
+
+* Kundenkennung ist die **Postbank ID** (nicht nur Ziffern).
+* Ins Feld „Unterkonto“ gehört die 16-stellige Kartennummer ohne Leerzeichen, vollständig oder so maskiert wie
+  im Online-Banking (`1234********5678`).
+* Jede Anmeldung kann eine Freigabe mit BestSign verlangen. Die Anfrage geht an Ihr bevorzugtes Gerät.
+* Die Bank zeigt höchstens 18 Monate. Hält sie Umsätze zurück, die älter als 90 Tage sind, steht eine Warnung
+  im Synchronisations-Protokoll.
+* Vorgemerkte Umsätze fehlen, bis die Bank sie gebucht hat.
+
+### Raisin: einzelne Tages- und Festgelder
+
+Das Raisin-Konto selbst wird wie bisher abgerufen. Ab Version 1.0.24 kann jedes Tages- oder Festgeld zusätzlich ein eigenes
+Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmeldungen sind willkommen.
+
+1. Bei Raisin die Anlage öffnen. In der Adresszeile steht hinter `depositId=` die Kennung, z. B. `ABC_111_222_333_444`.
+2. In Hibiscus mit dem Assistenten ein weiteres Raisin-Konto anlegen, mit derselben Kontonummer und Kundenkennung (E-Mail-Adresse).
+3. In den Kontodaten von Hibiscus die Kennung **ohne Unterstriche** ins Feld *Unterkonto* eintragen, also `ABC111222333444`, und dem Konto eine
+   passende Bezeichnung geben. Das Raisin-Konto selbst behält ein leeres Unterkonto.
+
+**Reihenfolge beachten:** Das Unterkonto vor dem ersten Abruf eintragen, sonst landen die Umsätze des Raisin-Kontos im neuen Konto.
+
+* **Mehrere Konten:** Beim Synchronisieren reicht eine Anmeldung für alle Raisin-Konten mit derselben Kundenkennung.
+* **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
+* **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
+* **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
+
+### Revolut Business einrichten
+
+Ab 1.0.24 ruft Hibiscus.Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
+solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
+
+**Voraussetzung** ist ein Tarif mit Zugriff auf die Business API. Laut Revolut sind das Grow, Scale und Enterprise, nicht Basic.
+
+1. Legen Sie das Konto an ([Anleitung](#neues-non-hbci-konto-anlegen)) und wählen Sie *Revolut Business*. Als Anmeldekennung tragen Sie einen Namen
+   für Ihren Schlüssel ein, z. B. `Revolut`. Als Kontonummer nehmen Sie die letzten 10 Ziffern der IBAN.
+2. Rufen Sie das Konto ab. Beim ersten Mal öffnet sich ein Fenster mit einem öffentlichen Schlüssel. Klicken Sie auf *Schlüssel kopieren*.
+3. Öffnen Sie die [API-Konsole von Revolut](https://developer.revolut.com/docs/guides/api-console/create-key) und legen Sie einen API-Schlüssel an.
+   Er braucht nur Leserechte: unter *Accounts* für *Accounts* und *Transactions*. Bitte geben Sie ihm keine Rechte für Zahlungen.
+4. Fügen Sie dort im Schritt für die Signatur den öffentlichen Schlüssel ein.
+5. Kopieren Sie den API-Schlüssel in das Fenster von Hibiscus. Revolut zeigt ihn nur einmal an.
+
+Hibiscus speichert den Schlüssel mit dem Master-Passwort verschlüsselt, auch wenn das Speichern von PINs ausgeschaltet ist.
+
+**Mehrere Währungen:** Jede Währung ist bei Revolut ein eigenes Konto. Legen Sie in Hibiscus für jede ein Konto an, alle mit derselben Anmeldekennung.
+Dann reicht ein Schlüssel. Passt die IBAN zu mehreren Konten, fragt der erste Abruf, welches gemeint ist.
+
+**Gebühren** erscheinen als eigener Umsatz. **Offene Zahlungen** kommen erst nach Hibiscus, wenn sie gebucht sind.
+
+**Neuer Schlüssel oder falsches Konto gewählt:** Haken Sie in den Sync-Optionen des Kontos *API-Schlüssel neu eingeben* an, fragt der nächste
+Abruf wieder nach dem Schlüssel. Leeren Sie dort die *Konto-ID bei Revolut*, können Sie das Konto neu wählen.
+
+#### Umstieg von HibiscusRevolut
+
+Das Add-on [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) meldet sich mit `client_id` und `client_secret` an. Diesen Weg führt Revolut
+als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neuen API-Schlüssel (siehe oben).
+
+1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
+2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus.Mashup)*.
+3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus.Mashup das Konto.
+4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
+
+Hat das Konto schon Umsätze, zum Beispiel aus einem CSV-Import, können sie beim ersten Abruf doppelt erscheinen. Legen Sie in dem Fall besser
+ein neues Konto an.
+
+### Santander Consumer Bank / Openbank
+<a id="santander-consumer-bank-openbank"></a>
+
+Im Assistenten „Santander“ wählen; die frühere Santander Consumer Bank heißt jetzt Openbank.
+Giro- und Tagesgeldkonten sowie Kreditkarten sind bestätigt; ältere Kreditkarten-Umsätze kommen aus
+PDF-Abrechnungen (ab 1.0.20), beim Komplettabruf bis zu 24 Monate zurück. Überweisungen:
+[Empfängerprüfung](#überweisungen-und-die-empfängerprüfung).
+
+### TF Bank (Kreditkarte, Tagesgeld)
+
+Kreditkarte neu ab 1.0.24, mit Testversion bestätigt; das Tagesgeld ist umgebaut und noch ungetestet.
+
+### Trade Republic: Konto und Depot einrichten
+
+Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
+
+1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
+   Für das Depot den Knopf „Neues Depot“ nehmen und das Feld IBAN leer lassen. Bis 1.0.26 legt „Prüfen“ mit der IBAN immer ein Girokonto an,
+   ab 1.0.27 fragt es nach der Kontoart. Den Namen des Kontos zu ändern macht aus einem Girokonto kein Depot.
+2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
+3. **Kontonummer** des Girokontos sind die letzten 10 Ziffern der IBAN, beim Depot ist es die Depotnummer. Ab 1.0.27 trägt der
+   Assistent sie beim Girokonto selbst ein, sobald Sie die IBAN eingegeben haben. Passt die Nummer zu keinem Ihrer Konten, bricht der
+   Abruf ab 1.0.27 ab und nennt die Endziffern der vorhandenen.
+
+**Abruf:** Es öffnet sich ein Browserfenster, das die Anmeldung selbst ausfüllt. Bitte bestätigen Sie sie in der App oder geben Sie den
+verlangten Code ein; nach dem Code aus der Authenticator-App ist zusätzlich die Freigabe in der App nötig. Rufen Sie Konto und Depot zusammen ab, genügt eine Anmeldung. Bei einer Mobilnummer mit ausländischer Vorwahl melden Sie
+sich im Browserfenster selbst an.
+
+**Wertpapiere:** Hibiscus kennt nur den Gesamtwert des Depots. Einzelne Wertpapiere, Käufe und Verkäufe zeigt das Plugin
+[hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten **vor** dem ersten Abruf. Kommt es erst
+später dazu, setzen Sie beim Depot-Konto Saldo und Datum zurück ([Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)), damit auch die früheren
+Käufe ankommen. Für Werte ohne aktuellen Kurs (z. B. Private Markets) zählt der durchschnittliche Kaufkurs.
+
+**Gemeinschaftskonto** (ab 1.0.27, noch nicht mit echten Konten bestätigt): Legen Sie es als weiteres Konto „Trade Republic“ an, mit derselben
+Mobilnummer und der Kontonummer des Gemeinschaftskontos, ein Depot dazu ebenso mit dessen Depotnummer. Für alle Konten zusammen genügt eine
+Anmeldung, der Abruf wechselt selbst zwischen ihnen.
+
+**Umstieg von hibiscus.syncNorthTommy:** Die Umsätze haben dort andere Nummern. Prüfen Sie nach dem ersten Abruf den Übergangszeitraum auf
+doppelte Umsätze und legen Sie vorher ein Backup an.
+
+### Ungetestete Institute
+
+BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING und Suresse Direkt Bank sind unverändert
+aus dem Original übernommen und noch ungetestet. ING führt nur den Saldo ab und Überweisungen aus
+(Überweisungen: [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)). Suresse Direkt Bank
+braucht keinen Browser (JSON-API). DAB BNP Paribas kann am HtmlUnit-Konflikt mit
+`hibiscus.scripting.htmlunit` scheitern.
+
+### Volkswagen Bank: Es fehlen Umsätze
+
+Vor Version 1.0.17 konnte das Plugin den Abrufzeitraum bei der Volkswagen Bank (auch Audi, Skoda, Seat) nicht mehr setzen und
+bekam nur den Zeitraum, den die Bank vorgibt: bei den meisten Konten ab Beginn des Vormonats. Lücken kann es daher geben, wenn
+das Konto neu angelegt wurde oder zwischen zwei Abrufen mehr als ein Monat lag.
+
+Spätere Abrufe füllen solche Lücken nicht von selbst, weil sie erst 14 Tage vor dem letzten Abruf beginnen. Mit 1.0.17 holt ein
+Komplettabruf die Umsätze nach, siehe [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen). **Achtung:** Die Bank liefert
+höchstens 15 Monate, bei Kreditkarten 12. Ältere Umsätze, die in Hibiscus gelöscht wurden, kommen nicht zurück. Wer ältere
+Umsätze in Hibiscus hat, löscht sie besser nicht und trägt die fehlenden von Hand nach.
 
 ## Anhang: Was aus der FAQ der alten Projektseite wurde
 
