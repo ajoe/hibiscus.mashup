@@ -619,3 +619,5 @@ Die beiden Einträge werden nur in dieser Duplikatanalyse berücksichtigt und ni
 ----------
 
 Die Liste bildet den Stand der ausgewerteten Archive ab. Sie ersetzt keine Prüfung der versionsspezifischen Kompatibilität oder des Classloader-Verhaltens bei einer konkreten Verwendung.
+
+Weitere Informationen zu den Wiki-Vorlagen: [[https://github.com/ajoe/hibiscus.mashup/blob/main/docs/Wiki-Readme.md|Wiki-Readme.md]]

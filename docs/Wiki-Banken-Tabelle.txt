@@ -65,3 +65,5 @@ Hibiscus.Mashup wird hier weiterentwickelt: https://github.com/ajoe/hibiscus.mas
 Links und Repository-Adressen aller bekannten Add-ons: [[https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#welche-add-ons-f%C3%BCr-hibiscus-gibt-es-und-wo-bekomme-ich-sie|FAQ von Hibiscus.Mashup]]
 
 **Wende dich bei Problemen mit einem dieser Scripts bitte nicht an den Hibiscus-Autor direkt, sondern an den Autor/Maintainer des entsprechenden Scripts.** Kontaktmöglichkeiten findest du unter den o.g. URLs.
+
+Weitere Informationen zu den Wiki-Vorlagen: [[https://github.com/ajoe/hibiscus.mashup/blob/main/docs/Wiki-Readme.md|Wiki-Readme.md]]
