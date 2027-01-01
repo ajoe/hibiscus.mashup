@@ -73,7 +73,7 @@ public class CaptchaDialog extends PasswordDialog {
 
    public CaptchaDialog(InputStream imageStream, int position) throws ApplicationException {
       super(1);
-      this.setSideImage(SWTUtil.getImage("dialog-password.png"));
+      this.setSideImage(SWTUtil.getImage("dialog-question-large.png")); // Fork 1.0.28: Captcha ist eine Frage/Aufgabe, kein Passwort
       String titleText = null;
       String dialogText = null;
       BeanService service = (BeanService)Application.getBootLoader().getBootable(BeanService.class);

@@ -53,7 +53,7 @@ public class NotifyDialog extends SimpleDialog {
    public NotifyDialog(int position) {
       super(position);
       this.setSize(500, -1);
-      this.setSideImage(SWTUtil.getImage("dialog-question-large.png"));
+      this.setSideImage(SWTUtil.getImage("dialog-information-large.png")); // Fork 1.0.28: neutrales Standardbild fuer Benachrichtigungen (alle Aufrufer setzen es ohnehin selbst)
    }
 
    @Override

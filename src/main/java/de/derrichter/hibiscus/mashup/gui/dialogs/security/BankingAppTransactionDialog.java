@@ -49,7 +49,7 @@ public class BankingAppTransactionDialog extends SimpleDialog {
    public BankingAppTransactionDialog(int position) {
       super(position);
       this.setSize(WINDOW_WIDTH, -1);
-      this.setSideImage(SWTUtil.getImage("dialog-password.png"));
+      this.setSideImage(SWTUtil.getImage("locked.png")); // Fork 1.0.28: App-Freigabe ist Sicherheit, kein Passwort (kein Smartphone-Icon im Standard-Set)
       this.setPanelText("");
       BeanService service = (BeanService)Application.getBootLoader().getBootable(BeanService.class);
       SynchronizeSession session = service.get(WebSynchronizeBackend.class).getCurrentSession();

@@ -56,7 +56,7 @@ public class WebDialogs {
          Logger.warn("no text to be displayed for user notification");
       } else {
          NotifyDialog d = new NotifyDialog(1);
-         d.setSideImage(SWTUtil.getImage("webdialog-info.png"));
+         d.setSideImage(SWTUtil.getImage("webdialog-error.png")); // Fork 1.0.28: Fehlerbehandlung braucht das Fehler-Icon, nicht das Info-Icon
          d.setLogoImage(SWTUtil.getImage(logo));
          d.setTitle(Application.getI18n().tr("Wichtiger Hinweis (Fehlerbehandlung)"));
          d.setText(text);
