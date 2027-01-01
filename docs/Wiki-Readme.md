@@ -1,17 +1,18 @@
 # Wiki-Vorlagen
 
-Die `.txt`-Dateien in diesem Verzeichnis enthalten **DokuWiki-Quelltext** für Seiten des
-[Jameica-/Hibiscus-Wikis](https://www.willuhn.de/wiki/). Sie sind Vorlagen im Repository und keine
-eigenständigen Markdown-Seiten.
+Willkommen! Du bist vermutlich über eine Wiki-Seite hierher gelangt. Diese Datei erklärt kurz, was die
+`.txt`-Dateien in diesem Ordner sind.
 
-| Datei | Wikiseite | Zweck |
+Die `.txt`-Dateien sind die gespeicherten Textvorlagen hinter den Wiki-Seiten. Aus ihnen wird der Inhalt
+der Seiten im [Jameica-/Hibiscus-Wiki](https://www.willuhn.de/wiki/) erstellt oder aktualisiert.
+
+| Wiki-Seite | Vorlage in diesem Ordner | Inhalt |
 |---|---|---|
-| [`Wiki-Banken-Tabelle.txt`](Wiki-Banken-Tabelle.txt) | [`support:list:banken:scripting`](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting) | Übersicht „Unterstützte Banken via Scripting bzw. Hibiscus-Addons“ mit Add-ons und Hinweisen |
-| [`Wiki-Externe-Jars.txt`](Wiki-Externe-Jars.txt) | [`develop:externejars`](https://www.willuhn.de/wiki/doku.php?id=develop:externejars) | Entwicklerreferenz zu den JARs und Versionen in Jameica-, Hibiscus- und Plugin-Archiven |
+| [Unterstützte Banken via Scripting bzw. Hibiscus-Addons](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting) | [`Wiki-Banken-Tabelle.txt`](Wiki-Banken-Tabelle.txt) | Übersicht, welche Banken und Konten mit welchen Add-ons abgerufen werden können |
+| [JAR-Übersicht für Jameica- und Hibiscus-Archive](https://www.willuhn.de/wiki/doku.php?id=develop:externejars) | [`Wiki-Externe-Jars.txt`](Wiki-Externe-Jars.txt) | Übersicht der mitgelieferten JAR-Dateien und ihrer Versionen in Jameica, Hibiscus und Plugins |
 
-## Verwendung
+## Was bedeutet das für dich?
 
-Für die jeweilige Wikiseite wird der **Rohtext** der zugehörigen `.txt`-Datei verwendet. Vor dem
-Übertragen ist zu prüfen, ob das Wiki seit der letzten Aktualisierung geändert wurde. Das Vorgehen
-für die Banken-Tabelle beschreibt die [Release-Anleitung](Release-Anleitung.md); die JAR-Referenz
-wird bei Bedarf an die ausgewerteten Archive angepasst.
+- Informationen suchst du am besten direkt im [Jameica-/Hibiscus-Wiki](https://www.willuhn.de/wiki/).
+- Die `.txt`-Dateien hier sind die Vorlagen dafür und keine eigenständigen Webseiten.
+- Wenn du einen Fehler oder eine Ergänzung entdeckst, hilft eine kurze Rückmeldung an den Maintainer.
