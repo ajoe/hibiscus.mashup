@@ -40,6 +40,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Raisin: einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
   * [American Express: Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
   * [DKB-VISA: Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
+* [Institute im Einzelnen](#institute-im-einzelnen) – kurze Hinweise zu Banken ohne eigenen Abschnitt oben
 * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
 * [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
 
@@ -710,6 +711,85 @@ bei anderen nach etwa 95 Sekunden ([#31](https://github.com/ajoe/hibiscus.mashup
 
 Nach der Prüfung fragt die DKB die Freigabe in der DKB-App an. Ab 1.0.17 zeigt Jameica dann ein Fenster „Freigabe in der
 DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet bis zu 3 Minuten darauf.
+
+## Institute im Einzelnen
+
+Kurze Hinweise zu Banken, für die oben kein eigener Abschnitt steht. Der
+[Stand der Institute](../README.md#stand-der-institute) nennt zu jeder Bank Stand und letzte Änderung;
+hier stehen nur Besonderheiten, die beim Einrichten oder Abrufen wichtig sind.
+
+### easybank / Barclays
+
+Kreditkarte und Tagesgeld werden über die easybank-Seiten abgerufen; das Festgeld ist noch offen.
+Bei der Kreditkarte kann eine langsame Umsatzseite den Abruf brechen – erst ab 1.0.26 behoben.
+Alte Add-ons `hibiscus.scripting.*` können den Abruf stören, siehe
+[Alte Add-ons](#alte-add-ons-hibiscusscripting).
+
+### Santander Consumer Bank / Openbank
+
+Im Assistenten „Santander“ wählen; die frühere Santander Consumer Bank heißt jetzt Openbank.
+Giro- und Tagesgeldkonten sowie Kreditkarten sind bestätigt; ältere Kreditkarten-Umsätze kommen aus
+PDF-Abrechnungen (ab 1.0.20), beim Komplettabruf bis zu 24 Monate zurück. Überweisungen:
+[Empfängerprüfung](#überweisungen-und-die-empfängerprüfung).
+
+### Ayvens Bank (früher LeasePlan Bank)
+
+Neues Online-Banking unter `sparen.ayvensbank.de`; der SMS-Code hat 8 Stellen (ab 1.0.24).
+
+### Bank of Scotland (Tagesgeld)
+
+Nur das Tagesgeld wird abgerufen, Festgeld nicht. Manche Konten zeigen keinen Kontostand an; der
+Abruf rechnet dann aus den Umsätzen. Altes `hibiscus.scripting.poi`-Add-on kann den Abruf stören.
+
+### Hanseatic Bank
+
+Im Fork angepasst, aber noch ungetestet. Mit SyncusGnampfus funktioniert der Abruf laut Projekt
+(Stand 02/2026); welche Add-on-Version beim Anlegen gewählt wird, entscheidet, welches Add-on
+verwendet wird – siehe [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on).
+
+### Ikano Bank (Fleks Horten Tagesgeld)
+
+Neues Portal der Bank (ab 1.0.24), mit Testversion bestätigt. Der Eintrag „Ikano Bank AB (publ)“
+gilt nur für das Tagesgeld; die Kreditkarte ist als Ikea Family Visa abrufbar:
+[Ikea Family Visa einrichten](#ikea-family-visa-einrichten).
+
+### Consors Finanz
+
+Neues Portal der Bank (ab 1.0.24). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und
+den Abruf wiederholen.
+
+### C24 Bank
+
+Anmeldung per QR-Code mit der C24-App (BLZ 50024024); ab 1.0.27 auch Pockets. Die Abmeldung klappt
+erst ab 1.0.24. Alternativ gibt es das C24-Plugin von cinatic (siehe
+[Welche Add-ons für Hibiscus gibt es?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie)).
+
+### Akbank
+
+Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversion bestätigt.
+
+### TF Bank (Kreditkarte, Tagesgeld)
+
+Kreditkarte neu ab 1.0.24, mit Testversion bestätigt; das Tagesgeld ist umgebaut und noch ungetestet.
+
+### Bank Norwegian (Kreditkarte, Sparkonto)
+
+Neu ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede
+Anmeldung muss in der App der Bank freigegeben werden. Beim Sparkonto wurden bisher Anmeldung und
+Kontostand bestätigt, Umsätze gab es dort keine.
+
+### BBVA (Girokonto)
+
+Nur das Girokonto wird abgerufen, höchstens 89 Tage zurück. Die Anmeldung läuft im sichtbaren
+Browserfenster; einen SMS-Code geben Sie dort ein. Tagesgeld und Karten: SyncusGnampfus laut Projekt.
+
+### Ungetestete Institute
+
+BW-Bank, Credit Europe Bank, DAB BNP Paribas, ING, Postbank und Suresse Direkt Bank sind unverändert
+aus dem Original übernommen und noch ungetestet. ING führt nur den Saldo ab und Überweisungen aus
+(Überweisungen: [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)). Suresse Direkt Bank
+braucht keinen Browser (JSON-API). DAB BNP Paribas kann am HtmlUnit-Konflikt mit
+`hibiscus.scripting.htmlunit` scheitern.
 
 ## PayPal
 
