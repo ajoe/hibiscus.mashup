@@ -57,7 +57,7 @@ final class Fenster {
    }
 
    static Label text(Composite eltern, String text, int breite) {
-      Label label = new Label(eltern, SWT.WRAP);
+      Label label = GUI.getStyleFactory().createLabel(eltern, SWT.WRAP); // Fork 1.0.28: Standard-Font wie in Hibiscus
       label.setText(text);
       GridData platz = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
       platz.widthHint = SWTUtil.scaledPxWidthDPI(breite);
@@ -76,7 +76,7 @@ final class Fenster {
    }
 
    static Button knopf(Composite zeile, String beschriftung, Runnable aktion) {
-      Button knopf = new Button(zeile, SWT.PUSH);
+      Button knopf = GUI.getStyleFactory().createButton(zeile); // Fork 1.0.28: Standard-Button wie in Hibiscus
       knopf.setText(beschriftung);
       knopf.addListener(SWT.Selection, ereignis -> aktion.run());
       return knopf;

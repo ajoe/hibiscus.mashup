@@ -94,42 +94,7 @@ public class AccountAssistantWizard extends Dialog {
             + display.getSystemFont().getFontData()[0].getName()
             + ")"
       );
-      String searchFont = null;
-      int searchTextSize = 0;
-      String labelFont = null;
-      int labelTextSize = 0;
-      if (System.getProperty("os.name").contains("Mac")) {
-         searchFont = display.getSystemFont().getFontData()[0].getName();
-         searchTextSize = 24;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 14;
-         String buttonFont = display.getSystemFont().getFontData()[0].getName();
-      } else if (System.getProperty("os.name").contains("Win") && bounds.width <= 1920) {
-         searchFont = "Lucida Sans";
-         searchTextSize = 20;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 12;
-         String buttonFont = display.getSystemFont().getFontData()[0].getName();
-      } else if (System.getProperty("os.name").contains("Win") && bounds.width > 1920) {
-         searchFont = "Lucida Sans";
-         searchTextSize = 14;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 10;
-         String buttonFont = display.getSystemFont().getFontData()[0].getName();
-      } else if (System.getProperty("os.name").contains("Linux") && bounds.width <= 1920) {
-         searchFont = display.getSystemFont().getFontData()[0].getName();
-         searchTextSize = 24;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 14;
-         String buttonFont = display.getSystemFont().getFontData()[0].getName();
-      } else if (System.getProperty("os.name").contains("Linux") && bounds.width > 1920) {
-         searchFont = display.getSystemFont().getFontData()[0].getName();
-         searchTextSize = 24;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 14;
-         String buttonFont = display.getSystemFont().getFontData()[0].getName();
-      }
-
+      // Fork 1.0.28: keine OS-abhaengigen Fonts mehr – StyleFactory (Font.DEFAULT) wie in Hibiscus
       this.shell = new Shell(this.getParent(), 32864);
       this.shell.addListener(21, new Listener() {
          @Override
@@ -152,18 +117,16 @@ public class AccountAssistantWizard extends Dialog {
       Rectangle shellBounds = this.shell.getBounds();
       this.shell.setLocation(bounds.x + (bounds.width - shellBounds.width) / 2, bounds.y + (bounds.height - shellBounds.height) / 2);
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
-      this.ibanLabel = new Label(this.shell, 16777216);
+      this.ibanLabel = GUI.getStyleFactory().createLabel(this.shell, 16777216);
       this.ibanLabel.setBackground(SWTResourceManager.getThemeBackground());
       this.ibanLabel.setForeground(SWTResourceManager.getThemeForeground());
-      this.ibanLabel.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       this.ibanLabel.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false)); // Fork 1.0.28
       this.ibanLabel.setText("Mit IBAN prüfen und automatisch ausfüllen");
       Composite suche = new Composite(this.shell, 0); // Fork 1.0.28: IBAN-Eingabe und Pruefen in einer Layout-Zeile
       suche.setLayout(new GridLayout(2, false));
       suche.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-      this.ibanInput = new Text(suche, 16777216);
+      this.ibanInput = GUI.getStyleFactory().createText(suche, 16777216);
       this.ibanInput.setToolTipText("Geben Sie oder kopieren Sie Ihre IBAN hier ein");
-      this.ibanInput.setFont(SWTResourceManager.getFont(searchFont, searchTextSize, 0));
       GridData ibanPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
       ibanPlatz.widthHint = 530;
       this.ibanInput.setLayoutData(ibanPlatz);
@@ -185,12 +148,8 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Farben
-      final Button btnPruefen = new Button(suche, 8388608);
-      btnPruefen.setFont(SWTResourceManager.getFont("Segoe UI", 12, 0));
-      btnPruefen.setForeground(SWTResourceManager.getThemeForeground());
-      btnPruefen.setBackground(SWTResourceManager.getThemeBackground());
+      final Button btnPruefen = GUI.getStyleFactory().createButton(suche); // Fork 1.0.28: wie Hibiscus/Jameica (StyleFactory statt "Segoe UI" 12 + Theme-Farben)
       btnPruefen.addListener(SWT.Selection, ereignis -> AccountAssistantWizard.this.checkIBAN()); // Fork 1.0.28: Selection statt mouseDown
-      btnPruefen.setCursor(SWTResourceManager.getCursor(21));
       GridData pruefenPlatz = new GridData(SWT.CENTER, SWT.CENTER, false, false);
       pruefenPlatz.widthHint = 105;
       btnPruefen.setLayoutData(pruefenPlatz);
@@ -221,7 +180,7 @@ public class AccountAssistantWizard extends Dialog {
          }
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß
-      Label searchSeparator = new Label(this.shell, 258);
+      Label searchSeparator = GUI.getStyleFactory().createLabel(this.shell, 258);
       GridData trennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
       trennPlatz.heightHint = 2;
       searchSeparator.setLayoutData(trennPlatz);
@@ -310,7 +269,7 @@ public class AccountAssistantWizard extends Dialog {
             tabListCreateButtonsList.add(acountCreateButton[i]);
          } else {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
-            Label lblPlatzhalter = new Label(banksComposite, 0);
+            Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
             lblPlatzhalter.setText("#Error ACCOUNTTYPE1");
          }
@@ -354,15 +313,15 @@ public class AccountAssistantWizard extends Dialog {
             tabListCreateButtonsList.add(acountCreateButton2[i]);
          } else if (!StringCharUtils.isNullOrEmptyOrNothing(accountType1) && !haveCreditCardSync && StringCharUtils.isNullOrEmptyOrNothing(accountType2)) {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
-            Label lblPlatzhalter = new Label(banksComposite, 0);
+            Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
          } else if (StringCharUtils.isNullOrEmptyOrNothing(accountType1) && StringCharUtils.isNullOrEmptyOrNothing(accountType2) && haveCreditCardSync) {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
-            Label lblPlatzhalter = new Label(banksComposite, 0);
+            Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
          } else {
             // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
-            Label lblPlatzhalter = new Label(banksComposite, 0);
+            Label lblPlatzhalter = GUI.getStyleFactory().createLabel(banksComposite, 0);
             lblPlatzhalter.setBackground(SWTResourceManager.getThemeBackground());
             lblPlatzhalter.setText("#Error KontoType2");
          }

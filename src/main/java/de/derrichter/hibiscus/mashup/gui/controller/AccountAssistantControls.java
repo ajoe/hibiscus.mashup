@@ -109,25 +109,7 @@ public class AccountAssistantControls {
    }
 
    public static Label getAccountDescriptionLabel(Composite banksComposite, Class<?> InstituteOptions, int boundsWith) {
-      String labelFont = null;
-      int labelTextSize = 0;
-      if (System.getProperty("os.name").contains("Mac")) {
-         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 14;
-      } else if (System.getProperty("os.name").contains("Win") && boundsWith <= 1920) {
-         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 11;
-      } else if (System.getProperty("os.name").contains("Win") && boundsWith > 1920) {
-         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 9;
-      } else if (System.getProperty("os.name").contains("Linux") && boundsWith <= 1920) {
-         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 12;
-      } else if (System.getProperty("os.name").contains("Linux") && boundsWith > 1920) {
-         labelFont = Display.getCurrent().getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 12;
-      }
-
+      // Fork 1.0.28: keine OS-abhaengigen Fonts mehr – StyleFactory (Font.DEFAULT) wie in Hibiscus
       DESCRIPTION = null;
 
       try {
@@ -140,12 +122,11 @@ public class AccountAssistantControls {
       }
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Weiß/Schwarz
-      Label lblBankDescription = new Label(banksComposite, 16777216);
+      Label lblBankDescription = GUI.getStyleFactory().createLabel(banksComposite, 16777216);
       lblBankDescription.setBackground(SWTResourceManager.getThemeBackground());
       lblBankDescription.setForeground(SWTResourceManager.getThemeForeground());
       lblBankDescription.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblBankDescription.setToolTipText(DESCRIPTION);
-      lblBankDescription.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       lblBankDescription.setText(DESCRIPTION + DatenHinweis.zusatz(InstituteOptions)); // Fork 1.0.20: Hinweis auf fehlende Daten
       return lblBankDescription;
    }
@@ -153,27 +134,7 @@ public class AccountAssistantControls {
    public static Button getCreateAccountButton(
       final Shell shell, Composite banksComposite, final Class<?> instituteOptions, final int buttonArt, Display display
    ) {
-      int boundsWith = display.getBounds().x;
-      String buttonFont = null;
-      int buttonTextSize = 0;
-      if (System.getProperty("os.name").contains("Mac")) {
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         buttonTextSize = 11;
-      } else if (System.getProperty("os.name").contains("Win") && boundsWith <= 1920) {
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         buttonTextSize = 10;
-      } else if (System.getProperty("os.name").contains("Win") && boundsWith > 1920) {
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         buttonTextSize = 10;
-      } else if (System.getProperty("os.name").contains("Linux") && boundsWith <= 1920) {
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         buttonTextSize = 10;
-      } else if (System.getProperty("os.name").contains("Linux") && boundsWith > 1920) {
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         buttonTextSize = 10;
-      }
-
-      DESCRIPTION = null;
+      DESCRIPTION = null; // Fork 1.0.28: eigener Button-Font entfaellt – StyleFactory (Font.DEFAULT) wie in Hibiscus
       BUTTONTEXT = null;
       String accountType1 = null;
       String accountType2 = null;
@@ -220,12 +181,8 @@ public class AccountAssistantControls {
       }
 
       // Fork 1.0.28: echter SWT-Button statt Label-Composite mit drei Handlern – Fokus, Enter/Leertaste und Klick kommen vom Button
-      final Button knopf = new Button(banksComposite, SWT.PUSH);
+      final Button knopf = GUI.getStyleFactory().createButton(banksComposite); // Fork 1.0.28: wie Hibiscus/Jameica (StyleFactory, Font.DEFAULT, kein eigenes Hover)
       knopf.setText(BUTTONTEXT);
-      knopf.setFont(SWTResourceManager.getFont(buttonFont, buttonTextSize, 0));
-      knopf.setForeground(SWTResourceManager.getThemeForeground());
-      knopf.setBackground(SWTResourceManager.getThemeBackground());
-      knopf.setCursor(SWTResourceManager.getCursor(21));
       knopf.setToolTipText("Ein neues Hibiscus-Konto für ein '" + BUTTONTEXT + "' der '" + DESCRIPTION + "' anlegen");
       knopf.setLayoutData(new GridData(1808));
       knopf.addListener(SWT.Selection, ereignis -> oeffneKontoErstellung(shell, instituteOptions, BUTTONTEXT, buttonArt));

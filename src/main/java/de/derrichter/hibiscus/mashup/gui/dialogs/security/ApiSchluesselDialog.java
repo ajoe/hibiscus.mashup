@@ -12,6 +12,7 @@ package de.derrichter.hibiscus.mashup.gui.dialogs.security;
 import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.derrichter.hibiscus.mashup.gui.dialogs.AbstractDialog;
 import de.derrichter.hibiscus.mashup.utils.SWTUtil;
+import de.willuhn.jameica.gui.GUI;
 import de.willuhn.jameica.gui.internal.action.Program;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.logging.Logger;
@@ -60,7 +61,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
       text(flaeche, this.erklaerung);
 
       text(flaeche, MashupSettings.i18n().tr("api.schluessel.label"));
-      Text schluessel = new Text(flaeche, SWT.MULTI | SWT.BORDER | SWT.READ_ONLY);
+      Text schluessel = GUI.getStyleFactory().createText(flaeche, SWT.MULTI | SWT.READ_ONLY); // Fork 1.0.28: Standard-Font (createText setzt BORDER selbst)
       schluessel.setText(this.oeffentlicherSchluessel);
       GridData platz = breite();
       platz.heightHint = ZEILEN * schluessel.getLineHeight();
@@ -70,7 +71,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
       knopf(hilfen, MashupSettings.i18n().tr("api.schluessel.anleitung"), this::oeffneAnleitung);
 
       text(flaeche, MashupSettings.i18n().tr("api.schluessel.feld"));
-      Text feld = new Text(flaeche, SWT.SINGLE | SWT.BORDER | SWT.PASSWORD);
+      Text feld = GUI.getStyleFactory().createText(flaeche, SWT.SINGLE | SWT.PASSWORD); // Fork 1.0.28: Standard-Font (createText setzt BORDER selbst)
       feld.setLayoutData(breite());
       this.hinweis = text(flaeche, "");
 
@@ -123,7 +124,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
    }
 
    private static Label text(Composite eltern, String text) {
-      Label label = new Label(eltern, SWT.WRAP);
+      Label label = GUI.getStyleFactory().createLabel(eltern, SWT.WRAP); // Fork 1.0.28: Standard-Font wie in Hibiscus
       label.setText(text);
       label.setLayoutData(breite());
       return label;
@@ -137,7 +138,7 @@ public final class ApiSchluesselDialog extends AbstractDialog<String> {
    }
 
    private static Button knopf(Composite zeile, String beschriftung, Runnable aktion) {
-      Button knopf = new Button(zeile, SWT.PUSH);
+      Button knopf = GUI.getStyleFactory().createButton(zeile); // Fork 1.0.28: Standard-Button wie in Hibiscus
       knopf.setText(beschriftung);
       knopf.addListener(SWT.Selection, ereignis -> aktion.run());
       return knopf;

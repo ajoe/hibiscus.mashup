@@ -68,7 +68,7 @@ public final class FehlerFenster {
          MashupSettings.i18n().tr("fehler.hinweis"),
          BREITE
       );
-      Button aus = new Button(fenster, SWT.CHECK);
+      Button aus = GUI.getStyleFactory().createCheckbox(fenster); // Fork 1.0.28: Standard-Checkbox wie in Hibiscus
       aus.setText(MashupSettings.i18n().tr("fehler.nicht.mehr.zeigen"));
       aus.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
       aus.addListener(SWT.Selection, ereignis -> setAktiv(!aus.getSelection()));

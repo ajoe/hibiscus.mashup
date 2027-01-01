@@ -161,63 +161,7 @@ public class AccountCreator extends Dialog {
       Display display = Display.getCurrent();
       Monitor primary = display.getPrimaryMonitor();
       Rectangle bounds = primary.getBounds();
-      String headerFont = null;
-      int headerTextSize = 0;
-      String labelFont = null;
-      int labelTextSize = 0;
-      String fieldFont = null;
-      int fieldTextSize = 0;
-      String buttonFont = null;
-      int errorFontSize = 0;
-      int hidpiWin = 0;
-      if (System.getProperty("os.name").contains("Mac")) {
-         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         headerTextSize = 24;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 16;
-         fieldFont = display.getSystemFont().getFontData()[0].getName();
-         fieldTextSize = 14;
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         errorFontSize = 11;
-      } else if (System.getProperty("os.name").contains("Win") && bounds.width <= 1920) {
-         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         headerTextSize = 20;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 12;
-         fieldFont = display.getSystemFont().getFontData()[0].getName();
-         fieldTextSize = 12;
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         errorFontSize = 9;
-      } else if (System.getProperty("os.name").contains("Win") && bounds.width > 1920) {
-         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         headerTextSize = 16;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 12;
-         fieldFont = display.getSystemFont().getFontData()[0].getName();
-         fieldTextSize = 12;
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         errorFontSize = 8;
-         hidpiWin = 8;
-      } else if (System.getProperty("os.name").contains("Linux") && bounds.width <= 1920) {
-         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         headerTextSize = 18;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 14;
-         fieldFont = display.getSystemFont().getFontData()[0].getName();
-         fieldTextSize = 12;
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         errorFontSize = 9;
-      } else if (System.getProperty("os.name").contains("Linux") && bounds.width > 1920) {
-         headerFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         headerTextSize = 18;
-         labelFont = display.getSystemFont().getFontData()[0].getName(); // Fork 1.0.25: Systemschrift statt mitgeliefertem Font
-         labelTextSize = 14;
-         fieldFont = display.getSystemFont().getFontData()[0].getName();
-         fieldTextSize = 12;
-         buttonFont = display.getSystemFont().getFontData()[0].getName();
-         errorFontSize = 9;
-      }
-
+      // Fork 1.0.28: keine OS-abhaengigen Fonts mehr – StyleFactory (Font.DEFAULT/BOLD) wie in Hibiscus
       this.shell = new Shell(this.getParent(), 32864);
       this.shell.setImage(SWTResourceManager.getImage(AccountCreator.class, "/img/mashup.ico"));
       this.shell.addListener(21, new Listener() {
@@ -286,9 +230,9 @@ public class AccountCreator extends Dialog {
       });
       logoHeader.setCursor(SWTResourceManager.getCursor(21));
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Schwarz
-      this.lblHeader = new Label(header, 16777216);
+      this.lblHeader = GUI.getStyleFactory().createLabel(header, 16777216);
       this.lblHeader.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
-      this.lblHeader.setFont(SWTResourceManager.getFont(headerFont, headerTextSize, 1));
+      this.lblHeader.setFont(de.willuhn.jameica.gui.util.Font.BOLD.getSWTFont()); // Fork 1.0.28: Standard-BOLD statt eigener Groesse
       this.lblHeader.setText("Das ist ein Testkonto");
       this.lblHeader.setForeground(SWTResourceManager.getThemeForeground());
       if (!StringCharUtils.isNullOrEmptyOrNothing(VALUE_HEADER)) {
@@ -296,7 +240,7 @@ public class AccountCreator extends Dialog {
       }
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
-      Label headerSeparator = new Label(this.shell, 258);
+      Label headerSeparator = GUI.getStyleFactory().createLabel(this.shell, 258);
       GridData kopfTrennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
       kopfTrennPlatz.heightHint = 2;
       headerSeparator.setLayoutData(kopfTrennPlatz);
@@ -336,13 +280,12 @@ public class AccountCreator extends Dialog {
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
       // Fork 1.0.24: Institute ohne passende IBAN blenden das Feld aus (ASK_IBAN)
       if (!Boolean.FALSE.equals(freiwilligeAngabe("ASK_IBAN")) && (ACCOUNT_ART_IDENT != 2 || !StringCharUtils.isNullOrEmptyOrNothing(iban))) {
-         Label lblIBAN = new Label(comData, 0);
+         Label lblIBAN = GUI.getStyleFactory().createLabel(comData, 0);
          lblIBAN.setBackground(SWTResourceManager.getThemeBackground());
          lblIBAN.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
          lblIBAN.setText("IBAN");
          lblIBAN.setForeground(SWTResourceManager.getThemeForeground());
-         lblIBAN.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-         this.txtIBAN = new Text(comData, 16777216);
+         this.txtIBAN = GUI.getStyleFactory().createText(comData, 16777216);
          this.txtIBAN.setToolTipText("Geben oder kopieren Sie Ihre IBAN hier ein");
          if (StringCharUtils.isNullOrEmpty(iban)
             || ACCOUNT_ART_IDENT != 2
@@ -361,7 +304,6 @@ public class AccountCreator extends Dialog {
             this.txtIBAN.setEnabled(false);
          }
 
-         this.txtIBAN.setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
          this.txtIBAN.addModifyListener(new ModifyListener() {
             @Override
             public void modifyText(ModifyEvent e) {
@@ -389,15 +331,14 @@ public class AccountCreator extends Dialog {
          gd_txtIBAN.minimumWidth = 350;
          this.txtIBAN.setLayoutData(gd_txtIBAN);
          this.toCheckGetSetIBAN = true;
-         new Label(comData, 0);
+         GUI.getStyleFactory().createLabel(comData, 0);
       }
 
-      Label lblBLZ = new Label(comData, 0);
+      Label lblBLZ = GUI.getStyleFactory().createLabel(comData, 0);
       lblBLZ.setBackground(SWTResourceManager.getThemeBackground());
       lblBLZ.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       lblBLZ.setText("BLZ");
       lblBLZ.setForeground(SWTResourceManager.getThemeForeground());
-      lblBLZ.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       ArrayList<String> blzList = null;
 
       try {
@@ -409,7 +350,7 @@ public class AccountCreator extends Dialog {
       }
 
       if (blzList.size() == 0) {
-         this.txtBLZ = new Text(comData, 16777216);
+         this.txtBLZ = GUI.getStyleFactory().createText(comData, 16777216);
          this.txtBLZ.setToolTipText("Die notwendige BLZ zur Zuordnung der Unterstützung");
          this.txtBLZ.setEnabled(false);
          String blz = null;
@@ -429,13 +370,12 @@ public class AccountCreator extends Dialog {
             Logger.error("getBLZ fehlerhaft: " + ExceptionUtils.getStackTrace(error));
          }
 
-         this.txtBLZ.setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
          GridData gd_txtBLZ = new GridData(16777216, 16777216, true, false, 1, 1);
          gd_txtBLZ.minimumWidth = 350;
          this.txtBLZ.setLayoutData(gd_txtBLZ);
          this.toCheckGetSetBLZtxt = true;
       } else {
-         this.cmbBLZ = new Combo(comData, 8);
+         this.cmbBLZ = GUI.getStyleFactory().createCombo(comData, 8);
          this.cmbBLZ.addSelectionListener(new SelectionAdapter() {
             @Override
             public void widgetSelected(SelectionEvent e) {
@@ -479,7 +419,7 @@ public class AccountCreator extends Dialog {
          Logger.error("'BIC' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
-      new Label(comData, 0);
+      GUI.getStyleFactory().createLabel(comData, 0);
       ArrayList<String> kontonummerList = null;
 
       try {
@@ -490,16 +430,15 @@ public class AccountCreator extends Dialog {
          Logger.error("'FIXACCOUNTNR_LIST' konnte nicht gelesen werden; Fehlermeldung:", error);
       }
 
-      Label lblKontonummer = new Label(comData, 0);
+      Label lblKontonummer = GUI.getStyleFactory().createLabel(comData, 0);
       lblKontonummer.setBackground(SWTResourceManager.getThemeBackground());
       lblKontonummer.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
       // Fork 1.0.24: eigene Beschriftung, z. B. „Vertragsnummer“ (ACCOUNTNR_LABEL)
       Object beschriftung = freiwilligeAngabe("ACCOUNTNR_LABEL");
       lblKontonummer.setText(beschriftung == null ? "Kontonummer" : beschriftung.toString());
       lblKontonummer.setForeground(SWTResourceManager.getThemeForeground());
-      lblKontonummer.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
       if (kontonummerList.size() < 2) {
-         this.txtKontonummer = new Text(comData, 16777216);
+         this.txtKontonummer = GUI.getStyleFactory().createText(comData, 16777216);
          this.txtKontonummer.setToolTipText("Geben oder kopieren Sie die abzurufende Kontonummer hier ein");
          if (kontonummerList.size() == 0) {
             if (!StringCharUtils.isNullOrEmptyOrNothing(VALUE_ACCNUMBER)) {
@@ -513,13 +452,12 @@ public class AccountCreator extends Dialog {
             this.txtKontonummer.setEnabled(false);
          }
 
-         this.txtKontonummer.setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
          GridData gd_txtKontonummer = new GridData(16777216, 16777216, true, false, 1, 1);
          gd_txtKontonummer.minimumWidth = 350;
          this.txtKontonummer.setLayoutData(gd_txtKontonummer);
          this.toCheckGetSetKontoNRtxt = true;
       } else {
-         this.cmbKontonummer = new Combo(comData, 16777224);
+         this.cmbKontonummer = GUI.getStyleFactory().createCombo(comData, 16777224);
          this.cmbKontonummer.addSelectionListener(new SelectionAdapter() {
             @Override
             public void widgetSelected(SelectionEvent e) {
@@ -657,7 +595,7 @@ public class AccountCreator extends Dialog {
          }
       }
 
-      new Label(comData, 0);
+      GUI.getStyleFactory().createLabel(comData, 0);
       String infoUsername = null;
 
       try {
@@ -689,17 +627,15 @@ public class AccountCreator extends Dialog {
       }
 
       if (isNeedCreditcardNr && ACCOUNT_ART_IDENT == 2) {
-         Label lblKreditkartennummer = new Label(comData, 0);
+         Label lblKreditkartennummer = GUI.getStyleFactory().createLabel(comData, 0);
          GridData gd_lblKreditkartennummer = new GridData(16777216, 16777216, false, false, 1, 1);
          gd_lblKreditkartennummer.minimumWidth = 350;
          lblKreditkartennummer.setLayoutData(gd_lblKreditkartennummer);
          lblKreditkartennummer.setText("Kreditkartennummer");
          lblKreditkartennummer.setBackground(SWTResourceManager.getThemeBackground());
          lblKreditkartennummer.setForeground(SWTResourceManager.getThemeForeground());
-         lblKreditkartennummer.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-         this.txtKreditkartennummer = new Text(comData, 16777216);
+         this.txtKreditkartennummer = GUI.getStyleFactory().createText(comData, 16777216);
          this.txtKreditkartennummer.setText("");
-         this.txtKreditkartennummer.setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
          this.txtKreditkartennummer.setToolTipText("Geben oder kopieren Sie Ihre Kreditkartennummer hier ein");
          this.txtKreditkartennummer.addModifyListener(new ModifyListener() {
             @Override
@@ -755,21 +691,19 @@ public class AccountCreator extends Dialog {
          }
 
          this.toCheckGetSetCreditcardNr = true;
-         new Label(comData, 0);
+         GUI.getStyleFactory().createLabel(comData, 0);
       }
 
       if (ACCOUNT_ART_IDENT != 2 || isNeedSubAccountNr) {
-         Label lblAnmeldekennung = new Label(comData, 0);
+         Label lblAnmeldekennung = GUI.getStyleFactory().createLabel(comData, 0);
          lblAnmeldekennung.setBackground(SWTResourceManager.getThemeBackground());
          GridData gd_blbAnmeldekennung = new GridData(16777216, 16777216, false, false, 1, 1);
          gd_blbAnmeldekennung.minimumWidth = 350;
          lblAnmeldekennung.setLayoutData(gd_blbAnmeldekennung);
          lblAnmeldekennung.setText("Anmeldekennung");
          lblAnmeldekennung.setForeground(SWTResourceManager.getThemeForeground());
-         lblAnmeldekennung.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-         this.txtAnmeldekennung = new Text(comData, 16777216);
+         this.txtAnmeldekennung = GUI.getStyleFactory().createText(comData, 16777216);
          this.txtAnmeldekennung.setToolTipText("Geben oder kopieren Sie Ihre Anmeldekennung des Online-Banking hier ein");
-         this.txtAnmeldekennung.setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
          GridData gd_txtAnmeldekennung = new GridData(16777216, 16777216, true, false, 1, 1);
          gd_txtAnmeldekennung.minimumWidth = 350;
          this.txtAnmeldekennung.setLayoutData(gd_txtAnmeldekennung);
@@ -812,7 +746,7 @@ public class AccountCreator extends Dialog {
 
          this.toCheckGetSetUsername = true;
          if (!StringCharUtils.isNullOrEmpty(infoUsername)) {
-            new Label(comData, 0);
+            GUI.getStyleFactory().createLabel(comData, 0);
          }
       }
 
@@ -840,15 +774,13 @@ public class AccountCreator extends Dialog {
       if (subAccountList.size() > 0 && ACCOUNT_ART_IDENT == 1 && StringCharUtils.isNullOrEmptyOrNothing(accountType2)
          || subAccountList.size() > 0 && ACCOUNT_ART_IDENT == 2 && !isNeedSubAccountNr
          || subAccountList.size() > 0 && ACCOUNT_ART_IDENT == 3) {
-         Label lblUnterkonto = new Label(comData, 0);
+         Label lblUnterkonto = GUI.getStyleFactory().createLabel(comData, 0);
          lblUnterkonto.setBackground(SWTResourceManager.getThemeBackground());
          lblUnterkonto.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
          lblUnterkonto.setText("Unterkonto");
          lblUnterkonto.setForeground(SWTResourceManager.getThemeForeground());
-         lblUnterkonto.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
          if (subAccountList.size() == 0) {
-            this.txtUnterkonto = new Text(comData, 16777216);
-            this.txtUnterkonto.setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
+            this.txtUnterkonto = GUI.getStyleFactory().createText(comData, 16777216);
             this.txtUnterkonto.addModifyListener(new ModifyListener() {
                @Override
                public void modifyText(ModifyEvent e) {
@@ -860,7 +792,7 @@ public class AccountCreator extends Dialog {
             this.txtUnterkonto.setLayoutData(gd_txtUnterkonto);
             this.toCheckGetSetUnterkontoTxt = true;
          } else {
-            this.cmbUnterkonto = new Combo(comData, 16777224);
+            this.cmbUnterkonto = GUI.getStyleFactory().createCombo(comData, 16777224);
             this.cmbUnterkonto.setItems(new String[]{"Kontoart Nr 1", "Kontoart Nr 2"});
             this.cmbUnterkonto.addSelectionListener(new SelectionAdapter() {
                @Override
@@ -920,7 +852,7 @@ public class AccountCreator extends Dialog {
             }
          }
 
-         new Label(comData, 0);
+         GUI.getStyleFactory().createLabel(comData, 0);
       }
 
       this.extraAttributes = null;
@@ -938,15 +870,14 @@ public class AccountCreator extends Dialog {
          Label[] lblExtraAttributes = new Label[this.extraAttributes.size()];
          this.cbxExtraAttributes = new Button[this.extraAttributes.size()];
          this.txtExtraAttributes = new Text[this.extraAttributes.size()];
-         new Label(comData, 0);
-         new Label(comData, 0);
-         Label lblExtraAttributesArea = new Label(comData, 0);
+         GUI.getStyleFactory().createLabel(comData, 0);
+         GUI.getStyleFactory().createLabel(comData, 0);
+         Label lblExtraAttributesArea = GUI.getStyleFactory().createLabel(comData, 0);
          lblExtraAttributesArea.setBackground(SWTResourceManager.getThemeBackground());
          lblExtraAttributesArea.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
          lblExtraAttributesArea.setText("zusätzliche Angaben");
          lblExtraAttributesArea.setForeground(SWTResourceManager.getThemeForeground());
-         lblExtraAttributesArea.setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-         Label extraSeparator = new Label(comData, 258);
+         Label extraSeparator = GUI.getStyleFactory().createLabel(comData, 258);
          GridData extraPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
          extraPlatz.widthHint = 500;
          extraPlatz.heightHint = 2;
@@ -1002,16 +933,15 @@ public class AccountCreator extends Dialog {
          }
 
          for (int extra = 0; extra < this.extraAttributes.size(); extra++) {
-            new Label(comData, 0);
+            GUI.getStyleFactory().createLabel(comData, 0);
             if (this.extraAttributes.get(extra).contains("(true/false)")) {
                final int extranr = extra;
-               final int extraPixel = hidpiWin;
-               this.cbxExtraAttributes[extra] = new Button(comData, 32);
+               final int extraPixel = 0; // Fork 1.0.28: Font-Block entfallen – kein HiDPI-Versatz mehr, Standard-Checkbox
+               this.cbxExtraAttributes[extra] = GUI.getStyleFactory().createCheckbox(comData);
                this.cbxExtraAttributes[extra].setBackground(SWTResourceManager.getThemeBackground());
                this.cbxExtraAttributes[extra].setForeground(SWTResourceManager.getThemeForeground());
                this.cbxExtraAttributes[extra].setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
                this.cbxExtraAttributes[extra].setText(this.extraAttributes.get(extra).replace("(true/false)", "").trim());
-               this.cbxExtraAttributes[extra].setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
                if (System.getProperty("os.name").contains("Win")) {
                   this.cbxExtraAttributes[extra].addPaintListener(new PaintListener() {
                      @Override
@@ -1022,25 +952,23 @@ public class AccountCreator extends Dialog {
                   });
                }
             } else {
-               lblExtraAttributes[extra] = new Label(comData, 0);
+               lblExtraAttributes[extra] = GUI.getStyleFactory().createLabel(comData, 0);
                lblExtraAttributes[extra].setBackground(SWTResourceManager.getThemeBackground());
                lblExtraAttributes[extra].setForeground(SWTResourceManager.getThemeForeground());
                lblExtraAttributes[extra].setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
                lblExtraAttributes[extra].setText(this.extraAttributes.get(extra).replace(" (true/false)", ""));
-               lblExtraAttributes[extra].setFont(SWTResourceManager.getFont(labelFont, labelTextSize, 0));
-               this.txtExtraAttributes[extra] = new Text(comData, 16777216);
-               this.txtExtraAttributes[extra].setFont(SWTResourceManager.getFont(fieldFont, fieldTextSize, 0));
+               this.txtExtraAttributes[extra] = GUI.getStyleFactory().createText(comData, 16777216);
                GridData gd_ExtraAttribute = new GridData(16777216, 16777216, true, false, 1, 1);
                gd_ExtraAttribute.minimumWidth = 350;
                this.txtExtraAttributes[extra].setLayoutData(gd_ExtraAttribute);
             }
          }
 
-         new Label(comData, 0);
+         GUI.getStyleFactory().createLabel(comData, 0);
       }
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau/Weiß
-      Label footerSeparator = new Label(this.shell, 258);
+      Label footerSeparator = GUI.getStyleFactory().createLabel(this.shell, 258);
       footerSeparator.setBackground(SWTResourceManager.getThemeBackground());
       footerSeparator.setForeground(SWTResourceManager.getThemeBackground());
       GridData fussTrennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
@@ -1050,26 +978,12 @@ public class AccountCreator extends Dialog {
       footer.setBackground(SWTResourceManager.getThemeBackground());
       footer.setLayout(new GridLayout(3, false)); // Fork 1.0.28: Zurueck / Fehler / Anlegen in einer Layout-Zeile
       footer.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
-      final Button btnBack = new Button(footer, 8388608);
+      final Button btnBack = GUI.getStyleFactory().createButton(footer); // Fork 1.0.28: wie Hibiscus/Jameica (StyleFactory, kein eigenes Hover/Drueck-Styling)
       GridData zurueckPlatz = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
       zurueckPlatz.widthHint = 150;
       btnBack.setLayoutData(zurueckPlatz);
       btnBack.setEnabled(true);
-      btnBack.setCursor(SWTResourceManager.getCursor(21));
-      btnBack.setForeground(SWTResourceManager.getThemeForeground());
-      btnBack.setBackground(SWTResourceManager.getThemeBackground());
       btnBack.setImage(SWTUtil.getImage("go-previous.png"));
-      btnBack.addMouseTrackListener(new MouseTrackAdapter() {
-         @Override
-         public void mouseEnter(MouseEvent e) {
-            btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-         }
-
-         @Override
-         public void mouseExit(MouseEvent e) {
-            btnBack.setBackground(SWTResourceManager.getThemeBackground());
-         }
-      });
       btnBack.addListener(SWT.Selection, ereignis -> { // Fork 1.0.28: Selection statt mouseDown
             try {
                SWTUtil.disposeChildren(AccountCreator.this.shell);
@@ -1121,25 +1035,18 @@ public class AccountCreator extends Dialog {
             }
          }
       });
-      btnBack.addListener(26, e ->
-         btnBack.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
-      btnBack.addListener(27, e ->
-         btnBack.setBackground(SWTResourceManager.getThemeBackground()));
       btnBack.setText("Zurück"); // Fork 1.0.28: einheitliche Schreibweise
-      this.lblError = new Label(footer, 16777280);
-      this.lblError.setFont(SWTResourceManager.getFont(display.getSystemFont().getFontData()[0].getName(), errorFontSize, 1));
+      this.lblError = GUI.getStyleFactory().createLabel(footer, 16777280);
+      this.lblError.setFont(de.willuhn.jameica.gui.util.Font.BOLD.getSWTFont()); // Fork 1.0.28: Standard-BOLD statt eigener Groesse
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Dunkelrot
       this.lblError.setForeground(SWTResourceManager.getThemeForeground());
       this.lblError.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
-      final Button btnCreateAccount = new Button(footer, 8388608);
+      final Button btnCreateAccount = GUI.getStyleFactory().createButton(footer); // Fork 1.0.28: wie Hibiscus/Jameica (StyleFactory, kein eigenes Hover/Drueck-Styling)
       GridData anlegenPlatz = new GridData(SWT.END, SWT.CENTER, false, false);
       anlegenPlatz.widthHint = 150;
       btnCreateAccount.setLayoutData(anlegenPlatz);
       btnCreateAccount.setEnabled(true);
       btnCreateAccount.setImage(SWTUtil.getImage("ok.png"));
-      btnCreateAccount.setForeground(SWTResourceManager.getThemeForeground());
-      btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground());
-      btnCreateAccount.setCursor(SWTResourceManager.getCursor(21));
       btnCreateAccount.addListener(SWT.Selection, ereignis -> AccountCreator.this.createHibiscusAccount()); // Fork 1.0.28: Selection statt mouseDown
       btnCreateAccount.addTraverseListener(new TraverseListener() {
          @Override
@@ -1148,21 +1055,6 @@ public class AccountCreator extends Dialog {
                event.doit = false;
                AccountCreator.this.createHibiscusAccount();
             }
-         }
-      });
-      btnCreateAccount.addListener(26, e ->
-         btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_HIGHLIGHT_SHADOW)));
-      btnCreateAccount.addListener(27, e ->
-         btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground()));
-      btnCreateAccount.addMouseTrackListener(new MouseTrackAdapter() {
-         @Override
-         public void mouseEnter(MouseEvent e) {
-            btnCreateAccount.setBackground(SWTResourceManager.getColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
-         }
-
-         @Override
-         public void mouseExit(MouseEvent e) {
-            btnCreateAccount.setBackground(SWTResourceManager.getThemeBackground());
          }
       });
       btnCreateAccount.setText("Konto anlegen"); // Fork 1.0.28: ohne Auslassungspunkte

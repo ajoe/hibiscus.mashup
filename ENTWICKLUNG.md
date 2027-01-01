@@ -142,9 +142,22 @@ Programmteilen aller vier Betriebssysteme mitliefern) und `bibliotheken-pruefung
 
 ## Plugin lokal testen
 
+Jameica lädt beim Start automatisch alle Verzeichnisse unter `<Jameica-Ordner>/plugins/`, die eine
+`plugin.xml` enthalten – eine entpackte Installation wird also ohne weitere Registrierung geladen
+(nur ein Neustart von Jameica ist nötig; ein Plugin-Neustart allein gibt es nicht).
+
 1. ZIP bauen (`./build.sh -B verify`, schneller mit `-DskipTests`; Windows entsprechend mit `build.ps1`).
 2. In Jameica unter *Datei → Einstellungen → Plugins* beim Eintrag **Hibiscus.Mashup** „Manuell
    aktualisieren…“ wählen und `target/hibiscus.mashup-<version>.zip` einspielen; Jameica neu starten.
+   Alternativ das ZIP direkt entpacken (gleiche Wirkung, ohne Dialog):
+   `unzip -o target/hibiscus.mashup-<version>.zip -d <Jameica-Ordner>/plugins/` – dabei werden
+   `hibiscus.mashup.jar`, `plugin.xml`, `lib/`, `img/` und `lang/` ersetzt; danach Jameica neu starten.
+   Für reine Java-Änderungen genügt sogar ein Patch des installierten Jars (Jameica vorher schließen):
+   `./mvnw -B compile -DskipTests`, dann aus `target/classes`
+   `zip -u <Jameica-Ordner>/plugins/hibiscus.mashup/hibiscus.mashup.jar 'de/derrichter/.../Klasse*.class'`
+   (das `*` zieht die inneren Klassen mit ein); Sprachdateien lassen sich ohne Build kopieren
+   (`src/main/plugin/lang/*.properties` nach `plugins/hibiscus.mashup/lang/`). Vor dem Commit/Push
+   trotzdem einmal den vollständigen `./build.sh -B clean verify` laufen lassen.
 3. Protokoll: `<Jameica-Ordner>/jameica.log`. Mehr Einzelheiten mit dem Log-Level DEBUG oder TRACE in den
    Jameica-Einstellungen (danach wieder auf INFO).
 4. Zur Fehlersuche an Browser-Instituten den Browser sichtbar starten (*Datei → Einstellungen → Mashup*).

@@ -65,16 +65,16 @@ public final class AppFreigabeHinweis implements AutoCloseable {
          neu.setText(titel);
          neu.setLayout(new GridLayout(2, false));
          if (logo != null) {
-            Label bild = new Label(neu, SWT.NONE);
+            Label bild = GUI.getStyleFactory().createLabel(neu, SWT.NONE); // Fork 1.0.28: Standard-Font wie in Hibiscus
             bild.setImage(SWTUtil.getImage(logo));
             bild.setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
          }
-         Label beschriftung = new Label(neu, SWT.WRAP);
+         Label beschriftung = GUI.getStyleFactory().createLabel(neu, SWT.WRAP); // Fork 1.0.28: Standard-Font wie in Hibiscus
          beschriftung.setText(text);
          GridData breite = new GridData(SWT.FILL, SWT.CENTER, true, false, logo == null ? 2 : 1, 1);
          breite.widthHint = de.derrichter.hibiscus.mashup.utils.SWTUtil.scaledPxWidthDPI(380);
          beschriftung.setLayoutData(breite);
-         Button abbrechen = new Button(neu, SWT.PUSH);
+         Button abbrechen = GUI.getStyleFactory().createButton(neu); // Fork 1.0.28: Standard-Button wie in Hibiscus
          abbrechen.setText("Abbrechen");
          abbrechen.setLayoutData(new GridData(SWT.END, SWT.CENTER, true, false, 2, 1));
          abbrechen.addListener(SWT.Selection, e -> neu.close());
