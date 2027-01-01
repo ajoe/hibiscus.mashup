@@ -411,7 +411,7 @@ Das Add-on [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) meldet si
 als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neuen API-Schlüssel (siehe oben).
 
 1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
-2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus Mashup)*.
+2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus.Mashup)*.
 3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus.Mashup das Konto.
 4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
 

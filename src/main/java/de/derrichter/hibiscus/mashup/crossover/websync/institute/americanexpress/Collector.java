@@ -158,7 +158,7 @@ public class Collector extends KontoSyncHandler {
                .getString(metaIdentifier1, "");
             Logger.trace("currentMetaDeviceIDinHibiscusSettings (for Cookie): " + currentMetaDeviceIDinHibiscusSettings);
             if (!StringCharUtils.isNullOrEmptyOrNothing(currentMetaDeviceIDinHibiscusSettings)) {
-               Logger.info("Device-ID von Hibiscus Mashup gefunden -> erzeuge Cookie...");
+               Logger.info("Device-ID von Hibiscus.Mashup gefunden -> erzeuge Cookie...");
                seleniumWebDriver.get("https://www.americanexpress.com/de-de/account/login/");
 
                try {
@@ -180,7 +180,7 @@ public class Collector extends KontoSyncHandler {
                .getString(metaIdentifier2, "");
             Logger.trace("currentMetaAgentIDinHibiscusSettings (for Cookie): " + currentMetaAgentIDinHibiscusSettings);
             if (!StringCharUtils.isNullOrEmptyOrNothing(currentMetaAgentIDinHibiscusSettings)) {
-               Logger.info("Agent-ID von Hibiscus Mashup gefunden -> erzeuge Cookie...");
+               Logger.info("Agent-ID von Hibiscus.Mashup gefunden -> erzeuge Cookie...");
                seleniumWebDriver.get("https://www.americanexpress.com/de-de/account/login/");
 
                try {
@@ -248,7 +248,7 @@ public class Collector extends KontoSyncHandler {
                Logger.trace("currentMetaDeviceIDinHibiscusSettings (last stored): " + currentMetaDeviceIDinHibiscusSettings);
                Logger.trace("currentCookieDeviceID (after login in Cookie): " + currentCookieDeviceID);
                if (!currentCookieDeviceID.equals(currentMetaDeviceIDinHibiscusSettings)) {
-                  Logger.info("Device-ID von Cookie nach Login unterscheidet sich von Hibiscus Mashup -> Speichere neue ID ...");
+                  Logger.info("Device-ID von Cookie nach Login unterscheidet sich von Hibiscus.Mashup -> Speichere neue ID ...");
                   Application.getPluginLoader()
                      .getPlugin(HibiscusMashup.class)
                      .getResources()
@@ -266,7 +266,7 @@ public class Collector extends KontoSyncHandler {
                Logger.trace("currentMetaAgentIDinHibiscusSettings (last stored): " + currentMetaAgentIDinHibiscusSettings);
                Logger.trace("currentCookieAgentID (after login in Cookie): " + currentCookieAgentID);
                if (!currentCookieAgentID.equals(currentMetaAgentIDinHibiscusSettings)) {
-                  Logger.info("Agent-ID von Cookie nach Login unterscheidet sich von Hibiscus Mashup -> Speichere neue ID ...");
+                  Logger.info("Agent-ID von Cookie nach Login unterscheidet sich von Hibiscus.Mashup -> Speichere neue ID ...");
                   Application.getPluginLoader()
                      .getPlugin(HibiscusMashup.class)
                      .getResources()

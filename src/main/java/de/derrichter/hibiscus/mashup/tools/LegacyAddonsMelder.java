@@ -191,7 +191,7 @@ public final class LegacyAddonsMelder {
       Map<String, String> benoetigt = new TreeMap<>(addons);
       benoetigt.keySet().retainAll(verlangt.keySet());
 
-      StringBuilder text = new StringBuilder("Hibiscus Mashup: ");
+      StringBuilder text = new StringBuilder("Hibiscus.Mashup: ");
       if (!entbehrlich.isEmpty()) {
          text.append("nicht mehr nötige Add-ons installiert: ")
            .append(textDerAddons(entbehrlich, verlangt))
@@ -201,7 +201,7 @@ public final class LegacyAddonsMelder {
       if (!benoetigt.isEmpty()) {
          text.append("Add-ons, die andere Plugins noch verlangen: ")
            .append(textDerAddons(benoetigt, verlangt))
-           .append(". Bitte installiert lassen, solange Sie diese Plugins nutzen; Hibiscus Mashup selbst braucht sie nicht. ");
+           .append(". Bitte installiert lassen, solange Sie diese Plugins nutzen; Hibiscus.Mashup selbst braucht sie nicht. ");
       }
 
       if (hatVerschattende(addons.keySet())) {

@@ -131,7 +131,7 @@ public class Collector extends KontoSyncHandler {
          Logger.trace("currentMetaDeviceIDinHibiscusAccount (for Cookie): " + currentMetaDeviceIDinHibiscusAccount);
          Logger.trace("currentMetaDeviceIDinHibiscusSettings (for Cookie): " + currentMetaDeviceIDinHibiscusSettings);
          if (!StringCharUtils.isNullOrEmptyOrNothing(currentMetaDeviceIDinHibiscusSettings)) {
-            Logger.info("Device-ID von Hibiscus Mashup gefunden -> erzeuge Cookie...");
+            Logger.info("Device-ID von Hibiscus.Mashup gefunden -> erzeuge Cookie...");
             seleniumWebDriver.get("https://meine.santander.de/olb");
             SeleniumUtils.waitForPageLoading(seleniumWebDriver, "", "", true);
 
@@ -176,7 +176,7 @@ public class Collector extends KontoSyncHandler {
             Logger.trace("currentMetaDeviceIDinHibiscusSettings (last stored): " + currentMetaDeviceIDinHibiscusSettings);
             Logger.trace("currentCookieDeviceID (after login in Cookie): " + currentCookieDeviceID);
             if (!currentCookieDeviceID.equals(currentMetaDeviceIDinHibiscusSettings)) {
-               Logger.info("Device-ID von Cookie nach Login unterscheidet sich von Hibiscus Mashup -> Speichere neue ID ...");
+               Logger.info("Device-ID von Cookie nach Login unterscheidet sich von Hibiscus.Mashup -> Speichere neue ID ...");
                konto.setMeta(metaIdentifier, currentCookieDeviceID);
                Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getSettings().setAttribute(metaIdentifier, currentCookieDeviceID);
             }
@@ -333,8 +333,8 @@ public class Collector extends KontoSyncHandler {
                Auth.resetPassword(konto, monitor, this.getShortName(), konto.getKundennummer());
                Logger.debug("Passwort-Reset erfolgreich");
                if (error.getMessage().contains("das Online Banking über ein Lesezeichen aufgerufen")) {
-                  Logger.info("Angeblich falsches Lesezeichen aufgerufen: Device-ID von Cookie von Hibiscus Mashup wird zurückgesetzt ...");
-                  monitor.log("Angeblich falsches Lesezeichen aufgerufen: Device-ID von Cookie von Hibiscus Mashup wird zurückgesetzt ...");
+                  Logger.info("Angeblich falsches Lesezeichen aufgerufen: Device-ID von Cookie von Hibiscus.Mashup wird zurückgesetzt ...");
+                  monitor.log("Angeblich falsches Lesezeichen aufgerufen: Device-ID von Cookie von Hibiscus.Mashup wird zurückgesetzt ...");
                   konto.setMeta(metaIdentifier, "");
                   Application.getPluginLoader().getPlugin(HibiscusMashup.class).getResources().getSettings().setAttribute(metaIdentifier, "");
                }

@@ -28,7 +28,7 @@ class AddonKonfliktTest {
    void erklaertFehlendeMethodenUndLaesstAndereMeldungen() {
       assertEquals("Kein Saldo gefunden", AddonKonflikt.meldung(new IllegalStateException("Kein Saldo gefunden")));
       String fehlend = AddonKonflikt.meldung(new NoSuchMethodError("getBody()"));
-      assertTrue(fehlend.startsWith("Eine Programmbibliothek passt nicht zu Hibiscus Mashup (java.lang.NoSuchMethodError: getBody())."), fehlend);
+      assertTrue(fehlend.startsWith("Eine Programmbibliothek passt nicht zu Hibiscus.Mashup (java.lang.NoSuchMethodError: getBody())."), fehlend);
       assertTrue(AddonKonflikt.meldung("X", "Hinweis").endsWith("(X). Hinweis"));
    }
 }

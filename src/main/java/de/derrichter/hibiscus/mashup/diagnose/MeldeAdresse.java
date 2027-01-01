@@ -34,7 +34,7 @@ public final class MeldeAdresse {
          felder.put("title", "[" + institut + "] ");
          felder.put("institut", institut);
       }
-      felder.put("plugin", umgebung.getOrDefault("Hibiscus Mashup", ""));
+      felder.put("plugin", umgebung.getOrDefault("Hibiscus.Mashup", ""));
       felder.put(
          "umgebung", "Jameica " + umgebung.get("Jameica") + ", Hibiscus " + umgebung.get("Hibiscus") + ", Java " + umgebung.get("Java") + ", " + umgebung.get("Betriebssystem")
       );

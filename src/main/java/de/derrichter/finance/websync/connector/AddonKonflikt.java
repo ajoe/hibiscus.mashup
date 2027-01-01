@@ -30,7 +30,7 @@ public final class AddonKonflikt {
    }
 
    static String meldung(String fehler, String hinweis) {
-      return "Eine Programmbibliothek passt nicht zu Hibiscus Mashup (" + fehler + "). "
+      return "Eine Programmbibliothek passt nicht zu Hibiscus.Mashup (" + fehler + "). "
          + (hinweis.isEmpty() ? "Vermutlich bringt ein anderes Plugin eine ältere Fassung mit." : hinweis);
    }
 
@@ -42,7 +42,7 @@ public final class AddonKonflikt {
 
    static String htmlUnitHinweis(String ort, String version) {
       return ort.contains(ADDONS)
-         ? "HtmlUnit " + version + " wird aus dem früheren Add-on hibiscus.scripting.htmlunit geladen statt aus Hibiscus Mashup. Abrufe können "
+         ? "HtmlUnit " + version + " wird aus dem früheren Add-on hibiscus.scripting.htmlunit geladen statt aus Hibiscus.Mashup. Abrufe können "
             + "daran scheitern. Bitte deinstallieren Sie das Add-on unter Datei -> Einstellungen -> Plugins, wenn kein anderes Plugin es verlangt, "
             + "und starten Sie Jameica neu."
          : "";

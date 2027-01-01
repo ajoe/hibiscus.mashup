@@ -51,7 +51,7 @@ public class LicenseControl extends AbstractControl {
          Logger.error("unable to read info.xml from plugin hibiscus.mashup", e);
       }
 
-      buffer.append("<p><span color=\"header\" font=\"header\">" + this.i18n.tr("Hibiscus Mashup") + "</span></p>");
+      buffer.append("<p><span color=\"header\" font=\"header\">" + this.i18n.tr("Hibiscus.Mashup") + "</span></p>");
       if (manifest != null) {
          buffer.append("<p>");
          buffer.append(manifest.getDescription());

@@ -38,7 +38,7 @@ class ArchitekturTest {
    // ---------------------------------------------------------------- strenge Regeln
 
    /**
-    * Finance.Websync (die Abruf-Bibliothek) kennt von Hibiscus Mashup nur die Rückruf-Schnittstellen
+    * Finance.Websync (die Abruf-Bibliothek) kennt von Hibiscus.Mashup nur die Rückruf-Schnittstellen
     * in crossover.callback (Fortschritt, Dialoge) – nicht die Oberfläche, die Datenbank oder Hibiscus selbst.
     */
    @Test

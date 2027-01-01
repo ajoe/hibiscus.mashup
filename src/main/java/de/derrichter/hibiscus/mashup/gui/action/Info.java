@@ -32,7 +32,7 @@ public class Info implements Action {
          Logger.info(oce.getMessage());
       } catch (Exception e) {
          Logger.error("error while opening info dialog", e);
-         throw new ApplicationException(i18n.tr("Fehler beim Anzeigen des Info-Dialogs von Hibiscus Mashup"), e);
+         throw new ApplicationException(i18n.tr("Fehler beim Anzeigen des Info-Dialogs von Hibiscus.Mashup"), e);
       }
    }
 }

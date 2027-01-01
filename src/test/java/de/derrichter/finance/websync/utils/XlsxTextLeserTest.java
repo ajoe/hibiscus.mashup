@@ -348,7 +348,7 @@ class XlsxTextLeserTest {
 
    /** Gemeinsamer Text mit zwei Schriftläufen – POI schreibt ihn als zwei {@code <t>}-Stücke. */
    private static XSSFRichTextString gemeinsamerTextMitZweiLaufen(XSSFWorkbook workbook) {
-      XSSFRichTextString text = new XSSFRichTextString("Hibiscus Mashup");
+      XSSFRichTextString text = new XSSFRichTextString("Hibiscus.Mashup");
       XSSFFont fett = workbook.createFont();
       fett.setBold(true);
       text.applyFont(0, 8, fett);

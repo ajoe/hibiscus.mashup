@@ -43,12 +43,12 @@ public final class UpdateNotice {
     */
    public static void log(Version oldVersion, Version newVersion) {
       if (oldVersion == null || oldVersion.compareTo(FIRST_FORK_VERSION) >= 0) {
-         Logger.debug("Hibiscus Mashup: Update von Version " + oldVersion + " auf " + newVersion);
+         Logger.debug("Hibiscus.Mashup: Update von Version " + oldVersion + " auf " + newVersion);
       } else if (oldVersion.equals(LAST_ORIGINAL_VERSION)) {
-         Logger.debug("Hibiscus Mashup: Update von der letzten Original-Version " + oldVersion + " (Sebastian Richter) auf " + newVersion);
+         Logger.debug("Hibiscus.Mashup: Update von der letzten Original-Version " + oldVersion + " (Sebastian Richter) auf " + newVersion);
       } else {
          Logger.warn(
-            "Hibiscus Mashup: Update von der Original-Version "
+            "Hibiscus.Mashup: Update von der Original-Version "
                + oldVersion
                + " (Sebastian Richter) auf "
                + newVersion
@@ -70,10 +70,10 @@ public final class UpdateNotice {
     */
    public static void logWebsync(Version oldVersion) {
       if (oldVersion != null && oldVersion.equals(LAST_ORIGINAL_WEBSYNC_VERSION)) {
-         Logger.debug("Hibiscus Mashup: altes Plugin finance.websync in der letzten Original-Version " + oldVersion + " (Sebastian Richter) gefunden");
+         Logger.debug("Hibiscus.Mashup: altes Plugin finance.websync in der letzten Original-Version " + oldVersion + " (Sebastian Richter) gefunden");
       } else {
          Logger.warn(
-            "Hibiscus Mashup: altes Plugin finance.websync in der Original-Version "
+            "Hibiscus.Mashup: altes Plugin finance.websync in der Original-Version "
                + (oldVersion != null ? oldVersion : "(unbekannt)")
                + " (Sebastian Richter) gefunden. Ein Update von dieser Version ist nicht getestet; vorgesehen ist das Update von der letzten Original-Version "
                + LAST_ORIGINAL_WEBSYNC_VERSION

@@ -37,7 +37,7 @@ public class InfoDialog extends AbstractDialog<Object> {
       super(position, false);
       AbstractPlugin plugin = (AbstractPlugin)Application.getPluginLoader().getPlugin(HibiscusMashup.class);
       I18N i18n = plugin.getResources().getI18N();
-      this.setTitle(i18n.tr("Informationen zu Hibiscus Mashup"));
+      this.setTitle(i18n.tr("Informationen zu Hibiscus.Mashup"));
    }
 
    @Override
@@ -75,7 +75,7 @@ public class InfoDialog extends AbstractDialog<Object> {
       text.setText(
          "<form><p>Weiterentwicklung (Fork): <a href=\""
             + GitHubProjektUrlOpen.URL
-            + "\">github.com/ajoe/hibiscus.mashup</a><br/>Fehler bitte dort als Issue melden (Menü Mashup -> Diagnose-Bericht kopieren).</p><p><b>Hibiscus Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a> – Sebastian Richter entwickelte die Original-Plugins bis Hibiscus Mashup 0.9.48 bzw. Finance.Websync 0.9.83<br/><br/></p><p>Software-Version: "
+            + "\">github.com/ajoe/hibiscus.mashup</a><br/>Fehler bitte dort als Issue melden (Menü Mashup -> Diagnose-Bericht kopieren).</p><p><b>Hibiscus.Mashup - nonHBCI Institute und Produkte</b></p><p>Lizenz: CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026<br/>[<a href=\"http://creativecommons.org/licenses/by-nc-nd/4.0/deed.de\">creativecommons.org/licenses/by-nc-nd/4.0</a>]<br/><br/>Copyright by Sebastian Richter<br/><a href=\"http://hibiscus-mashup.derrichter.de/\">hibiscus-mashup.derrichter.de</a> – Sebastian Richter entwickelte die Original-Plugins bis Hibiscus.Mashup 0.9.48 bzw. Finance.Websync 0.9.83<br/><br/></p><p>Software-Version: "
             + plugin.getManifest().getVersion()
             + "<br/>Build: "
             + plugin.getManifest().getBuildnumber()

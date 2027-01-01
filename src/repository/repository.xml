@@ -37,8 +37,8 @@
   ZIP neben ihr umgeschrieben. Diese Vorlage enthält nur das Verzeichnis-
   index.
 -->
-<repository name="Hibiscus Mashup">
-  <plugins name="Hibiscus Mashup" url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/" certificate="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem">
+<repository name="Hibiscus.Mashup">
+  <plugins name="Hibiscus.Mashup" url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/" certificate="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup.pem">
     <plugin url="https://ajoe.github.io/hibiscus.mashup/hibiscus.mashup/"/>
   </plugins>
 </repository>

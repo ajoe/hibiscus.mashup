@@ -74,7 +74,7 @@ public final class LegacyWebsyncRemover {
       }
 
       StringBuilder msg = new StringBuilder();
-      msg.append("Finance.Websync ist jetzt Bestandteil von Hibiscus Mashup.\n\n");
+      msg.append("Finance.Websync ist jetzt Bestandteil von Hibiscus.Mashup.\n\n");
       if (!marked.isEmpty()) {
          msg.append("Das alte, separate Plugin 'finance.websync' wurde automatisch zum Entfernen vorgemerkt:\n");
          appendDirs(msg, marked);

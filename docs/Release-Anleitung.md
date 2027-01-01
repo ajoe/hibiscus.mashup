@@ -133,7 +133,7 @@ bitte als Issue.
 
 ## Installation
 - **Empfohlen – aus dem Plugin-Repository:** *Datei → Einstellungen → Plugins* → Reiter
-  **„Verfügbare Plugins“** → Repository „Hibiscus Mashup“ (`https://ajoe.github.io/hibiscus.mashup/`) → **Hibiscus.Mashup**
+  **„Verfügbare Plugins“** → Repository „Hibiscus.Mashup“ (`https://ajoe.github.io/hibiscus.mashup/`) → **Hibiscus.Mashup**
   aktualisieren → Jameica neu starten. Beim ersten Mal zeigt Jameica das Zertifikat des Repositorys; den
   Fingerabdruck mit der [FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#zertifikat-des-plugin-repositorys)
   vergleichen.
@@ -235,7 +235,7 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
 ## 9. In Jameica prüfen und abschließen
 
 1. **Installation aus dem Repository** (Maintainer): In Jameica *Datei → Einstellungen → Plugins* im
-   Reiter „Verfügbare Plugins“ das Repository „Hibiscus Mashup“ öffnen. Die neue Version muss angeboten werden; die
+   Reiter „Verfügbare Plugins“ das Repository „Hibiscus.Mashup“ öffnen. Die neue Version muss angeboten werden; die
    Installation meldet „Digitale Signatur des Plugins … korrekt“ und fragt nicht nach einer fehlenden Signatur.
    Jameica neu starten. Das Ergebnis als Satz im ChangeLog des nächsten Abschnitts bzw. unter „Testvermerke“
    festhalten.

@@ -24,7 +24,7 @@ public class License extends AbstractView {
 
    @Override
    public void bind() throws Exception {
-      GUI.getView().setTitle(i18n.tr("Lizenzinformationen von Hibiscus Mashup"));
+      GUI.getView().setTitle(i18n.tr("Lizenzinformationen von Hibiscus.Mashup"));
       LicenseControl control = new LicenseControl(this);
       Part libs = control.getLibList();
       libs.paint(this.getParent());

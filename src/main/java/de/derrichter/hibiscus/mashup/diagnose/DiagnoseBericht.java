@@ -24,7 +24,7 @@ public final class DiagnoseBericht {
     */
    public static final String HINWEIS_BEI_FEHLER =
       "\n\nTipp: Sollten Sie mit dieser Fehlermeldung nichts anfangen können, bitte helfen Sie uns:"
-         + "\n- Installieren Sie die neueste Version von Hibiscus Mashup: https://github.com/ajoe/hibiscus.mashup/releases"
+         + "\n- Installieren Sie die neueste Version von Hibiscus.Mashup: https://github.com/ajoe/hibiscus.mashup/releases"
          + "\n- Schauen Sie unter https://github.com/ajoe/hibiscus.mashup/issues, ob der Fehler schon bekannt ist."
          + "\n- Sonst melden Sie ihn mit dem Knopf „Problem melden…“ im Fenster zum Fehler"
          + " (auch später: Menü Mashup -> Diagnose-Bericht)."
@@ -49,7 +49,7 @@ public final class DiagnoseBericht {
       String erstellt, Map<String, String> umgebung, List<String> konten, List<String> fehlerstellen, List<String> gelungeneAbrufe, List<String> logEintraege
    ) {
       StringBuilder sb = new StringBuilder(4096);
-      sb.append("Diagnose-Bericht Hibiscus Mashup (erstellt ").append(erstellt).append(")\n")
+      sb.append("Diagnose-Bericht Hibiscus.Mashup (erstellt ").append(erstellt).append(")\n")
          .append("Automatisch ersetzt: IBAN, E-Mail-Adressen, Beträge, Nummern ab 6 Ziffern, Benutzername, Kontoinhaber.\n")
          .append("Bitte vor dem Absenden durchsehen (z. B. andere Namen in Fehlermeldungen).\n");
 
@@ -93,7 +93,7 @@ public final class DiagnoseBericht {
    /** Bericht zu einem Rundgang durch die Seiten einer Bank. */
    static String rundgang(String erstellt, Map<String, String> umgebung, String protokoll) {
       StringBuilder sb = new StringBuilder(protokoll.length() + 1024);
-      sb.append("Rundgang Hibiscus Mashup (erstellt ").append(erstellt).append(")\n")
+      sb.append("Rundgang Hibiscus.Mashup (erstellt ").append(erstellt).append(")\n")
          .append("Aufbau der Bankseiten ohne persönliche Inhalte: X = Wort, # = Zahl. Bitte vor dem Absenden durchsehen.\n");
       haengeUmgebungAn(sb, umgebung);
       return sb.append("\n== Rundgang\n").append(protokoll).append('\n').toString();

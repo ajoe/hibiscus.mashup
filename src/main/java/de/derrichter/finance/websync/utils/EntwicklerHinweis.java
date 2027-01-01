@@ -15,7 +15,7 @@
 package de.derrichter.finance.websync.utils;
 
 /**
- * Einheitlicher Hinweis in Fehlermeldungen von Finance.Websync und Hibiscus Mashup (Fork 1.0.14).
+ * Einheitlicher Hinweis in Fehlermeldungen von Finance.Websync und Hibiscus.Mashup (Fork 1.0.14).
  *
  * <p>Die übernommenen Institute-Meldungen baten an über 200 Stellen in fünf Wortvarianten darum,
  * „den Entwickler im Forum zu informieren“. Seit 1.0.14 verweisen alle diese Meldungen auf das

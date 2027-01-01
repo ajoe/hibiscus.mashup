@@ -127,7 +127,7 @@ class FehlerstelleTest {
 
    @Test
    void meldeAdressen() {
-      Map<String, String> umgebung = Map.of("Hibiscus Mashup", "1.0.19 (Build 1)", "Jameica", "2.14.0", "Hibiscus", "2.14.0", "Java", "21", "Betriebssystem", "Windows 11");
+      Map<String, String> umgebung = Map.of("Hibiscus.Mashup", "1.0.19 (Build 1)", "Jameica", "2.14.0", "Hibiscus", "2.14.0", "Java", "21", "Betriebssystem", "Windows 11");
       String neu = MeldeAdresse.neu("Raisin (früher WeltSparen)", umgebung);
       assertTrue(neu.startsWith("https://github.com/ajoe/hibiscus.mashup/issues/new?template=fehler.yml&title=%5BRaisin+"), neu);
       assertTrue(neu.contains("&plugin=1.0.19+%28Build+1%29&umgebung=Jameica+2.14.0%2C+Hibiscus+2.14.0"), neu);

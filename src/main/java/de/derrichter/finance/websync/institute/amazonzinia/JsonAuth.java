@@ -95,7 +95,7 @@ public final class JsonAuth {
       // gleichbleibende Gerätekennung, damit Zinia nicht bei jedem Abruf ein neues Gerät sieht
       String geraet = UUID.nameUUIDFromBytes(("hibiscus.mashup:" + name.toLowerCase(Locale.ROOT)).getBytes(StandardCharsets.UTF_8)).toString();
       return new JSONObject()
-         .put("deviceInformation", new JSONObject().put("deviceUUID", geraet).put("webDeviceInfo", new JSONObject().put("version", "Hibiscus Mashup")))
+         .put("deviceInformation", new JSONObject().put("deviceUUID", geraet).put("webDeviceInfo", new JSONObject().put("version", "Hibiscus.Mashup")))
          .put("language", "de-DE")
          .put("documentType", "email")
          .put("isRememberMe", false)

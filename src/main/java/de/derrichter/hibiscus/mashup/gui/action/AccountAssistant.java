@@ -33,7 +33,7 @@ public class AccountAssistant implements Action {
          Logger.info(oce.getMessage());
       } catch (Exception e) {
          Logger.error("error while opening accountassistant wizard dialog", e);
-         throw new ApplicationException(i18n.tr("Fehler beim Anzeigen des Konto-Anlageassistenten von Hibiscus Mashup"), e);
+         throw new ApplicationException(i18n.tr("Fehler beim Anzeigen des Konto-Anlageassistenten von Hibiscus.Mashup"), e);
       }
    }
 }

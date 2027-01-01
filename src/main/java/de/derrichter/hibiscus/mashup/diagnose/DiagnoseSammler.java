@@ -142,7 +142,7 @@ public final class DiagnoseSammler {
    static Map<String, String> umgebung() {
       Map<String, String> werte = new LinkedHashMap<>();
       Manifest mashup = Application.getPluginLoader().getPlugin(HibiscusMashup.class).getManifest();
-      werte.put("Hibiscus Mashup", mashup.getVersion() + " (Build " + mashup.getBuildnumber() + ")");
+      werte.put("Hibiscus.Mashup", mashup.getVersion() + " (Build " + mashup.getBuildnumber() + ")");
       werte.put("Jameica", String.valueOf(Application.getManifest().getVersion()));
       werte.put("Hibiscus", String.valueOf(Application.getPluginLoader().getPlugin(HBCI.class).getManifest().getVersion()));
       werte.put("Java", System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")");

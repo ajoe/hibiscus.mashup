@@ -128,7 +128,7 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
 
    @Override
    public String getName() {
-      return i18n.tr("non-HBCI (Hibiscus Mashup)");
+      return i18n.tr("non-HBCI (Hibiscus.Mashup)");
    }
 
    protected class WebSyncJobGroup extends AbstractSynchronizeBackend<WebSynchronizeJobProvider>.JobGroup {
@@ -223,7 +223,7 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                         + financeWebsyncBuild
                         + " vom "
                         + financeWebsyncBuildDate
-                        + "] [Hibiscus Mashup ver. "
+                        + "] [Hibiscus.Mashup ver. "
                         + mashupPlugin.getManifest().getVersion()
                         + " | Build: "
                         + mashupPlugin.getManifest().getBuildnumber()
@@ -240,7 +240,7 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                               + financeWebsyncBuild
                               + " vom "
                               + financeWebsyncBuildDate
-                              + "] [Hibiscus Mashup ver. "
+                              + "] [Hibiscus.Mashup ver. "
                               + mashupPlugin.getManifest().getVersion()
                               + " | Build: "
                               + mashupPlugin.getManifest().getBuildnumber()
@@ -281,7 +281,7 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
                            + plugin.getManifest().getName()
                            + "' ("
                            + plugin.getManifest().getDescription()
-                           + ") ist mit Hibiscus Mashup nicht kompatibel! und muss vorher deinstalliert werden." // Fork 1.0.24: ohne Verweis auf das eingestellte Forum
+                           + ") ist mit Hibiscus.Mashup nicht kompatibel! und muss vorher deinstalliert werden." // Fork 1.0.24: ohne Verweis auf das eingestellte Forum
                      );
                   }
                }
@@ -296,7 +296,7 @@ public class WebSynchronizeBackend extends AbstractSynchronizeBackend<WebSynchro
 
          try {
             this.checkInterrupted();
-            Logger.info("processing non-HBCI (Hibiscus Mashup) jobs");
+            Logger.info("processing non-HBCI (Hibiscus.Mashup) jobs");
             if (this.jobs.get(0).getClass().getSimpleName().equals("WebSynchronizeJobSepaUeberweisung")) {
                monitor.log(" ");
                monitor.log("Führe Auftrag für Konto '" + kontoLongName + "' aus ...");
