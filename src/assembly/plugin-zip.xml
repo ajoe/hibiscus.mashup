@@ -35,6 +35,12 @@
       <source>docs/Freigabe-Sebastian-Richter-2026-12-04.md</source>
       <outputDirectory>/</outputDirectory>
     </file>
+    <!-- Fork 1.0.28: Zusätzlich unter docs/ ablegen, damit die relativen Links in LICENSE.md
+         und URHEBER.md im ZIP auflösbar bleiben. -->
+    <file>
+      <source>docs/Freigabe-Sebastian-Richter-2026-12-04.md</source>
+      <outputDirectory>/docs</outputDirectory>
+    </file>
     <file>
       <source>docs/FAQ.md</source>
       <outputDirectory>/</outputDirectory>

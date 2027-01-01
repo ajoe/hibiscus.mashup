@@ -132,9 +132,14 @@ hibiscus.mashup/
 │                                 opencsv u. a. (28 JARs in lib/, plus hibiscus.mashup.jar)
 ├── img/                       ← Icons und Institutslogos beider Plugins
 ├── FAQ.md, LICENSE.md, URHEBER.md, Freigabe-Sebastian-Richter-2026-12-04.md
+├── docs/                        ← Freigabe-Sebastian-Richter-2026-12-04.md (zusätzlich)
 ├── LICENSE.txt
 └── ChangeLog.txt
 ```
+
+Die Freigabe liegt im Plugin-Hauptverzeichnis und zusätzlich in `docs/`, damit die relativen Links in
+`LICENSE.md` und `URHEBER.md` im ZIP auflösbar bleiben. `ENTWICKLUNG.md` wird nicht mitgeliefert;
+in `URHEBER.md` verweist der Link darauf auf die Repository-URL. Die Repository-Struktur bleibt unverändert.
 
 Weitere Maven-Properties: `plugin.url` (`<url>` in der `plugin.xml` des ZIPs), `plugin.homepage`,
 `plugin.buildnumber`, `selenium.manager.binaries.mitliefern` (`true` = Selenium Manager mitsamt den
