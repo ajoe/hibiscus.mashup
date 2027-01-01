@@ -76,7 +76,7 @@ public class AccountAssistantControls {
          LOGO_PATH = "Abfragefehler 'LOGO_PATH' #null";
       }
 
-      Button imageBankLogo = new Button(banksComposite, SWT.PUSH); // Fork 1.0.28: echter Button, auch per Tastatur erreichbar
+      Button imageBankLogo = new Button(banksComposite, SWT.PUSH | SWT.FLAT); // Fork 1.0.28: flacher Button ohne Rahmen, Bildgroesse statt Zelle
       imageBankLogo.addListener(SWT.Selection, ereignis -> {
             AccountAssistantControls.AD_URL = null;
 
@@ -101,7 +101,7 @@ public class AccountAssistantControls {
       });
       // Fork 1.0.22: Dark-Mode-Support – Systemfarbe statt hart codierter Weiß
       imageBankLogo.setCursor(SWTResourceManager.getCursor(21));
-      imageBankLogo.setLayoutData(new GridData(16777216, 16777216, false, false, 1, 1));
+      imageBankLogo.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false)); // Fork 1.0.28: nicht auf die ganze Zelle ziehen
       imageBankLogo.setToolTipText(DESCRIPTION);
       imageBankLogo.setImage(SWTUtil.getImage(LOGO_PATH));
       imageBankLogo.setBackground(SWTResourceManager.getThemeBackground());

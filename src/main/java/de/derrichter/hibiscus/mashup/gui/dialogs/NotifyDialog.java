@@ -112,6 +112,16 @@ public class NotifyDialog extends SimpleDialog {
                }
             }
          });
+          styledText.addTraverseListener(event -> { // Fork 1.0.28: Link auch per Enter erreichbar
+             if (event.detail == 4) {
+                event.doit = false;
+                try {
+                   BrowseURL.browse(new URI(labelLink));
+                } catch (Exception ex) {
+                   Logger.error("Open URI for Link-Event of lblInfoExtraAtt failed: ", ex);
+                }
+             }
+          });
          con.addText(this.getText().substring(this.getText().indexOf(labelLink) + labelLink.length() + 1), true);
       } else {
          con.addText(this.getText() + System.lineSeparator() + endSeparator, true);

@@ -433,7 +433,6 @@ public class AccountAssistantWizard extends Dialog {
       };
       Logger.debug("Institut Count: " + INSTITUT_COUNT);
       Logger.debug("Create-Buttons Count: " + this.BUTTONSCOUNT);
-      Control[] tabListHeader = new Control[]{this.ibanInput, btnPruefen, scrolledBanksComposite};
       TraverseListener tabbedAction = new TraverseListener() {
          @Override
          public void keyTraversed(TraverseEvent event) {
@@ -487,8 +486,11 @@ public class AccountAssistantWizard extends Dialog {
       }
 
       Logger.trace("tabList:" + StringCharUtils.formatedArrayListForLog(tabListCreateButtonsList));
-      this.shell.setTabList(tabListHeader);
-      scrolledBanksComposite.setTabList(new Control[]{banksComposite});
+      // Fork 1.0.28 (Fehlerbehebung): Tab-Listen nur auf den tatsächlichen Eltern setzen – ibanInput/btnPruefen
+      // liegen seit dem Layout-Umbau im Composite „suche“, banksComposite im ScrolledComposite-Viewport.
+      suche.setTabList(new Control[]{this.ibanInput, btnPruefen});
+      this.shell.setTabList(new Control[]{suche, scrolledBanksComposite});
+      banksComposite.setTabList(tabListCreateButtonsList.toArray(new Control[0]));
    }
 
    private void checkIBAN() {

@@ -165,9 +165,8 @@ public class PasswordDialog extends AbstractDialog {
             int textLineCount = simulatedTextForCount.split("\r\n|\r|\n").length;
             Logger.debug("textLineCount: " + textLineCount);
             browserComp.setSize(SWTUtil.scaledPxWidthDPI(browserWidth), SWTUtil.scaledPxWidthDPI(16) * ++textLineCount);
-            Rectangle clientArea = browserComp.getClientArea();
             Browser browser = new Browser(browserComp, 0);
-            browser.setBounds(0, 0, clientArea.width, clientArea.height);
+            browserComp.setLayout(new org.eclipse.swt.layout.FillLayout()); // Fork 1.0.28: Browser fuellt das Composite, kein setBounds
             String browserCode = "<html><body style='background-color: rgba("
                + bgRGBA[0]
                + ", "

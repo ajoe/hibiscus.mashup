@@ -243,7 +243,7 @@ public class AccountCreator extends Dialog {
       header.setBackground(SWTResourceManager.getThemeBackground());
       header.setLayout(new GridLayout(1, false));
       header.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false)); // Fork 1.0.28
-      Button logoHeader = new Button(header, SWT.PUSH); // Fork 1.0.28: echter Button statt Label
+      Button logoHeader = new Button(header, SWT.PUSH | SWT.FLAT); // Fork 1.0.28: flacher Button ohne Rahmen
       GridData logoPlatz = new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false);
       logoPlatz.widthHint = 120;
       logoPlatz.heightHint = 40;
@@ -369,14 +369,7 @@ public class AccountCreator extends Dialog {
                AccountCreator.this.schlageKontonummerVor(); // Fork 1.0.27
             }
          });
-         this.txtIBAN.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseDown(MouseEvent e) {
-               if (AccountCreator.this.txtIBAN.getText().equals("optional (notwendig für Überweisungen)")) {
-                  AccountCreator.this.txtIBAN.setText("");
-               }
-            }
-         });
+
          this.txtIBAN.addFocusListener(new FocusListener() {
             @Override
             public void focusLost(FocusEvent e) {
