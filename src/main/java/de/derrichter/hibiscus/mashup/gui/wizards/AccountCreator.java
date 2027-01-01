@@ -11,6 +11,7 @@
  */
 package de.derrichter.hibiscus.mashup.gui.wizards;
 
+import de.derrichter.hibiscus.mashup.MashupSettings;
 import de.willuhn.datasource.rmi.DBObject;
 import de.derrichter.finance.websync.utils.StringCharUtils;
 import de.derrichter.hibiscus.mashup.gui.action.BrowseURL;
@@ -64,6 +65,7 @@ import org.eclipse.swt.widgets.Dialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Monitor;
 import org.eclipse.swt.widgets.Shell;
@@ -240,6 +242,18 @@ public class AccountCreator extends Dialog {
       }
 
       // Fork 1.0.22: Dark-Mode-Support – Systemfarben statt hart codierter Grau
+      // Fork 1.0.28: Link rechts im Kopf zum FAQ-Abschnitt dieser Bank
+      final String faqUrl = "https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#" + faqAnker(INSTITUTE_OPTIONS);
+      Link faqLink = new Link(header, SWT.NONE);
+      faqLink.setLayoutData(new GridData(SWT.END, SWT.CENTER, true, false));
+      faqLink.setText("<a>" + MashupSettings.i18n().tr("konto.hilfe.bank") + "</a>");
+      faqLink.addListener(SWT.Selection, ereignis -> {
+         try {
+            BrowseURL.browse(new URI(faqUrl));
+         } catch (URISyntaxException error) {
+            Logger.error("FAQ-Link fehlerhaft: " + faqUrl, error);
+         }
+      });
       Label headerSeparator = GUI.getStyleFactory().createLabel(this.shell, 258);
       GridData kopfTrennPlatz = new GridData(SWT.FILL, SWT.CENTER, true, false);
       kopfTrennPlatz.heightHint = 2;
@@ -1095,6 +1109,51 @@ public class AccountCreator extends Dialog {
    }
 
    /** Fork 1.0.28: Link-Label per Enter/Leertaste öffnen (Maus bleibt wie bisher). */
+   /** Fork 1.0.28: FAQ-Anker (GitHub-Slug) des Abschnitts zur gewaehlten Bank; ohne eigenen Abschnitt: „Ungetestete Institute“. */
+   static String faqAnker(Class<?> optionsClass) {
+      if (optionsClass == null) {
+         return "konten-anlegen-und-abrufen";
+      }
+      return switch (optionsClass.getSimpleName()) {
+         case "InstitutOptions_free" -> "advanzia-anmeldung-per-app-statt-sms"; // free.at
+         case "InstitutOptions_gebuehrenfrei" -> "gebührenfreide-nur-die-letzten-monate";
+         case "InstitutOptions_Tg" -> "easybank--barclays";
+         case "InstitutOptions_MercedesCard", "InstitutOptions_PAYBACKVisa" -> "ungetestete-institute"; // BW-Bank
+         case "InstitutOptions_AudiBank", "InstitutOptions_SeatBank", "InstitutOptions_SkodaBank", "InstitutOptions_VolkswagenBank" -> "volkswagen-bank-es-fehlen-umsätze";
+         default -> faqAnkerNachKlasse(optionsClass);
+      };
+   }
+
+   private static String faqAnkerNachKlasse(Class<?> optionsClass) {
+      return switch (optionsClass.getName()) {
+         case "de.derrichter.finance.websync.institute.advanziabank.InstitutOptions" -> "advanzia-anmeldung-per-app-statt-sms";
+         case "de.derrichter.finance.websync.institute.akbank.InstitutOptions" -> "akbank";
+         case "de.derrichter.finance.websync.institute.amazonzinia.InstitutOptions" -> "amazon-visa-zinia-einrichten";
+         case "de.derrichter.finance.websync.institute.americanexpress.InstitutOptions" -> "american-express-umsätze-aus-einer-csv-datei";
+         case "de.derrichter.finance.websync.institute.banknorwegian.InstitutOptions" -> "bank-norwegian-kreditkarte-sparkonto";
+         case "de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions" -> "bank-of-scotland-tagesgeld";
+         case "de.derrichter.finance.websync.institute.bbva.InstitutOptions" -> "bbva-girokonto";
+         case "de.derrichter.finance.websync.institute.c24.InstitutOptions" -> "c24-bank";
+         case "de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions" -> "consors-finanz";
+         case "de.derrichter.finance.websync.institute.dkbvisa.InstitutOptions" -> "dkb-visa-anti-roboter-prüfung-wird-nicht-fertig";
+         case "de.derrichter.finance.websync.institute.dwsaltersvorsorge.InstitutOptions" -> "dws-altersvorsorge-einrichten";
+         case "de.derrichter.finance.websync.institute.hanseaticbank.InstitutOptions" -> "hanseatic-bank";
+         case "de.derrichter.finance.websync.institute.ikanobank.InstitutOptions" -> "ikano-bank-fleks-horten-tagesgeld";
+         case "de.derrichter.finance.websync.institute.ikeafamilyvisa.InstitutOptions" -> "ikea-family-visa-einrichten";
+         case "de.derrichter.finance.websync.institute.leaseplanbank.InstitutOptions" -> "ayvens-bank-früher-leaseplan-bank";
+         case "de.derrichter.finance.websync.institute.n26.InstitutOptions" -> "überweisungen-und-die-empfängerprüfung";
+         case "de.derrichter.finance.websync.institute.paypal.InstitutOptions" -> "paypal";
+         case "de.derrichter.finance.websync.institute.postbanktask.InstitutOptions" -> "postbank-kreditkarte";
+         case "de.derrichter.finance.websync.institute.revolut.InstitutOptions" -> "revolut-business-einrichten";
+         case "de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions" -> "santander-consumer-bank-openbank";
+         case "de.derrichter.finance.websync.institute.schwaebischhall.InstitutOptions" -> "bausparkasse-schwäbisch-hall-umstellung-von-mahoe";
+         case "de.derrichter.finance.websync.institute.tfbank.InstitutOptions" -> "tf-bank-kreditkarte-tagesgeld";
+         case "de.derrichter.finance.websync.institute.traderepublic.InstitutOptions" -> "trade-republic-konto-und-depot-einrichten";
+         case "de.derrichter.finance.websync.institute.weltsparen.InstitutOptions" -> "raisin-einzelne-tages--und-festgelder";
+         default -> "ungetestete-institute";
+      };
+   }
+
    private static void linkTastatur(org.eclipse.swt.widgets.Control ziel, String link) {
       ziel.addTraverseListener(event -> {
          if (event.detail == 4) {
