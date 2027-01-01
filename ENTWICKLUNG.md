@@ -319,6 +319,7 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
   `LegacyWebsyncRemover` (neu): merkt ein noch vorhandenes `finance.websync` per `.deletemarker`
   zum Löschen beim nächsten Start vor.
 * `WebSynchronizeBackend`, `InfoDialog`: Versionsinfo von Finance.Websync aus `hibiscus.mashup.jar`.
+* `plugin.xml`, `LicenseControl` (1.0.28): Die im Lizenzfenster angezeigte Beschreibung enthält keinen Zusatz „Finance.Websync“ mehr. Auch eine noch vorhandene veraltete `finance.websync_info.xml` aus älteren Installationen wird nicht angezeigt; historische Urheber- und Original-Lizenzangaben bleiben unverändert.
 
 **Stufe 1 – entfernt**
 * Archiv-Code (`_archiv`), Firefox/GeckoDriver, PhantomJS, BrowserUp-Proxy.

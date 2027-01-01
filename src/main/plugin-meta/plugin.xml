@@ -12,7 +12,7 @@
 	xsi:schemaLocation="https://www.willuhn.de/schema/jameica-plugin https://www.willuhn.de/schema/jameica-plugin-1.4.xsd"
 	name="${plugin.name}" version="${project.version}" class="de.derrichter.hibiscus.mashup.HibiscusMashup">
 
-	<description>non-HBCI Onlinebanking-Addon für Hibiscus (inkl. Finance.Websync)</description>
+	<description>non-HBCI Onlinebanking-Addon für Hibiscus</description>
 	<url>${plugin.url}</url>
 	<homepage>${plugin.homepage}</homepage>
 	<license>CC BY-NC-ND 4.0, ergänzt durch die Freigabe von Sebastian Richter vom 04.12.2026 (Veränderung und unentgeltliche, nicht kommerzielle Weitergabe mit Urhebernennung erlaubt)</license>

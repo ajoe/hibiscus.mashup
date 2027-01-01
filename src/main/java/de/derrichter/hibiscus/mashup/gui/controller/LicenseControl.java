@@ -69,6 +69,10 @@ public class LicenseControl extends AbstractControl {
          if (infos[i].isFile() && infos[i].canRead()) {
             try {
                InfoReader ir = new InfoReader(new FileInputStream(infos[i]));
+               if ("finance.websync_info.xml".equals(infos[i].getName())
+                     || "Finance.Websync".equals(ir.getName())) { // Fork 1.0.28: auch veraltete Installationen ohne separaten Finance.Websync-Eintrag
+                  continue;
+               }
                buffer.append("<p>");
                buffer.append("<b>" + ir.getName() + "</b>");
                buffer.append("<br/>" + ir.getDescription());
