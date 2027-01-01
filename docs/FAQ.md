@@ -482,7 +482,7 @@ im Zweifel das Backup zurückspielen. Umsätze vorher löschen ist nicht nötig:
 ### Überweisungen und die Empfängerprüfung
 
 Seit dem 09.10.2025 gleichen Banken vor einer Überweisung den Namen des Empfängers mit der IBAN ab. Die Überweisungen, die das Plugin über die
-Bankseiten ausführt (ING, N26, Openbank), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
+Bankseiten ausführt ([ING](https://www.ing.de/), [N26](https://n26.com/de-de/), [Openbank](https://www.openbank.de/)), stammen aus der Zeit davor und sind seitdem **ungetestet**. Ob das Plugin eine Warnung der
 Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser direkt bei der Bank aus. Auf Saldo und Umsätze hat das keinen Einfluss.
 
 ## Banken und Institute im Einzelnen
@@ -495,6 +495,8 @@ hier stehen nur Besonderheiten, die beim Einrichten oder Abrufen wichtig sind.
 
 ### Advanzia: Anmeldung per App statt SMS
 
+**Bankseiten:** [Advanzia Bank](https://www.advanzia.com/de-de/privatkunden) · [free.at](https://www.free.at/)
+
 Unter *Datei → Einstellungen → Mashup* lässt sich bei „Zwei-Faktor-Authentifizierung“ zwischen
 „SMS-Versand“ (Standard) und „Authentifizierung über App“ wählen. Die App-Authentifizierung wird nur
 verwendet, wenn die Bank sie auf der Anmeldeseite anbietet, also die Smartphone-App aktiviert ist; sonst
@@ -503,9 +505,13 @@ Advanzia-App an und wartet auf die Freigabe in der App; das Fenster schließt si
 
 ### Akbank
 
+**Bankseite:** [Akbank](https://www.akbank.de)
+
 Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversion bestätigt.
 
 ### Amazon VISA (Zinia) einrichten
+
+**Bankseite:** [Amazon VISA (Zinia)](https://www.amazon.de/visa)
 
 Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
@@ -516,6 +522,8 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
   den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
 
 ### American Express: Umsätze aus einer CSV-Datei
+
+**Bankseite:** [American Express](https://www.americanexpress.com/de/)
 
 American Express lässt den Browser, den das Plugin steuert, oft nicht zur Anmeldung zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)).
 Das Plugin umgeht diese Prüfung bewusst nicht. Ab Version 1.0.24 können Sie sich stattdessen in Ihrem eigenen Browser anmelden und dem Plugin
@@ -540,9 +548,13 @@ die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet;
 
 ### Ayvens Bank (früher LeasePlan Bank)
 
+**Bankseite:** [Ayvens Bank](https://www.ayvensbank.de)
+
 Neues Online-Banking unter `sparen.ayvensbank.de`; der SMS-Code hat 8 Stellen (ab 1.0.24).
 
 ### Bank Norwegian (Kreditkarte, Sparkonto)
+
+**Bankseite:** [Bank Norwegian](https://www.banknorwegian.de)
 
 Neu ab 1.0.24. Kundenkennung ist die Mobilnummer, Passwort das Geburtsdatum (TT.MM.JJJJ); jede
 Anmeldung muss in der App der Bank freigegeben werden. Beim Sparkonto wurden bisher Anmeldung und
@@ -550,10 +562,14 @@ Kontostand bestätigt, Umsätze gab es dort keine.
 
 ### Bank of Scotland (Tagesgeld)
 
+**Bankseite:** [Bank of Scotland](https://www.bankofscotland.de)
+
 Nur das Tagesgeld wird abgerufen, Festgeld nicht. Manche Konten zeigen keinen Kontostand an; der
 Abruf rechnet dann aus den Umsätzen. Altes `hibiscus.scripting.poi`-Add-on kann den Abruf stören.
 
 ### Bausparkasse Schwäbisch Hall: Umstellung von Mahoe
+
+**Bankseite:** [Bausparkasse Schwäbisch Hall](https://www.schwaebisch-hall.de)
 
 Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
 Hibiscus.Mashup. Beim Start fragt Hibiscus.Mashup, ob die bestehenden Konten umgestellt werden sollen:
@@ -589,10 +605,14 @@ Umstellung mit eigenem Konto geprüft: keine doppelten Umsätze.
 
 ### BBVA (Girokonto)
 
+**Bankseite:** [BBVA](https://www.bbva.de)
+
 Nur das Girokonto wird abgerufen, höchstens 89 Tage zurück. Die Anmeldung läuft im sichtbaren
 Browserfenster; einen SMS-Code geben Sie dort ein. Tagesgeld und Karten: SyncusGnampfus laut Projekt.
 
 ### C24 Bank
+
+**Bankseite:** [C24 Bank](https://banking.c24.de)
 
 Anmeldung per QR-Code mit der C24-App (BLZ 50024024); ab 1.0.27 auch Pockets. Die Abmeldung klappt
 erst ab 1.0.24. Alternativ gibt es das C24-Plugin von cinatic (siehe
@@ -600,10 +620,14 @@ erst ab 1.0.24. Alternativ gibt es das C24-Plugin von cinatic (siehe
 
 ### Consors Finanz
 
+**Bankseite:** [Consors Finanz](https://www.consorsfinanz.de/)
+
 Neues Portal der Bank (ab 1.0.24). Verlangt die Bank eine Anmeldung in ihrer App, dort anmelden und
 den Abruf wiederholen.
 
 ### DKB-VISA
+
+**Bankseite:** [Deutsche Kreditbank AG (DKB)](https://www.dkb.de)
 
 #### DKB-VISA über FinTS abrufen
 
@@ -646,6 +670,8 @@ DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet b
 
 ### DWS Altersvorsorge einrichten
 
+**Bankseite:** [DWS Altersvorsorge](https://www.dws.de)
+
 Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
 Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
 
@@ -662,6 +688,8 @@ Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
 
 ### easybank / Barclays
 
+**Bankseite:** [easybank (früher Barclays)](https://www.easybank.de/)
+
 Kreditkarte und Tagesgeld werden über die easybank-Seiten abgerufen; das Festgeld ist noch offen.
 Bei der Kreditkarte kann eine langsame Umsatzseite den Abruf brechen – erst ab 1.0.26 behoben.
 Alte Add-ons `hibiscus.scripting.*` können den Abruf stören, siehe
@@ -669,11 +697,15 @@ Alte Add-ons `hibiscus.scripting.*` können den Abruf stören, siehe
 
 ### gebührenfrei.de: nur die letzten Monate
 
+**Bankseite:** [gebührenfrei.de (Advanzia Bank)](https://www.advanzia.com/de-de/privatkunden)
+
 Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den
 PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine
 Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
 
 ### Hanseatic Bank
+
+**Bankseite:** [Hanseatic Bank](https://www.hanseaticbank.de)
 
 Im Fork angepasst, aber noch ungetestet. Mit SyncusGnampfus funktioniert der Abruf laut Projekt
 (Stand 02/2026); welche Add-on-Version beim Anlegen gewählt wird, entscheidet, welches Add-on
@@ -681,11 +713,15 @@ verwendet wird – siehe [Welche Bank behandelt welches Add-on?](#welche-bank-be
 
 ### Ikano Bank (Fleks Horten Tagesgeld)
 
+**Bankseite:** [Ikano Bank](http://www.ikanobank.de)
+
 Neues Portal der Bank (ab 1.0.24), mit Testversion bestätigt. Der Eintrag „Ikano Bank AB (publ)“
 gilt nur für das Tagesgeld; die Kreditkarte ist als Ikea Family Visa abrufbar:
 [Ikea Family Visa einrichten](#ikea-family-visa-einrichten).
 
 ### Ikea Family Visa einrichten
+
+**Bankseite:** [Ikea Family Visa (Ikano Bank)](https://ikanobank.de)
 
 Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
@@ -704,6 +740,8 @@ sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](ht
 3. Benutzerkennung ist die Deutsche Bank ID, die Freigabe läuft über BestSign.
 
 ### PayPal
+
+**Bankseite:** [PayPal](https://www.paypal.com/de/)
 
 PayPal wird über die **klassische NVP-API** von PayPal abgerufen; so ist der Abruf im Fork getestet. Das
 Auslesen der PayPal-Webseite ist noch im Plugin enthalten, aber ungetestet.
@@ -739,6 +777,8 @@ Komplettabruf.
 
 ### Postbank (Kreditkarte)
 
+**Bankseite:** [Postbank](http://www.postbank.de)
+
 Erst ab 1.0.28 passt der Abruf zur umgebauten Seite der Bank; mit echtem Zugang ist er noch ungetestet.
 Abgerufen werden nur Kreditkarten, Girokonten gehen über FinTS direkt in Hibiscus.
 
@@ -751,6 +791,8 @@ Abgerufen werden nur Kreditkarten, Girokonten gehen über FinTS direkt in Hibisc
 * Vorgemerkte Umsätze fehlen, bis die Bank sie gebucht hat.
 
 ### Raisin: einzelne Tages- und Festgelder
+
+**Bankseite:** [Raisin](https://www.raisin.com/de-de/)
 
 Das Raisin-Konto selbst wird wie bisher abgerufen. Ab Version 1.0.24 kann jedes Tages- oder Festgeld zusätzlich ein eigenes
 Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmeldungen sind willkommen.
@@ -768,6 +810,8 @@ Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmel
 * **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
 
 ### Revolut Business einrichten
+
+**Bankseite:** [Revolut Business](https://www.revolut.com/de-DE/business/)
 
 Ab 1.0.24 ruft Hibiscus.Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
 solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
@@ -808,6 +852,8 @@ ein neues Konto an.
 ### Santander Consumer Bank / Openbank
 <a id="santander-consumer-bank-openbank"></a>
 
+**Bankseite:** [Openbank](https://www.openbank.de/)
+
 Im Assistenten „Openbank“ wählen; die frühere Santander Consumer Bank AG heißt jetzt Openbank.
 Giro- und Tagesgeldkonten sowie Kreditkarten sind bestätigt; ältere Kreditkarten-Umsätze kommen aus
 PDF-Abrechnungen (ab 1.0.20), beim Komplettabruf bis zu 24 Monate zurück. Überweisungen:
@@ -815,9 +861,13 @@ PDF-Abrechnungen (ab 1.0.20), beim Komplettabruf bis zu 24 Monate zurück. Über
 
 ### TF Bank (Kreditkarte, Tagesgeld)
 
+**Bankseite:** [TF Bank](https://tfbank.de/tagesgeldkonto)
+
 Kreditkarte neu ab 1.0.24, mit Testversion bestätigt; das Tagesgeld ist umgebaut und noch ungetestet.
 
 ### Trade Republic: Konto und Depot einrichten
+
+**Bankseite:** [Trade Republic](https://traderepublic.com/de-de)
 
 Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
 
@@ -847,6 +897,10 @@ doppelte Umsätze und legen Sie vorher ein Backup an.
 
 ### Ungetestete Institute
 
+**Bankseiten:** [BW-Bank](https://kso.bw-bank.de/) · [MercedesCard Visa](https://www.mercedes-creditcard.de) ·
+[PAYBACK Visa](https://www.payback.de) · [Nexent Bank](https://www.nexent.de/) · [DAB BNP Paribas](https://b2b.dab-bank.de/) ·
+[ING](https://www.ing.de/) · [Suresse Direkt Bank](https://www.suressedirektbank.de)
+
 BW-Bank, Nexent Bank (früher Credit Europe Bank N.V.), DAB BNP Paribas, ING und Suresse Direkt Bank sind unverändert
 aus dem Original übernommen und noch ungetestet. ING führt nur den Saldo ab und Überweisungen aus
 (Überweisungen: [Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)). Suresse Direkt Bank
@@ -854,6 +908,9 @@ braucht keinen Browser (JSON-API). DAB BNP Paribas kann am HtmlUnit-Konflikt mit
 `hibiscus.scripting.htmlunit` scheitern.
 
 ### Volkswagen Bank: Es fehlen Umsätze
+
+**Bankseiten:** [Volkswagen Bank](http://www.volkswagenbank.de) · [Audi Bank](http://www.audibank.de) ·
+[Skoda Bank](https://www.skodabank.de) · [Seat Bank](https://www.seatbank.de/de/home/kontakt.html)
 
 Vor Version 1.0.17 konnte das Plugin den Abrufzeitraum bei der Volkswagen Bank (auch Audi, Skoda, Seat) nicht mehr setzen und
 bekam nur den Zeitraum, den die Bank vorgibt: bei den meisten Konten ab Beginn des Vormonats. Lücken kann es daher geben, wenn
