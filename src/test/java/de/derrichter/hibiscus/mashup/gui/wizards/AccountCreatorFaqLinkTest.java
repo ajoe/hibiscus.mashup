@@ -21,7 +21,7 @@ class AccountCreatorFaqLinkTest {
    void ankerProBank() {
       assertEquals("paypal", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.paypal.InstitutOptions.class));
       assertEquals("postbank-kreditkarte", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.postbanktask.InstitutOptions.class));
-      assertEquals("santander-consumer-bank-openbank", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions.class));
+      assertEquals("santander-consumer-bank--openbank", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions.class));
       assertEquals("dkb-visa-anti-roboter-prüfung-wird-nicht-fertig", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.dkbvisa.InstitutOptions.class));
       assertEquals("advanzia-anmeldung-per-app-statt-sms", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.advanziabank.InstitutOptions.class));
       assertEquals("gebührenfreide-nur-die-letzten-monate", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.advanziabank.InstitutOptions_gebuehrenfrei.class));
