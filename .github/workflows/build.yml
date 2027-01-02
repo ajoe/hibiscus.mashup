@@ -174,8 +174,14 @@ jobs:
           perl -0pi -e 's#^  <version>.*?</version>#  <version>$ENV{VERSION}</version>#m' pom.xml
           grep -q "^  <version>$VERSION</version>" pom.xml
 
+      # Trusted Checksums (Maven Resolver, seit 3.9): Die committete .mvn/checksums/*.sha512
+      # (SHA-512 aller aus Maven Central aufgelösten Artefakte) wird gegen jedes aufgelöste
+      # Artefakt geprüft, auch aus dem Cache. failIfMissing=false, weil die sieben Basis-JARs
+      # (Version local, aus der Basis-Installation) keine vertrauenswürdige Quelle haben; sie
+      # werden durch die SHA-256-Prüfung der ZIPs oben geschützt. Neuanlage/Ergänzung der
+      # Hashdatei: siehe .mvn/checksums/README.md und docs/ENTWICKLUNG.md „Trusted Checksums“.
       - name: Bauen, testen, Bibliotheken und Codequalität prüfen
-        run: ./mvnw -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
+        run: ./mvnw -B -ntp verify --strict-checksums -Daether.trustedChecksumsSource.summaryFile=true "-Daether.trustedChecksumsSource.summaryFile.basedir=${{ github.workspace }}/.mvn/checksums/" -Daether.artifactResolver.postProcessor.trustedChecksums=true -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-512 -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=false "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
 
       - name: Plugin-ZIP als Artefakt
         if: matrix.basis == 'aktuell'

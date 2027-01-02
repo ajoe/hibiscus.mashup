@@ -42,11 +42,16 @@ class SyncPropertiesHelperTest {
       assertEquals(properties, SyncPropertiesHelper.addSupportPackPath(properties, true));
    }
 
-   /** Gebaut wird gegen das offizielle Hibiscus: Es kennt den Anzeigenamen nicht, der Schlüssel muss gleich bleiben. */
+   // Fork 1.0.28: Erwartung aus der tatsächlichen Erkennung ableiten statt „offizielles Hibiscus“ vorauszusetzen –
+   // lokal gebaute Hibiscus-Nightlies kennen DATAKEY_WRAPPED_LABEL, die offiziellen Pakete nicht.
    @Test
-   void offiziellesHibiscusBekommtDenUnveraendertenSchalter() {
+   void einparametrigeVarianteFolgtDerAnzeigenamenErkennung() {
       List<String> properties = List.of("Erste Option", SUPPORT_PACK);
-      assertEquals(properties, SyncPropertiesHelper.addSupportPackPath(properties));
+      boolean mitAnzeigename = SyncPropertiesHelper.dialogKenntAnzeigenamen();
+      assertEquals(SyncPropertiesHelper.addSupportPackPath(properties, mitAnzeigename), SyncPropertiesHelper.addSupportPackPath(properties));
+      if (!mitAnzeigename) {
+         assertEquals(properties, SyncPropertiesHelper.addSupportPackPath(properties));
+      }
    }
 
    @Test

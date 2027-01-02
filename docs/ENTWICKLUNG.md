@@ -120,6 +120,25 @@ ArchUnit, JaCoCo); vorhandene Funde stehen in Ausgangslisten, nur neue brechen a
 [qualitaet/README.md](../qualitaet/README.md). Abkürzungen (`-DskipTests`, einzelne Werkzeuge abschalten,
 Besonderheiten von PowerShell und Git Bash) stehen in AGENTS.md, Abschnitt 3.
 
+### Trusted Checksums (Integrität der Maven-Artefakte)
+
+Die committeten `*.sha512`-Dateien in `.mvn/checksums/` enthalten die SHA-512-Prüfsummen
+aller Artefakte, die Maven aus Maven Central auflöst (Abhängigkeiten und Build-Plugins).
+Maven Resolver (Trusted Checksums, seit Maven 3.9) prüft sie bei jedem Build gegen die
+aufgelösten Artefakte – auch aus dem lokalen Cache. Ändert sich ein Artefakt nach der
+Aufzeichnung, bricht der Build ab. Die GitHub-Action `build.yml` läuft mit den
+entsprechenden `-D`-Flags und `--strict-checksums`.
+
+Die Hashdatei ist der Vertrauensanker: Beim Aufzeichnen wird dem Inhalt von Maven Central
+vertraut; danach erkennt jede spätere Änderung. Nach bewussten Änderungen an Abhängigkeiten
+oder Plugins neu aufzeichnen (Befehl und Ablauf in `.mvn/checksums/README.md`) und die
+Hashdatei committen.
+
+Die sieben Basis-JARs (Version `local`, aus der lokalen Installation) sind nicht enthalten:
+`failIfMissing=false` lässt die Prüfung für sie aus, in der CI werden die Basis-ZIPs von
+willuhn.de per SHA-256 geprüft. Eine von einem Build erzeugte `checksums-local.sha512` wird
+deshalb nicht committet.
+
 Ergebnis: `target/hibiscus.mashup-<version>.zip`
 
 ```

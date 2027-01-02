@@ -34,7 +34,8 @@ public class SyncPropertiesHelper {
    }
 
    /** Das offizielle Hibiscus speichert den ganzen Text als Schlüssel; der Schalter wäre dann wirkungslos. */
-   private static boolean dialogKenntAnzeigenamen() {
+   // Fork 1.0.28: package-private statt private, damit der Test die Erkennung gegen das tatsächlich gebaute Hibiscus prüfen kann
+   static boolean dialogKenntAnzeigenamen() {
       try {
          return Arrays.stream(SynchronizeOptionsDialog.class.getDeclaredFields()).anyMatch(feld -> "DATAKEY_WRAPPED_LABEL".equals(feld.getName()));
       } catch (LinkageError nichtLesbar) {
