@@ -1,7 +1,3 @@
-Method <de.derrichter.finance.websync.Version.main([Ljava.lang.String;)> gets field <java.lang.System.out> in (Version.java:25)
-Method <de.derrichter.finance.websync.Version.main([Ljava.lang.String;)> gets field <java.lang.System.out> in (Version.java:26)
-Method <de.derrichter.finance.websync.Version.main([Ljava.lang.String;)> gets field <java.lang.System.out> in (Version.java:27)
-Method <de.derrichter.finance.websync.Version.runSanityCheck()> gets field <java.lang.System.out> in (Version.java:36)
 Method <de.derrichter.finance.websync.utils.FileSysUtils.fileEncodingConverter([Ljava.lang.String;)> gets field <java.lang.System.out> in (FileSysUtils.java:121)
 Method <de.derrichter.finance.websync.utils.FileSysUtils.fileEncodingConverter([Ljava.lang.String;)> gets field <java.lang.System.out> in (FileSysUtils.java:126)
 Method <de.derrichter.finance.websync.utils.FileSysUtils.fileEncodingConverter([Ljava.lang.String;)> gets field <java.lang.System.out> in (FileSysUtils.java:127)

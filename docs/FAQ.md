@@ -593,7 +593,8 @@ Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
 American Express lässt den Browser, den das Plugin steuert, oft nicht zur Anmeldung zu ([#55](https://github.com/ajoe/hibiscus.mashup/issues/55)).
 Das Plugin umgeht diese Prüfung bewusst nicht. Ab Version 1.0.24 können Sie sich stattdessen in Ihrem eigenen Browser anmelden und dem Plugin
-die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet; Rückmeldungen sind willkommen.
+die heruntergeladene Datei geben. Mit einer echten Datei hat das ein Nutzer bestätigt ([#62](https://github.com/ajoe/hibiscus.mashup/pull/62#issuecomment-8308653680)).
+Mehrere Karten auf einmal gehen ab 1.0.28, das ist mit echten Dateien noch ungetestet.
 
 **Einmal einrichten:** In Hibiscus das Amex-Konto öffnen, _Synchronisierungsoptionen_ anklicken und
 „Umsätze aus einer CSV-Datei übernehmen (Anmeldung im eigenen Browser)“ aktivieren.
@@ -602,11 +603,17 @@ die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet;
 
 1. Konto wie gewohnt synchronisieren. Es öffnet sich ein Fenster mit der Anleitung.
 2. _Seite der Bank öffnen_, anmelden, bei den Umsätzen der Karte den genannten Zeitraum wählen und als CSV herunterladen, am besten **mit allen Details**.
-3. _CSV-Datei auswählen …_: Das Fenster zeigt, wie viele Umsätze aus welchem Zeitraum darin stehen.
+3. Ab 1.0.28 findet das Fenster neue Dateien mit allen Details im Ordner „Downloads“ selbst. Sonst: _CSV-Dateien auswählen …_. Das Fenster zeigt,
+   wie viele Umsätze dieser Karte aus welchem Zeitraum darin stehen.
 4. Auf Wunsch den offenen Betrag der Karte eintragen, dann _Umsätze übernehmen_.
 
 - **Kontostand:** Die Datei enthält keinen. Ohne Eintrag rechnet das Plugin mit dem bisherigen Kontostand weiter. Beim ersten Import sollten Sie den
   offenen Betrag eintragen, sonst beginnt der Kontostand bei null. Ein Guthaben tragen Sie mit Minus ein.
+- **Datei nicht öffnen:** Wählen Sie die Datei so aus, wie Amex sie liefert. Nach dem Speichern mit Excel oder einem ähnlichen Programm kann sie
+  unlesbar sein („Umsatz 1 der Datei hat 1 statt 11 Spalten“).
+- **Mehrere Karten (ab 1.0.28):** Aktivieren Sie die Option bei jedem Amex-Konto und laden Sie gleich die Dateien aller Karten herunter, jeweils
+  mit allen Details. Das Plugin ordnet sie über die Endziffern den Konten zu. Für die übrigen Karten desselben Abrufs öffnet sich dann kein Fenster
+  mehr, außer beim ersten Import einer Karte; deren Kontostand rechnet das Plugin aus den neuen Umsätzen weiter.
 - **Doppelte Umsätze:** Schon gespeicherte erkennt das Plugin, die Zeiträume dürfen sich also überschneiden.
 - **Partnerkarten:** Ihre Umsätze kommen zur Hauptkarte. Hat die Partnerkarte ein eigenes Konto in Hibiscus, werden sie bei der Hauptkarte übergangen;
   rufen Sie dann beide Konten ab. Das klappt nur mit allen Details, weil sonst keine Kartennummer in der Datei steht.
