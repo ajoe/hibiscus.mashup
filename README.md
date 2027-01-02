@@ -12,7 +12,7 @@ etwa Kreditkarten, PayPal oder Tagesgeldkonten – und führt sie als Konten in 
 früheren Plugins `hibiscus.mashup` 0.9.48 und `finance.websync` 0.9.83 zu **einem** Plugin
 (Version 1.0.x, aktuell 1.0.27); zusätzliche Add-ons sind nicht mehr nötig.
 
-Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICKLUNG.md](ENTWICKLUNG.md)
+Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
 
 ## Installation über das Plugin-Repository (empfohlen)
 
@@ -103,7 +103,7 @@ Getestet werden kann nur mit eigenen Zugängen – vorhanden ist nur PayPal. Bit
 klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit der Vorlage „Abruf funktioniert“ bzw. „Fehler beim Abruf“.
 
 Bezeichnungen und Reihenfolge entsprechen der [FAQ](docs/FAQ.md#banken-und-institute-im-einzelnen). Die
-Versions- und Testgeschichte steht in [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
+Versions- und Testgeschichte steht in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
 
 | Institut                         | Stand                                     | Hinweise / FAQ                                                                                                                         |
 | -------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -168,7 +168,7 @@ Siehe [Releases](https://github.com/ajoe/hibiscus.mashup/releases) und
 ## Lizenz
 
 Weitergabe und Veränderung nur **unentgeltlich und nicht kommerziell** – gemäß Freigabe des Originalautors
-Sebastian Richter vom 04.12.2026 ergänzend zu CC BY-NC-ND 4.0. Einzelheiten: [`LICENSE.md`](LICENSE.md),
-[`URHEBER.md`](URHEBER.md), [Freigabe](docs/Freigabe-Sebastian-Richter-2026-12-04.md) und der
+Sebastian Richter vom 04.12.2026 ergänzend zu CC BY-NC-ND 4.0. Einzelheiten: [`LICENSE-Sebastian-Richter-Projekt.md`](docs/LICENSE-Sebastian-Richter-Projekt.md),
+[`URHEBER-Sebastian-Richter-Projekt.md`](docs/URHEBER-Sebastian-Richter-Projekt.md), [Freigabe](docs/Freigabe-Sebastian-Richter-2026-12-04.md) und der
 Original-Lizenzhinweis [`LICENSE.txt`](src/main/plugin/LICENSE.txt); für mitgelieferte Bibliotheken gelten
 deren eigene Lizenzen. Alle diese Dateien liegen auch im Plugin-ZIP.

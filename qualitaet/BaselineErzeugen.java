@@ -6,7 +6,7 @@
  *
  * Neu im Fork: erzeugt die Ausgangslisten (Baselines) für SpotBugs, PMD und CPD aus den Berichten
  * eines Builds. Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell
- * (siehe LICENSE.md und URHEBER.md).
+ * (siehe docs/LICENSE-Sebastian-Richter-Projekt.md und docs/URHEBER-Sebastian-Richter-Projekt.md).
  *
  * Aufruf (im Projektordner, siehe qualitaet/README.md):
  *   mvn verify -Pbaseline-neu

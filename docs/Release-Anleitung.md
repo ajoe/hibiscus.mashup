@@ -11,7 +11,7 @@ Ein Release besteht aus
 2. dem Plugin-ZIP, gebaut aus genau diesem Commit, und seiner SHA-256-Prüfsumme,
 3. dem GitHub-Release `vX.Y.Z` mit ZIP, Release-Text und Prüfsumme (der Tag entsteht dabei),
 4. dem Plugin-Repository auf GitHub Pages, das der Workflow `plugin-repository.yml` beim Veröffentlichen
-   selbst aktualisiert und signiert ([ENTWICKLUNG.md → Eigenes Plugin-Repository](../ENTWICKLUNG.md#eigenes-plugin-repository)).
+   selbst aktualisiert und signiert ([docs/ENTWICKLUNG.md → Eigenes Plugin-Repository](ENTWICKLUNG.md#eigenes-plugin-repository)).
 
 **Befehle:** Die Blöcke sind für bash (macOS, Linux, Git Bash). In PowerShell gelten diese Entsprechungen:
 
@@ -42,9 +42,9 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 - `src/main/plugin/ChangeLog.txt`: neuer Abschnitt ganz oben
   `X.Y.Z (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)`.
 - Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
-  für Nutzer Sichtbares und Bibliotheken auch in ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
+  für Nutzer Sichtbares und Bibliotheken auch in docs/ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
   bzw. in der FAQ (AGENTS.md, Abschnitt 1). Wird ein Institut geändert: im README den Stand (🔧 ungetestet) und
-  die Hinweise / FAQ aktualisieren, in ENTWICKLUNG.md die Tabelle „Stand der Institute im Einzelnen“ und in der FAQ
+  die Hinweise / FAQ aktualisieren, in docs/ENTWICKLUNG.md die Tabelle „Stand der Institute im Einzelnen“ und in der FAQ
   die bankbezogenen Hinweise. Bezeichnungen und Reihenfolge richten sich nach der FAQ; alte FAQ-Anker bleiben als
   Aliase erhalten.
 - Die Mindestversionen in `src/main/plugin-meta/plugin.xml` **nicht** nebenbei anheben (AGENTS.md, Abschnitt 5).
@@ -73,8 +73,8 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
    - „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“.
 
    Nach einem Test außerdem „Stand der Institute“ im README aktualisieren und die Versions- und Testgeschichte in
-   `ENTWICKLUNG.md` ergänzen (z. B. PayPal „zuletzt mit X.Y.Z“)
-   und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `ENTWICKLUNG.md` unter
+   `docs/ENTWICKLUNG.md` ergänzen (z. B. PayPal „zuletzt mit X.Y.Z“)
+   und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `docs/ENTWICKLUNG.md` unter
    „Testvermerke“ (nach Version geordnet) – mit dem, was _nicht_ geprüft wurde.
 
 3. Committen und pushen:
@@ -160,8 +160,8 @@ Release ist nicht signiert.
 
 Weitergabe und Veränderung nur unentgeltlich und nicht kommerziell, gemäß Freigabe des Originalautors vom
 04.12.2026 ergänzend zu CC BY-NC-ND 4.0 – siehe
-[LICENSE.md](https://github.com/ajoe/hibiscus.mashup/blob/main/LICENSE.md) und
-[URHEBER.md](https://github.com/ajoe/hibiscus.mashup/blob/main/URHEBER.md).
+[LICENSE-Sebastian-Richter-Projekt.md](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/LICENSE-Sebastian-Richter-Projekt.md) und
+[URHEBER-Sebastian-Richter-Projekt.md](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/URHEBER-Sebastian-Richter-Projekt.md).
 
 SHA-256 `hibiscus.mashup-X.Y.Z.zip`: `<PRÜFSUMME IN GROSSBUCHSTABEN>`
 ```
@@ -206,7 +206,7 @@ Der Workflow `.github/workflows/plugin-repository.yml` startet beim Veröffentli
 `main`, die `plugin.xml` aus dem Release-ZIP, legt das ZIP daneben, schreibt die `<url>` auf das ZIP auf Pages
 um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_KEY`) und ersetzt den Branch
 `repository` durch einen einzigen neuen Commit. Fehlen Secret oder Zertifikat, bricht er ab. Einzelheiten:
-[ENTWICKLUNG.md → Eigenes Plugin-Repository](../ENTWICKLUNG.md#eigenes-plugin-repository).
+[docs/ENTWICKLUNG.md → Eigenes Plugin-Repository](ENTWICKLUNG.md#eigenes-plugin-repository).
 
 1. **Lauf erfolgreich:**
 
@@ -263,7 +263,7 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
 
    - In der Vorlage die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand,
      „ab X.Y.Z“), mit den Angaben aus „Stand der Institute“ im README und der Versions- und Testgeschichte in
-     `ENTWICKLUNG.md`. Bezeichnungen und Reihenfolge richten sich nach der FAQ; neue Institute ergänzen, nicht mehr
+     `docs/ENTWICKLUNG.md`. Bezeichnungen und Reihenfolge richten sich nach der FAQ; neue Institute ergänzen, nicht mehr
      wählbare separat als „Nicht mehr unterstützt“ mit ❌ kennzeichnen. Links in die FAQ brauchen die volle GitHub-Adresse.
    - Den ganzen Seiteninhalt im Wiki durch die Vorlage ersetzen, Vorschau prüfen, speichern. Der Vergleich oben zeigt
      danach keinen Unterschied mehr. Die Vorlage committen.
@@ -311,7 +311,7 @@ der [FAQ](FAQ.md#testversion-ausprobieren).
   (die Prüfsumme wäre dann falsch, Nutzer haben es womöglich schon geladen), sondern eine neue Version
   machen.
 - **Neues Zertifikat** (Schlüssel verloren, Zertifikat läuft ab – der Workflow warnt ein Jahr vorher):
-  neues Paar nach ENTWICKLUNG.md „Signatur des Plugin-Repositorys“ erzeugen, Secret ersetzen, PEM-Datei auf
+  neues Paar nach docs/ENTWICKLUNG.md „Signatur des Plugin-Repositorys“ erzeugen, Secret ersetzen, PEM-Datei auf
   `main` committen, Fingerabdruck und Gültigkeit in der FAQ („Zertifikat des Plugin-Repositorys“) ändern und im
   Release-Text deutlich ankündigen: Alle Nutzer müssen dem neuen Zertifikat einmal vertrauen.
 - **Neue Mindestversion von Jameica/Hibiscus**: `plugin.xml`, die Matrix in `.github/workflows/build.yml`

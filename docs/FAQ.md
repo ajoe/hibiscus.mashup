@@ -2,7 +2,7 @@
 
 Hier stehen die Einzelheiten zur Kurzfassung im [README](../README.md). Die FAQ beruht auf der FAQ der
 ursprünglichen Projektseite und ist für den Fork aktualisiert (Herkunft und Lizenz: [Anhang](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)).
-Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
+Bauen und Technik stehen in [ENTWICKLUNG.md](ENTWICKLUNG.md).
 
 **Inhalt**
 
@@ -270,7 +270,7 @@ hibiscus.depotviewer, hibiscus.ly.psd2 …), den Stand und Besonderheiten. Diese
 Die Tabelle gilt für die neueste Version; „ab 1.0.x“ heißt, dass ältere Versionen das noch nicht können.
 
 Nur die Institute dieses Plugins: [README → Stand der Institute](../README.md#stand-der-institute),
-Einzelheiten in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](../ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
+Einzelheiten in [ENTWICKLUNG.md → Stand der Institute im Einzelnen](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
 Sie stehen im Assistenten zum Anlegen eines non-HBCI-Kontos zur Auswahl.
 
 Gibt es für eine Bank mehrere Add-ons, hängt es davon ab, welches beim Anlegen des Kontos gewählt wurde.
@@ -515,7 +515,7 @@ Bank dabei anzeigt, ist nicht bekannt. Führen Sie Überweisungen deshalb besser
 Die folgenden Abschnitte enthalten die Details zu den Instituten aus der README-Tabelle. Der
 [Stand der Institute](../README.md#stand-der-institute) nennt zu jeder Bank Stand und kurze Hinweise;
 hier stehen die Einzelheiten zum Einrichten oder Abrufen. Die Versions- und Testgeschichte steht in
-[ENTWICKLUNG.md](../ENTWICKLUNG.md#stand-der-institute-im-einzelnen). Alte Anker mit Aktionstexten bleiben
+[ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen). Alte Anker mit Aktionstexten bleiben
 als Aliase erhalten.
 
 ### Advanzia Bank
@@ -1080,7 +1080,7 @@ Advanzia, AK Bank, LeasePlan, Fidor) sind veraltet; maßgeblich ist der
 [Stand der Institute im README](../README.md#stand-der-institute).
 
 **Herkunft und Lizenz:** Die Inhalte beruhen auf den FAQ-Beiträgen von Sebastian Richter (ursprünglicher
-Hauptentwickler, siehe [URHEBER.md](../URHEBER.md)) und sind teils umformuliert und an den Fork angepasst.
+Hauptentwickler, siehe [URHEBER-Sebastian-Richter-Projekt.md](URHEBER-Sebastian-Richter-Projekt.md)) und sind teils umformuliert und an den Fork angepasst.
 Sie sind nicht Teil des aus dem Bytecode rekonstruierten Quelltexts. Es gelten die CC BY-NC-ND 4.0 und die
 [Freigabe von Sebastian Richter vom 04.12.2026](Freigabe-Sebastian-Richter-2026-12-04.md): Weitergabe nur
-unentgeltlich und nicht kommerziell, mit Urhebernennung (siehe [LICENSE.md](../LICENSE.md)).
+unentgeltlich und nicht kommerziell, mit Urhebernennung (siehe [LICENSE-Sebastian-Richter-Projekt.md](LICENSE-Sebastian-Richter-Projekt.md)).

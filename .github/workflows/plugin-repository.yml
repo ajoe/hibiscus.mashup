@@ -4,7 +4,7 @@
 # Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
 #
 # Neu im Fork: Aktualisiert das eigene Plugin-Repository (GitHub Pages) nach jedem
-# veröffentlichten Release und signiert das ZIP dort (ab 1.0.16, Secret PLUGIN_SIGNATUR_KEY). Siehe ENTWICKLUNG.md „Eigenes Plugin-Repository" und
+# veröffentlichten Release und signiert das ZIP dort (ab 1.0.16, Secret PLUGIN_SIGNATUR_KEY). Siehe docs/ENTWICKLUNG.md „Eigenes Plugin-Repository" und
 # docs/Release-Anleitung.md Abschnitt 8.
 
 name: Plugin-Repository
@@ -85,7 +85,7 @@ jobs:
           # aus dem Standard-Branch. Jameica lädt es über das Attribut certificate="…" von <plugins>.
           if ! gh api "repos/$GITHUB_REPOSITORY/contents/src/repository/hibiscus.mashup.pem?ref=$REF" \
             -H 'Accept: application/vnd.github.raw' > "$DIR/hibiscus.mashup.pem"; then
-            echo "::error::src/repository/hibiscus.mashup.pem fehlt auf $REF (Einrichtung: ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)"
+            echo "::error::src/repository/hibiscus.mashup.pem fehlt auf $REF (Einrichtung: docs/ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)"
             exit 1
           fi
           # plugin.xml: Kopie aus dem Release-ZIP
@@ -129,7 +129,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$SIGNATUR_KEY" ]; then
-            echo "::error::Secret PLUGIN_SIGNATUR_KEY fehlt (Einrichtung: ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)"
+            echo "::error::Secret PLUGIN_SIGNATUR_KEY fehlt (Einrichtung: docs/ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)"
             exit 1
           fi
           umask 077

@@ -109,7 +109,7 @@ jobs:
           Das fertige Release ${VERSION%%-*} lässt sich wie gewohnt aus dem Plugin-Repository (Reiter „Verfügbare Plugins“) oder über „Manuell aktualisieren…“ darüber installieren. Auf eine ältere Version geht es nicht per „Manuell aktualisieren…“ zurück, das lehnt Jameica ab.
 
           ## Stand
-          Commit $GITHUB_SHA, Build und alle Prüfungen grün. Weitergabe nur unentgeltlich und nicht kommerziell, siehe [LICENSE.md](https://github.com/$GH_REPO/blob/main/LICENSE.md) und [URHEBER.md](https://github.com/$GH_REPO/blob/main/URHEBER.md).
+          Commit $GITHUB_SHA, Build und alle Prüfungen grün. Weitergabe nur unentgeltlich und nicht kommerziell, siehe [LICENSE-Sebastian-Richter-Projekt.md](https://github.com/$GH_REPO/blob/main/docs/LICENSE-Sebastian-Richter-Projekt.md) und [URHEBER-Sebastian-Richter-Projekt.md](https://github.com/$GH_REPO/blob/main/docs/URHEBER-Sebastian-Richter-Projekt.md).
 
           SHA-256 \`hibiscus.mashup-$VERSION.zip\`: \`$SHA\`
           TEXT

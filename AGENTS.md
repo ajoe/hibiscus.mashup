@@ -7,7 +7,7 @@ korrekten Umlauten.
 ## 1. Der Originalquelltext kann noch kommen – alles muss übertragbar bleiben
 
 Der Quelltext unter `src/main/java` ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0,
-siehe `ENTWICKLUNG.md` „Herkunft des Quelltexts“). Es ist möglich, dass der Originalautor den echten
+siehe `docs/ENTWICKLUNG.md` „Herkunft des Quelltexts“). Es ist möglich, dass der Originalautor den echten
 Quelltext später bereitstellt. Dann wird das Projekt auf diesen Quelltext umgestellt und **alle
 Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
 
@@ -19,14 +19,14 @@ Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
 - **Neue Klassen** bekommen den „Neu im Fork“-Kopf (siehe Abschnitt 2) – sie lassen sich als
   Ganzes übernehmen.
 - **Jede Änderung im `src/main/plugin/ChangeLog.txt` und, wenn sie für Nutzer sichtbar ist oder
-  Bibliotheken betrifft, in `ENTWICKLUNG.md`** („Änderungen gegenüber den Original-Plugins“) beschreiben –
+  Bibliotheken betrifft, in `docs/ENTWICKLUNG.md`** („Änderungen gegenüber den Original-Plugins“) beschreiben –
   so, dass sie sich ohne den Fork-Code auf anderen Quelltext übertragen lässt (was, wo, warum).
 - **Drei Dokumente:** Das `README.md` ist die knappe Startseite für Nutzer (Installation, Voraussetzungen,
   Umstieg, Fehler melden, Stand der Institute, Lizenz – nur das Nötigste, keine Versionsgeschichte).
   Einzelheiten für Nutzer (Sonderfälle beim Umstieg, alte Add-ons, Selenium Manager, Inhalt des
   Diagnose-Berichts) stehen in `docs/FAQ.md`. Alles für Entwickler – Bauen, Herkunft des Quelltexts,
   Plugin-Repository-Technik, Änderungsliste, Stand der Institute im Einzelnen, Testvermerke – steht in
-  `ENTWICKLUNG.md`. Ändert sich etwas, das Nutzer tun oder wissen müssen, auch README bzw. FAQ anpassen.
+  `docs/ENTWICKLUNG.md`. Ändert sich etwas, das Nutzer tun oder wissen müssen, auch README bzw. FAQ anpassen.
   Die Tabelle „welche Bank, welches Add-on“ steht im [Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting),
   nicht in der FAQ. Vorlage dafür ist `docs/Wiki-Banken-Tabelle.txt`; beim Release anpassen, ins Wiki überträgt sie der
   Maintainer (`docs/Release-Anleitung.md`, Schritt 9).
@@ -53,7 +53,7 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
 
 ## 2. Lizenz und Kopfzeilen
 
-- Weitergabe nur **unentgeltlich und nicht kommerziell**; Details in `LICENSE.md`, `URHEBER.md`
+- Weitergabe nur **unentgeltlich und nicht kommerziell**; Details in `docs/LICENSE-Sebastian-Richter-Projekt.md`, `docs/URHEBER-Sebastian-Richter-Projekt.md`
   und `docs/Freigabe-Sebastian-Richter-2026-12-04.md`.
 - **Jede Quelldatei behält ihren Urhebervermerk** (Kommentarkopf mit Sebastian Richter). Er darf
   nicht entfernt oder gekürzt werden.
@@ -67,7 +67,7 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
    * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
    *
    * Neu im Fork: <was die Datei macht>. Nutzung, Veränderung und Weitergabe nur
-   * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+   * unentgeltlich und nicht kommerziell (siehe docs/LICENSE-Sebastian-Richter-Projekt.md und docs/URHEBER-Sebastian-Richter-Projekt.md).
    */
   ```
 
@@ -87,7 +87,7 @@ lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in 
 - Pfade in `.mvn/maven.config` (nicht im Git; Vorlage `.mvn/maven.config.example`):
   `-Djameica.home=…` und `-Dhibiscus.home=…` (der Plugin-Ordner von Hibiscus, also
   `…/plugins/hibiscus`). Am besten die Version verwenden, mit der auch getestet wird. Liegt in `lib/swt` von Jameica
-  kein Ordner `win64`, zusätzlich `-Dswt.platform=<Ordner>` (z. B. `linux64`, siehe `ENTWICKLUNG.md` „Bauen“).
+  kein Ordner `win64`, zusätzlich `-Dswt.platform=<Ordner>` (z. B. `linux64`, siehe `docs/ENTWICKLUNG.md` „Bauen“).
 - `./mvnw -B verify` – kompiliert, führt die Unit-Tests aus, baut `target/hibiscus.mashup-<version>.zip`
   und prüft die Bibliotheken (siehe Abschnitt 4). Windows entsprechend mit `mvnw.cmd`.
 - `./mvnw -B test` – nur die Unit-Tests. `-DskipTests` überspringt Tests **und** Bibliotheksprüfung
@@ -155,7 +155,7 @@ Berichte und das Vorgehen bei Funden: [`qualitaet/README.md`](qualitaet/README.m
 
 - Es gibt **keine Testzugänge** zu den Banken. Nur PayPal (NVP-API) kann der Maintainer selbst
   testen. Alle anderen Institute gelten nach einer Änderung als **ungetestet**, bis ein Nutzer
-  den Abruf bestätigt (README „Stand der Institute“ und die Tabelle in `ENTWICKLUNG.md` pflegen, Issue-Vorlage „Abruf funktioniert“).
+  den Abruf bestätigt (README „Stand der Institute“ und die Tabelle in `docs/ENTWICKLUNG.md` pflegen, Issue-Vorlage „Abruf funktioniert“).
 - Das Plugin wird vom Maintainer in seiner Jameica-Installation getestet. Zugangsdaten,
   Master-Passwort und TANs gibt ausschließlich der Nutzer selbst ein.
 - In Logs, Issues und Tests keine persönlichen Daten (Namen, IBAN, Kartennummern, Beträge,
@@ -206,7 +206,7 @@ Wird eine Basis-Mindestversion geändert, die Prüfung auch gegen diese Version 
 - ChangeLog-Eintrag „x.y.z (… noch nicht veröffentlicht)“ bis zum Release.
 - **Commit, Push, Release und Beiträge in Issues/Foren nur nach ausdrücklicher Zustimmung des
   Maintainers.** Ein Release besteht aus Tag, GitHub-Release mit ZIP und SHA-256 sowie der
-  Aktualisierung des Plugin-Repositorys (`ENTWICKLUNG.md` „Eigenes Plugin-Repository“). Schritt für Schritt:
+  Aktualisierung des Plugin-Repositorys (`docs/ENTWICKLUNG.md` „Eigenes Plugin-Repository“). Schritt für Schritt:
   [`docs/Release-Anleitung.md`](docs/Release-Anleitung.md). Testversionen für einzelne Nutzer (Tag `vX.Y.Z-testN`)
   stehen dort ebenfalls; auch sie nur nach Zustimmung.
 

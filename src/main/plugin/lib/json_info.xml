@@ -5,7 +5,7 @@
   Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
 
   Neu im Fork: Lizenzhinweis für das mitgelieferte org.json-Jar (Ordner lib/json-java). Nutzung,
-  Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).
+  Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe docs/LICENSE-Sebastian-Richter-Projekt.md und docs/URHEBER-Sebastian-Richter-Projekt.md).
 -->
 <info>
 	<name>org.json (JSON-java)</name>

@@ -20,20 +20,20 @@ Seine Nennung bedeutet **keine** Beteiligung, Unterstützung oder Empfehlung die
 Für diesen Fork leistet er keinen Support.
 
 Grundlage der Weiterverwendung: Freigabe vom 04.12.2026, siehe
-[`docs/Freigabe-Sebastian-Richter-2026-12-04.md`](docs/Freigabe-Sebastian-Richter-2026-12-04.md)
-und [`LICENSE.md`](LICENSE.md).
+[`Freigabe-Sebastian-Richter-2026-12-04.md`](Freigabe-Sebastian-Richter-2026-12-04.md)
+und [`LICENSE-Sebastian-Richter-Projekt.md`](LICENSE-Sebastian-Richter-Projekt.md).
 
 ## Dieser Fork
 
 - **Weiterentwicklung/Fork:** hibiscus.mashup-finance.websync
 - Inhalt: Zusammenführung beider Plugins zu einem Jameica-Plugin, Maven-Build, aus dem Bytecode
   rekonstruierter Quelltext (Vineflower 1.12.0), Fehlerbehebungen. Änderungen sind im Code mit
-  `// Fork:` markiert und in [`ENTWICKLUNG.md`](https://github.com/ajoe/hibiscus.mashup/blob/main/ENTWICKLUNG.md) aufgelistet.
+  `// Fork:` markiert und in [`docs/ENTWICKLUNG.md`](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/ENTWICKLUNG.md) aufgelistet.
 - **C24 Bank** (ab 1.0.22, Pakete `…institute.c24`): nach dem Plugin
   [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) von **cinatic**, für Selenium umgeschrieben.
   Übernommen mit dessen Erlaubnis vom 27.12.2026
   ([Anfrage und Antwort](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/issues/1)), hier unter den Bedingungen dieses Forks
-  ([`LICENSE.md`](LICENSE.md)). Ein Zeilenvergleich mit SyncusGnampfus (GPL 2.0), an dem sich HibiscusC24 orientiert, ergab keine
+  ([`LICENSE-Sebastian-Richter-Projekt.md`](LICENSE-Sebastian-Richter-Projekt.md)). Ein Zeilenvergleich mit SyncusGnampfus (GPL 2.0), an dem sich HibiscusC24 orientiert, ergab keine
   übernommenen Codezeilen.
 
 ## Urhebervermerk in den Dateien
@@ -42,8 +42,8 @@ und [`LICENSE.md`](LICENSE.md).
   Autors in jeder Datei.
 - **`plugin.xml`, `pom.xml`**: XML-Kommentar mit demselben Vermerk.
 - **Dateien ohne Kommentarmöglichkeit** – Bilder (`img/`), Datenbank-Skripte (`sql/`) und kompilierte
-  Klassen (`hibiscus.mashup.jar`, `updates/*.class`): Der Vermerk gilt über diese Datei, die im
-  Plugin-ZIP neben ihnen liegt. Die früher mitgelieferten Schriften und die Buster-Erweiterung gibt es
+  Klassen (`hibiscus.mashup.jar`, `updates/*.class`): Der Vermerk gilt über `docs/URHEBER-Sebastian-Richter-Projekt.md`, das im
+  Plugin-ZIP mitgeliefert wird. Die früher mitgelieferten Schriften und die Buster-Erweiterung gibt es
   seit 1.0.25 nicht mehr im ZIP; Buster wird zur Laufzeit geladen.
 
 ## Fremde Bestandteile (nicht von Sebastian Richter)

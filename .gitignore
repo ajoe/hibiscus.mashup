@@ -7,7 +7,7 @@ target/
 .project
 .settings/
 
-# Privater Signaturschlüssel des Plugin-Repositorys gehört nie ins Git (ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)
+# Privater Signaturschlüssel des Plugin-Repositorys gehört nie ins Git (docs/ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)
 *.key
 
 # Prettier-Abhängigkeiten (package-lock.json bleibt im Repo)
