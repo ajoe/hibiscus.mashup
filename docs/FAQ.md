@@ -203,7 +203,7 @@ stellen.
 
 Nötig ist ein Desktop-PC oder Notebook mit Windows, macOS oder Linux (eine Fassung für Tablets oder
 Mobilgeräte gibt es nicht). Alle Java-Bibliotheken sind im Plugin enthalten oder kommen aus Jameica bzw.
-Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
+Hibiscus **zusätzliche Plugins sind nicht mehr nötig**.
 
 | Komponente                                                                         | nötig?                        | wofür                                                                                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -212,7 +212,7 @@ Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
 | Google Chrome, Microsoft Edge **oder** Firefox                                     | **ja** bei Browser-Instituten | der eigentliche Browser; fehlen Chrome und Edge, lädt Selenium Manager „Chrome for Testing“ von Google; fehlt Firefox, lädt das Plugin unter Linux/macOS die offizielle Version von Mozilla (unter Windows einmal manuell installieren) |
 | `hibiscus.scripting.selenium`, `.htmlunit`, `.chromedriver`                        | **nein**                      | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting)                                                                                         |
 | `hibiscus.scripting.poi`                                                           | **nein**                      | Apache POI ist seit 1.0.25 nicht mehr im Plugin, nur noch für Tests; andere Plugins können das Add-on [noch verlangen](#alte-add-ons-hibiscusscripting)                                                                                 |
-| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein**                      | das Add-on `.geckodriver` ist nicht mehr nötig – `geckodriver` für Firefox kommt über den Selenium Manager; die übrigen Add-ons werden nicht mehr verwendet                                                                             |
+| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein**                      | das Add-on `.geckodriver` ist nicht mehr nötig `geckodriver` für Firefox kommt über den Selenium Manager; die übrigen Add-ons werden nicht mehr verwendet                                                                             |
 
 Suresse Direkt Bank ist eine Ausnahme von der Browser-Voraussetzung: Der Abruf erfolgt über eine JSON-API und benötigt daher keinen Browser.
 
@@ -814,15 +814,15 @@ Auslesen der PayPal-Webseite ist noch im Plugin enthalten, aber ungetestet.
 **Einrichten:**
 
 1. API-Zugang bei PayPal beantragen
-   (<https://www.paypal.com/businessmanage/credentials/apiAccess>) und dort „NVP/SOAP-API-Integration
+   <https://www.paypal.com/businessmanage/credentials/apiAccess> und dort „NVP/SOAP-API-Integration
    (klassisch)“ wählen. PayPal zeigt dann API-Benutzername, API-Passwort und API-Signatur an.
    Eine schon beantragte Signatur lässt sich später unter
    <https://www.paypal.com/businessprofile/mytools/apiaccess/firstparty/signature> wieder anzeigen
-   (bei allen drei Feldern „Anzeigen“ klicken).
+   bei allen drei Feldern „Anzeigen“ klicken.
 2. In Hibiscus in den Sync-Optionen des PayPal-Kontos eintragen:
    - „API-Synchronisation aktivieren (kein ScreenScrapping)“: `true`
-   - „API-Benutzername“ und „API-Unterschrift“ (die Signatur) – der API-Benutzername ist nicht die
-     E-Mail-Adresse des PayPal-Kontos, sondern der von PayPal erzeugte Name; er enthält `_api`
+   - „API-Benutzername“ und „API-Unterschrift“ die Signatur
+   - der API-Benutzername ist nicht die E-Mail-Adresse des PayPal-Kontos, sondern der von PayPal erzeugte Name; er enthält `_api`
    - „API-Abrufintervall (Std)“: Länge eines Abschnitts in **Stunden**, z. B. `24`
 3. Beim Abruf fragt das Plugin nach dem API-Passwort. Ist in Hibiscus das Speichern von PINs eingeschaltet,
    merkt es sich das Passwort; nach einem fehlgeschlagenen Abruf fragt es erneut.
