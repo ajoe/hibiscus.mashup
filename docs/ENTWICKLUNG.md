@@ -79,7 +79,7 @@ geprüft wird über die Rückmeldung des Nutzers.
 3. **Ändern** nach AGENTS.md: so klein wie möglich, jede Stelle mit `// Fork x.y.z: Grund`; bei der Gelegenheit
    feste Pausen vor dem Klick durch `WebDriverWait` ersetzen. Zusätzliche `Logger.info`-Zeilen an den
    unsicheren Stellen helfen beim nächsten Bericht (ohne persönliche Daten).
-4. **Beschreiben:** ChangeLog (übertragbar auf anderen Quelltext: was, wo, warum), hier unter
+4. **Beschreiben:** ChangeLog (was, wo, warum), hier unter
    [Institute](#institute), Tabelle [Stand der Institute](#stand-der-institute-im-einzelnen) und die Kurzfassung im README
    (🔧 angepasst, ungetestet).
 5. **Bestätigen lassen:** Nach dem Release im Issue um eine Rückmeldung bitten (Vorlage „Abruf funktioniert“)
@@ -328,8 +328,7 @@ Pages schreibt der Workflow sie ohnehin um.
 
 ## Änderungen gegenüber den Original-Plugins
 
-Nach Themen geordnet, innerhalb eines Themas nach Version. Jede Änderung ist so beschrieben, dass sie sich auf
-anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
+Nach Themen geordnet, innerhalb eines Themas nach Version (AGENTS.md, Abschnitt 1).
 
 **Dokumentation (1.0.28)**
 
@@ -666,9 +665,9 @@ Build-Konfiguration:
 
 - LBB (ADAC Visa, LBB Visa), Miles & More, Openbank S.A. (Spanien) und onvista bank: Pakete `institute/lbb`, `milesandmore`, `openbank` und `onvistabank` in
   `finance/websync` und `hibiscus/mashup/crossover/websync`, ihre Logos und die Einträge in `MashupChecker` (Collector und Transfer). Alte Konten dieser Banken
-  erkennt das Plugin nicht mehr. Santander (heute Openbank) ist nicht betroffen. Bei einer Umstellung auf den Originalquelltext: dieselben Pakete weglassen.
+  erkennt das Plugin nicht mehr. Santander (heute Openbank) ist nicht betroffen.
 - Nur davon benutzt und mit entfernt: `HtmlTabellenLeser`, `StringCharUtils.replaceDoubleQuotesInDoubleQuotes`, `SeleniumUtils.getSortedDatesAsStringOfAllWebElements`
-  und `WebDialogs.askSecCodeforTransaction`. Weitere Klassen und Methoden ohne Aufrufer nennt das ChangeLog; sie müssen nicht übertragen werden.
+  und `WebDialogs.askSecCodeforTransaction`. Weitere Klassen und Methoden ohne Aufrufer nennt das ChangeLog.
 - Sehen nur ungenutzt aus und bleiben: `VersionImpl` und die `WebSynchronizeJobProvider…` für Kontoauszug und Auslandsüberweisung. Jameica und Hibiscus laden sie selbst.
 - Der letzte Stand mit diesem Code ist Version 1.0.24 (Tag `v1.0.24`).
 

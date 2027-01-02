@@ -45,8 +45,7 @@ entfernen, sobald eine SpotBugs-Version mit der Korrektur im `pom.xml` steht.
 
 ## Baselines neu erzeugen
 
-Nötig, wenn ein Fund absichtlich bleibt oder sich viel Code geändert hat (z. B. Umstellung auf den
-Originalquelltext). Im Projektordner:
+Nötig, wenn ein Fund absichtlich bleibt oder sich viel Code geändert hat. Im Projektordner:
 
 ```powershell
 mvn -B verify -Pbaseline-neu
@@ -84,9 +83,9 @@ package`): Ergebnisse im Reiter „Security“; braucht dieselben Jameica-/Hibis
 
 ## Was bewusst nicht geprüft wird
 
-- **Stil und Formatierung** (Checkstyle, Spotless): Der rekonstruierte Code soll nicht umformatiert
-  werden, damit sich die Fork-Änderungen auf den Originalquelltext übertragen lassen. `.editorconfig`
-  beschreibt nur den vorhandenen Stil für neue Zeilen.
+- **Stil und Formatierung** (Checkstyle, Spotless): Der rekonstruierte Code soll bis auf Weiteres nicht
+  umformatiert werden (AGENTS.md, Abschnitt 1). `.editorconfig` beschreibt nur den vorhandenen Stil
+  für neue Zeilen.
 - **Warnungen von Error Prone** (mehrere Hundert, z. B. leere `catch`-Blöcke, `java.util.Date`):
   abgeschaltet; ansehen mit `mvn compile -Derrorprone.warnungen`.
 - **Tests** werden von SpotBugs/PMD/CPD nicht geprüft.

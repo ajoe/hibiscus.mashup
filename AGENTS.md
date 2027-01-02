@@ -4,23 +4,23 @@ Fork von **Hibiscus.Mashup** und **Finance.Websync** (Sebastian Richter) als ein
 Jameica-Plugin. Projektsprache ist Deutsch (Commits, Kommentare, ChangeLog, README) – mit
 korrekten Umlauten.
 
-## 1. Der Originalquelltext kann noch kommen – alles muss übertragbar bleiben
+## 1. Der Originalquelltext wird nicht mehr erwartet – der rekonstruierte Code ist die Arbeitsgrundlage
 
 Der Quelltext unter `src/main/java` ist **aus dem Bytecode rekonstruiert** (Vineflower 1.12.0,
-siehe `docs/ENTWICKLUNG.md` „Herkunft des Quelltexts“). Es ist möglich, dass der Originalautor den echten
-Quelltext später bereitstellt. Dann wird das Projekt auf diesen Quelltext umgestellt und **alle
-Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
+siehe `docs/ENTWICKLUNG.md` „Herkunft des Quelltexts“). Es wird davon ausgegangen, dass der
+Originalautor den echten Quelltext nicht mehr freigibt. Eine spätere Umstellung auf Originalquelltext
+ist deshalb keine Planungsannahme mehr; ob und wie größere Umbauten künftig angegangen werden, wird
+gesondert entschieden. Bis dahin gilt weiterhin:
 
 - **Java-Änderungen klein halten.** Nur ändern, was für einen Fehler, ein Institut oder eine
   Bibliothek nötig ist. Kein Umformatieren, Umbenennen, Verschieben oder „Aufräumen nebenbei“.
 - **Jede Änderung am übernommenen Code markieren:** `// Fork x.y.z: Grund` an der geänderten
   Zeile bzw. am Anfang des geänderten Blocks. Die Version ist die, in der die Änderung erscheint.
   Mit `grep -rn "// Fork" src/main/java` müssen sich alle Stellen finden lassen.
-- **Neue Klassen** bekommen den „Neu im Fork“-Kopf (siehe Abschnitt 2) – sie lassen sich als
-  Ganzes übernehmen.
+- **Neue Klassen** bekommen den „Neu im Fork“-Kopf (siehe Abschnitt 2).
 - **Jede Änderung im `src/main/plugin/ChangeLog.txt` und, wenn sie für Nutzer sichtbar ist oder
-  Bibliotheken betrifft, in `docs/ENTWICKLUNG.md`** („Änderungen gegenüber den Original-Plugins“) beschreiben –
-  so, dass sie sich ohne den Fork-Code auf anderen Quelltext übertragen lässt (was, wo, warum).
+  Bibliotheken betrifft, in `docs/ENTWICKLUNG.md`** („Änderungen gegenüber den Original-Plugins“) beschreiben
+  (was, wo, warum).
 - **Drei Dokumente:** Das `README.md` ist die knappe Startseite für Nutzer (Installation, Voraussetzungen,
   Umstieg, Fehler melden, Stand der Institute, Lizenz – nur das Nötigste, keine Versionsgeschichte).
   Einzelheiten für Nutzer (Sonderfälle beim Umstieg, alte Add-ons, Selenium Manager, Inhalt des
@@ -31,12 +31,10 @@ Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
   nicht in der FAQ. Vorlage dafür ist `docs/Wiki-Banken-Tabelle.txt`; beim Release anpassen, ins Wiki überträgt sie der
   Maintainer (`docs/Release-Anleitung.md`, Schritt 9).
 - Struktur, die es nur wegen des gemeinsamen Builds gibt (Maven, `pom.xml`, `plugin.xml`,
-  Ressourcen-Ordner), bleibt bei einer Umstellung erhalten; übertragen werden die Java-Änderungen.
-- Die Bereinigung mit OpenRewrite (`qualitaet/rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
-  muss bei einer Umstellung **nicht** übertragen werden – mit Ausnahme von
-  `StringLiteralEquality` (korrigiert echte `==`-Vergleiche von Strings).
-- Nachträge aus den Nightlies (`// Fork 1.0.5`) stammen selbst vom Originalautor; liegt der
-  Originalquelltext in der Nightly-Fassung vor, sind sie dort schon enthalten.
+  Ressourcen-Ordner), bleibt bestehen.
+- Die Bereinigung mit OpenRewrite (`qualitaet/rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral.
+  `StringLiteralEquality` korrigiert echte `==`-Vergleiche von Strings.
+- Nachträge aus den Nightlies (`// Fork 1.0.5`) stammen selbst vom Originalautor.
 
 ### Aufräumen nur bei Gelegenheit
 
@@ -135,9 +133,8 @@ Berichte und das Vorgehen bei Funden: [`qualitaet/README.md`](qualitaet/README.m
 - Echte Fehler, die ein Werkzeug im übernommenen Code findet, werden wie jede Änderung mit
   `// Fork x.y.z` markiert. Werden sie bewusst nicht behoben, kommen sie in die Tabelle in Abschnitt 6
   und die Meldung wird an der Stelle mit Begründung unterdrückt (`@SuppressWarnings` + `// Fork`).
-- Bei einer Umstellung auf den Originalquelltext: Baselines mit `mvn verify -Pbaseline-neu` und
-  `java qualitaet/BaselineErzeugen.java` neu erzeugen; die `@SuppressWarnings`-Stellen gehören zu den
-  übertragenen Fork-Änderungen.
+- Baselines nur nach größeren Codeänderungen mit `mvn verify -Pbaseline-neu` und
+  `java qualitaet/BaselineErzeugen.java` neu erzeugen.
 - Kein Stilwerkzeug (Checkstyle, Spotless) und kein Umformatieren: `.editorconfig` beschreibt nur den
   vorhandenen Stil (Java: 3 Leerzeichen, wie Vineflower).
 

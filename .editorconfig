@@ -1,6 +1,6 @@
 # Fork 1.0.10: einheitliche Grundeinstellungen für alle Editoren (https://editorconfig.org).
 # Beschreibt den vorhandenen Stil – bitte keinen vorhandenen Code danach umformatieren
-# (siehe AGENTS.md, Abschnitt 1: der Quelltext soll auf den Originalquelltext übertragbar bleiben).
+# (siehe AGENTS.md, Abschnitt 1: Änderungen bleiben bis auf Weiteres klein und markiert).
 root = true
 
 [*]
