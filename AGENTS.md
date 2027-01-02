@@ -74,11 +74,11 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
 
 ## 3. Bauen und Testen
 
-Voraussetzungen: JDK 17 oder neuer (für Error Prone JDK 21 oder neuer), Maven 3.9 oder neuer, eine
+Voraussetzungen: JDK 17 oder neuer (für Error Prone JDK 21 oder neuer), Maven 3.10 oder neuer, eine
 lokale Jameica-Installation mit Hibiscus (Jameica und Hibiscus gibt es nicht in Maven Central).
 
 - **Maven Wrapper:** `./mvnw` (Linux/macOS, Git Bash mit `unzip`) bzw. `mvnw.cmd` (Windows) laden
-  Maven 3.10.3 (mit SHA-256-Prüfung); ein installiertes Maven ab 3.9 geht ebenso. Die sieben Basis-Jars
+  Maven 3.10.3 (mit SHA-256-Prüfung); ein installiertes Maven ab 3.10 geht ebenso. Die sieben Basis-Jars
   registriert die `pom.xml` selbst in der Phase `validate` (Executions `basis-*` des
   `maven-install-plugin`, Fork 1.0.28) – es gibt keine `build.sh`/`build.ps1` mehr.
   In Git Bash **ohne** `unzip` lädt `./mvnw` die `.tar.gz`-Fassung, deren Prüfsumme nicht passt –

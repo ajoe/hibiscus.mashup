@@ -87,7 +87,7 @@ geprüft wird über die Rückmeldung des Nutzers.
 ## Bauen
 
 Voraussetzungen: JDK 17 oder neuer (JDK 21 oder neuer, damit auch Error Prone prüft), eine lokale
-Jameica-Installation mit Hibiscus und Maven 3.9 oder neuer – oder der mitgelieferte Maven Wrapper
+Jameica-Installation mit Hibiscus und Maven 3.10 oder neuer – oder der mitgelieferte Maven Wrapper
 (`./mvnw` bzw. `mvnw.cmd`, lädt Maven 3.10.3).
 
 Jameica und Hibiscus liegen nicht in Maven Central und werden zum Kompilieren aus der lokalen Installation
