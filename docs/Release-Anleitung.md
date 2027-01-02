@@ -17,7 +17,7 @@ Ein Release besteht aus
 
 | bash                                                   | PowerShell                                                                                                        |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `./build.sh …`                                         | `powershell -NoProfile -File .\build.ps1 …` (Optionen mit `-D` in Anführungszeichen, siehe AGENTS.md Abschnitt 3) |
+| `./mvnw …`                                             | `mvnw.cmd …` (Optionen mit `-D` in Anführungszeichen, siehe AGENTS.md Abschnitt 3) |
 | `shasum -a 256 <datei> \| cut -d' ' -f1 \| tr a-f A-F` | `Get-FileHash <datei> -Algorithm SHA256`                                                                          |
 | `wc -c < <datei>`                                      | `(Get-Item <datei>).Length`                                                                                       |
 | `mktemp -d`                                            | `$env:TEMP\release-pruefung`                                                                                      |
@@ -92,7 +92,7 @@ Aus genau dem Release-Commit, ohne lokale Änderungen:
 
 ```bash
 git status --short && git rev-parse HEAD
-./build.sh -B -ntp clean verify
+./mvnw -B -ntp clean verify
 ```
 
 `verify` baut das ZIP und lässt alle Prüfungen laufen (Unit-Tests, Bibliotheksprüfung, Error Prone,
