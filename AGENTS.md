@@ -64,7 +64,8 @@ ein Institut **ohnehin** wegen eines Fehlers angefasst wird – und dann nur in 
    * Originalprojekt: The Hibiscus-Mashup Project
    * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
    * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
-   * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+   * Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+   * Projekt: https://github.com/ajoe/hibiscus.mashup/
    *
    * Neu im Fork: <was die Datei macht>. Nutzung, Veränderung und Weitergabe nur
    * unentgeltlich und nicht kommerziell (siehe LICENSE.md und URHEBER.md).

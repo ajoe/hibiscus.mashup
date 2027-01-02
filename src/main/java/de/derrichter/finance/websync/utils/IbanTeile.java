@@ -2,7 +2,8 @@
  * Originalprojekt: The Hibiscus-Mashup Project
  * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
- * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ * Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ * Projekt: https://github.com/ajoe/hibiscus.mashup/
  *
  * Neu im Fork: kleine Hilfen rund um iban-commons, das ab 1.0.8 OBanToo ersetzt (Issue #14).
  * Nutzung, Veränderung und Weitergabe nur unentgeltlich und nicht kommerziell (siehe

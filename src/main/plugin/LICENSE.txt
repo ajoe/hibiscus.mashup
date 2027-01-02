@@ -4,7 +4,8 @@ Hibiscus Mashup (inkl. Finance.Websync) - zusammengeführtes Jameica-Plugin
 Originalprojekt:      The Hibiscus-Mashup Project (Hibiscus Mashup, Finance.Websync)
 Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
 Projektseite:         https://hibiscus-mashup.derrichter.de
-Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+Projekt: https://github.com/ajoe/hibiscus.mashup/
 
 Lizenz
 ------
