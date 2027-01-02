@@ -45,6 +45,20 @@ class FirefoxDownloadTest {
    }
 
    @Test
+   void pruefsummeWirdAusSha256sumsListeGefunden() {
+      // Fork 1.0.28: Zeilenform "<hex>  <relativer Pfad>", wie Mozilla sie veröffentlicht (erfundene Werte)
+      String liste = "1111111111111111111111111111111111111111111111111111111111111111  linux-x86_64/de/firefox-150.0.tar.xz\n"
+         + "2222222222222222222222222222222222222222222222222222222222222222  mac/de/Firefox 150.0.dmg\n";
+      URI dmg = URI.create("https://download-installer.cdn.mozilla.net/pub/firefox/releases/150.0/mac/de/Firefox%20150.0.dmg");
+      assertEquals("mac/de/Firefox 150.0.dmg", FirefoxDownload.relativerPfad(dmg));
+      assertEquals("2222222222222222222222222222222222222222222222222222222222222222",
+         FirefoxDownload.pruefsummeAusListe(liste, FirefoxDownload.relativerPfad(dmg)));
+      assertEquals(null, FirefoxDownload.pruefsummeAusListe(liste, "linux-aarch64/de/firefox-150.0.tar.xz"));
+      assertThrows(IllegalArgumentException.class,
+         () -> FirefoxDownload.relativerPfad(URI.create("https://example.invalid/kein-release")));
+   }
+
+   @Test
    void cacheOrdnerEnthaeltFirefox() {
       assertEquals(true, FirefoxDownload.cacheOrdner().getFileName().toString().equals("firefox"));
    }

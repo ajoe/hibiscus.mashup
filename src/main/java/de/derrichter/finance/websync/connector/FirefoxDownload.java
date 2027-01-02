@@ -94,7 +94,9 @@ public final class FirefoxDownload {
       Logger.info(LOG_PREFIX + "Firefox " + version + " wird für " + plattform + " heruntergeladen ...");
       Path archiv = Files.createTempFile("firefox-", ".download").toFile().toPath();
       try {
-         ladeDatei(plattform, archiv);
+         URI zielAdresse = ladeDatei(plattform, archiv);
+         // Fork 1.0.28: vor dem Entpacken gegen die SHA256SUMS des Releases prüfen (wie SeleniumManagerResolver/BusterErweiterung)
+         pruefePruefsumme(version, zielAdresse, archiv);
          entpacke(archiv, zielOrdner, plattform);
       } finally {
          FileUtils.deleteQuietly(archiv.toFile());
@@ -219,7 +221,7 @@ public final class FirefoxDownload {
       return versionAusAdresse(antwort.uri());
    }
 
-   private static void ladeDatei(Plattform plattform, Path ziel) throws Exception {
+   private static URI ladeDatei(Plattform plattform, Path ziel) throws Exception {
       URI adresse = URI.create(HERUNTERLADEN + "&os=" + osParameter(plattform));
       HttpResponse<Path> antwort = client().send(
          HttpRequest.newBuilder(adresse).timeout(Duration.ofMinutes(10)).GET().build(),
@@ -228,6 +230,55 @@ public final class FirefoxDownload {
       if (antwort.statusCode() != 200) {
          throw new Exception("HTTP-Status " + antwort.statusCode() + " beim Laden von Firefox (" + adresse + ")");
       }
+      return antwort.uri();
+   }
+
+   // Fork 1.0.28: SHA-256-Prüfung wie bei SeleniumManagerResolver/BusterErweiterung; Mozilla veröffentlicht
+   // pro Release eine SHA256SUMS-Liste unter ftp.mozilla.org/pub/firefox/releases/<Version>/.
+   private static void pruefePruefsumme(String version, URI zielAdresse, Path archiv) throws Exception {
+      URI listeAdresse = URI.create("https://ftp.mozilla.org/pub/firefox/releases/" + version + "/SHA256SUMS");
+      HttpResponse<String> antwort = client().send(
+         HttpRequest.newBuilder(listeAdresse).timeout(Duration.ofSeconds(30)).GET().build(),
+         HttpResponse.BodyHandlers.ofString(java.nio.charset.StandardCharsets.UTF_8)
+      );
+      if (antwort.statusCode() != 200) {
+         throw new Exception("HTTP-Status " + antwort.statusCode() + " beim Laden der Prüfsummenliste " + listeAdresse);
+      }
+      String erwartet = pruefsummeAusListe(antwort.body(), relativerPfad(zielAdresse));
+      if (erwartet == null) {
+         throw new Exception("Für " + zielAdresse + " steht keine Prüfsumme in " + listeAdresse);
+      }
+      String tatsaechlich = SeleniumManagerResolver.sha256(archiv.toFile());
+      if (!SeleniumManagerResolver.pruefsummenStimmen(erwartet, tatsaechlich)) {
+         throw new Exception("Prüfsumme von " + zielAdresse + " stimmt nicht (erwartet " + erwartet + ", gefunden " + tatsaechlich + ")");
+      }
+      Logger.debug(LOG_PREFIX + zielAdresse + " geladen (" + archiv.toFile().length() / 1024 + " kB, Prüfsumme " + tatsaechlich + ")");
+   }
+
+   /** Pfad hinter {@code /releases/<Version>/} in der Weiterleitungs-Zieladresse, z. B. {@code mac/de/Firefox 162.0.2.dmg}. */
+   static String relativerPfad(URI adresse) {
+      String pfad = adresse.getPath();
+      int index = pfad.indexOf("/releases/");
+      if (index < 0) {
+         throw new IllegalArgumentException("kein Release-Pfad in Adresse: " + adresse);
+      }
+      String rest = pfad.substring(index + "/releases/".length());
+      int trennstelle = rest.indexOf('/');
+      if (trennstelle < 0) {
+         throw new IllegalArgumentException("kein Dateipfad in Adresse: " + adresse);
+      }
+      return rest.substring(trennstelle + 1);
+   }
+
+   /** Prüfsumme einer Zeile {@code <hex>  <relativer Pfad>} aus einer SHA256SUMS-Liste, sonst {@code null}. */
+   static String pruefsummeAusListe(String liste, String relativerPfad) {
+      for (String zeile : liste.split("\\R")) {
+         String[] teile = zeile.trim().split("\\s+", 2);
+         if (teile.length == 2 && teile[1].equals(relativerPfad)) {
+            return teile[0];
+         }
+      }
+      return null;
    }
 
    private static void entpacke(Path archiv, Path zielOrdner, Plattform plattform) throws Exception {

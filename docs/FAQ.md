@@ -367,7 +367,8 @@ Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.will
 - Den Treiber lädt der Selenium Manager beim Hersteller des Browsers: für Chrome von `googlechromelabs.github.io` und
   `storage.googleapis.com`, für Edge von `msedgedriver.microsoft.com` und für Firefox `geckodriver` ebenfalls über den
   Selenium Manager. Fehlt Firefox selbst, lädt `FirefoxDownload` unter Linux und macOS die offizielle Version von Mozilla
-  in `~/.cache/hibiscus-mashup/firefox`; unter Windows muss Firefox einmal manuell installiert werden. Nach einem Update
+  in `~/.cache/hibiscus-mashup/firefox` (vor dem Entpacken gegen die SHA-256-Prüfsumme aus der `SHA256SUMS`-Liste
+   des Releases geprüft); unter Windows muss Firefox einmal manuell installiert werden. Nach einem Update
   des Browsers kann das erneut nötig sein.
 - **Schlägt ein Download fehl**, nennt die Fehlermeldung ab 1.0.24 die Adresse und den Grund. Öffnen Sie die Adresse im
   Browser: Geht das auch dort nicht, sperrt vermutlich eine Firewall, ein Virenscanner oder ein Proxy den Zugriff.

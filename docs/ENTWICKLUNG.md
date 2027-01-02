@@ -863,6 +863,9 @@ American Express und Openbank:
 - Neue Klasse `connector/FirefoxDownload` sucht zuerst einen installierten Firefox (bekannte Pfade,
   `FIREFOX_BIN`); sonst lädt sie die aktuelle offizielle Version von `download.mozilla.org` in
   `~/.cache/hibiscus-mashup/firefox/<Version>/` (Linux: `.tar.xz` mit `tar`, macOS: `.dmg` mit `hdiutil`).
+   Das Archiv wird vor dem Entpacken gegen die SHA-256-Prüfsumme aus der `SHA256SUMS`-Liste des Releases
+   (`ftp.mozilla.org/pub/firefox/releases/<Version>/SHA256SUMS`, Pfad aus der Weiterleitungs-Zieladresse) geprüft
+   (1.0.28, `FirefoxDownload.pruefePruefsumme`).
   Windows bietet Mozilla nur einen Installer-EXE an – dort wird eine klare Fehlermeldung gezeigt statt
   automatisch zu installieren. Mit echtem Zugang noch nicht geprüft.
 
