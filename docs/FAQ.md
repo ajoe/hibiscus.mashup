@@ -26,6 +26,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](ENTWICKLUNG.md).
   - [Nicht mehr nutzbar oder eingestellt](#nicht-mehr-nutzbar-oder-eingestellt)
 - [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome, Edge oder Firefox, Firewall,
   Windows 7, Browser sichtbar starten
+  - [Browser auswählen](#browser-auswählen) – `browser=auto`, `browser=chrome`, `browser=edge` oder `browser=firefox` einstellen
 - [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
 - [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
@@ -389,9 +390,6 @@ Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.will
   Fortschrittsanzeige und Fehlermeldung (seit 1.0.13,
   [#20](https://github.com/ajoe/hibiscus.mashup/issues/20)). Browser-Abrufe (z. B. N26) brauchen ein neueres
   Windows.
-- **Chrome, Edge oder Firefox:** Bei `browser=auto` wird zuerst Chrome versucht, bei einem Fehlschlag Edge und dann
-  Firefox. Ab 1.0.20 nennt das Fortschrittsfenster den Grund. Festlegen lässt sich das in derselben
-  `BrowserFactory.properties` mit `browser=auto` (Standard), `browser=chrome`, `browser=edge` oder `browser=firefox`.
 - **Browser sichtbar:** Normalerweise läuft der Browser unsichtbar. Zur Fehlersuche lässt er sich unter
   _Datei → Einstellungen → Mashup_ mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten sichtbar
   starten (ab 1.0.8, gespeichert als `visible=true` in derselben Datei).
@@ -401,6 +399,40 @@ Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.will
   Camouflage-Start lädt `BusterErweiterung` das ZIP des jeweiligen Browsers (Chrome, Edge oder Firefox) von GitHub,
   prüft die festgehaltene SHA-256-Prüfsumme und entpackt es in
   `~/.cache/hibiscus-mashup/buster/3.4.2/<browser>/`. Betroffen sind nur American Express und Weltsparen/Raisin.
+
+### Browser auswählen
+
+Standardmäßig verwendet das Plugin `browser=auto` und versucht nacheinander Chrome, Edge und Firefox. Ab 1.0.20
+nennt das Fortschrittsfenster den Grund, wenn ein Browser nicht starten konnte.
+
+Um einen bestimmten Browser zu erzwingen, öffnen Sie im Jameica-Ordner die Datei
+
+```text
+cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties
+```
+
+Existiert sie noch nicht, legen Sie sie an. Tragen Sie dann eine der folgenden Zeilen ein und speichern Sie die
+Datei:
+
+```properties
+browser=auto
+```
+
+```properties
+browser=chrome
+```
+
+```properties
+browser=edge
+```
+
+```properties
+browser=firefox
+```
+
+`browser=auto` ist der Standard. Mit `browser=firefox` startet das Plugin direkt Firefox. Die Einstellung gilt
+für alle Institute, die über den Browser abgerufen werden. In den Mashup-Einstellungen gibt es dafür keinen
+Schalter; dort lässt sich nur der sichtbare Start zur Fehlersuche einstellen.
 
 ## Zertifikat des Plugin-Repositorys
 

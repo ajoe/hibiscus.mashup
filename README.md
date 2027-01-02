@@ -45,10 +45,9 @@ Erstinstallation „Plugin manuell installieren…“).
 ## Voraussetzungen für den Bank-Abruf
 
 - **Jameica ab 2.12.0** mit **Java 17** oder neuer und **Hibiscus ab 2.12.0**.
-- **Google Chrome, Microsoft Edge oder Firefox** für Institute, die über den Browser abgerufen werden. Bei
-  `browser=auto` versucht das Plugin zuerst Chrome, dann Edge und dann Firefox; `browser=firefox` wählt Firefox
-  direkt. Fehlen Chrome und Edge, lädt das Plugin „Chrome for Testing“. Fehlt Firefox, lädt es unter Linux und
-  macOS die offizielle Version von Mozilla; unter Windows muss Firefox einmal manuell installiert werden.
+- **Google Chrome, Microsoft Edge oder Firefox** für Institute, die über den Browser abgerufen werden.
+  Details und die optionale Browserauswahl stehen in der
+  [FAQ → Browser, Treiber und Selenium Manager](docs/FAQ.md#browser-treiber-und-selenium-manager).
   Windows 7 wird nicht unterstützt.
 - Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) braucht Mashup nicht
   mehr. Sie sollten unter _Datei → Einstellungen → Plugins_ deinstalliert werden – sie können sonst ältere

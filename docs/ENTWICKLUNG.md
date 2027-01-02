@@ -313,6 +313,10 @@ anderen Quelltext übertragen lässt (AGENTS.md, Abschnitt 1).
 
 **Dokumentation (1.0.28)**
 
+- Browserauswahl (1.0.28): Die Erklärung zu `browser=auto|chrome|edge|firefox` steht jetzt in `docs/FAQ.md`
+  („Browser auswählen“) statt in der README; die README nennt nur noch die Browser-Voraussetzung und verlinkt
+  auf die FAQ. Kein Code geändert; `BrowserFactory.configuredBrowser()` liest weiterhin `browser` aus
+  `cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties`.
 - `ENTWICKLUNG.md`, `LICENSE-Sebastian-Richter-Projekt.md` und `URHEBER-Sebastian-Richter-Projekt.md` liegen im
   Repository unter `docs/`. Die Verweise in README, FAQ, Release-Anleitung, AGENTS.md und Workflows
   sind angepasst. Im Plugin-ZIP liegen beide Dokumente ausschließlich unter `docs/`; die Freigabe bleibt zusätzlich
