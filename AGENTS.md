@@ -32,7 +32,7 @@ Fork-Änderungen werden darauf neu angewendet**. Deshalb gilt:
   Maintainer (`docs/Release-Anleitung.md`, Schritt 9).
 - Struktur, die es nur wegen des gemeinsamen Builds gibt (Maven, `pom.xml`, `plugin.xml`,
   Ressourcen-Ordner), bleibt bei einer Umstellung erhalten; übertragen werden die Java-Änderungen.
-- Die Bereinigung mit OpenRewrite (`rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
+- Die Bereinigung mit OpenRewrite (`qualitaet/rewrite.yml`, `mvn rewrite:run`) ist verhaltensneutral und
   muss bei einer Umstellung **nicht** übertragen werden – mit Ausnahme von
   `StringLiteralEquality` (korrigiert echte `==`-Vergleiche von Strings).
 - Nachträge aus den Nightlies (`// Fork 1.0.5`) stammen selbst vom Originalautor; liegt der

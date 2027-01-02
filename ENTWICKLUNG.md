@@ -531,7 +531,7 @@ Build-Konfiguration:
 
 **Code-Qualität**
 
-- OpenRewrite-Rezept `rewrite.yml` (ausführen mit `mvn rewrite:run`): u. a. String-Vergleiche
+- OpenRewrite-Rezept `qualitaet/rewrite.yml` (ausführen mit `mvn rewrite:run`): u. a. String-Vergleiche
   mit `==` korrigiert (z. B. Proxy-Erkennung `sysProxyInfoHTTP == "DIRECT"`), unnötige Casts,
   Klammern und Variablen, ungenutzte Importe, Diamond-Operator, `@Override`.
 - Decompiler-Namen (`var123`, `catch (Exception var45)`) durch sprechende Namen ersetzt.

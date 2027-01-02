@@ -924,12 +924,13 @@
         </dependencies>
       </plugin>
 
-      <!-- Code-Bereinigung (nicht Teil des Builds): mvn rewrite:run, Rezept in rewrite.yml -->
+      <!-- Code-Bereinigung (nicht Teil des Builds): mvn rewrite:run, Rezept in qualitaet/rewrite.yml -->
       <plugin>
         <groupId>org.openrewrite.maven</groupId>
         <artifactId>rewrite-maven-plugin</artifactId>
         <version>6.46.1</version>
         <configuration>
+          <configLocation>qualitaet/rewrite.yml</configLocation>
           <activeRecipes>
             <recipe>de.derrichter.hibiscus.mashup.Bereinigung</recipe>
           </activeRecipes>
