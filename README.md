@@ -119,7 +119,7 @@ Versions- und Testgeschichte steht in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md#
 | C24 Bank                         | 👍 von Nutzern bestätigt                  | [QR-Code und Pockets](docs/FAQ.md#c24-bank)                                                                                            |
 | Consors Finanz                   | 👍 von einem Nutzer bestätigt             | [neues Portal](docs/FAQ.md#consors-finanz)                                                                                             |
 | DKB-VISA                         | 👍 von Nutzern bestätigt                  | [FinTS](docs/FAQ.md#dkb-visa-über-fints-abrufen) · [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) |
-| DWS Altersvorsorge               | ✅ getestet, außer Käufen                 | [Einrichten](docs/FAQ.md#dws-altersvorsorge); einzelne Fonds mit `hibiscus.depotviewer`                                                |
+| DWS Altersvorsorge               | 👍 von Nutzern bestätigt, außer Käufen                 | [Einrichten](docs/FAQ.md#dws-altersvorsorge); einzelne Fonds mit `hibiscus.depotviewer`                                                |
 | easybank / Barclays              | 👍 von Nutzern bestätigt                  | [Kreditkarte und Tagesgeld; Festgeld offen](docs/FAQ.md#easybank--barclays)                                                            |
 | gebührenfrei.de                  | 👍 von Nutzern bestätigt                  | [nur etwa 6 Monate; PDF-Rechnungen nicht gelesen](docs/FAQ.md#gebührenfreide)                                                          |
 | Hanseatic Bank                   | 🔧 ungetestet                             | [im Fork angepasst](docs/FAQ.md#hanseatic-bank)                                                                                        |
@@ -127,7 +127,7 @@ Versions- und Testgeschichte steht in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md#
 | Ikea Family Visa                 | 👍 von einem Nutzer bestätigt             | [E-Mail-Adresse und App-Freigabe](docs/FAQ.md#ikea-family-visa)                                                                        |
 | Miles & More                     | 👍 über Hibiscus/FinTS bestätigt          | [Einrichten](docs/FAQ.md#miles--more); im Plugin nicht mehr wählbar                                                                    |
 | N26                              | 👍 von einem Nutzer bestätigt             | [FAQ](docs/FAQ.md#n26); Überweisungen: [Empfängerprüfung ungetestet](docs/FAQ.md#überweisungen-und-die-empfängerprüfung)               |
-| PayPal                           | ✅ getestet                               | [NVP-API einrichten](docs/FAQ.md#paypal)                                                                                               |
+| PayPal                           | 👍 von Nutzern bestätigt                               | [NVP-API einrichten](docs/FAQ.md#paypal)                                                                                               |
 | Postbank                         | 🔧 ungetestet                             | [nur Kreditkarten im Plugin](docs/FAQ.md#postbank); Girokonten und laut Rückmeldung auch die Kreditkarte: FinTS in Hibiscus            |
 | Raisin                           | 👍 von einem Nutzer bestätigt             | [einzelne Tages- und Festgelder ungetestet](docs/FAQ.md#raisin)                                                                        |
 | Revolut Business                 | 🔧 ungetestet                             | [nur Geschäftskonten, API-Schlüssel](docs/FAQ.md#revolut-business)                                                                     |
@@ -154,7 +154,7 @@ Versions- und Testgeschichte steht in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md#
 Miles & More ist im Plugin nicht mehr wählbar, wird aber weiterhin von Hibiscus über FinTS abgerufen
 ([Einrichten](docs/FAQ.md#miles--more)).
 
-✅ selbst getestet · 👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ nicht mehr unterstützt
+👍 von Nutzern bestätigt · 🔧 im Fork geändert, aber ungetestet · ❔ ungetestet · ❌ nicht mehr unterstützt
 
 Alle Banken, auch mit fremden Add-ons (SyncusGnampfus, syncNorthTommy, depotviewer, PSD2):
 [Tabelle im Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
