@@ -1,0 +1,7 @@
+# Build-Artefakte und lokale Worktrees
+target/
+.claude/
+node_modules/
+
+# Mitgelieferte Fremd-Bibliotheken: nicht umformatieren
+src/main/plugin/lib/

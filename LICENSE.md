@@ -49,10 +49,10 @@ sonstige entgeltliche Verwertung, auch als Teil eines kostenpflichtigen Pakets o
 
 (2) **Urhebernennung.** Sebastian Richter muss als ursprünglicher Gründer und Hauptentwickler
 dauerhaft und nachvollziehbar genannt bleiben:
-  a) in **jeder** übernommenen oder abgeleiteten Quelldatei als Kopfkommentar, mindestens mit den
-     vier Zeilen oben (die Zeile „Weiterentwicklung/Fork“ nennt das jeweilige Folgeprojekt);
-  b) bei Dateiformaten ohne Kommentarmöglichkeit in einer unmittelbar zugehörigen Dokumentation
-     (in diesem Projekt: `URHEBER.md`, im Plugin-ZIP mitgeliefert).
+a) in **jeder** übernommenen oder abgeleiteten Quelldatei als Kopfkommentar, mindestens mit den
+vier Zeilen oben (die Zeile „Weiterentwicklung/Fork“ nennt das jeweilige Folgeprojekt);
+b) bei Dateiformaten ohne Kommentarmöglichkeit in einer unmittelbar zugehörigen Dokumentation
+(in diesem Projekt: `URHEBER.md`, im Plugin-ZIP mitgeliefert).
 Der Vermerk darf in Forks und Weitergaben nicht entfernt oder verfälscht werden.
 
 (3) **Keine Vereinnahmung.** Die Nennung darf nicht so gestaltet werden, dass sie eine aktuelle

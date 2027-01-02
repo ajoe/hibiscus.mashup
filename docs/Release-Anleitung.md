@@ -15,20 +15,20 @@ Ein Release besteht aus
 
 **Befehle:** Die Blöcke sind für bash (macOS, Linux, Git Bash). In PowerShell gelten diese Entsprechungen:
 
-| bash | PowerShell |
-|---|---|
-| `./build.sh …` | `powershell -NoProfile -File .\build.ps1 …` (Optionen mit `-D` in Anführungszeichen, siehe AGENTS.md Abschnitt 3) |
-| `shasum -a 256 <datei> \| cut -d' ' -f1 \| tr a-f A-F` | `Get-FileHash <datei> -Algorithm SHA256` |
-| `wc -c < <datei>` | `(Get-Item <datei>).Length` |
-| `mktemp -d` | `$env:TEMP\release-pruefung` |
+| bash                                                   | PowerShell                                                                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `./build.sh …`                                         | `powershell -NoProfile -File .\build.ps1 …` (Optionen mit `-D` in Anführungszeichen, siehe AGENTS.md Abschnitt 3) |
+| `shasum -a 256 <datei> \| cut -d' ' -f1 \| tr a-f A-F` | `Get-FileHash <datei> -Algorithm SHA256`                                                                          |
+| `wc -c < <datei>`                                      | `(Get-Item <datei>).Length`                                                                                       |
+| `mktemp -d`                                            | `$env:TEMP\release-pruefung`                                                                                      |
 
 ## 0. Voraussetzungen
 
-* JDK 21 oder neuer (sonst läuft Error Prone nicht), Git und die GitHub-CLI `gh` (angemeldet, Schreibrecht
+- JDK 21 oder neuer (sonst läuft Error Prone nicht), Git und die GitHub-CLI `gh` (angemeldet, Schreibrecht
   auf `ajoe/hibiscus.mashup`).
-* `.mvn/maven.config` mit `-Djameica.home=…` und `-Dhibiscus.home=…` (Vorlage `.mvn/maven.config.example`),
+- `.mvn/maven.config` mit `-Djameica.home=…` und `-Dhibiscus.home=…` (Vorlage `.mvn/maven.config.example`),
   am besten die Jameica-/Hibiscus-Version, mit der auch getestet wird.
-* Ein sauberer Arbeitsstand auf dem neuesten `main`:
+- Ein sauberer Arbeitsstand auf dem neuesten `main`:
 
   ```bash
   git fetch origin && git switch main && git pull --ff-only && git status
@@ -38,20 +38,20 @@ Ein Release besteht aus
 
 Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach dem letzten Release**:
 
-* `pom.xml`: `<version>X.Y.Z</version>`.
-* `src/main/plugin/ChangeLog.txt`: neuer Abschnitt ganz oben
+- `pom.xml`: `<version>X.Y.Z</version>`.
+- `src/main/plugin/ChangeLog.txt`: neuer Abschnitt ganz oben
   `X.Y.Z (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)`.
-* Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
+- Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
   für Nutzer Sichtbares und Bibliotheken auch in ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
   bzw. in der FAQ (AGENTS.md, Abschnitt 1). Wird ein Institut geändert: im README den Stand (🔧 ungetestet) und
   die Hinweise / FAQ aktualisieren, in ENTWICKLUNG.md die Tabelle „Stand der Institute im Einzelnen“ und in der FAQ
   die bankbezogenen Hinweise. Bezeichnungen und Reihenfolge richten sich nach der FAQ; alte FAQ-Anker bleiben als
   Aliase erhalten.
-* Die Mindestversionen in `src/main/plugin-meta/plugin.xml` **nicht** nebenbei anheben (AGENTS.md, Abschnitt 5).
+- Die Mindestversionen in `src/main/plugin-meta/plugin.xml` **nicht** nebenbei anheben (AGENTS.md, Abschnitt 5).
 
 ## 2. Vor dem Release prüfen
 
-* **CI auf `main` grün** – beide Läufe („aktuell“ mit Java 21, „mindestversion“ mit Java 17):
+- **CI auf `main` grün** – beide Läufe („aktuell“ mit Java 21, „mindestversion“ mit Java 17):
 
   ```bash
   gh run list --repo ajoe/hibiscus.mashup --branch main --workflow build.yml --limit 3
@@ -59,7 +59,8 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 
   Bricht ein Lauf beim Herunterladen von Maven Central ab (HTTP 429, „Failed to fetch“), ist das kein
   Fehler im Code: nur den Job neu starten (`gh run rerun <run-id> --failed --repo ajoe/hibiscus.mashup`).
-* **ChangeLog vollständig**: jede Änderung seit dem letzten Release, verständlich ohne den Fork-Code
+
+- **ChangeLog vollständig**: jede Änderung seit dem letzten Release, verständlich ohne den Fork-Code
   (was, wo, warum); ungetestete Änderungen als „ungetestet“ gekennzeichnet.
 
 ## 3. Release-Commit
@@ -68,13 +69,14 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
    `X.Y.Z (Fork hibiscus.mashup-finance.websync, 16.12.2026)`. Wurde getestet, eine Zeile ergänzen, z. B.
    „Getestet mit Jameica 2.14.0 und Hibiscus 2.14.0 (Java 21): PayPal-Abruf ohne Fehler“.
 2. `README.md` – zwei Versionsverweise auf die neue Version:
-   * „(Version 1.0.x, aktuell X.Y.Z)“ in der Einleitung,
-   * „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“.
+   - „(Version 1.0.x, aktuell X.Y.Z)“ in der Einleitung,
+   - „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“.
 
    Nach einem Test außerdem „Stand der Institute“ im README aktualisieren und die Versions- und Testgeschichte in
    `ENTWICKLUNG.md` ergänzen (z. B. PayPal „zuletzt mit X.Y.Z“)
    und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `ENTWICKLUNG.md` unter
-   „Testvermerke“ (nach Version geordnet) – mit dem, was *nicht* geprüft wurde.
+   „Testvermerke“ (nach Version geordnet) – mit dem, was _nicht_ geprüft wurde.
+
 3. Committen und pushen:
 
    ```bash
@@ -99,7 +101,7 @@ der Zeile `Tests run: N, Failures: 0, Errors: 0, Skipped: 0`. Ergebnis: `target/
 
 Prüfen:
 
-* `hibiscus.mashup/plugin.xml` im ZIP enthält `version="X.Y.Z"` und
+- `hibiscus.mashup/plugin.xml` im ZIP enthält `version="X.Y.Z"` und
   `<url>https://github.com/ajoe/hibiscus.mashup/releases/download/vX.Y.Z/hibiscus.mashup-X.Y.Z.zip</url>`
   (die URL setzt `plugin.url` im `pom.xml` automatisch aus der Version; für das Repository schreibt der
   Workflow sie später auf Pages um):
@@ -108,7 +110,7 @@ Prüfen:
   unzip -p target/hibiscus.mashup-X.Y.Z.zip hibiscus.mashup/plugin.xml | grep -oE 'name="hibiscus.mashup" version="[^"]*"|<url>[^<]*</url>'
   ```
 
-* Größe und Prüfsumme (in Großbuchstaben, wie im Release-Text) notieren:
+- Größe und Prüfsumme (in Großbuchstaben, wie im Release-Text) notieren:
 
   ```bash
   wc -c < target/hibiscus.mashup-X.Y.Z.zip
@@ -123,19 +125,23 @@ Als Datei vorbereiten (außerhalb des Repositorys), Aufbau wie bei den bisherige
 **Ein bis zwei Sätze, fett: das Wichtigste für Nutzer.**
 
 ## Was sich ändert
+
 - … (aus dem ChangeLog, für Nutzer formuliert; ungetestete Institute nennen)
 
 ## Für Entwickler
+
 - …
 
 ## Getestet
+
 Build, **N Unit-Tests (0 Fehler, 0 übersprungen)**, Bibliotheksprüfung und Prüfwerkzeuge grün, auf GitHub
 Actions gegen die aktuelle Basis (Java 21) und gegen die Mindestversion (Jameica 2.12.0, Hibiscus 2.12.1,
 Java 17). Was in Jameica getestet wurde – und was **nicht** (Institute ohne Testzugang). Rückmeldungen
 bitte als Issue.
 
 ## Installation
-- **Empfohlen – aus dem Plugin-Repository:** *Datei → Einstellungen → Plugins* → Reiter
+
+- **Empfohlen – aus dem Plugin-Repository:** _Datei → Einstellungen → Plugins_ → Reiter
   **„Verfügbare Plugins“** → Repository „Hibiscus.Mashup“ (`https://ajoe.github.io/hibiscus.mashup/`) → **Hibiscus.Mashup**
   aktualisieren → Jameica neu starten. Beim ersten Mal zeigt Jameica das Zertifikat des Repositorys; den
   Fingerabdruck mit der [FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#zertifikat-des-plugin-repositorys)
@@ -143,7 +149,7 @@ bitte als Issue.
 - **Ohne Repository:** beim Eintrag **Hibiscus.Mashup** auf **„Manuell aktualisieren…"** klicken →
   `hibiscus.mashup-X.Y.Z.zip` von hier wählen → Jameica neu starten. (Nicht „Plugin manuell installieren…" –
   das lehnt Jameica für ein installiertes Plugin ab.)
-- Vor dem Update ein Backup anlegen: *Datei → Backups verwalten*.
+- Vor dem Update ein Backup anlegen: _Datei → Backups verwalten_.
 - Die Add-ons `hibiscus.scripting.selenium`, `.htmlunit` und `.poi` sollten weiterhin deinstalliert sein – außer ein
   anderes Plugin verlangt sie ([FAQ](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/FAQ.md#alte-add-ons-hibiscusscripting)).
 
@@ -151,6 +157,7 @@ Das ZIP ist NN MB groß. Aus dem Plugin-Repository installiert, prüft Jameica s
 Release ist nicht signiert.
 
 ## Lizenz
+
 Weitergabe und Veränderung nur unentgeltlich und nicht kommerziell, gemäß Freigabe des Originalautors vom
 04.12.2026 ergänzend zu CC BY-NC-ND 4.0 – siehe
 [LICENSE.md](https://github.com/ajoe/hibiscus.mashup/blob/main/LICENSE.md) und
@@ -172,7 +179,7 @@ gh release create vX.Y.Z target/hibiscus.mashup-X.Y.Z.zip --repo ajoe/hibiscus.m
 `--target` ist der volle Hash des Release-Commits (`git rev-parse HEAD`), damit der Tag genau dort
 entsteht, auch wenn `main` inzwischen weiter ist.
 
-Veröffentlichen – auf GitHub unter *Releases → Entwurf → Publish release* oder:
+Veröffentlichen – auf GitHub unter _Releases → Entwurf → Publish release_ oder:
 
 ```bash
 gh release edit vX.Y.Z --repo ajoe/hibiscus.mashup --draft=false --latest
@@ -189,8 +196,8 @@ git ls-remote --tags origin vX.Y.Z
 D=$(mktemp -d) && gh release download vX.Y.Z --repo ajoe/hibiscus.mashup --dir "$D" && shasum -a 256 "$D"/hibiscus.mashup-X.Y.Z.zip | cut -d' ' -f1 | tr a-f A-F
 ```
 
-* Das neue Release ist „Latest“, der Tag zeigt auf `<sha>`.
-* Die Prüfsumme des heruntergeladenen ZIPs ist dieselbe wie im Release-Text.
+- Das neue Release ist „Latest“, der Tag zeigt auf `<sha>`.
+- Die Prüfsumme des heruntergeladenen ZIPs ist dieselbe wie im Release-Text.
 
 ## 8. Plugin-Repository prüfen
 
@@ -237,7 +244,7 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
 
 ## 9. In Jameica prüfen und abschließen
 
-1. **Installation aus dem Repository** (Maintainer): In Jameica *Datei → Einstellungen → Plugins* im
+1. **Installation aus dem Repository** (Maintainer): In Jameica _Datei → Einstellungen → Plugins_ im
    Reiter „Verfügbare Plugins“ das Repository „Hibiscus.Mashup“ öffnen. Die neue Version muss angeboten werden; die
    Installation meldet „Digitale Signatur des Plugins … korrekt“ und fragt nicht nach einer fehlenden Signatur.
    Jameica neu starten. Das Ergebnis als Satz im ChangeLog des nächsten Abschnitts bzw. unter „Testvermerke“
@@ -248,20 +255,21 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
 3. **Tabelle im Jameica-Wiki** (Speichern im Wiki: Maintainer, mit eigenem Zugang): Der Text der Seite
    [Unterstützte Banken via Scripting](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting)
    liegt als Vorlage in [`Wiki-Banken-Tabelle.txt`](Wiki-Banken-Tabelle.txt).
-   * Zuerst nachsehen, ob jemand die Seite im Wiki geändert hat, und solche Änderungen in die Vorlage übernehmen:
+   - Zuerst nachsehen, ob jemand die Seite im Wiki geändert hat, und solche Änderungen in die Vorlage übernehmen:
 
      ```bash
      curl -sL 'https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting&do=export_raw' | diff docs/Wiki-Banken-Tabelle.txt -
      ```
 
-   * In der Vorlage die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand,
+   - In der Vorlage die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand,
      „ab X.Y.Z“), mit den Angaben aus „Stand der Institute“ im README und der Versions- und Testgeschichte in
      `ENTWICKLUNG.md`. Bezeichnungen und Reihenfolge richten sich nach der FAQ; neue Institute ergänzen, nicht mehr
      wählbare separat als „Nicht mehr unterstützt“ mit ❌ kennzeichnen. Links in die FAQ brauchen die volle GitHub-Adresse.
-   * Den ganzen Seiteninhalt im Wiki durch die Vorlage ersetzen, Vorschau prüfen, speichern. Der Vergleich oben zeigt
+   - Den ganzen Seiteninhalt im Wiki durch die Vorlage ersetzen, Vorschau prüfen, speichern. Der Vergleich oben zeigt
      danach keinen Unterschied mehr. Die Vorlage committen.
 
    Die FAQ verweist nur noch auf diese Tabelle. Bestätigt ein Nutzer später ein Institut, auch dort nachtragen.
+
 4. **Nächste Version:** mit der ersten Änderung danach Schritt 1 (Version im `pom.xml`, neuer ChangeLog-Abschnitt).
 
 ## Testversion für einzelne Nutzer
@@ -285,26 +293,26 @@ Danach im Issue (nur mit Zustimmung des Maintainers) auf
 `https://github.com/ajoe/hibiscus.mashup/releases/tag/vX.Y.Z-testN` verweisen. Für Tester steht das Vorgehen auch in
 der [FAQ](FAQ.md#testversion-ausprobieren).
 
-* **Andere Nutzer bekommen sie nicht:** `plugin-repository.yml` überspringt Vorabversionen, und „Latest“ bleibt das
+- **Andere Nutzer bekommen sie nicht:** `plugin-repository.yml` überspringt Vorabversionen, und „Latest“ bleibt das
   letzte Release. Eine Testversion deshalb nie von Hand als normales Release veröffentlichen.
-* **Nächster Versuch:** neuer Tag mit `test2`; einen vorhandenen Tag nicht verschieben. Jameica vergleicht nur die
+- **Nächster Versuch:** neuer Tag mit `test2`; einen vorhandenen Tag nicht verschieben. Jameica vergleicht nur die
   Zahlen und erlaubt deshalb `test2` über `test1` und das fertige Release über jede Testversion. Zurück auf eine
   ältere Version geht es mit „Manuell aktualisieren…“ nicht.
-* **Aufräumen** nach dem Release X.Y.Z: `gh release delete vX.Y.Z-testN --repo ajoe/hibiscus.mashup --cleanup-tag`.
+- **Aufräumen** nach dem Release X.Y.Z: `gh release delete vX.Y.Z-testN --repo ajoe/hibiscus.mashup --cleanup-tag`.
 
 ## Sonderfälle
 
-* **Eine vorbereitete Version wird nicht veröffentlicht** (so geschehen mit 1.0.10, deren Änderungen mit
+- **Eine vorbereitete Version wird nicht veröffentlicht** (so geschehen mit 1.0.10, deren Änderungen mit
   1.0.11 erschienen, und mit 1.0.20, das nur als Testversion erschien und in 1.0.21 enthalten ist): Entwurf löschen (`gh release delete vX.Y.Z --repo ajoe/hibiscus.mashup --yes`;
   bei einem Entwurf gibt es noch keinen Tag). Im ChangeLog den alten Abschnitt stehen lassen, mit
   „nicht veröffentlicht – enthalten in X.Y.Z“ statt des Datums, und im neuen Abschnitt darauf verweisen.
   Die `// Fork`-Markierungen im Code bleiben unverändert.
-* **Fehler nach dem Veröffentlichen**: das Release nicht nachträglich mit einem anderen ZIP überschreiben
+- **Fehler nach dem Veröffentlichen**: das Release nicht nachträglich mit einem anderen ZIP überschreiben
   (die Prüfsumme wäre dann falsch, Nutzer haben es womöglich schon geladen), sondern eine neue Version
   machen.
-* **Neues Zertifikat** (Schlüssel verloren, Zertifikat läuft ab – der Workflow warnt ein Jahr vorher):
+- **Neues Zertifikat** (Schlüssel verloren, Zertifikat läuft ab – der Workflow warnt ein Jahr vorher):
   neues Paar nach ENTWICKLUNG.md „Signatur des Plugin-Repositorys“ erzeugen, Secret ersetzen, PEM-Datei auf
   `main` committen, Fingerabdruck und Gültigkeit in der FAQ („Zertifikat des Plugin-Repositorys“) ändern und im
   Release-Text deutlich ankündigen: Alle Nutzer müssen dem neuen Zertifikat einmal vertrauen.
-* **Neue Mindestversion von Jameica/Hibiscus**: `plugin.xml`, die Matrix in `.github/workflows/build.yml`
+- **Neue Mindestversion von Jameica/Hibiscus**: `plugin.xml`, die Matrix in `.github/workflows/build.yml`
   und die Angaben in AGENTS.md, README und FAQ zusammen ändern und im Release-Text deutlich nennen.

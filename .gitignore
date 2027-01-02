@@ -9,3 +9,6 @@ target/
 
 # Privater Signaturschlüssel des Plugin-Repositorys gehört nie ins Git (ENTWICKLUNG.md „Signatur des Plugin-Repositorys“)
 *.key
+
+# Prettier-Abhängigkeiten (package-lock.json bleibt im Repo)
+node_modules/

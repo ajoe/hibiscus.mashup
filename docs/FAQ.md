@@ -6,84 +6,84 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
 
 **Inhalt**
 
-* [Hilfe bekommen](#hilfe-bekommen) – wo Fehler melden, wo Fragen stellen
-  * [Neue Bank anfragen](#neue-bank-anfragen) – Wunsch nach Unterstützung eines Instituts
-* [Testversion ausprobieren](#testversion-ausprobieren) – eine Korrektur vor dem Release testen
-* [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
+- [Hilfe bekommen](#hilfe-bekommen) – wo Fehler melden, wo Fragen stellen
+  - [Neue Bank anfragen](#neue-bank-anfragen) – Wunsch nach Unterstützung eines Instituts
+- [Testversion ausprobieren](#testversion-ausprobieren) – eine Korrektur vor dem Release testen
+- [Diagnose-Bericht und Support-Paket](#diagnose-bericht-und-support-paket) – was der Bericht enthält, warum
   das Support-Paket nicht verschickt werden soll
-  * [Rundgang durch umgebaute Bankseiten](#rundgang-durch-umgebaute-bankseiten)
-  * [Support-Paket](#support-paket)
-* [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
-  * [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
-* [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Tabelle im
+  - [Rundgang durch umgebaute Bankseiten](#rundgang-durch-umgebaute-bankseiten)
+  - [Support-Paket](#support-paket)
+- [Voraussetzungen](#voraussetzungen) – Jameica, Hibiscus, Java, Browser
+  - [Alte Add-ons `hibiscus.scripting.*`](#alte-add-ons-hibiscusscripting) – welche weg können, welche andere Plugins noch brauchen
+- [Welche Bank behandelt welches Add-on?](#welche-bank-behandelt-welches-add-on) – Tabelle im
   Jameica-Wiki, Add-ons, die sich nicht vertragen
-* [Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie) –
+- [Welche Add-ons für Hibiscus gibt es, und wo bekomme ich sie?](#welche-add-ons-für-hibiscus-gibt-es-und-wo-bekomme-ich-sie) –
   Links zu allen bekannten Add-ons und ihren Repositories
-  * [Umsätze und Depots abrufen](#umsätze-und-depots-abrufen)
-  * [Dateien importieren](#dateien-importieren)
-  * [Auswerten und bearbeiten](#auswerten-und-bearbeiten)
-  * [Eigene Anwendungen, die mit Hibiscus zusammenarbeiten](#eigene-anwendungen-die-mit-hibiscus-zusammenarbeiten)
-  * [Nicht mehr nutzbar oder eingestellt](#nicht-mehr-nutzbar-oder-eingestellt)
-* [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome, Edge oder Firefox, Firewall,
+  - [Umsätze und Depots abrufen](#umsätze-und-depots-abrufen)
+  - [Dateien importieren](#dateien-importieren)
+  - [Auswerten und bearbeiten](#auswerten-und-bearbeiten)
+  - [Eigene Anwendungen, die mit Hibiscus zusammenarbeiten](#eigene-anwendungen-die-mit-hibiscus-zusammenarbeiten)
+  - [Nicht mehr nutzbar oder eingestellt](#nicht-mehr-nutzbar-oder-eingestellt)
+- [Browser, Treiber und Selenium Manager](#browser-treiber-und-selenium-manager) – Chrome, Edge oder Firefox, Firewall,
   Windows 7, Browser sichtbar starten
-* [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
-* [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
+- [Zertifikat des Plugin-Repositorys](#zertifikat-des-plugin-repositorys) – Fingerabdruck zum Vergleichen
+- [Umstieg von den originalen Einzel-Plugins](#umstieg-von-den-originalen-einzel-plugins) – was mit den Daten
   passiert, Ablauf, Sonderfälle
-* [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
-  * [Neues non-HBCI-Konto anlegen](#neues-non-hbci-konto-anlegen)
-  * [Welche Umsätze werden abgerufen?](#welche-umsätze-werden-abgerufen)
-  * [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
-  * [Überweisungen und die Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)
-* [Banken und Institute im Einzelnen](#banken-und-institute-im-einzelnen) – Einrichten und Besonderheiten je Institut
-  * [Advanzia Bank](#advanzia-bank)
-    * [Anmeldung per App statt SMS](#advanzia-anmeldung-per-app-statt-sms)
-  * [Akbank](#akbank)
-  * [Amazon VISA (Zinia)](#amazon-visa-zinia)
-  * [American Express](#american-express)
-    * [Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
-  * [Ayvens Bank](#ayvens-bank) – früher LeasePlan Bank
-  * [Bank Norwegian](#bank-norwegian) – Kreditkarte und Sparkonto
-  * [Bank of Scotland](#bank-of-scotland) – nur Tagesgeld
-  * [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall)
-    * [Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
-  * [BBVA](#bbva) – nur Girokonto
-  * [C24 Bank](#c24-bank)
-  * [Consors Finanz](#consors-finanz)
-  * [DKB-VISA](#dkb-visa)
-    * [Über FinTS abrufen](#dkb-visa-über-fints-abrufen) – Abruf mit Hibiscus selbst, ohne dieses Plugin
-    * [Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
-  * [DWS Altersvorsorge](#dws-altersvorsorge)
-  * [easybank / Barclays](#easybank--barclays) – Kreditkarte und Tagesgeld; Festgeld offen
-  * [gebührenfrei.de](#gebührenfreide)
-    * [Nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
-  * [Hanseatic Bank](#hanseatic-bank)
-  * [Ikano Bank](#ikano-bank) – Fleks Horten Tagesgeld
-  * [Ikea Family Visa](#ikea-family-visa)
-  * [Miles & More](#miles--more)
-    * [Über FinTS](#miles--more-über-fints) – Abruf mit Hibiscus selbst, ohne dieses Plugin
-  * [N26](#n26) – Abruf und Empfängerprüfung
-  * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
-  * [Postbank](#postbank) – nur Kreditkarten; Postbank ID, Kartennummer, BestSign
-  * [Raisin](#raisin)
-    * [Einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
-  * [Revolut Business](#revolut-business)
-    * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
-  * [Openbank/Santander Consumer Bank](#openbank-santander-consumer-bank)
-  * [TF Bank](#tf-bank) – Kreditkarte und Tagesgeld
-  * [Trade Republic](#trade-republic)
-    * [Konto und Depot](#trade-republic-konto-und-depot) – Depotnummer, Depot-Viewer
-  * [Ungetestete Institute](#ungetestete-institute)
-    * [BW-Bank](#bw-bank)
-    * [MercedesCard Visa](#mercedescard-visa)
-    * [PAYBACK Visa](#payback-visa)
-    * [Nexent Bank](#nexent-bank)
-    * [DAB BNP Paribas](#dab-bnp-paribas)
-    * [ING](#ing)
-    * [Suresse Direkt Bank](#suresse-direkt-bank)
-  * [Volkswagen Bank](#volkswagen-bank)
-    * [Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
-  * [Nicht mehr unterstützt](#nicht-mehr-unterstützt)
-* [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
+- [Konten anlegen und abrufen](#konten-anlegen-und-abrufen)
+  - [Neues non-HBCI-Konto anlegen](#neues-non-hbci-konto-anlegen)
+  - [Welche Umsätze werden abgerufen?](#welche-umsätze-werden-abgerufen)
+  - [Alle Umsätze neu abrufen](#alle-umsätze-neu-abrufen)
+  - [Überweisungen und die Empfängerprüfung](#überweisungen-und-die-empfängerprüfung)
+- [Banken und Institute im Einzelnen](#banken-und-institute-im-einzelnen) – Einrichten und Besonderheiten je Institut
+  - [Advanzia Bank](#advanzia-bank)
+    - [Anmeldung per App statt SMS](#advanzia-anmeldung-per-app-statt-sms)
+  - [Akbank](#akbank)
+  - [Amazon VISA (Zinia)](#amazon-visa-zinia)
+  - [American Express](#american-express)
+    - [Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
+  - [Ayvens Bank](#ayvens-bank) – früher LeasePlan Bank
+  - [Bank Norwegian](#bank-norwegian) – Kreditkarte und Sparkonto
+  - [Bank of Scotland](#bank-of-scotland) – nur Tagesgeld
+  - [Bausparkasse Schwäbisch Hall](#bausparkasse-schwäbisch-hall)
+    - [Umstellung von Mahoe](#bausparkasse-schwäbisch-hall-umstellung-von-mahoe) – Rückfrage beim Start
+  - [BBVA](#bbva) – nur Girokonto
+  - [C24 Bank](#c24-bank)
+  - [Consors Finanz](#consors-finanz)
+  - [DKB-VISA](#dkb-visa)
+    - [Über FinTS abrufen](#dkb-visa-über-fints-abrufen) – Abruf mit Hibiscus selbst, ohne dieses Plugin
+    - [Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
+  - [DWS Altersvorsorge](#dws-altersvorsorge)
+  - [easybank / Barclays](#easybank--barclays) – Kreditkarte und Tagesgeld; Festgeld offen
+  - [gebührenfrei.de](#gebührenfreide)
+    - [Nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
+  - [Hanseatic Bank](#hanseatic-bank)
+  - [Ikano Bank](#ikano-bank) – Fleks Horten Tagesgeld
+  - [Ikea Family Visa](#ikea-family-visa)
+  - [Miles & More](#miles--more)
+    - [Über FinTS](#miles--more-über-fints) – Abruf mit Hibiscus selbst, ohne dieses Plugin
+  - [N26](#n26) – Abruf und Empfängerprüfung
+  - [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
+  - [Postbank](#postbank) – nur Kreditkarten; Postbank ID, Kartennummer, BestSign
+  - [Raisin](#raisin)
+    - [Einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
+  - [Revolut Business](#revolut-business)
+    - [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
+  - [Openbank/Santander Consumer Bank](#openbank-santander-consumer-bank)
+  - [TF Bank](#tf-bank) – Kreditkarte und Tagesgeld
+  - [Trade Republic](#trade-republic)
+    - [Konto und Depot](#trade-republic-konto-und-depot) – Depotnummer, Depot-Viewer
+  - [Ungetestete Institute](#ungetestete-institute)
+    - [BW-Bank](#bw-bank)
+    - [MercedesCard Visa](#mercedescard-visa)
+    - [PAYBACK Visa](#payback-visa)
+    - [Nexent Bank](#nexent-bank)
+    - [DAB BNP Paribas](#dab-bnp-paribas)
+    - [ING](#ing)
+    - [Suresse Direkt Bank](#suresse-direkt-bank)
+  - [Volkswagen Bank](#volkswagen-bank)
+    - [Es fehlen Umsätze](#volkswagen-bank-es-fehlen-umsätze)
+  - [Nicht mehr unterstützt](#nicht-mehr-unterstützt)
+- [Anhang: Was aus der FAQ der alten Projektseite wurde](#anhang-was-aus-der-faq-der-alten-projektseite-wurde)
 
 **Jameica-Ordner:** Wo hier `<Jameica-Ordner>` steht, ist der Arbeitsordner von Jameica gemeint – unter
 Linux `~/.jameica`, unter macOS `~/Library/jameica`, unter Windows `C:\Users\<Name>\.jameica`. Dort liegen
@@ -94,14 +94,14 @@ u. a. das Protokoll `jameica.log`, die Plugins (`plugins/`) und die Einstellunge
 Das frühere Community-Forum (`scripting-forum.derrichter.de`) und der E-Mail-Support des Originalautors gibt
 es nicht mehr. Heute gilt:
 
-* **Fehler beim Abruf:** als [Issue auf GitHub](https://github.com/ajoe/hibiscus.mashup/issues/new/choose)
-  mit der Vorlage „Fehler beim Abruf“ melden (Menü *Mashup → Fehler melden*) – mit dem
+- **Fehler beim Abruf:** als [Issue auf GitHub](https://github.com/ajoe/hibiscus.mashup/issues/new/choose)
+  mit der Vorlage „Fehler beim Abruf“ melden (Menü _Mashup → Fehler melden_) – mit dem
   [Diagnose-Bericht](#diagnose-bericht-und-support-paket). Bitte keine persönlichen Daten posten (Namen,
   IBAN, Kartennummern, Beträge, Zugangsdaten).
-* **Abruf klappt:** gern mit der Vorlage „Abruf funktioniert“ melden. Da es zu den Banken keine Testzugänge
+- **Abruf klappt:** gern mit der Vorlage „Abruf funktioniert“ melden. Da es zu den Banken keine Testzugänge
   gibt, ist jede Rückmeldung wertvoll; daraus wird der Stand der Institute im README gepflegt.
-* **Fragen zur Bedienung:** das [homebanking-hilfe-Forum](https://homebanking-hilfe.de/forum/index.php?f=33)
-  (Menü *Mashup → Support (Forum)*).
+- **Fragen zur Bedienung:** das [homebanking-hilfe-Forum](https://homebanking-hilfe.de/forum/index.php?f=33)
+  (Menü _Mashup → Support (Forum)_).
 
 Fehlermeldungen des Plugins, die noch „das Forum“ nennen, meinen die GitHub-Seite des Forks. Seit 1.0.12
 verweist der Hinweis bei einem Fehler im Abruf auf die neueste Version unter
@@ -128,10 +128,10 @@ Link steht im jeweiligen Issue. Sie heißen z. B. `1.0.17-test1`, sind unter
 [Releases](https://github.com/ajoe/hibiscus.mashup/releases) als „Pre-release“ markiert und werden nicht über das
 Plugin-Repository angeboten.
 
-1. Backup anlegen (*Datei → Backups verwalten*).
+1. Backup anlegen (_Datei → Backups verwalten_).
 2. Das ZIP unter „Assets“ herunterladen, nicht entpacken.
-3. *Datei → Einstellungen → Plugins* → beim Eintrag **Hibiscus.Mashup** auf **„Manuell aktualisieren…“** klicken und das
-   ZIP wählen. Testversionen sind nicht signiert. Der Knopf *Plugin manuell installieren…* geht nicht, er meldet „Das Plugin
+3. _Datei → Einstellungen → Plugins_ → beim Eintrag **Hibiscus.Mashup** auf **„Manuell aktualisieren…“** klicken und das
+   ZIP wählen. Testversionen sind nicht signiert. Der Knopf _Plugin manuell installieren…_ geht nicht, er meldet „Das Plugin
    ist bereits installiert.“
 4. Jameica neu starten, abrufen und das Ergebnis im Issue melden, auch wenn alles klappt. Bei einem Fehler bitte mit
    [Diagnose-Bericht](#diagnose-bericht-und-support-paket).
@@ -141,11 +141,11 @@ Jameica meldet dann, das Plugin sei bereits in einer aktuelleren Version install
 
 ## Diagnose-Bericht und Support-Paket
 
-Den Bericht gibt es im Menü *Mashup → Diagnose-Bericht (für Fehlermeldungen)…*. Seit 1.0.19 öffnet ihn auch der Knopf
+Den Bericht gibt es im Menü _Mashup → Diagnose-Bericht (für Fehlermeldungen)…_. Seit 1.0.19 öffnet ihn auch der Knopf
 „Problem melden…“ in dem Fenster, das nach einem fehlgeschlagenen Abruf erscheint. Dort lässt er sich durchsehen, ändern,
 kopieren und speichern; gesendet wird nichts. Wie er ins Issue kommt, steht im
-[README → Fehler melden](../README.md#fehler-melden). Das Fenster nach einem Fehler lässt sich unter *Datei → Einstellungen →
-Mashup* abschalten.
+[README → Fehler melden](../README.md#fehler-melden). Das Fenster nach einem Fehler lässt sich unter _Datei → Einstellungen →
+Mashup_ abschalten.
 
 **Was drinsteht:** die Versionen von Plugin, Jameica, Hibiscus, Java, Betriebssystem und Selenium – bei
 Selenium auch (seit 1.0.13), aus welcher Datei die Klassen geladen werden, und die noch gefundenen
@@ -176,7 +176,7 @@ siehe [Alte Add-ons](#alte-add-ons-hibiscusscripting).
 ### Rundgang durch umgebaute Bankseiten
 
 Hat eine Bank ihr Online-Banking neu gebaut, reicht der Bericht zu einer einzelnen Seite nicht. Dafür gibt es seit 1.0.19
-*Mashup → Rundgang durch umgebaute Bankseiten…*: Adresse der Anmeldeseite eingeben, dann im geöffneten Browser selbst
+_Mashup → Rundgang durch umgebaute Bankseiten…_: Adresse der Anmeldeseite eingeben, dann im geöffneten Browser selbst
 anmelden, Konto und Umsätze öffnen, die Umsätze herunterladen und abmelden. Das Plugin zählt dabei die aufgezeichneten
 Ansichten. „Fertig“ zeigt das Ergebnis zur Durchsicht; bei langen Rundgängen bitte „Als Datei speichern…“ und die Datei auf
 GitHub in das Textfeld ziehen.
@@ -205,14 +205,14 @@ Nötig ist ein Desktop-PC oder Notebook mit Windows, macOS oder Linux (eine Fass
 Mobilgeräte gibt es nicht). Alle Java-Bibliotheken sind im Plugin enthalten oder kommen aus Jameica bzw.
 Hibiscus – **zusätzliche Plugins sind nicht mehr nötig**.
 
-| Komponente | nötig? | wofür |
-|---|---|---|
-| Jameica ≥ 2.12.0 mit Java ≥ 17 | **ja** | Plattform (ab 1.0.7; HtmlUnit 5 braucht Java 17, Jameica selbst seit 2.12) |
-| Hibiscus ≥ 2.12.0 | **ja** | Konten, Umsätze; liefert auch Guava und PDFBox mit |
-| Google Chrome, Microsoft Edge **oder** Firefox | **ja** bei Browser-Instituten | der eigentliche Browser; fehlen Chrome und Edge, lädt Selenium Manager „Chrome for Testing“ von Google; fehlt Firefox, lädt das Plugin unter Linux/macOS die offizielle Version von Mozilla (unter Windows einmal manuell installieren) |
-| `hibiscus.scripting.selenium`, `.htmlunit`, `.chromedriver` | **nein** | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting) |
-| `hibiscus.scripting.poi` | **nein** | Apache POI ist seit 1.0.25 nicht mehr im Plugin, nur noch für Tests; andere Plugins können das Add-on [noch verlangen](#alte-add-ons-hibiscusscripting) |
-| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein** | das Add-on `.geckodriver` ist nicht mehr nötig – `geckodriver` für Firefox kommt über den Selenium Manager; die übrigen Add-ons werden nicht mehr verwendet |
+| Komponente                                                                         | nötig?                        | wofür                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jameica ≥ 2.12.0 mit Java ≥ 17                                                     | **ja**                        | Plattform (ab 1.0.7; HtmlUnit 5 braucht Java 17, Jameica selbst seit 2.12)                                                                                                                                                              |
+| Hibiscus ≥ 2.12.0                                                                  | **ja**                        | Konten, Umsätze; liefert auch Guava und PDFBox mit                                                                                                                                                                                      |
+| Google Chrome, Microsoft Edge **oder** Firefox                                     | **ja** bei Browser-Instituten | der eigentliche Browser; fehlen Chrome und Edge, lädt Selenium Manager „Chrome for Testing“ von Google; fehlt Firefox, lädt das Plugin unter Linux/macOS die offizielle Version von Mozilla (unter Windows einmal manuell installieren) |
+| `hibiscus.scripting.selenium`, `.htmlunit`, `.chromedriver`                        | **nein**                      | stecken jetzt im Plugin bzw. werden durch Selenium Manager ersetzt; andere Plugins können sie [noch verlangen](#alte-add-ons-hibiscusscripting)                                                                                         |
+| `hibiscus.scripting.poi`                                                           | **nein**                      | Apache POI ist seit 1.0.25 nicht mehr im Plugin, nur noch für Tests; andere Plugins können das Add-on [noch verlangen](#alte-add-ons-hibiscusscripting)                                                                                 |
+| `hibiscus.scripting.browserupproxy`, `.geckodriver`, `.phantomjsdriver`, `.pdfbox` | **nein**                      | das Add-on `.geckodriver` ist nicht mehr nötig – `geckodriver` für Firefox kommt über den Selenium Manager; die übrigen Add-ons werden nicht mehr verwendet                                                                             |
 
 Suresse Direkt Bank ist eine Ausnahme von der Browser-Voraussetzung: Der Abruf erfolgt über eine JSON-API und benötigt daher keinen Browser.
 
@@ -221,7 +221,7 @@ Die alte Projektseite nannte noch Java 8 und zwei zusätzliche Plugins – das g
 ### Alte Add-ons `hibiscus.scripting.*`
 
 Die alten Add-ons `hibiscus.scripting.selenium` und `.htmlunit` sollten ab 1.0.7 unter
-*Datei → Einstellungen → Plugins* deinstalliert werden: Sie enthalten ältere Versionen derselben
+_Datei → Einstellungen → Plugins_ deinstalliert werden: Sie enthalten ältere Versionen derselben
 Bibliotheken, die Jameica sonst vor denen dieses Plugins finden kann (bis 1.0.6 waren die Versionen gleich).
 `hibiscus.scripting.poi` ist seit 1.0.25 nicht mehr nötig, weil Apache POI nicht mehr im Plugin liegt
 (nur noch für Tests).
@@ -231,9 +231,9 @@ Auch `.chromedriver`, `.geckodriver`, `.browserupproxy` und `.pdfbox` können we
 **Ausnahme: Ein anderes Plugin verlangt das Add-on noch.** Dann bleibt es installiert, solange dieses Plugin genutzt
 wird; Jameica verweigert das Deinstallieren auch („Plugin … benötigt …“). Bekannt sind (Stand 27.12.2026):
 
-| Plugin | verlangt |
-|---|---|
-| [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus), [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | `.htmlunit` |
+| Plugin                                                                                                                                           | verlangt                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus), [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy)    | `.htmlunit`                                                                                                                 |
 | [hibiscus.docmanager](https://github.com/faiteanu/hibiscus.docmanager), [hibiscus.ly.toolkit](https://github.com/littleyoda/hibiscus.ly.toolkit) | `.htmlunit`, `.selenium`, `.chromedriver` und das entfernte `finance.websync` – laufen deshalb mit diesem Plugin nicht mehr |
 
 Das alte Repository `scripting-updates.derrichter.de` wird bald abgeschaltet. `hibiscus.scripting.htmlunit` 4.4.0
@@ -290,7 +290,7 @@ die dortige Seite [„Scripting“](https://www.willuhn.de/wiki/doku.php?id=supp
 Plugin-Repositories der Autoren und eine Suche auf GitHub. Add-ons, die nur anderswo oder in Foren angeboten werden, können fehlen;
 Ergänzungen gern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose).
 
-**Installieren:** Unter *Datei → Einstellungen → Plugins → Repositories bearbeiten* die Repository-Adresse
+**Installieren:** Unter _Datei → Einstellungen → Plugins → Repositories bearbeiten_ die Repository-Adresse
 eintragen, das Add-on unter „Verfügbare Plugins“ auswählen und Jameica neu starten. Ohne Repository: das ZIP von der Projektseite über
 „Neues Plugin installieren…“ einspielen.
 
@@ -302,102 +302,102 @@ Fehler bitte beim jeweiligen Projekt melden.
 
 Welches Add-on zu welcher Bank passt: [Tabelle im Jameica-Wiki](https://www.willuhn.de/wiki/doku.php?id=support:list:banken:scripting).
 
-| Add-on | wofür | Repository für Jameica |
-|---|---|---|
-| [Hibiscus.Mashup (inkl. Finance.Websync)](https://github.com/ajoe/hibiscus.mashup) | dieses Plugin | `https://ajoe.github.io/hibiscus.mashup/` |
-| [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus) | American Express, BBVA, Hanseatic Bank, Raisin, Scalable Capital | `https://www.gnampf.cyou/hibiscus` |
-| [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy) | Amazon VISA (Zinia), Trade Republic | `https://northtommy.linkpc.net/hibiscus/` |
-| [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus) | C24 Bank | keines, [ZIP](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/releases); braucht `Playwright` und `org.json` aus dem Repository von SyncusGnampfus |
-| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) | Revolut Business | keines, muss selbst gebaut werden; meldet sich auf einem Weg an, den Revolut als veraltet führt ([Umstieg](#umstieg-von-hibiscusrevolut)) |
-| [hibiscus.paypal](https://github.com/willuhn/hibiscus.paypal) | PayPal-Geschäftskonten ([Anleitung](https://www.willuhn.de/wiki/doku.php?id=support:hibiscus.paypal)) | `https://www.willuhn.de/products/jameica/updates` |
-| [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2) | viele Banken über [Enable Banking](https://enablebanking.com/open-banking-apis) (Beta) | `https://www.open4me.de/hibiscus/` |
-| [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer) | Depots abrufen, auswerten und offline führen | `https://www.open4me.de/hibiscus/` |
+| Add-on                                                                             | wofür                                                                                                 | Repository für Jameica                                                                                                                                      |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Hibiscus.Mashup (inkl. Finance.Websync)](https://github.com/ajoe/hibiscus.mashup) | dieses Plugin                                                                                         | `https://ajoe.github.io/hibiscus.mashup/`                                                                                                                   |
+| [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus)                        | American Express, BBVA, Hanseatic Bank, Raisin, Scalable Capital                                      | `https://www.gnampf.cyou/hibiscus`                                                                                                                          |
+| [hibiscus.syncNorthTommy](https://github.com/NorthTommy/hibiscus.syncNorthTommy)   | Amazon VISA (Zinia), Trade Republic                                                                   | `https://northtommy.linkpc.net/hibiscus/`                                                                                                                   |
+| [HibiscusC24](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus)            | C24 Bank                                                                                              | keines, [ZIP](https://github.com/cinatic/SyncusGnampfusCehTwentyFortus/releases); braucht `Playwright` und `org.json` aus dem Repository von SyncusGnampfus |
+| [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut)                        | Revolut Business                                                                                      | keines, muss selbst gebaut werden; meldet sich auf einem Weg an, den Revolut als veraltet führt ([Umstieg](#umstieg-von-hibiscusrevolut))                   |
+| [hibiscus.paypal](https://github.com/willuhn/hibiscus.paypal)                      | PayPal-Geschäftskonten ([Anleitung](https://www.willuhn.de/wiki/doku.php?id=support:hibiscus.paypal)) | `https://www.willuhn.de/products/jameica/updates`                                                                                                           |
+| [hibiscus.ly.psd2](https://github.com/littleyoda/hibiscus.ly.psd2)                 | viele Banken über [Enable Banking](https://enablebanking.com/open-banking-apis) (Beta)                | `https://www.open4me.de/hibiscus/`                                                                                                                          |
+| [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer)         | Depots abrufen, auswerten und offline führen                                                          | `https://www.open4me.de/hibiscus/`                                                                                                                          |
 
 ### Dateien importieren
 
-| Add-on | wofür | Repository für Jameica |
-|---|---|---|
-| [hibiscus.ibankstatement](https://github.com/ds10git/ibankstatement) | heruntergeladene Kontoauszüge den Konten zuordnen und importieren | `https://hibiscus.tvbrowser.org/` |
-| [Hibiscus-Depot](https://github.com/Toast-Kuchen/hibiscus-depot) | Depots und Umsatzdateien, u. a. Interactive Brokers, Trade Republic, Bitpanda, easybank, Openbank, ING | `https://toast-kuchen.github.io/hibiscus-auswertung` |
-| [Hibiscus-Bankimport](https://github.com/Toast-Kuchen/hibiscus-bankimport) | zeigt Guthaben der Depots und Offline-Konten an einer Stelle (Importe macht Hibiscus-Depot) | wie Hibiscus-Depot |
-| [DataTransfer](https://github.com/istra711/DataTransfer) | Überweisungen aus QR-Codes und Rechnungen (OCR); ersetzt QRtransfer und OCRtransfer | keines, [ZIP](https://github.com/istra711/DataTransfer/releases) |
+| Add-on                                                                     | wofür                                                                                                  | Repository für Jameica                                           |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [hibiscus.ibankstatement](https://github.com/ds10git/ibankstatement)       | heruntergeladene Kontoauszüge den Konten zuordnen und importieren                                      | `https://hibiscus.tvbrowser.org/`                                |
+| [Hibiscus-Depot](https://github.com/Toast-Kuchen/hibiscus-depot)           | Depots und Umsatzdateien, u. a. Interactive Brokers, Trade Republic, Bitpanda, easybank, Openbank, ING | `https://toast-kuchen.github.io/hibiscus-auswertung`             |
+| [Hibiscus-Bankimport](https://github.com/Toast-Kuchen/hibiscus-bankimport) | zeigt Guthaben der Depots und Offline-Konten an einer Stelle (Importe macht Hibiscus-Depot)            | wie Hibiscus-Depot                                               |
+| [DataTransfer](https://github.com/istra711/DataTransfer)                   | Überweisungen aus QR-Codes und Rechnungen (OCR); ersetzt QRtransfer und OCRtransfer                    | keines, [ZIP](https://github.com/istra711/DataTransfer/releases) |
 
 ### Auswerten und bearbeiten
 
-| Add-on | wofür | Repository für Jameica |
-|---|---|---|
-| [hibiscus.ly.reports](https://github.com/littleyoda/hibiscus.ly.reports) | Auswertungen, eigene Berichte, Automatisierung, Suche nach doppelten Umsätzen, MCP-Schnittstelle für KI-Programme | `https://www.open4me.de/hibiscus/` |
-| [hibiscus.duplikate](https://github.com/littleyoda/hibiscus.duplikate) | doppelte Umsätze finden (zuletzt 2016 geändert; hibiscus.ly.reports kann das auch) | `https://www.open4me.de/hibiscus/` |
-| [Hibiscus-Auswertung](https://github.com/Toast-Kuchen/hibiscus-auswertung) | Einnahmen, Ausgaben, Vermögen, Berichte | `https://toast-kuchen.github.io/hibiscus-auswertung` |
-| [Hibiscus-Steuer](https://github.com/Toast-Kuchen/hibiscus-steuer) | Jahressummen je Steuerposten (in Vorbereitung) | wie Hibiscus-Auswertung |
-| [hibiscus.splittransaction](https://github.com/ds10git/hibiscus.splittransaction) | einen Umsatz in mehrere aufteilen | `https://hibiscus.tvbrowser.org/` |
-| [hibiscus.contextcopy](https://github.com/ds10git/hibiscus.contextcopy) | Werte eines Kontos oder Umsatzes über das Kontextmenü kopieren | `https://hibiscus.tvbrowser.org/` |
-| [hibiscus.mcp](https://github.com/ruhrgut8en/hibiscus-mcp) | lesender Zugriff für KI-Programme | `https://raw.githubusercontent.com/ruhrgut8en/hibiscus-mcp/main/` |
+| Add-on                                                                            | wofür                                                                                                             | Repository für Jameica                                            |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [hibiscus.ly.reports](https://github.com/littleyoda/hibiscus.ly.reports)          | Auswertungen, eigene Berichte, Automatisierung, Suche nach doppelten Umsätzen, MCP-Schnittstelle für KI-Programme | `https://www.open4me.de/hibiscus/`                                |
+| [hibiscus.duplikate](https://github.com/littleyoda/hibiscus.duplikate)            | doppelte Umsätze finden (zuletzt 2016 geändert; hibiscus.ly.reports kann das auch)                                | `https://www.open4me.de/hibiscus/`                                |
+| [Hibiscus-Auswertung](https://github.com/Toast-Kuchen/hibiscus-auswertung)        | Einnahmen, Ausgaben, Vermögen, Berichte                                                                           | `https://toast-kuchen.github.io/hibiscus-auswertung`              |
+| [Hibiscus-Steuer](https://github.com/Toast-Kuchen/hibiscus-steuer)                | Jahressummen je Steuerposten (in Vorbereitung)                                                                    | wie Hibiscus-Auswertung                                           |
+| [hibiscus.splittransaction](https://github.com/ds10git/hibiscus.splittransaction) | einen Umsatz in mehrere aufteilen                                                                                 | `https://hibiscus.tvbrowser.org/`                                 |
+| [hibiscus.contextcopy](https://github.com/ds10git/hibiscus.contextcopy)           | Werte eines Kontos oder Umsatzes über das Kontextmenü kopieren                                                    | `https://hibiscus.tvbrowser.org/`                                 |
+| [hibiscus.mcp](https://github.com/ruhrgut8en/hibiscus-mcp)                        | lesender Zugriff für KI-Programme                                                                                 | `https://raw.githubusercontent.com/ruhrgut8en/hibiscus-mcp/main/` |
 
 ### Eigene Anwendungen, die mit Hibiscus zusammenarbeiten
 
-* [OpenJVerein](https://openjverein.github.io/) – Vereinsverwaltung
-* [SynTAX](https://www.willuhn.de/products/syntax) – Finanzbuchhaltung für Selbständige
-* [ContractManager](https://github.com/janrieke/contractmanager) – Verträge und Kündigungsfristen (zuletzt 2023 geändert)
-* [Hibiscus Payment-Server](https://www.willuhn.de/products/hibiscus-server) mit
+- [OpenJVerein](https://openjverein.github.io/) – Vereinsverwaltung
+- [SynTAX](https://www.willuhn.de/products/syntax) – Finanzbuchhaltung für Selbständige
+- [ContractManager](https://github.com/janrieke/contractmanager) – Verträge und Kündigungsfristen (zuletzt 2023 geändert)
+- [Hibiscus Payment-Server](https://www.willuhn.de/products/hibiscus-server) mit
   [hibiscus.xmlrpc](https://github.com/willuhn/hibiscus.xmlrpc) und [hibiscus.soap](https://github.com/willuhn/hibiscus.soap)
-* Erweiterungen für Jameica selbst (`jameica.ical`, `jameica.webadmin`, `jameica.messaging` …):
+- Erweiterungen für Jameica selbst (`jameica.ical`, `jameica.webadmin`, `jameica.messaging` …):
   [Plugin-Liste im Wiki](https://www.willuhn.de/wiki/doku.php?id=start#alle_bekannten_jameica-plugins)
 
 ### Nicht mehr nutzbar oder eingestellt
 
-| Add-on | Grund |
-|---|---|
-| Original [`hibiscus.mashup` und `finance.websync`](https://hibiscus-mashup.derrichter.de/) | durch dieses Plugin ersetzt ([Umstieg](#umstieg-von-den-originalen-einzel-plugins)) |
-| `hibiscus.scripting.*` | nur noch behalten, wenn ein anderes Add-on sie verlangt ([Einzelheiten](#alte-add-ons-hibiscusscripting)) |
-| [hibiscus.docmanager](https://github.com/faiteanu/hibiscus.docmanager), [hibiscus.ly.toolkit](https://github.com/littleyoda/hibiscus.ly.toolkit) | verlangen das alte `finance.websync` und laufen deshalb neben diesem Plugin nicht ([Einzelheiten](Alte-Add-ons-Abhaengigkeiten.md)) |
-| [hibiscus.transferwise](https://github.com/willuhn/hibiscus.transferwise) | Wise bietet den Abruf über die Schnittstelle nicht mehr an |
-| [DKB-Kreditkarte (seiferma)](https://github.com/seiferma/io.github.seiferma.jameica.hibiscus.dkb.creditcard), [hibiscus.ffb.depot](https://github.com/bmarwell/hibiscus.ffb.depot) | Projekte archiviert (letzte Änderung 2021 bzw. 2018) |
+| Add-on                                                                                                                                                                             | Grund                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Original [`hibiscus.mashup` und `finance.websync`](https://hibiscus-mashup.derrichter.de/)                                                                                         | durch dieses Plugin ersetzt ([Umstieg](#umstieg-von-den-originalen-einzel-plugins))                                                 |
+| `hibiscus.scripting.*`                                                                                                                                                             | nur noch behalten, wenn ein anderes Add-on sie verlangt ([Einzelheiten](#alte-add-ons-hibiscusscripting))                           |
+| [hibiscus.docmanager](https://github.com/faiteanu/hibiscus.docmanager), [hibiscus.ly.toolkit](https://github.com/littleyoda/hibiscus.ly.toolkit)                                   | verlangen das alte `finance.websync` und laufen deshalb neben diesem Plugin nicht ([Einzelheiten](Alte-Add-ons-Abhaengigkeiten.md)) |
+| [hibiscus.transferwise](https://github.com/willuhn/hibiscus.transferwise)                                                                                                          | Wise bietet den Abruf über die Schnittstelle nicht mehr an                                                                          |
+| [DKB-Kreditkarte (seiferma)](https://github.com/seiferma/io.github.seiferma.jameica.hibiscus.dkb.creditcard), [hibiscus.ffb.depot](https://github.com/bmarwell/hibiscus.ffb.depot) | Projekte archiviert (letzte Änderung 2021 bzw. 2018)                                                                                |
 
 ## Browser, Treiber und Selenium Manager
 
-* Der Treiber (`chromedriver`, `msedgedriver` bzw. `geckodriver`) wird vom **Selenium Manager** passend zur
+- Der Treiber (`chromedriver`, `msedgedriver` bzw. `geckodriver`) wird vom **Selenium Manager** passend zur
   installierten Browserversion ermittelt und bei Bedarf in `~/.cache/selenium` geladen. Die frühere eigene
   Download-Quelle (`scripting-updates.derrichter.de`) wird nicht mehr benutzt.
-* Den Selenium Manager (ein kleines Programm, das den Treiber sucht) lädt das Plugin beim ersten Browser-Abruf
+- Den Selenium Manager (ein kleines Programm, das den Treiber sucht) lädt das Plugin beim ersten Browser-Abruf
   einmal je Selenium-Version von Maven Central nach `~/.cache/selenium/manager/<Selenium-Version>/`. Dafür
   braucht es nur Zugang zu `repo1.maven.org` (Datei `selenium-manager-<Version>.jar` und deren `.sha256`;
   die Prüfsumme wird kontrolliert). Der in Jameica eingestellte Proxy wird benutzt.
-* Den Treiber lädt der Selenium Manager beim Hersteller des Browsers: für Chrome von `googlechromelabs.github.io` und
+- Den Treiber lädt der Selenium Manager beim Hersteller des Browsers: für Chrome von `googlechromelabs.github.io` und
   `storage.googleapis.com`, für Edge von `msedgedriver.microsoft.com` und für Firefox `geckodriver` ebenfalls über den
   Selenium Manager. Fehlt Firefox selbst, lädt `FirefoxDownload` unter Linux und macOS die offizielle Version von Mozilla
   in `~/.cache/hibiscus-mashup/firefox`; unter Windows muss Firefox einmal manuell installiert werden. Nach einem Update
   des Browsers kann das erneut nötig sein.
-* **Schlägt ein Download fehl**, nennt die Fehlermeldung ab 1.0.24 die Adresse und den Grund. Öffnen Sie die Adresse im
+- **Schlägt ein Download fehl**, nennt die Fehlermeldung ab 1.0.24 die Adresse und den Grund. Öffnen Sie die Adresse im
   Browser: Geht das auch dort nicht, sperrt vermutlich eine Firewall, ein Virenscanner oder ein Proxy den Zugriff.
-* **Kommt der Selenium Manager nicht an** (Firewall, kein Zugang zu Maven Central), hilft eines von drei Dingen:
-  * `selenium.manager.url=https://<spiegel>/` in
+- **Kommt der Selenium Manager nicht an** (Firewall, kein Zugang zu Maven Central), hilft eines von drei Dingen:
+  - `selenium.manager.url=https://<spiegel>/` in
     `<Jameica-Ordner>/cfg/de.derrichter.finance.websync.connector.BrowserFactory.properties` – der Spiegel
     muss die Dateien wie Maven Central enthalten (`<Version>/selenium-manager-<Version>.jar` und dieselbe
     Datei mit Endung `.sha256`);
-  * `SE_MANAGER_PATH=<pfad>` als Umgebungsvariable: Selenium benutzt das dort angegebene Programm direkt,
+  - `SE_MANAGER_PATH=<pfad>` als Umgebungsvariable: Selenium benutzt das dort angegebene Programm direkt,
     das Plugin lädt dann nichts herunter;
-  * die Datei von Hand in `~/.cache/selenium/manager/<Selenium-Version>/` ablegen (Windows:
+  - die Datei von Hand in `~/.cache/selenium/manager/<Selenium-Version>/` ablegen (Windows:
     `selenium-manager.exe`, sonst `selenium-manager`). Sie steckt in der Datei `selenium-manager-<Version>.jar` aus der
     Fehlermeldung. Diese lässt sich auf einem anderen Rechner laden und wie eine ZIP-Datei öffnen. Das Programm liegt darin unter
     `org/openqa/selenium/manager/` im Ordner `windows`, `macos`, `linux-x86_64` oder `linux-arm64`.
-* Bei Netzfehlern versucht es das Plugin bis zu dreimal (ab 1.0.23). Klappt es auch dann nicht, steht der Grund in der
+- Bei Netzfehlern versucht es das Plugin bis zu dreimal (ab 1.0.23). Klappt es auch dann nicht, steht der Grund in der
   Fehlermeldung (vor 1.0.24 nur im Protokoll, `[WebSync:SeleniumManager]`), und der Browser startet meist nicht. Oft reicht es, den Abruf erneut zu starten.
-* **Windows 7 und älter wird nicht unterstützt:** Der Selenium Manager startet dort nicht (Abbruch mit
+- **Windows 7 und älter wird nicht unterstützt:** Der Selenium Manager startet dort nicht (Abbruch mit
   Exit-Code -1073741819), und aktuelle Versionen von Chrome (seit 110) und Edge gibt es für Windows 7 nicht
   mehr. Das Plugin erkennt Windows 7, lädt den Selenium Manager dann nicht und erklärt die Lage in Protokoll,
   Fortschrittsanzeige und Fehlermeldung (seit 1.0.13,
   [#20](https://github.com/ajoe/hibiscus.mashup/issues/20)). Browser-Abrufe (z. B. N26) brauchen ein neueres
   Windows.
-* **Chrome, Edge oder Firefox:** Bei `browser=auto` wird zuerst Chrome versucht, bei einem Fehlschlag Edge und dann
+- **Chrome, Edge oder Firefox:** Bei `browser=auto` wird zuerst Chrome versucht, bei einem Fehlschlag Edge und dann
   Firefox. Ab 1.0.20 nennt das Fortschrittsfenster den Grund. Festlegen lässt sich das in derselben
   `BrowserFactory.properties` mit `browser=auto` (Standard), `browser=chrome`, `browser=edge` oder `browser=firefox`.
-* **Browser sichtbar:** Normalerweise läuft der Browser unsichtbar. Zur Fehlersuche lässt er sich unter
-  *Datei → Einstellungen → Mashup* mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten sichtbar
+- **Browser sichtbar:** Normalerweise läuft der Browser unsichtbar. Zur Fehlersuche lässt er sich unter
+  _Datei → Einstellungen → Mashup_ mit „Browser sichtbar starten (zur Fehlersuche)“ für alle Konten sichtbar
   starten (ab 1.0.8, gespeichert als `visible=true` in derselben Datei).
-* Downloads der Banken landen in `<Temp-Ordner>/chromedriver-downloads`, das Treiber-Protokoll in
+- Downloads der Banken landen in `<Temp-Ordner>/chromedriver-downloads`, das Treiber-Protokoll in
   `<Jameica-Ordner>/chromedriver.log` (bei Firefox: `geckodriver.log`).
-* **Camouflage-Modus (Buster):** Die Erweiterung Buster 3.4.2 wird nicht mehr mitgeliefert. Beim ersten
+- **Camouflage-Modus (Buster):** Die Erweiterung Buster 3.4.2 wird nicht mehr mitgeliefert. Beim ersten
   Camouflage-Start lädt `BusterErweiterung` das ZIP des jeweiligen Browsers (Chrome, Edge oder Firefox) von GitHub,
   prüft die festgehaltene SHA-256-Prüfsumme und entpackt es in
   `~/.cache/hibiscus-mashup/buster/3.4.2/<browser>/`. Betroffen sind nur American Express und Weltsparen/Raisin.
@@ -409,19 +409,19 @@ digital signiert. Beim ersten Öffnen des Repositorys (Reiter „Verfügbare Plu
 Zertifikat des Forks an und fragt, ob es ihm vertrauen soll. Es ist selbst ausgestellt, deshalb kennt Jameica
 es noch nicht. Bitte den angezeigten Fingerabdruck mit diesem vergleichen und nur dann vertrauen:
 
-* Ausgestellt für: `Hibiscus Mashup Fork Plugin-Signatur`, gültig vom 17.12.2026 bis 14.12.2036
-* SHA-256: `D1:F0:D2:40:2D:58:BD:33:F1:46:22:FB:64:C4:C5:6D:94:FC:BE:F6:11:9B:6E:F0:F7:3C:AE:48:DE:55:00:0B`
-* SHA-1: `6B:78:CB:3D:84:3E:AE:23:71:D0:D5:39:FD:8D:7E:47:6F:C5:C8:E0`
+- Ausgestellt für: `Hibiscus Mashup Fork Plugin-Signatur`, gültig vom 17.12.2026 bis 14.12.2036
+- SHA-256: `D1:F0:D2:40:2D:58:BD:33:F1:46:22:FB:64:C4:C5:6D:94:FC:BE:F6:11:9B:6E:F0:F7:3C:AE:48:DE:55:00:0B`
+- SHA-1: `6B:78:CB:3D:84:3E:AE:23:71:D0:D5:39:FD:8D:7E:47:6F:C5:C8:E0`
 
 Danach merkt sich Jameica das Zertifikat. Bei der Installation meldet es „Digitale Signatur des Plugins …
 korrekt“ und fragt nicht mehr nach einer fehlenden Signatur. Ein signiertes Plugin kann Jameica auch
 automatisch aktualisieren; ohne Signatur geht das nicht.
 
-* **Zertifikat abgelehnt:** Jameica zeigt das Repository dann ohne Plugins. Die vertrauten Zertifikate stehen
-  unter *Datei → Einstellungen → Zertifikate*.
-* **„Signatur des Plugins … ungültig. Installation abgebrochen“:** Das ZIP passt nicht zur Signatur. Bitte nicht
+- **Zertifikat abgelehnt:** Jameica zeigt das Repository dann ohne Plugins. Die vertrauten Zertifikate stehen
+  unter _Datei → Einstellungen → Zertifikate_.
+- **„Signatur des Plugins … ungültig. Installation abgebrochen“:** Das ZIP passt nicht zur Signatur. Bitte nicht
   manuell installieren, sondern als [Issue](https://github.com/ajoe/hibiscus.mashup/issues) melden.
-* **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
+- **ZIP aus den Releases:** Die ZIPs unter Releases sind nicht signiert. Wer sie über „Manuell aktualisieren…“
   einspielt, kann sie mit der SHA-256-Prüfsumme im Release-Text vergleichen.
 
 ## Umstieg von den originalen Einzel-Plugins
@@ -430,40 +430,41 @@ Der Umstieg von den getrennten Original-Plugins (Hibiscus.Mashup 0.9.48 und Fina
 Migration der Daten**: Jameica behandelt ihn wie ein normales Update. Die Kurzfassung steht im
 [README](../README.md#umstieg-für-bestehende-nutzer-migration).
 
-| Daten | Ort | Beim Umstieg |
-|---|---|---|
-| Non-HBCI-Konten, Umsätze, Salden | Hibiscus-Datenbank (`<Jameica-Ordner>/hibiscus/h2db`) | bleiben |
-| Kontooptionen (Benutzername, Kreditkarten-Nr., Camouflage-Modus …) | an den Konten in der Hibiscus-Datenbank | bleiben |
-| Mashup-Einstellungen | `<Jameica-Ordner>/cfg/de.derrichter.hibiscus.mashup.*.properties` | bleiben |
-| Mashup-Datenbank | `<Jameica-Ordner>/hibiscus.mashup/h2db/mashup` | wird seit 1.0.26 nicht mehr angelegt; vorhandene Dateien bleiben unverändert |
-| Mashup-Arbeitsordner (`passports/`) | `<Jameica-Ordner>/hibiscus.mashup/` | bleibt |
-| Plugin-Ordner `plugins/hibiscus.mashup`, `plugins/finance.websync` | nur Programmdateien | werden ersetzt bzw. entfernt |
+| Daten                                                              | Ort                                                               | Beim Umstieg                                                                 |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Non-HBCI-Konten, Umsätze, Salden                                   | Hibiscus-Datenbank (`<Jameica-Ordner>/hibiscus/h2db`)             | bleiben                                                                      |
+| Kontooptionen (Benutzername, Kreditkarten-Nr., Camouflage-Modus …) | an den Konten in der Hibiscus-Datenbank                           | bleiben                                                                      |
+| Mashup-Einstellungen                                               | `<Jameica-Ordner>/cfg/de.derrichter.hibiscus.mashup.*.properties` | bleiben                                                                      |
+| Mashup-Datenbank                                                   | `<Jameica-Ordner>/hibiscus.mashup/h2db/mashup`                    | wird seit 1.0.26 nicht mehr angelegt; vorhandene Dateien bleiben unverändert |
+| Mashup-Arbeitsordner (`passports/`)                                | `<Jameica-Ordner>/hibiscus.mashup/`                               | bleibt                                                                       |
+| Plugin-Ordner `plugins/hibiscus.mashup`, `plugins/finance.websync` | nur Programmdateien                                               | werden ersetzt bzw. entfernt                                                 |
 
 Ablauf:
 
-1. *Empfohlen:* unter *Datei → Backups verwalten* ein Backup anlegen.
-2. Neue Version einspielen – **nicht** über *Plugin manuell installieren…*: Das lehnt Jameica für ein schon
+1. _Empfohlen:_ unter _Datei → Backups verwalten_ ein Backup anlegen.
+2. Neue Version einspielen – **nicht** über _Plugin manuell installieren…_: Das lehnt Jameica für ein schon
    installiertes Plugin immer ab („Das Plugin ist bereits installiert.“). Stattdessen eine dieser Möglichkeiten:
-   * aus dem [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
-     (Reiter *Verfügbare Plugins*),
-   * unter *Datei → Einstellungen → Plugins* das installierte **Hibiscus.Mashup** auswählen,
+   - aus dem [Plugin-Repository](../README.md#installation-über-das-plugin-repository-empfohlen)
+     (Reiter _Verfügbare Plugins_),
+   - unter _Datei → Einstellungen → Plugins_ das installierte **Hibiscus.Mashup** auswählen,
      **„Manuell aktualisieren…“** klicken und die ZIP-Datei der aktuellen Version von den
      [Releases](https://github.com/ajoe/hibiscus.mashup/releases) wählen,
-   * bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Jameica-Ordner>/updates/` kopieren.
+   - bei geschlossenem Jameica die ZIP-Datei in den Ordner `<Jameica-Ordner>/updates/` kopieren.
 
    Jameica spielt das ZIP beim nächsten Start ein und ersetzt dabei den alten Plugin-Ordner.
+
 3. **Jameica neu starten.** Mashup findet das alte Plugin `finance.websync`, merkt es zum Entfernen vor und
-   meldet: *„… wurde automatisch zum Entfernen vorgemerkt … Bitte starten Sie Jameica neu.“* In dieser
+   meldet: _„… wurde automatisch zum Entfernen vorgemerkt … Bitte starten Sie Jameica neu.“_ In dieser
    Sitzung bleibt Mashup absichtlich inaktiv, damit nicht zwei Programmstände gleichzeitig laufen.
 4. **Jameica ein zweites Mal neu starten.** Jameica löscht den Ordner `plugins/finance.websync`, danach läuft
    Mashup normal mit allen bisherigen Konten.
 
 Das alte Plugin muss also **nicht von Hand gelöscht werden**. Sonderfälle:
 
-* Liegt `finance.websync` im schreibgeschützten Programmordner von Jameica (System-Plugin-Ordner), kann es
+- Liegt `finance.websync` im schreibgeschützten Programmordner von Jameica (System-Plugin-Ordner), kann es
   nicht zum Entfernen vorgemerkt werden; dann nennt die Meldung den Ordner, und er muss mit
   Administrator-Rechten gelöscht werden. Ein „Deaktivieren“ ohne Löschen kennt Jameica nicht.
-* Wer `finance.websync` selbst deinstalliert (*Datei → Einstellungen → Plugins*), spart den zweiten
+- Wer `finance.websync` selbst deinstalliert (_Datei → Einstellungen → Plugins_), spart den zweiten
   Neustart. Das geht erst **nach** dem Installieren des neuen Mashup, weil die alte Version 0.9.48
   `finance.websync` zwingend voraussetzt.
 
@@ -475,7 +476,7 @@ Das frühere „Rundum-Sorglos-Paket“ gibt es nicht mehr; neue Versionen komme
 ### Neues non-HBCI-Konto anlegen
 
 „Non-HBCI“ heißt: ein Institut, das Hibiscus nicht über HBCI/FinTS erreicht. Ein solches Konto legt der
-Assistent im Menü *Mashup → Neues non-HBCI Konto anlegen* an: die IBAN eingeben und mit „Prüfen“
+Assistent im Menü _Mashup → Neues non-HBCI Konto anlegen_ an: die IBAN eingeben und mit „Prüfen“
 automatisch ausfüllen lassen oder das Institut aus der Liste wählen. Geben Sie dort eine deutsche IBAN ein, schlägt der
 Assistent ab 1.0.27 die Kontonummer daraus vor; Sie können sie ändern. Danach erscheint das Konto in Hibiscus
 und wird wie jedes andere Konto abgerufen. Die Optionen des Kontos (z. B. Benutzername, Support-Paket)
@@ -487,14 +488,14 @@ suchen…“) gibt es nicht mehr. Welche Institute zuletzt geprüft wurden, steh
 
 ### Welche Umsätze werden abgerufen?
 
-* **Erster Abruf (Komplettabruf):** Hat das Konto noch kein Saldo-Datum oder keine Umsätze, ruft das Plugin
+- **Erster Abruf (Komplettabruf):** Hat das Konto noch kein Saldo-Datum oder keine Umsätze, ruft das Plugin
   alle Umsätze ab, die das Institut anbietet (bei PayPal höchstens etwa drei Jahre).
-* **Jeder weitere Abruf** beginnt 14 Tage vor dem letzten Abruf (Saldo-Datum), damit auch nachträglich
+- **Jeder weitere Abruf** beginnt 14 Tage vor dem letzten Abruf (Saldo-Datum), damit auch nachträglich
   gebuchte Umsätze ankommen. Liegt der letzte Abruf sehr lange zurück, beginnt er an der Grenze des Instituts.
 
 ### Alle Umsätze neu abrufen
 
-*Vorher ein Backup anlegen* (Jameica legt im Normalfall selbst eines an).
+_Vorher ein Backup anlegen_ (Jameica legt im Normalfall selbst eines an).
 
 In Hibiscus in der Kontenliste mit der rechten Maustaste auf das Konto klicken und **Erweitert → Saldo und Datum
 zurücksetzen…** wählen. Der nächste Abruf ist dann ein Komplettabruf. Die gespeicherten Umsätze bleiben erhalten.
@@ -525,7 +526,7 @@ als Aliase erhalten.
 
 #### Anmeldung per App statt SMS
 
-Unter *Datei → Einstellungen → Mashup* lässt sich bei „Zwei-Faktor-Authentifizierung“ zwischen
+Unter _Datei → Einstellungen → Mashup_ lässt sich bei „Zwei-Faktor-Authentifizierung“ zwischen
 „SMS-Versand“ (Standard) und „Authentifizierung über App“ wählen. Die App-Authentifizierung wird nur
 verwendet, wenn die Bank sie auf der Anmeldeseite anbietet, also die Smartphone-App aktiviert ist; sonst
 bleibt es beim SMS-Versand. Beim Abruf zeigt das Plugin den dreistelligen Code zum Vergleich mit der
@@ -543,10 +544,10 @@ Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversio
 
 Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
-* **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
-* **Kontonummer** sind die letzten 4 Ziffern der Karte. Nach einem Kartentausch tragen Sie dort die neuen Ziffern ein.
-* Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
-* **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
+- **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
+- **Kontonummer** sind die letzten 4 Ziffern der Karte. Nach einem Kartentausch tragen Sie dort die neuen Ziffern ein.
+- Für Umsätze, die älter als 90 Tage sind, schickt Zinia einen Code per SMS. Das ist meist nur beim ersten Abruf nötig.
+- **Umstieg von hibiscus.syncNorthTommy:** Stehen die 4 Ziffern dort im Unterkonto, nutzt dieses Plugin sie ebenfalls. Stellen Sie im Konto
   den Zugangsweg um. Die Umsätze haben dieselben Nummern und sollten nicht doppelt kommen; ein Backup vorher ist trotzdem sinnvoll.
 
 ### American Express
@@ -561,22 +562,22 @@ American Express lässt den Browser, den das Plugin steuert, oft nicht zur Anmel
 Das Plugin umgeht diese Prüfung bewusst nicht. Ab Version 1.0.24 können Sie sich stattdessen in Ihrem eigenen Browser anmelden und dem Plugin
 die heruntergeladene Datei geben. Das ist noch mit keiner echten Datei getestet; Rückmeldungen sind willkommen.
 
-**Einmal einrichten:** In Hibiscus das Amex-Konto öffnen, *Synchronisierungsoptionen* anklicken und
+**Einmal einrichten:** In Hibiscus das Amex-Konto öffnen, _Synchronisierungsoptionen_ anklicken und
 „Umsätze aus einer CSV-Datei übernehmen (Anmeldung im eigenen Browser)“ aktivieren.
 
 **Bei jedem Abruf:**
 
 1. Konto wie gewohnt synchronisieren. Es öffnet sich ein Fenster mit der Anleitung.
-2. *Seite der Bank öffnen*, anmelden, bei den Umsätzen der Karte den genannten Zeitraum wählen und als CSV herunterladen, am besten **mit allen Details**.
-3. *CSV-Datei auswählen …*: Das Fenster zeigt, wie viele Umsätze aus welchem Zeitraum darin stehen.
-4. Auf Wunsch den offenen Betrag der Karte eintragen, dann *Umsätze übernehmen*.
+2. _Seite der Bank öffnen_, anmelden, bei den Umsätzen der Karte den genannten Zeitraum wählen und als CSV herunterladen, am besten **mit allen Details**.
+3. _CSV-Datei auswählen …_: Das Fenster zeigt, wie viele Umsätze aus welchem Zeitraum darin stehen.
+4. Auf Wunsch den offenen Betrag der Karte eintragen, dann _Umsätze übernehmen_.
 
-* **Kontostand:** Die Datei enthält keinen. Ohne Eintrag rechnet das Plugin mit dem bisherigen Kontostand weiter. Beim ersten Import sollten Sie den
+- **Kontostand:** Die Datei enthält keinen. Ohne Eintrag rechnet das Plugin mit dem bisherigen Kontostand weiter. Beim ersten Import sollten Sie den
   offenen Betrag eintragen, sonst beginnt der Kontostand bei null. Ein Guthaben tragen Sie mit Minus ein.
-* **Doppelte Umsätze:** Schon gespeicherte erkennt das Plugin, die Zeiträume dürfen sich also überschneiden.
-* **Partnerkarten:** Ihre Umsätze kommen zur Hauptkarte. Hat die Partnerkarte ein eigenes Konto in Hibiscus, werden sie bei der Hauptkarte übergangen;
+- **Doppelte Umsätze:** Schon gespeicherte erkennt das Plugin, die Zeiträume dürfen sich also überschneiden.
+- **Partnerkarten:** Ihre Umsätze kommen zur Hauptkarte. Hat die Partnerkarte ein eigenes Konto in Hibiscus, werden sie bei der Hauptkarte übergangen;
   rufen Sie dann beide Konten ab. Das klappt nur mit allen Details, weil sonst keine Kartennummer in der Datei steht.
-* **Datei löschen:** Das Plugin lässt die Datei liegen. Sie enthält Ihre Umsätze, löschen Sie sie, wenn Sie sie nicht mehr brauchen.
+- **Datei löschen:** Das Plugin lässt die Datei liegen. Sie enthält Ihre Umsätze, löschen Sie sie, wenn Sie sie nicht mehr brauchen.
 
 <a id="ayvens-bank-früher-leaseplan-bank"></a>
 
@@ -616,14 +617,14 @@ Abruf rechnet dann aus den Umsätzen. Altes `hibiscus.scripting.poi`-Add-on kann
 Bisher rief das Plugin Mahoe die Konten der Bausparkasse ab. Jetzt übernimmt der Abruf von
 Hibiscus.Mashup. Beim Start fragt Hibiscus.Mashup, ob die bestehenden Konten umgestellt werden sollen:
 
-* **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
-* **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
+- **Ja:** Konto, Vertragsnummer und alle Umsätze bleiben erhalten; nur der Abrufweg wechselt.
+- **Nein:** Alles bleibt, wie es ist. Die Frage kommt bei jedem Start wieder, bis die Konten umgestellt sind.
 
-Vor der Umstellung empfehlen wir ein Backup unter *Datei → Backups verwalten*.
+Vor der Umstellung empfehlen wir ein Backup unter _Datei → Backups verwalten_.
 
 **Unterkonto:** Der Kontoassistent fragt das Unterkonto nicht ab. Haben mehrere Verträge dieselbe Kontonummer
 (z. B. Bausparvertrag Sparphase und Darlehensphase), tragen Sie es danach in den Kontodaten von Hibiscus im Feld
-*Unterkonto* ein, und zwar als Code und Vertragstyp, getrennt durch `%`, z. B. `T04%Bausparvertrag Sparphase`.
+_Unterkonto_ ein, und zwar als Code und Vertragstyp, getrennt durch `%`, z. B. `T04%Bausparvertrag Sparphase`.
 Code und Typ stehen in MEIN KONTO bei den Verträgen. Ohne Unterkonto nimmt der Abruf nur die Kontonummer; ist sie
 nicht eindeutig, bricht er mit einem Hinweis ab.
 
@@ -637,9 +638,9 @@ Vertragsnummer, die MEIN KONTO nicht eindeutig zuordnet.
 
 **Warnungen im Abruf:**
 
-* *„… Umsätze ohne Betrag … ausgelassen“:* Die Bank hat bei einigen Umsätzen keinen Betrag geliefert. Diese Umsätze fehlen
+- _„… Umsätze ohne Betrag … ausgelassen“:_ Die Bank hat bei einigen Umsätzen keinen Betrag geliefert. Diese Umsätze fehlen
   im Konto. Prüfen Sie den Zeitraum in MEIN KONTO.
-* *„Kontostand und Umsätze … passen nicht zusammen“:* Die Summe der Umsätze ergibt nicht den Kontostand der Bank. Prüfen
+- _„Kontostand und Umsätze … passen nicht zusammen“:_ Die Summe der Umsätze ergibt nicht den Kontostand der Bank. Prüfen
   Sie das Konto, bevor Sie sich auf die Salden verlassen.
 
 **Umstellung und Dubletten:** Eine Umstellung von Mahoe ist nicht rückgängig zu machen. Ein Nutzer hat nach der
@@ -681,7 +682,7 @@ Hibiscus kann die Karte inzwischen selbst über FinTS abrufen, ohne Browser und 
 umgestellt ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26)).
 
 1. Nötig ist eine Hibiscus-Version mit Kreditkartenabruf über FinTS, derzeit nur als Nightly ab 21.12.2026.
-2. Backup anlegen: *Datei → Backups verwalten*.
+2. Backup anlegen: _Datei → Backups verwalten_.
 3. Den Bankzugang (PIN/TAN) der DKB in Hibiscus einmal neu synchronisieren. Hibiscus legt für die Karte ein neues Konto an, das Sie wie
    gewohnt abrufen.
 4. Bisherige Umsätze übernehmen: aus dem alten Konto exportieren und in das neue importieren. Danach auf doppelte Umsätze prüfen, vor
@@ -700,13 +701,13 @@ Die DKB lässt den Browser beim Anmelden eine Rechenaufgabe lösen (Friendly Cap
 Der Anbieter macht die Aufgabe aber schwerer, wenn ihm ein Browser verdächtig vorkommt oder viele Anfragen hintereinander
 kommen. Ein vom Plugin gesteuerter Browser kann deshalb an einer Aufgabe hängen, die im normalen Browser Sekunden dauert.
 
-* Mit der Hibiscus-Nightly geht es ganz ohne diese Prüfung: [DKB-VISA über FinTS abrufen](#dkb-visa-über-fints-abrufen).
-* Den Abruf **nicht mehrmals hintereinander** wiederholen, sondern später noch einmal versuchen.
-* Andere Programme während des Abrufs schließen.
-* **Durchlaufen lassen:** Ab 1.0.18 wartet das Plugin bis zu 3 Stunden, solange die Prüfung rechnet (vorher 3 Minuten). Nach
+- Mit der Hibiscus-Nightly geht es ganz ohne diese Prüfung: [DKB-VISA über FinTS abrufen](#dkb-visa-über-fints-abrufen).
+- Den Abruf **nicht mehrmals hintereinander** wiederholen, sondern später noch einmal versuchen.
+- Andere Programme während des Abrufs schließen.
+- **Durchlaufen lassen:** Ab 1.0.18 wartet das Plugin bis zu 3 Stunden, solange die Prüfung rechnet (vorher 3 Minuten). Nach
   einer Minute zeigt Jameica dazu ein Fenster, dort lässt sich der Abruf abbrechen. In der Nähe bleiben: Danach will die DKB
   noch die Freigabe in der App. Dauert die Prüfung sehr lange, darf der Rechner nicht in den Ruhezustand gehen.
-* Wird die Prüfung auch dann nicht fertig, ist der Rechner dafür zu langsam. Das Plugin umgeht die Prüfung bewusst nicht.
+- Wird die Prüfung auch dann nicht fertig, ist der Rechner dafür zu langsam. Das Plugin umgeht die Prüfung bewusst nicht.
 
 Seit Dezember 2026 melden mehrere Nutzer, dass die Prüfung viel länger dauert, auch mit älteren Plugin-Versionen
 ([#26](https://github.com/ajoe/hibiscus.mashup/issues/26), [#28](https://github.com/ajoe/hibiscus.mashup/issues/28)). Bei einem war sie je nach
@@ -723,13 +724,13 @@ DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet b
 Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
 Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
 
-* Gilt für Altersvorsorgeverträge (z. B. Riester), die Sie unter `online.dws.de` sehen. Normale DWS-Depots führt seit Dezember 2022 MorgenFund;
+- Gilt für Altersvorsorgeverträge (z. B. Riester), die Sie unter `online.dws.de` sehen. Normale DWS-Depots führt seit Dezember 2022 MorgenFund;
   sie werden nicht abgerufen.
-* **Kundenkennung** ist die Vertragsnummer (ein Buchstabe und 7 Ziffern), **Passwort** die PIN. Alternativ gehen E-Mail-Adresse und Passwort.
-* **Kontonummer** sind die Ziffern der Vertragsnummer ohne den Buchstaben. Hibiscus lässt dort nur Ziffern zu.
-* **Einzelne Fonds:** Hibiscus kennt nur den Gesamtwert. Bestand, Käufe und Verkäufe zeigt das Plugin
+- **Kundenkennung** ist die Vertragsnummer (ein Buchstabe und 7 Ziffern), **Passwort** die PIN. Alternativ gehen E-Mail-Adresse und Passwort.
+- **Kontonummer** sind die Ziffern der Vertragsnummer ohne den Buchstaben. Hibiscus lässt dort nur Ziffern zu.
+- **Einzelne Fonds:** Hibiscus kennt nur den Gesamtwert. Bestand, Käufe und Verkäufe zeigt das Plugin
   [hibiscus.depotviewer](https://github.com/littleyoda/hibiscus.depotviewer). Installieren Sie es am besten vor dem ersten Abruf.
-* Meldet der Abruf „Nicht übernommen, weil Kauf oder Verkauf unklar ist“, schreiben Sie die genannten Bezeichnungen bitte in
+- Meldet der Abruf „Nicht übernommen, weil Kauf oder Verkauf unklar ist“, schreiben Sie die genannten Bezeichnungen bitte in
   [#77](https://github.com/ajoe/hibiscus.mashup/issues/77). Gesamtwert und Bestand stimmen trotzdem.
   Spätere Abrufe lesen nur die letzten Wochen. Um ältere Umsätze nachzuholen, setzen Sie beim Konto Saldo und Datum zurück
   (Kontextmenü in der Kontenliste) und rufen erneut ab.
@@ -777,10 +778,10 @@ gilt nur für das Tagesgeld; die Kreditkarte ist als Ikea Family Visa abrufbar:
 
 Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
-* Wählen Sie im Assistenten **Ikea Family Visa (Ikano Bank)**. Der Eintrag „Ikano Bank AB (publ)“ gilt nur für das Tagesgeld, es hat ein anderes Portal.
-* **Kundenkennung** ist die E-Mail-Adresse, mit der Sie sich im Onlinebanking der Ikano Bank anmelden. Ein Passwort gibt es nicht.
-* **Kontonummer** sind die letzten 4 Ziffern der Karte. Sie zählen nur, wenn zu Ihrem Zugang mehrere Karten gehören.
-* **Jeden Abruf** geben Sie in der App zur Karte frei, dafür haben Sie 4 Minuten Zeit. Ein Abruf ohne Handy ist nicht möglich.
+- Wählen Sie im Assistenten **Ikea Family Visa (Ikano Bank)**. Der Eintrag „Ikano Bank AB (publ)“ gilt nur für das Tagesgeld, es hat ein anderes Portal.
+- **Kundenkennung** ist die E-Mail-Adresse, mit der Sie sich im Onlinebanking der Ikano Bank anmelden. Ein Passwort gibt es nicht.
+- **Kontonummer** sind die letzten 4 Ziffern der Karte. Sie zählen nur, wenn zu Ihrem Zugang mehrere Karten gehören.
+- **Jeden Abruf** geben Sie in der App zur Karte frei, dafür haben Sie 4 Minuten Zeit. Ein Abruf ohne Handy ist nicht möglich.
 
 ### Miles & More
 
@@ -819,10 +820,10 @@ Auslesen der PayPal-Webseite ist noch im Plugin enthalten, aber ungetestet.
    <https://www.paypal.com/businessprofile/mytools/apiaccess/firstparty/signature> wieder anzeigen
    (bei allen drei Feldern „Anzeigen“ klicken).
 2. In Hibiscus in den Sync-Optionen des PayPal-Kontos eintragen:
-   * „API-Synchronisation aktivieren (kein ScreenScrapping)“: `true`
-   * „API-Benutzername“ und „API-Unterschrift“ (die Signatur) – der API-Benutzername ist nicht die
+   - „API-Synchronisation aktivieren (kein ScreenScrapping)“: `true`
+   - „API-Benutzername“ und „API-Unterschrift“ (die Signatur) – der API-Benutzername ist nicht die
      E-Mail-Adresse des PayPal-Kontos, sondern der von PayPal erzeugte Name; er enthält `_api`
-   * „API-Abrufintervall (Std)“: Länge eines Abschnitts in **Stunden**, z. B. `24`
+   - „API-Abrufintervall (Std)“: Länge eines Abschnitts in **Stunden**, z. B. `24`
 3. Beim Abruf fragt das Plugin nach dem API-Passwort. Ist in Hibiscus das Speichern von PINs eingeschaltet,
    merkt es sich das Passwort; nach einem fehlgeschlagenen Abruf fragt es erneut.
 
@@ -851,13 +852,13 @@ Im Plugin werden nur Kreditkarten abgerufen; Girokonten gehen über FinTS direkt
 **Versuchen Sie es zuerst mit FinTS:** Nach einer Rückmeldung
 ([#78](https://github.com/ajoe/hibiscus.mashup/issues/78)) lässt sich auch die Kreditkarte so abrufen, ganz ohne dieses Plugin.
 
-* Kundenkennung ist die **Postbank ID** (nicht nur Ziffern).
-* Ins Feld „Unterkonto“ gehört die 16-stellige Kartennummer ohne Leerzeichen, vollständig oder so maskiert wie
+- Kundenkennung ist die **Postbank ID** (nicht nur Ziffern).
+- Ins Feld „Unterkonto“ gehört die 16-stellige Kartennummer ohne Leerzeichen, vollständig oder so maskiert wie
   im Online-Banking (`1234********5678`).
-* Jede Anmeldung kann eine Freigabe mit BestSign verlangen. Die Anfrage geht an Ihr bevorzugtes Gerät.
-* Die Bank zeigt höchstens 18 Monate. Hält sie Umsätze zurück, die älter als 90 Tage sind, steht eine Warnung
+- Jede Anmeldung kann eine Freigabe mit BestSign verlangen. Die Anfrage geht an Ihr bevorzugtes Gerät.
+- Die Bank zeigt höchstens 18 Monate. Hält sie Umsätze zurück, die älter als 90 Tage sind, steht eine Warnung
   im Synchronisations-Protokoll.
-* Vorgemerkte Umsätze fehlen, bis die Bank sie gebucht hat.
+- Vorgemerkte Umsätze fehlen, bis die Bank sie gebucht hat.
 
 ### Raisin
 
@@ -872,15 +873,15 @@ Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmel
 
 1. Bei Raisin die Anlage öffnen. In der Adresszeile steht hinter `depositId=` die Kennung, z. B. `ABC_111_222_333_444`.
 2. In Hibiscus mit dem Assistenten ein weiteres Raisin-Konto anlegen, mit derselben Kontonummer und Kundenkennung (E-Mail-Adresse).
-3. In den Kontodaten von Hibiscus die Kennung **ohne Unterstriche** ins Feld *Unterkonto* eintragen, also `ABC111222333444`, und dem Konto eine
+3. In den Kontodaten von Hibiscus die Kennung **ohne Unterstriche** ins Feld _Unterkonto_ eintragen, also `ABC111222333444`, und dem Konto eine
    passende Bezeichnung geben. Das Raisin-Konto selbst behält ein leeres Unterkonto.
 
 **Reihenfolge beachten:** Das Unterkonto vor dem ersten Abruf eintragen, sonst landen die Umsätze des Raisin-Kontos im neuen Konto.
 
-* **Mehrere Konten:** Beim Synchronisieren reicht eine Anmeldung für alle Raisin-Konten mit derselben Kundenkennung.
-* **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
-* **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
-* **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
+- **Mehrere Konten:** Beim Synchronisieren reicht eine Anmeldung für alle Raisin-Konten mit derselben Kundenkennung.
+- **Verlängerung:** Verlängert Raisin ein Festgeld, entsteht nach unserem Stand eine neue Anlage mit neuer Kennung. Dafür ein neues Konto anlegen.
+- **Fremdwährung:** Anlagen, die nicht in Euro geführt werden, ruft das Plugin nicht ab.
+- **Warnung „Kontostand und Umsätze … passen nicht zusammen“:** Bitte die Umsätze mit der Seite von Raisin vergleichen, vor allem Plus und Minus.
 
 ### Revolut Business
 
@@ -891,11 +892,11 @@ solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getest
 
 **Voraussetzung** ist ein Tarif mit Zugriff auf die Business API. Laut Revolut sind das Grow, Scale und Enterprise, nicht Basic.
 
-1. Legen Sie das Konto an ([Anleitung](#neues-non-hbci-konto-anlegen)) und wählen Sie *Revolut Business*. Als Anmeldekennung tragen Sie einen Namen
+1. Legen Sie das Konto an ([Anleitung](#neues-non-hbci-konto-anlegen)) und wählen Sie _Revolut Business_. Als Anmeldekennung tragen Sie einen Namen
    für Ihren Schlüssel ein, z. B. `Revolut`. Als Kontonummer nehmen Sie die letzten 10 Ziffern der IBAN.
-2. Rufen Sie das Konto ab. Beim ersten Mal öffnet sich ein Fenster mit einem öffentlichen Schlüssel. Klicken Sie auf *Schlüssel kopieren*.
+2. Rufen Sie das Konto ab. Beim ersten Mal öffnet sich ein Fenster mit einem öffentlichen Schlüssel. Klicken Sie auf _Schlüssel kopieren_.
 3. Öffnen Sie die [API-Konsole von Revolut](https://developer.revolut.com/docs/guides/api-console/create-key) und legen Sie einen API-Schlüssel an.
-   Er braucht nur Leserechte: unter *Accounts* für *Accounts* und *Transactions*. Bitte geben Sie ihm keine Rechte für Zahlungen.
+   Er braucht nur Leserechte: unter _Accounts_ für _Accounts_ und _Transactions_. Bitte geben Sie ihm keine Rechte für Zahlungen.
 4. Fügen Sie dort im Schritt für die Signatur den öffentlichen Schlüssel ein.
 5. Kopieren Sie den API-Schlüssel in das Fenster von Hibiscus. Revolut zeigt ihn nur einmal an.
 
@@ -906,8 +907,8 @@ Dann reicht ein Schlüssel. Passt die IBAN zu mehreren Konten, fragt der erste A
 
 **Gebühren** erscheinen als eigener Umsatz. **Offene Zahlungen** kommen erst nach Hibiscus, wenn sie gebucht sind.
 
-**Neuer Schlüssel oder falsches Konto gewählt:** Haken Sie in den Sync-Optionen des Kontos *API-Schlüssel neu eingeben* an, fragt der nächste
-Abruf wieder nach dem Schlüssel. Leeren Sie dort die *Konto-ID bei Revolut*, können Sie das Konto neu wählen.
+**Neuer Schlüssel oder falsches Konto gewählt:** Haken Sie in den Sync-Optionen des Kontos _API-Schlüssel neu eingeben_ an, fragt der nächste
+Abruf wieder nach dem Schlüssel. Leeren Sie dort die _Konto-ID bei Revolut_, können Sie das Konto neu wählen.
 
 #### Umstieg von HibiscusRevolut
 
@@ -915,7 +916,7 @@ Das Add-on [HibiscusRevolut](https://github.com/UB-GH/HibiscusRevolut) meldet si
 als veraltet. Die alten Angaben helfen hier nicht weiter, Sie brauchen einen neuen API-Schlüssel (siehe oben).
 
 1. Deinstallieren Sie HibiscusRevolut und starten Sie Jameica neu.
-2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg *non-HBCI (Hibiscus.Mashup)*.
+2. Öffnen Sie das bisherige Konto in Hibiscus und wählen Sie als Zugangsweg _non-HBCI (Hibiscus.Mashup)_.
 3. Tragen Sie im Konto die IBAN und als BIC `REVOLT21XXX` ein, falls sie fehlen. Beides steht in der Revolut-App. An der BIC erkennt Hibiscus.Mashup das Konto.
 4. Rufen Sie das Konto ab und richten Sie den Schlüssel ein.
 
@@ -951,7 +952,7 @@ Kreditkarte neu ab 1.0.24, mit Testversion bestätigt; das Tagesgeld ist umgebau
 
 Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
 
-1. Unter *Neues non-HBCI-Konto anlegen* „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
+1. Unter _Neues non-HBCI-Konto anlegen_ „Trade Republic“ wählen und erst das Girokonto, dann das Depot anlegen.
    Für das Depot den Knopf „Neues Depot“ nehmen und das Feld IBAN leer lassen. Bis 1.0.26 legt „Prüfen“ mit der IBAN immer ein Girokonto an,
    ab 1.0.27 fragt es nach der Kontoart. Den Namen des Kontos zu ändern macht aus einem Girokonto kein Depot.
 2. **Kundenkennung** ist bei beiden dieselbe Mobilnummer, **Passwort** Ihre PIN.
@@ -1043,11 +1044,11 @@ Umsätze in Hibiscus hat, löscht sie besser nicht und trägt die fehlenden von 
 
 Die folgenden Institute sind aus Hibiscus.Mashup entfernt und nicht mehr wählbar:
 
-| Institut | Grund |
-|---|---|
-| ADAC Visa, LBB Visa | Das Kreditkartengeschäft der LBB wurde abgegeben; die alten Anmeldeseiten sind nicht mehr erreichbar. |
+| Institut                | Grund                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ADAC Visa, LBB Visa     | Das Kreditkartengeschäft der LBB wurde abgegeben; die alten Anmeldeseiten sind nicht mehr erreichbar.       |
 | Openbank S.A. (Spanien) | Das spanische Online-Banking ist nicht mit der deutschen Openbank zu verwechseln; der Abruf wurde entfernt. |
-| onvista bank | Der Geschäftsbetrieb wurde eingestellt. |
+| onvista bank            | Der Geschäftsbetrieb wurde eingestellt.                                                                     |
 
 Miles & More ist ebenfalls nicht mehr im Plugin wählbar, der Abruf über
 [FinTS](#miles--more-über-fints) funktioniert aber weiter.
@@ -1060,19 +1061,19 @@ Diese Datei ist eine gekürzte, aktualisierte Übernahme der FAQ von
 Mashup-Menü (bis 1.0.13 „Ursprüngliche Projektseite (FAQ)“) zeigt seit 1.0.14 auf diese Datei. Ihre
 Fußzeile verweist noch auf das eingestellte Forum.
 
-| Website-ID | Website-Titel | im Fork |
-|---|---|---|
-| 101 | Einleitung/Übersicht der FAQ | übernimmt das README |
-| 75 | Systemvoraussetzungen und notwendige Komponenten | [Voraussetzungen](#voraussetzungen), angepasst (Java 17, keine Zusatz-Plugins) |
-| 77 | Neues non-HBCI-Konto | [übernommen](#neues-non-hbci-konto-anlegen); „Plugins online suchen…“ entfällt |
-| 78 | Abrufen eines non-HBCI-Kontos | [übernommen](#welche-umsätze-werden-abgerufen); Stand der Institute im README |
-| 79 | Automatische und manuelle Updates | [Umstieg](#umstieg-von-den-originalen-einzel-plugins); „Rundum-Sorglos-Paket“ ersetzt durch das Plugin-Repository |
-| 93 | Zurücksetzen eines Kontos / Komplettabruf | [angepasst](#alle-umsätze-neu-abrufen): manueller Reset entfällt, nur automatischer Komplettabruf |
-| 94 | Unlimited Strength Java (Fehlermeldungen) | entfällt: seit Java 11 ist die volle Verschlüsselung ohne Zusatzdatei aktiv, der Fork verlangt Java 17 |
-| 95 | non-HBCI Plugins online suchen… (Fehlermeldungen) | entfällt: alle Institute sind im Plugin |
-| 96 | PayPal-API | [übernommen und ergänzt](#paypal) |
-| 97 | Forum-Menü-Platz | ersetzt durch die Menüpunkte „Fehler melden“ und „Support (Forum)“ (ab 1.0.13) |
-| 98 | Die Antwort (Forum) | ersetzt durch GitHub-Issues und das homebanking-hilfe-Forum |
+| Website-ID | Website-Titel                                     | im Fork                                                                                                           |
+| ---------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 101        | Einleitung/Übersicht der FAQ                      | übernimmt das README                                                                                              |
+| 75         | Systemvoraussetzungen und notwendige Komponenten  | [Voraussetzungen](#voraussetzungen), angepasst (Java 17, keine Zusatz-Plugins)                                    |
+| 77         | Neues non-HBCI-Konto                              | [übernommen](#neues-non-hbci-konto-anlegen); „Plugins online suchen…“ entfällt                                    |
+| 78         | Abrufen eines non-HBCI-Kontos                     | [übernommen](#welche-umsätze-werden-abgerufen); Stand der Institute im README                                     |
+| 79         | Automatische und manuelle Updates                 | [Umstieg](#umstieg-von-den-originalen-einzel-plugins); „Rundum-Sorglos-Paket“ ersetzt durch das Plugin-Repository |
+| 93         | Zurücksetzen eines Kontos / Komplettabruf         | [angepasst](#alle-umsätze-neu-abrufen): manueller Reset entfällt, nur automatischer Komplettabruf                 |
+| 94         | Unlimited Strength Java (Fehlermeldungen)         | entfällt: seit Java 11 ist die volle Verschlüsselung ohne Zusatzdatei aktiv, der Fork verlangt Java 17            |
+| 95         | non-HBCI Plugins online suchen… (Fehlermeldungen) | entfällt: alle Institute sind im Plugin                                                                           |
+| 96         | PayPal-API                                        | [übernommen und ergänzt](#paypal)                                                                                 |
+| 97         | Forum-Menü-Platz                                  | ersetzt durch die Menüpunkte „Fehler melden“ und „Support (Forum)“ (ab 1.0.13)                                    |
+| 98         | Die Antwort (Forum)                               | ersetzt durch GitHub-Issues und das homebanking-hilfe-Forum                                                       |
 
 Die Liste der Institute und ihre Einschränkungen auf der alten Projektseite (z. B. „nur mit mobileTAN“ bei
 Advanzia, AK Bank, LeasePlan, Fidor) sind veraltet; maßgeblich ist der

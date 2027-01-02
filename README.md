@@ -19,8 +19,8 @@ Weitere Hilfe: [Häufige Fragen (FAQ)](docs/FAQ.md) · für Entwickler: [ENTWICK
 Am einfachsten wird das Plugin direkt in Jameica aus dem Plugin-Repository dieses Projekts installiert.
 Neue Versionen bietet Jameica dann ebenfalls dort an.
 
-1. *Empfohlen:* vorher ein Backup anlegen (*Datei → Backups verwalten*).
-2. In Jameica *Datei → Einstellungen → Plugins* öffnen, auf **„Repositories bearbeiten…“** klicken und diese
+1. _Empfohlen:_ vorher ein Backup anlegen (_Datei → Backups verwalten_).
+2. In Jameica _Datei → Einstellungen → Plugins_ öffnen, auf **„Repositories bearbeiten…“** klicken und diese
    Adresse hinzufügen:
 
    ```
@@ -38,20 +38,20 @@ Wer vom alten Hibiscus.Mashup 0.9.48 umsteigt, beachtet bitte auch den
 [Umstieg](#umstieg-für-bestehende-nutzer-migration).
 
 **Ohne Repository:** `hibiscus.mashup-1.0.27.zip` unter
-[Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter *Datei → Einstellungen →
-Plugins* beim Eintrag **Hibiscus.Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
+[Releases](https://github.com/ajoe/hibiscus.mashup/releases) herunterladen und unter _Datei → Einstellungen →
+Plugins_ beim Eintrag **Hibiscus.Mashup** über **„Manuell aktualisieren…“** einspielen (bei einer
 Erstinstallation „Plugin manuell installieren…“).
 
 ## Voraussetzungen für den Bank-Abruf
 
-* **Jameica ab 2.12.0** mit **Java 17** oder neuer und **Hibiscus ab 2.12.0**.
-* **Google Chrome, Microsoft Edge oder Firefox** für Institute, die über den Browser abgerufen werden. Bei
+- **Jameica ab 2.12.0** mit **Java 17** oder neuer und **Hibiscus ab 2.12.0**.
+- **Google Chrome, Microsoft Edge oder Firefox** für Institute, die über den Browser abgerufen werden. Bei
   `browser=auto` versucht das Plugin zuerst Chrome, dann Edge und dann Firefox; `browser=firefox` wählt Firefox
   direkt. Fehlen Chrome und Edge, lädt das Plugin „Chrome for Testing“. Fehlt Firefox, lädt es unter Linux und
   macOS die offizielle Version von Mozilla; unter Windows muss Firefox einmal manuell installiert werden.
   Windows 7 wird nicht unterstützt.
-* Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) braucht Mashup nicht
-  mehr. Sie sollten unter *Datei → Einstellungen → Plugins* deinstalliert werden – sie können sonst ältere
+- Die früheren Add-ons **`hibiscus.scripting.*`** (selenium, htmlunit, poi, chromedriver …) braucht Mashup nicht
+  mehr. Sie sollten unter _Datei → Einstellungen → Plugins_ deinstalliert werden – sie können sonst ältere
   Bibliotheken unterschieben. **Ausnahme:** Verlangt ein anderes Plugin ein Add-on (z. B. SyncusGnampfus oder
   hibiscus.syncNorthTommy das Add-on `hibiscus.scripting.htmlunit`), bleibt es installiert – siehe
   [FAQ](docs/FAQ.md#alte-add-ons-hibiscusscripting).
@@ -59,14 +59,14 @@ Erstinstallation „Plugin manuell installieren…“).
 Der passende Treiber für den Browser wird automatisch ermittelt; dazu lädt das Plugin beim ersten Abruf einmalig
 den Selenium Manager von Maven Central. Klappt das nicht (Firewall, Proxy), helfen `selenium.manager.url` oder
 `SE_MANAGER_PATH` – siehe [FAQ → Browser, Treiber und Selenium Manager](docs/FAQ.md#browser-treiber-und-selenium-manager).
-Der Browser läuft unsichtbar; zur Fehlersuche lässt er sich unter *Datei → Einstellungen → Mashup* mit
+Der Browser läuft unsichtbar; zur Fehlersuche lässt er sich unter _Datei → Einstellungen → Mashup_ mit
 „Browser sichtbar starten (zur Fehlersuche)“ sichtbar starten.
 
 ## Umstieg für bestehende Nutzer (Migration)
 
 Es muss **nichts migriert** werden: Konten, Umsätze, Kontooptionen und Einstellungen bleiben erhalten.
 
-1. Backup anlegen (*Datei → Backups verwalten*).
+1. Backup anlegen (_Datei → Backups verwalten_).
 2. Neue Version über das [Plugin-Repository](#installation-über-das-plugin-repository-empfohlen) oder über
    **„Manuell aktualisieren…“** einspielen – nicht über „Plugin manuell installieren…“, das lehnt Jameica für ein
    installiertes Plugin ab.
@@ -90,12 +90,12 @@ Fehler bitte als [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choo
    „Diagnose-Bericht“ einfügen; von selbst gesendet wird nichts.
 
 Hat eine Bank ihre Seiten ganz umgebaut, hilft außerdem ein
-[Rundgang](docs/FAQ.md#rundgang-durch-umgebaute-bankseiten) (Menü *Mashup → Rundgang durch umgebaute Bankseiten…*).
+[Rundgang](docs/FAQ.md#rundgang-durch-umgebaute-bankseiten) (Menü _Mashup → Rundgang durch umgebaute Bankseiten…_).
 
 **Kein Support-Paket posten** – es enthält Bildschirmfotos und Seiten der Bank mit Namen, IBAN und Umsätzen.
 Mehr zu beidem: [FAQ → Diagnose-Bericht und Support-Paket](docs/FAQ.md#diagnose-bericht-und-support-paket).
 Fragen zur Bedienung: [homebanking-hilfe-Forum](https://homebanking-hilfe.de/forum/index.php?f=33)
-(Menü *Mashup → Support (Forum)*).
+(Menü _Mashup → Support (Forum)_).
 
 ## Stand der Institute
 
@@ -105,51 +105,51 @@ klappt: [Issue](https://github.com/ajoe/hibiscus.mashup/issues/new/choose) mit d
 Bezeichnungen und Reihenfolge entsprechen der [FAQ](docs/FAQ.md#banken-und-institute-im-einzelnen). Die
 Versions- und Testgeschichte steht in [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-institute-im-einzelnen).
 
-| Institut | Stand | Hinweise / FAQ |
-|---|---|---|
-| Advanzia Bank | 👍 von Nutzern bestätigt | [Kundenportal und App-Anmeldung](docs/FAQ.md#advanzia-bank); free.at offen |
-| Akbank | 👍 von einem Nutzer bestätigt | [FAQ](docs/FAQ.md#akbank) |
-| Amazon VISA (Zinia) | 🔧 ungetestet | [Einrichten](docs/FAQ.md#amazon-visa-zinia) |
-| American Express | ❔ ungetestet | [CSV-Import](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei); Browser-Abruf oft blockiert |
-| Ayvens Bank | 👍 von einem Nutzer bestätigt | [FAQ](docs/FAQ.md#ayvens-bank); früher LeasePlan Bank |
-| Bank Norwegian | 👍 von einem Nutzer bestätigt | [Kreditkarte und Sparkonto](docs/FAQ.md#bank-norwegian) |
-| Bank of Scotland | 👍 von zwei Nutzern bestätigt | [nur Tagesgeld](docs/FAQ.md#bank-of-scotland) |
-| Bausparkasse Schwäbisch Hall | 👍 von zwei Nutzern bestätigt | [Umstellung von Mahoe und mehrere Verträge](docs/FAQ.md#bausparkasse-schwäbisch-hall) |
-| BBVA | 👍 von einem Nutzer bestätigt | [nur Girokonto, höchstens 89 Tage](docs/FAQ.md#bbva) |
-| C24 Bank | 👍 von Nutzern bestätigt | [QR-Code und Pockets](docs/FAQ.md#c24-bank) |
-| Consors Finanz | 👍 von einem Nutzer bestätigt | [neues Portal](docs/FAQ.md#consors-finanz) |
-| DKB-VISA | 👍 von Nutzern bestätigt | [FinTS](docs/FAQ.md#dkb-visa-über-fints-abrufen) · [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) |
-| DWS Altersvorsorge | ✅ getestet, außer Käufen | [Einrichten](docs/FAQ.md#dws-altersvorsorge); einzelne Fonds mit `hibiscus.depotviewer` |
-| easybank / Barclays | 👍 von Nutzern bestätigt | [Kreditkarte und Tagesgeld; Festgeld offen](docs/FAQ.md#easybank--barclays) |
-| gebührenfrei.de | 👍 von Nutzern bestätigt | [nur etwa 6 Monate; PDF-Rechnungen nicht gelesen](docs/FAQ.md#gebührenfreide) |
-| Hanseatic Bank | 🔧 ungetestet | [im Fork angepasst](docs/FAQ.md#hanseatic-bank) |
-| Ikano Bank | 👍 von einem Nutzer bestätigt | [nur Fleks Horten Tagesgeld](docs/FAQ.md#ikano-bank) |
-| Ikea Family Visa | 👍 von einem Nutzer bestätigt | [E-Mail-Adresse und App-Freigabe](docs/FAQ.md#ikea-family-visa) |
-| Miles & More | 👍 über Hibiscus/FinTS bestätigt | [Einrichten](docs/FAQ.md#miles--more); im Plugin nicht mehr wählbar |
-| N26 | 👍 von einem Nutzer bestätigt | [FAQ](docs/FAQ.md#n26); Überweisungen: [Empfängerprüfung ungetestet](docs/FAQ.md#überweisungen-und-die-empfängerprüfung) |
-| PayPal | ✅ getestet | [NVP-API einrichten](docs/FAQ.md#paypal) |
-| Postbank | 🔧 ungetestet | [nur Kreditkarten im Plugin](docs/FAQ.md#postbank); Girokonten und laut Rückmeldung auch die Kreditkarte: FinTS in Hibiscus |
-| Raisin | 👍 von einem Nutzer bestätigt | [einzelne Tages- und Festgelder ungetestet](docs/FAQ.md#raisin) |
-| Revolut Business | 🔧 ungetestet | [nur Geschäftskonten, API-Schlüssel](docs/FAQ.md#revolut-business) |
-| Openbank/Santander Consumer Bank | 👍 von Nutzern bestätigt | [Giro-, Tagesgeld- und Kreditkarten](docs/FAQ.md#openbank-santander-consumer-bank) |
-| TF Bank | 👍 Kreditkarte von einem Nutzer bestätigt | [Tagesgeld ungetestet](docs/FAQ.md#tf-bank) |
-| Trade Republic | 👍 von einem Nutzer bestätigt | [Konto und Depot; Gemeinschaftskonto ungetestet](docs/FAQ.md#trade-republic) |
-| BW-Bank | ❔ ungetestet | [FAQ](docs/FAQ.md#bw-bank) |
-| MercedesCard Visa | ❔ ungetestet | [FAQ](docs/FAQ.md#mercedescard-visa) |
-| PAYBACK Visa | ❔ ungetestet | [FAQ](docs/FAQ.md#payback-visa) |
-| Nexent Bank | ❔ ungetestet | [früher Credit Europe Bank N.V.](docs/FAQ.md#nexent-bank) |
-| DAB BNP Paribas | ❔ ungetestet | [HtmlUnit-Konflikt möglich](docs/FAQ.md#dab-bnp-paribas) |
-| ING | ❔ ungetestet | [Saldo und Überweisungen](docs/FAQ.md#ing); [Empfängerprüfung ungetestet](docs/FAQ.md#überweisungen-und-die-empfängerprüfung) |
-| Suresse Direkt Bank | ❔ ungetestet | [JSON-API, kein Browser](docs/FAQ.md#suresse-direkt-bank) |
-| Volkswagen Bank | 👍 von Nutzern bestätigt | [auch Audi/Skoda/Seat offen](docs/FAQ.md#volkswagen-bank); [Abrufzeitraum](docs/FAQ.md#volkswagen-bank-es-fehlen-umsätze) |
+| Institut                         | Stand                                     | Hinweise / FAQ                                                                                                                         |
+| -------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Advanzia Bank                    | 👍 von Nutzern bestätigt                  | [Kundenportal und App-Anmeldung](docs/FAQ.md#advanzia-bank); free.at offen                                                             |
+| Akbank                           | 👍 von einem Nutzer bestätigt             | [FAQ](docs/FAQ.md#akbank)                                                                                                              |
+| Amazon VISA (Zinia)              | 🔧 ungetestet                             | [Einrichten](docs/FAQ.md#amazon-visa-zinia)                                                                                            |
+| American Express                 | ❔ ungetestet                             | [CSV-Import](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei); Browser-Abruf oft blockiert                                    |
+| Ayvens Bank                      | 👍 von einem Nutzer bestätigt             | [FAQ](docs/FAQ.md#ayvens-bank); früher LeasePlan Bank                                                                                  |
+| Bank Norwegian                   | 👍 von einem Nutzer bestätigt             | [Kreditkarte und Sparkonto](docs/FAQ.md#bank-norwegian)                                                                                |
+| Bank of Scotland                 | 👍 von zwei Nutzern bestätigt             | [nur Tagesgeld](docs/FAQ.md#bank-of-scotland)                                                                                          |
+| Bausparkasse Schwäbisch Hall     | 👍 von zwei Nutzern bestätigt             | [Umstellung von Mahoe und mehrere Verträge](docs/FAQ.md#bausparkasse-schwäbisch-hall)                                                  |
+| BBVA                             | 👍 von einem Nutzer bestätigt             | [nur Girokonto, höchstens 89 Tage](docs/FAQ.md#bbva)                                                                                   |
+| C24 Bank                         | 👍 von Nutzern bestätigt                  | [QR-Code und Pockets](docs/FAQ.md#c24-bank)                                                                                            |
+| Consors Finanz                   | 👍 von einem Nutzer bestätigt             | [neues Portal](docs/FAQ.md#consors-finanz)                                                                                             |
+| DKB-VISA                         | 👍 von Nutzern bestätigt                  | [FinTS](docs/FAQ.md#dkb-visa-über-fints-abrufen) · [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) |
+| DWS Altersvorsorge               | ✅ getestet, außer Käufen                 | [Einrichten](docs/FAQ.md#dws-altersvorsorge); einzelne Fonds mit `hibiscus.depotviewer`                                                |
+| easybank / Barclays              | 👍 von Nutzern bestätigt                  | [Kreditkarte und Tagesgeld; Festgeld offen](docs/FAQ.md#easybank--barclays)                                                            |
+| gebührenfrei.de                  | 👍 von Nutzern bestätigt                  | [nur etwa 6 Monate; PDF-Rechnungen nicht gelesen](docs/FAQ.md#gebührenfreide)                                                          |
+| Hanseatic Bank                   | 🔧 ungetestet                             | [im Fork angepasst](docs/FAQ.md#hanseatic-bank)                                                                                        |
+| Ikano Bank                       | 👍 von einem Nutzer bestätigt             | [nur Fleks Horten Tagesgeld](docs/FAQ.md#ikano-bank)                                                                                   |
+| Ikea Family Visa                 | 👍 von einem Nutzer bestätigt             | [E-Mail-Adresse und App-Freigabe](docs/FAQ.md#ikea-family-visa)                                                                        |
+| Miles & More                     | 👍 über Hibiscus/FinTS bestätigt          | [Einrichten](docs/FAQ.md#miles--more); im Plugin nicht mehr wählbar                                                                    |
+| N26                              | 👍 von einem Nutzer bestätigt             | [FAQ](docs/FAQ.md#n26); Überweisungen: [Empfängerprüfung ungetestet](docs/FAQ.md#überweisungen-und-die-empfängerprüfung)               |
+| PayPal                           | ✅ getestet                               | [NVP-API einrichten](docs/FAQ.md#paypal)                                                                                               |
+| Postbank                         | 🔧 ungetestet                             | [nur Kreditkarten im Plugin](docs/FAQ.md#postbank); Girokonten und laut Rückmeldung auch die Kreditkarte: FinTS in Hibiscus            |
+| Raisin                           | 👍 von einem Nutzer bestätigt             | [einzelne Tages- und Festgelder ungetestet](docs/FAQ.md#raisin)                                                                        |
+| Revolut Business                 | 🔧 ungetestet                             | [nur Geschäftskonten, API-Schlüssel](docs/FAQ.md#revolut-business)                                                                     |
+| Openbank/Santander Consumer Bank | 👍 von Nutzern bestätigt                  | [Giro-, Tagesgeld- und Kreditkarten](docs/FAQ.md#openbank-santander-consumer-bank)                                                     |
+| TF Bank                          | 👍 Kreditkarte von einem Nutzer bestätigt | [Tagesgeld ungetestet](docs/FAQ.md#tf-bank)                                                                                            |
+| Trade Republic                   | 👍 von einem Nutzer bestätigt             | [Konto und Depot; Gemeinschaftskonto ungetestet](docs/FAQ.md#trade-republic)                                                           |
+| BW-Bank                          | ❔ ungetestet                             | [FAQ](docs/FAQ.md#bw-bank)                                                                                                             |
+| MercedesCard Visa                | ❔ ungetestet                             | [FAQ](docs/FAQ.md#mercedescard-visa)                                                                                                   |
+| PAYBACK Visa                     | ❔ ungetestet                             | [FAQ](docs/FAQ.md#payback-visa)                                                                                                        |
+| Nexent Bank                      | ❔ ungetestet                             | [früher Credit Europe Bank N.V.](docs/FAQ.md#nexent-bank)                                                                              |
+| DAB BNP Paribas                  | ❔ ungetestet                             | [HtmlUnit-Konflikt möglich](docs/FAQ.md#dab-bnp-paribas)                                                                               |
+| ING                              | ❔ ungetestet                             | [Saldo und Überweisungen](docs/FAQ.md#ing); [Empfängerprüfung ungetestet](docs/FAQ.md#überweisungen-und-die-empfängerprüfung)          |
+| Suresse Direkt Bank              | ❔ ungetestet                             | [JSON-API, kein Browser](docs/FAQ.md#suresse-direkt-bank)                                                                              |
+| Volkswagen Bank                  | 👍 von Nutzern bestätigt                  | [auch Audi/Skoda/Seat offen](docs/FAQ.md#volkswagen-bank); [Abrufzeitraum](docs/FAQ.md#volkswagen-bank-es-fehlen-umsätze)              |
 
 ### Nicht mehr unterstützt
 
-| Institut | Stand | Hinweise / FAQ |
-|---|---|---|
-| ADAC Visa, LBB Visa | ❌ entfernt | Kreditkartengeschäft abgegeben; [Details](docs/FAQ.md#nicht-mehr-unterstützt) |
+| Institut                | Stand       | Hinweise / FAQ                                                                                  |
+| ----------------------- | ----------- | ----------------------------------------------------------------------------------------------- |
+| ADAC Visa, LBB Visa     | ❌ entfernt | Kreditkartengeschäft abgegeben; [Details](docs/FAQ.md#nicht-mehr-unterstützt)                   |
 | Openbank S.A. (Spanien) | ❌ entfernt | anderes Online-Banking als die deutsche Openbank; [Details](docs/FAQ.md#nicht-mehr-unterstützt) |
-| onvista bank | ❌ entfernt | Geschäftsbetrieb eingestellt; [Details](docs/FAQ.md#nicht-mehr-unterstützt) |
+| onvista bank            | ❌ entfernt | Geschäftsbetrieb eingestellt; [Details](docs/FAQ.md#nicht-mehr-unterstützt)                     |
 
 Miles & More ist im Plugin nicht mehr wählbar, wird aber weiterhin von Hibiscus über FinTS abgerufen
 ([Einrichten](docs/FAQ.md#miles--more)).

@@ -5,16 +5,16 @@ Bytecode rekonstruiert und hat entsprechend viele Altlasten. Deshalb gilt übera
 **Was am 16.12.2026 schon da war, steht in einer Ausgangsliste (Baseline) und bricht den Build nicht
 ab. Jeder neue Fund bricht ab.** Behobene Funde verschwinden aus der Liste.
 
-| Werkzeug | Was es findet | Wann | Konfiguration / Baseline | Bericht |
-|---|---|---|---|---|
-| Maven Enforcer | Maven < 3.9, Java < 17, Plugins ohne feste Version, SNAPSHOT-/Bereichsversionen, doppelte Abhängigkeiten, ältere Bibliothek als verlangt | `validate` | `pom.xml` | Konsole |
-| Error Prone | typische Programmierfehler beim Kompilieren (ungültige reguläre Ausdrücke, verworfene Rückgabewerte, Endlosrekursion …) | `compile`, nur ab JDK 21 | `pom.xml` (Profil `errorprone`); Ausnahmen als `@SuppressWarnings` mit `// Fork`-Kommentar am Code | Konsole |
-| SpotBugs + FindSecBugs | Fehler und Sicherheitsprobleme im Bytecode | `verify` | `spotbugs-ausschluss.xml` (passt grundsätzlich nicht), `spotbugs-baseline.xml` | `target/reports/spotbugs.html`, `target/spotbugsXml.xml` |
-| PMD | Fehlerquellen im Quelltext (keine Stilregeln) | `verify` | `pmd-regeln.xml`, `pmd-baseline.properties` | `target/reports/pmd.html`, `target/pmd.xml` |
-| CPD | kopierter Code (ab 100 Tokens) | `verify` | `cpd-baseline.txt` | `target/reports/cpd.html`, `target/cpd.xml` |
-| ArchUnit | Architekturregeln (Finance.Websync ↔ Mashup, Institute unabhängig, kein `System.exit`, keine neuen `Thread.sleep`/Konsolenausgaben) | `test` | `src/test/java/de/derrichter/build/ArchitekturTest.java`, eingefroren in `archunit/` | Konsole |
-| Urhebervermerk | Java-Datei ohne Kopf mit Sebastian Richter (bzw. „Fremdbestandteil“) | `test` | `src/test/java/de/derrichter/build/UrhebervermerkTest.java` | Konsole |
-| JaCoCo | Zeilenabdeckung der Unit-Tests | `verify` | `jacoco.mindestabdeckung` im `pom.xml` (2,4 %) | `target/site/jacoco/index.html` |
+| Werkzeug               | Was es findet                                                                                                                            | Wann                     | Konfiguration / Baseline                                                                           | Bericht                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Maven Enforcer         | Maven < 3.9, Java < 17, Plugins ohne feste Version, SNAPSHOT-/Bereichsversionen, doppelte Abhängigkeiten, ältere Bibliothek als verlangt | `validate`               | `pom.xml`                                                                                          | Konsole                                                  |
+| Error Prone            | typische Programmierfehler beim Kompilieren (ungültige reguläre Ausdrücke, verworfene Rückgabewerte, Endlosrekursion …)                  | `compile`, nur ab JDK 21 | `pom.xml` (Profil `errorprone`); Ausnahmen als `@SuppressWarnings` mit `// Fork`-Kommentar am Code | Konsole                                                  |
+| SpotBugs + FindSecBugs | Fehler und Sicherheitsprobleme im Bytecode                                                                                               | `verify`                 | `spotbugs-ausschluss.xml` (passt grundsätzlich nicht), `spotbugs-baseline.xml`                     | `target/reports/spotbugs.html`, `target/spotbugsXml.xml` |
+| PMD                    | Fehlerquellen im Quelltext (keine Stilregeln)                                                                                            | `verify`                 | `pmd-regeln.xml`, `pmd-baseline.properties`                                                        | `target/reports/pmd.html`, `target/pmd.xml`              |
+| CPD                    | kopierter Code (ab 100 Tokens)                                                                                                           | `verify`                 | `cpd-baseline.txt`                                                                                 | `target/reports/cpd.html`, `target/cpd.xml`              |
+| ArchUnit               | Architekturregeln (Finance.Websync ↔ Mashup, Institute unabhängig, kein `System.exit`, keine neuen `Thread.sleep`/Konsolenausgaben)      | `test`                   | `src/test/java/de/derrichter/build/ArchitekturTest.java`, eingefroren in `archunit/`               | Konsole                                                  |
+| Urhebervermerk         | Java-Datei ohne Kopf mit Sebastian Richter (bzw. „Fremdbestandteil“)                                                                     | `test`                   | `src/test/java/de/derrichter/build/UrhebervermerkTest.java`                                        | Konsole                                                  |
+| JaCoCo                 | Zeilenabdeckung der Unit-Tests                                                                                                           | `verify`                 | `jacoco.mindestabdeckung` im `pom.xml` (2,4 %)                                                     | `target/site/jacoco/index.html`                          |
 
 Alle Berichte verlinkt die Übersichtsseite **`target/berichte.html`** (Vorlage `berichte.html` in diesem
 Ordner, kopiert in `prepare-package`). In GitHub Actions liegt sie mit den Berichten im Artefakt
@@ -34,12 +34,12 @@ entfernen, sobald eine SpotBugs-Version mit der Korrektur im `pom.xml` steht.
 1. **Beheben**, wenn es ein echter Fehler ist (im übernommenen Code mit `// Fork x.y.z: Grund`,
    siehe `AGENTS.md`, Abschnitt 1).
 2. **Begründet ausnehmen**, wenn der Fund nicht zutrifft:
-   * Error Prone: `@SuppressWarnings("NameDerPrüfung")` an der Methode, darüber `// Fork x.y.z: Grund`.
-   * SpotBugs: Eintrag in `spotbugs-ausschluss.xml` nur für Prüfungen, die *grundsätzlich* nicht passen;
+   - Error Prone: `@SuppressWarnings("NameDerPrüfung")` an der Methode, darüber `// Fork x.y.z: Grund`.
+   - SpotBugs: Eintrag in `spotbugs-ausschluss.xml` nur für Prüfungen, die _grundsätzlich_ nicht passen;
      einzelne Stellen mit `@SuppressFBWarnings` gibt es hier nicht (keine zusätzliche Bibliothek) –
      stattdessen die Baseline neu erzeugen (unten) und im Commit begründen.
-   * PMD: `// NOPMD - Grund` am Ende der Zeile.
-   * ArchUnit (`Thread.sleep`, wo die Bank die Pause wirklich braucht): einmal mit
+   - PMD: `// NOPMD - Grund` am Ende der Zeile.
+   - ArchUnit (`Thread.sleep`, wo die Bank die Pause wirklich braucht): einmal mit
      `mvn test -Dtest=ArchitekturTest -Darchunit.freeze.refreeze=true` neu einfrieren und begründen.
 3. **Nie** die Baselines von Hand ergänzen und nie `jacoco.mindestabdeckung` senken.
 
@@ -70,23 +70,23 @@ Nach neuen Tests den Wert aus `target/site/jacoco/index.html` (Spalte „Lines�
 
 Noch nicht eingerichtet, aber gewünscht (Stand 16.12.2026):
 
-* **Mutationstests (PIT, `pitest-maven`)** für die getesteten Hilfsfunktionen (`finance.websync.utils`):
+- **Mutationstests (PIT, `pitest-maven`)** für die getesteten Hilfsfunktionen (`finance.websync.utils`):
   zeigt, ob die Tests Fehler wirklich erkennen. Nicht im normalen Build, sondern
   auf Aufruf (`mvn org.pitest:pitest-maven:mutationCoverage`), weil es langsam ist.
-* **Sicherheitslücken in Bibliotheken:** OWASP Dependency-Check (braucht einen NVD-API-Schlüssel für
+- **Sicherheitslücken in Bibliotheken:** OWASP Dependency-Check (braucht einen NVD-API-Schlüssel für
   schnelle Abrufe) oder eine CycloneDX-SBOM (`cyclonedx-maven-plugin`) für die rund 42 mitgelieferten Jars,
   ausgewertet z. B. mit GitHubs Dependency-Graph.
-* **Reproduzierbarer Build:** `project.build.outputTimestamp` im `pom.xml` (und im Assembly-Schritt), damit
+- **Reproduzierbarer Build:** `project.build.outputTimestamp` im `pom.xml` (und im Assembly-Schritt), damit
   ZIP und SHA-256 bei gleichem Quelltext gleich bleiben; der Zeitstempel `Built-Date` im Manifest müsste
   dafür aus demselben Wert kommen.
-* **CodeQL in GitHub Actions** (`github/codeql-action`, Sprache `java`, Build mit `./mvnw -DskipTests
-  package`): Ergebnisse im Reiter „Security“; braucht dieselben Jameica-/Hibiscus-Downloads wie `build.yml`.
+- **CodeQL in GitHub Actions** (`github/codeql-action`, Sprache `java`, Build mit `./mvnw -DskipTests
+package`): Ergebnisse im Reiter „Security“; braucht dieselben Jameica-/Hibiscus-Downloads wie `build.yml`.
 
 ## Was bewusst nicht geprüft wird
 
-* **Stil und Formatierung** (Checkstyle, Spotless): Der rekonstruierte Code soll nicht umformatiert
+- **Stil und Formatierung** (Checkstyle, Spotless): Der rekonstruierte Code soll nicht umformatiert
   werden, damit sich die Fork-Änderungen auf den Originalquelltext übertragen lassen. `.editorconfig`
   beschreibt nur den vorhandenen Stil für neue Zeilen.
-* **Warnungen von Error Prone** (mehrere Hundert, z. B. leere `catch`-Blöcke, `java.util.Date`):
+- **Warnungen von Error Prone** (mehrere Hundert, z. B. leere `catch`-Blöcke, `java.util.Date`):
   abgeschaltet; ansehen mit `mvn compile -Derrorprone.warnungen`.
-* **Tests** werden von SpotBugs/PMD/CPD nicht geprüft.
+- **Tests** werden von SpotBugs/PMD/CPD nicht geprüft.
