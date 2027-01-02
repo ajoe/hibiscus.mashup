@@ -2,7 +2,8 @@
  * Originalprojekt: The Hibiscus-Mashup Project
  * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
- * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ * Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ * Projekt: https://github.com/ajoe/hibiscus.mashup/
  *
  * Neu im Fork: Online-Banking der Ayvens Bank (früher LeasePlan Bank) unter sparen.ayvensbank.de: Anmeldung mit
  * SMS-Code, Saldo, Umsätze und Abmeldung (Issue #33). Nutzung, Veränderung und Weitergabe nur

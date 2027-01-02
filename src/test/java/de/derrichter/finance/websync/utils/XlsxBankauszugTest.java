@@ -2,7 +2,8 @@
  * Originalprojekt: The Hibiscus-Mashup Project
  * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
- * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ * Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ * Projekt: https://github.com/ajoe/hibiscus.mashup/
  *
  * Neu im Fork: Liest erfundene Auszüge im Aufbau der drei Banken mit .xlsx (Barclays-Kreditkarte, Akbank,
  * Bank of Scotland) mit XlsxTextLeser und mit Apache POI und vergleicht jede Zelle, auch in den Schreibweisen

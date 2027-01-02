@@ -2,7 +2,8 @@
  * Originalprojekt: The Hibiscus-Mashup Project
  * Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
  * Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
- * Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+ * Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+ * Projekt: https://github.com/ajoe/hibiscus.mashup/
  *
  * Neu im Fork: Liest das erste Arbeitsblatt einer .xlsx-Auswertung ohne die großen
  * Excel-Bibliotheken, also ohne Apache POI (seit 1.0.25 nicht mehr im Plugin). Eine .xlsx ist ein ZIP-Paket mit XML-Teilen; gelesen werden mit Mitteln des JDK

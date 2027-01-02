@@ -4,7 +4,8 @@
 Originalprojekt: The Hibiscus-Mashup Project
 Gründer und ursprünglicher Hauptentwickler: Sebastian Richter
 Ursprüngliche Projektseite: https://hibiscus-mashup.derrichter.de/
-Weiterentwicklung/Fork: hibiscus.mashup-finance.websync
+Weiterentwicklung/Fork: Hibiscus.Mashup  (Hibiscus Mashup und Finance.Websync in einem Jameica-Plugin)
+Projekt: https://github.com/ajoe/hibiscus.mashup/
 ```
 
 Diese Lizenz fasst die Bedingungen zusammen, unter denen dieses Projekt genutzt und weitergegeben
