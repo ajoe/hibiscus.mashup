@@ -60,7 +60,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Ikano Bank](#ikano-bank) – Fleks Horten Tagesgeld
   * [Ikea Family Visa](#ikea-family-visa)
   * [Miles & More](#miles--more)
-    * [Über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
+    * [Über FinTS](#miles--more-über-fints) – Abruf mit Hibiscus selbst, ohne dieses Plugin
   * [N26](#n26) – Abruf und Empfängerprüfung
   * [PayPal](#paypal) – API-Zugang einrichten, Abruf-Intervall, Fehler 11002
   * [Postbank](#postbank) – nur Kreditkarten; Postbank ID, Kartennummer, BestSign
@@ -71,7 +71,7 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Openbank/Santander Consumer Bank](#openbank-santander-consumer-bank)
   * [TF Bank](#tf-bank) – Kreditkarte und Tagesgeld
   * [Trade Republic](#trade-republic)
-    * [Konto und Depot einrichten](#trade-republic-konto-und-depot-einrichten) – Depotnummer, Depot-Viewer
+    * [Konto und Depot](#trade-republic-konto-und-depot) – Depotnummer, Depot-Viewer
   * [Ungetestete Institute](#ungetestete-institute)
     * [BW-Bank](#bw-bank)
     * [MercedesCard Visa](#mercedescard-visa)
@@ -541,8 +541,6 @@ Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversio
 
 **Bankseite:** [Amazon VISA (Zinia)](https://www.amazon.de/visa)
 
-<a id="amazon-visa-zinia-einrichten"></a>
-
 Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
 * **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
@@ -722,8 +720,6 @@ DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet b
 
 **Bankseite:** [DWS Altersvorsorge](https://www.dws.de)
 
-<a id="dws-altersvorsorge-einrichten"></a>
-
 Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
 Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
 
@@ -755,9 +751,7 @@ Alte Add-ons `hibiscus.scripting.*` können den Abruf stören, siehe
 
 #### Nur die letzten Monate
 
-Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den
-PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine
-Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
+Das neue Kundenportal zeigt Umsätze nur für etwa 6 Monate an, mehr kann das Plugin dort nicht abrufen. Ältere Umsätze stehen in den PDF-Rechnungen im Kundenportal; sie liest das Plugin im neuen Portal nicht. Lag der letzte Abruf länger zurück, bleibt eine Lücke, auf die das Protokoll des Abrufs hinweist. Im Kundenportal muss als Sprache Deutsch eingestellt sein.
 
 ### Hanseatic Bank
 
@@ -775,13 +769,11 @@ verwendet wird – siehe [Welche Bank behandelt welches Add-on?](#welche-bank-be
 
 Neues Portal der Bank (ab 1.0.24), mit Testversion bestätigt. Der Eintrag „Ikano Bank AB (publ)“
 gilt nur für das Tagesgeld; die Kreditkarte ist als Ikea Family Visa abrufbar:
-[Ikea Family Visa einrichten](#ikea-family-visa-einrichten).
+[Ikea Family Visa](#ikea-family-visa).
 
 ### Ikea Family Visa
 
 **Bankseite:** [Ikea Family Visa (Ikano Bank)](https://ikanobank.de)
-
-<a id="ikea-family-visa-einrichten"></a>
 
 Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
@@ -792,9 +784,9 @@ Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
 ### Miles & More
 
-<a id="miles--more-über-fints-einrichten"></a>
+<a id="miles--more-über-fints"></a>
 
-#### Über FinTS einrichten
+#### Über FinTS
 
 Die Karte kommt seit Oktober 2025 von der Deutschen Bank. Hibiscus ruft sie selbst über FinTS ab; in diesem Plugin ist
 sie ab 1.0.24 nicht mehr wählbar. Ein Nutzer hat den Abruf bestätigt ([#59](https://github.com/ajoe/hibiscus.mashup/issues/59)).
@@ -894,8 +886,6 @@ Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmel
 
 **Bankseite:** [Revolut Business](https://www.revolut.com/de-DE/business/)
 
-<a id="revolut-business-einrichten"></a>
-
 Ab 1.0.24 ruft Hibiscus.Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
 solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
 
@@ -955,9 +945,9 @@ Kreditkarte neu ab 1.0.24, mit Testversion bestätigt; das Tagesgeld ist umgebau
 
 **Bankseite:** [Trade Republic](https://traderepublic.com/de-de)
 
-<a id="trade-republic-konto-und-depot-einrichten"></a>
+<a id="trade-republic-konto-und-depot"></a>
 
-#### Konto und Depot einrichten
+#### Konto und Depot
 
 Neu ab 1.0.24 und von einem Nutzer bestätigt. Konto und Depot sind in Hibiscus zwei Konten:
 
@@ -1060,7 +1050,7 @@ Die folgenden Institute sind aus Hibiscus.Mashup entfernt und nicht mehr wählba
 | onvista bank | Der Geschäftsbetrieb wurde eingestellt. |
 
 Miles & More ist ebenfalls nicht mehr im Plugin wählbar, der Abruf über
-[FinTS](#miles--more-über-fints-einrichten) funktioniert aber weiter.
+[FinTS](#miles--more-über-fints) funktioniert aber weiter.
 
 ## Anhang: Was aus der FAQ der alten Projektseite wurde
 

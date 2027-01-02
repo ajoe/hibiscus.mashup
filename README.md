@@ -109,7 +109,7 @@ Versions- und Testgeschichte steht in [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-
 |---|---|---|
 | Advanzia Bank | 👍 von Nutzern bestätigt | [Kundenportal und App-Anmeldung](docs/FAQ.md#advanzia-bank); free.at offen |
 | Akbank | 👍 von einem Nutzer bestätigt | [FAQ](docs/FAQ.md#akbank) |
-| Amazon VISA (Zinia) | 🔧 ungetestet | [Einrichten](docs/FAQ.md#amazon-visa-zinia-einrichten) |
+| Amazon VISA (Zinia) | 🔧 ungetestet | [Einrichten](docs/FAQ.md#amazon-visa-zinia) |
 | American Express | ❔ ungetestet | [CSV-Import](docs/FAQ.md#american-express-umsätze-aus-einer-csv-datei); Browser-Abruf oft blockiert |
 | Ayvens Bank | 👍 von einem Nutzer bestätigt | [FAQ](docs/FAQ.md#ayvens-bank); früher LeasePlan Bank |
 | Bank Norwegian | 👍 von einem Nutzer bestätigt | [Kreditkarte und Sparkonto](docs/FAQ.md#bank-norwegian) |
@@ -119,7 +119,7 @@ Versions- und Testgeschichte steht in [ENTWICKLUNG.md](ENTWICKLUNG.md#stand-der-
 | C24 Bank | 👍 von Nutzern bestätigt | [QR-Code und Pockets](docs/FAQ.md#c24-bank) |
 | Consors Finanz | 👍 von einem Nutzer bestätigt | [neues Portal](docs/FAQ.md#consors-finanz) |
 | DKB-VISA | 👍 von Nutzern bestätigt | [FinTS](docs/FAQ.md#dkb-visa-über-fints-abrufen) · [Anti-Roboter-Prüfung](docs/FAQ.md#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig) |
-| DWS Altersvorsorge | ✅ getestet, außer Käufen | [Einrichten](docs/FAQ.md#dws-altersvorsorge-einrichten); einzelne Fonds mit `hibiscus.depotviewer` |
+| DWS Altersvorsorge | ✅ getestet, außer Käufen | [Einrichten](docs/FAQ.md#dws-altersvorsorge); einzelne Fonds mit `hibiscus.depotviewer` |
 | easybank / Barclays | 👍 von Nutzern bestätigt | [Kreditkarte und Tagesgeld; Festgeld offen](docs/FAQ.md#easybank--barclays) |
 | gebührenfrei.de | 👍 von Nutzern bestätigt | [nur etwa 6 Monate; PDF-Rechnungen nicht gelesen](docs/FAQ.md#gebührenfreide) |
 | Hanseatic Bank | 🔧 ungetestet | [im Fork angepasst](docs/FAQ.md#hanseatic-bank) |

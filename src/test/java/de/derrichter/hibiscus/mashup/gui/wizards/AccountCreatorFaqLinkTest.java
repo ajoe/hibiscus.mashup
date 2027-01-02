@@ -28,6 +28,11 @@ class AccountCreatorFaqLinkTest {
       assertEquals("easybank--barclays", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.barclays.InstitutOptions_Tg.class));
       assertEquals("volkswagen-bank-es-fehlen-umsätze", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.volkswagenfinancialservices.InstitutOptions_VolkswagenBank.class));
       assertEquals("raisin-einzelne-tages--und-festgelder", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.weltsparen.InstitutOptions.class));
+      assertEquals("amazon-visa-zinia", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.amazonzinia.InstitutOptions.class));
+      assertEquals("dws-altersvorsorge", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.dwsaltersvorsorge.InstitutOptions.class));
+      assertEquals("ikea-family-visa", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.ikeafamilyvisa.InstitutOptions.class));
+      assertEquals("revolut-business", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.revolut.InstitutOptions.class));
+      assertEquals("trade-republic-konto-und-depot", AccountCreator.faqAnker(de.derrichter.finance.websync.institute.traderepublic.InstitutOptions.class));
    }
 
    @Test

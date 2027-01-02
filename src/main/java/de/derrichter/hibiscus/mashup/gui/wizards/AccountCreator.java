@@ -1125,10 +1125,11 @@ public class AccountCreator extends Dialog {
    }
 
    private static String faqAnkerNachKlasse(Class<?> optionsClass) {
+      // Fork 1.0.28: Anker ohne „-einrichten“ (Amazon VISA, DWS, Ikea Family Visa, Revolut Business, Trade Republic)
       return switch (optionsClass.getName()) {
          case "de.derrichter.finance.websync.institute.advanziabank.InstitutOptions" -> "advanzia-anmeldung-per-app-statt-sms";
          case "de.derrichter.finance.websync.institute.akbank.InstitutOptions" -> "akbank";
-         case "de.derrichter.finance.websync.institute.amazonzinia.InstitutOptions" -> "amazon-visa-zinia-einrichten";
+         case "de.derrichter.finance.websync.institute.amazonzinia.InstitutOptions" -> "amazon-visa-zinia";
          case "de.derrichter.finance.websync.institute.americanexpress.InstitutOptions" -> "american-express-umsätze-aus-einer-csv-datei";
          case "de.derrichter.finance.websync.institute.banknorwegian.InstitutOptions" -> "bank-norwegian-kreditkarte-sparkonto";
          case "de.derrichter.finance.websync.institute.bankofscotland.InstitutOptions" -> "bank-of-scotland-tagesgeld";
@@ -1136,19 +1137,19 @@ public class AccountCreator extends Dialog {
          case "de.derrichter.finance.websync.institute.c24.InstitutOptions" -> "c24-bank";
          case "de.derrichter.finance.websync.institute.consorsfinanzbnpparibas.InstitutOptions" -> "consors-finanz";
          case "de.derrichter.finance.websync.institute.dkbvisa.InstitutOptions" -> "dkb-visa-anti-roboter-prüfung-wird-nicht-fertig";
-         case "de.derrichter.finance.websync.institute.dwsaltersvorsorge.InstitutOptions" -> "dws-altersvorsorge-einrichten";
+         case "de.derrichter.finance.websync.institute.dwsaltersvorsorge.InstitutOptions" -> "dws-altersvorsorge";
          case "de.derrichter.finance.websync.institute.hanseaticbank.InstitutOptions" -> "hanseatic-bank";
          case "de.derrichter.finance.websync.institute.ikanobank.InstitutOptions" -> "ikano-bank-fleks-horten-tagesgeld";
-         case "de.derrichter.finance.websync.institute.ikeafamilyvisa.InstitutOptions" -> "ikea-family-visa-einrichten";
+         case "de.derrichter.finance.websync.institute.ikeafamilyvisa.InstitutOptions" -> "ikea-family-visa";
          case "de.derrichter.finance.websync.institute.leaseplanbank.InstitutOptions" -> "ayvens-bank-früher-leaseplan-bank";
          case "de.derrichter.finance.websync.institute.n26.InstitutOptions" -> "überweisungen-und-die-empfängerprüfung";
          case "de.derrichter.finance.websync.institute.paypal.InstitutOptions" -> "paypal";
          case "de.derrichter.finance.websync.institute.postbanktask.InstitutOptions" -> "postbank-kreditkarte";
-         case "de.derrichter.finance.websync.institute.revolut.InstitutOptions" -> "revolut-business-einrichten";
+         case "de.derrichter.finance.websync.institute.revolut.InstitutOptions" -> "revolut-business";
          case "de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions" -> "openbank-santander-consumer-bank"; // Fork 1.0.28: kanonischer FAQ-Anker statt Alt-Alias
          case "de.derrichter.finance.websync.institute.schwaebischhall.InstitutOptions" -> "bausparkasse-schwäbisch-hall-umstellung-von-mahoe";
          case "de.derrichter.finance.websync.institute.tfbank.InstitutOptions" -> "tf-bank-kreditkarte-tagesgeld";
-         case "de.derrichter.finance.websync.institute.traderepublic.InstitutOptions" -> "trade-republic-konto-und-depot-einrichten";
+         case "de.derrichter.finance.websync.institute.traderepublic.InstitutOptions" -> "trade-republic-konto-und-depot";
          case "de.derrichter.finance.websync.institute.weltsparen.InstitutOptions" -> "raisin-einzelne-tages--und-festgelder";
          default -> "ungetestete-institute";
       };
