@@ -35,6 +35,7 @@ import org.eclipse.swt.events.ShellEvent;
 import org.eclipse.swt.events.ShellListener;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Monitor;
@@ -165,7 +166,11 @@ public class PasswordDialog extends AbstractDialog {
             Logger.trace("simulatedTextForCount:\n" + simulatedTextForCount);
             int textLineCount = simulatedTextForCount.split("\r\n|\r|\n").length;
             Logger.debug("textLineCount: " + textLineCount);
-            browserComp.setSize(SWTUtil.scaledPxWidthDPI(browserWidth), SWTUtil.scaledPxWidthDPI(16) * ++textLineCount);
+            // Fork 1.0.28: Größe als Layoutvorgabe, sonst zählt nur die winzige Wunschgröße des Browsers (Issue #80)
+            GridData browserSize = new GridData();
+            browserSize.widthHint = SWTUtil.scaledPxWidthDPI(browserWidth);
+            browserSize.heightHint = SWTUtil.scaledPxWidthDPI(16) * ++textLineCount;
+            browserComp.setLayoutData(browserSize);
             Browser browser = new Browser(browserComp, 0);
             browserComp.setLayout(new org.eclipse.swt.layout.FillLayout()); // Fork 1.0.28: Browser fuellt das Composite, kein setBounds
             String browserCode = "<html><body style='background-color: rgba("
@@ -192,7 +197,6 @@ public class PasswordDialog extends AbstractDialog {
             Logger.trace("browserCode: " + browserCode);
             browser.setText(browserCode, true);
             browser.setEnabled(false);
-            browserComp.pack();
          } else {
             Container tc = null;
             if (this.smallDisplay && this.text.length() > 500) {
