@@ -3,7 +3,8 @@
 > **Originalprojekt:** The Hibiscus-Mashup Project
 > **Gründer und ursprünglicher Hauptentwickler:** Sebastian Richter
 > **Ursprüngliche Projektseite:** https://hibiscus-mashup.derrichter.de/
-> **Weiterentwicklung/Fork:** hibiscus.mashup-finance.websync
+> **Weiterentwicklung/Fork:** Hibiscus.Mashup (Fork)
+> **Projektseite:**  https://github.com/ajoe/hibiscus.mashup/
 >
 > Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
 

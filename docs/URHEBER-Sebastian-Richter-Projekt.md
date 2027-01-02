@@ -26,7 +26,7 @@ und [`LICENSE-Sebastian-Richter-Projekt.md`](LICENSE-Sebastian-Richter-Projekt.m
 
 ## Dieser Fork
 
-- **Weiterentwicklung/Fork:** hibiscus.mashup-finance.websync
+- **Weiterentwicklung/Fork:** Hibiscus.Mashup (Fork)
 - Inhalt: Zusammenführung beider Plugins zu einem Jameica-Plugin, Maven-Build, aus dem Bytecode
   rekonstruierter Quelltext (Vineflower 1.12.0), Fehlerbehebungen. Änderungen sind im Code mit
   `// Fork:` markiert und in [`docs/ENTWICKLUNG.md`](https://github.com/ajoe/hibiscus.mashup/blob/main/docs/ENTWICKLUNG.md) aufgelistet.

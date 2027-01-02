@@ -1,4 +1,4 @@
-# Lizenz – Hibiscus Mashup (inkl. Finance.Websync), Fork hibiscus.mashup-finance.websync
+# Lizenz – Hibiscus Mashup (inkl. Finance.Websync),  Hibiscus.Mashup (Fork)
 
 ```
 Originalprojekt: The Hibiscus-Mashup Project

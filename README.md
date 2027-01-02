@@ -2,9 +2,10 @@
 
 > **Originalprojekt:** The Hibiscus-Mashup Project
 > **Gründer und ursprünglicher Hauptentwickler:** Sebastian Richter
-> **Ursprüngliche Projektseite:** https://hibiscus-mashup.derrichter.de/
-> **Weiterentwicklung/Fork:** hibiscus.mashup-finance.websync
->
+> **Ursprüngliche Projektseite:** https://hibiscus-mashup.derrichter.de
+> **Weiterentwicklung/Fork:** Hibiscus.Mashup Projekt 
+> **Projektseite:**  https://github.com/ajoe/hibiscus.mashup/
+> 
 > Die Nennung begründet keine Beteiligung, Unterstützung oder Empfehlung durch den Originalautor.
 
 Hibiscus.Mashup ruft Umsätze von Instituten ab, die Hibiscus nicht über HBCI/FinTS erreicht („non-HBCI“) –

@@ -40,7 +40,7 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
 
 - `pom.xml`: `<version>X.Y.Z</version>`.
 - `src/main/plugin/ChangeLog.txt`: neuer Abschnitt ganz oben
-  `X.Y.Z (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)`.
+  `X.Y.Z (Hibiscus.Mashup (Fork), … noch nicht veröffentlicht)`.
 - Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
   für Nutzer Sichtbares und Bibliotheken auch in docs/ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
   bzw. in der FAQ (AGENTS.md, Abschnitt 1). Wird ein Institut geändert: im README den Stand (🔧 ungetestet) und

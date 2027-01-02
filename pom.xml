@@ -680,7 +680,7 @@
           <archive>
             <addMavenDescriptor>false</addMavenDescriptor>
             <manifestEntries>
-              <Built-By>hibiscus.mashup-finance.websync</Built-By>
+              <Built-By>Hibiscus.Mashup (Fork)</Built-By>
               <Built-Date>${maven.build.timestamp}</Built-Date>
               <Implementation-Title>${plugin.name}</Implementation-Title>
               <Implementation-Version>${project.version}</Implementation-Version>
