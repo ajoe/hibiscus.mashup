@@ -43,8 +43,10 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
   `X.Y.Z (Fork hibiscus.mashup-finance.websync, … noch nicht veröffentlicht)`.
 * Jede Änderung am übernommenen Code mit `// Fork X.Y.Z: Grund` markieren und im ChangeLog beschreiben,
   für Nutzer Sichtbares und Bibliotheken auch in ENTWICKLUNG.md, was Nutzer tun oder wissen müssen im README
-  bzw. in der FAQ (AGENTS.md, Abschnitt 1). Wird ein Institut geändert: im README die Spalte „zuletzt geändert“
-  und den Stand (🔧 ungetestet), in ENTWICKLUNG.md die Tabelle „Stand der Institute im Einzelnen“.
+  bzw. in der FAQ (AGENTS.md, Abschnitt 1). Wird ein Institut geändert: im README den Stand (🔧 ungetestet) und
+  die Hinweise / FAQ aktualisieren, in ENTWICKLUNG.md die Tabelle „Stand der Institute im Einzelnen“ und in der FAQ
+  die bankbezogenen Hinweise. Bezeichnungen und Reihenfolge richten sich nach der FAQ; alte FAQ-Anker bleiben als
+  Aliase erhalten.
 * Die Mindestversionen in `src/main/plugin-meta/plugin.xml` **nicht** nebenbei anheben (AGENTS.md, Abschnitt 5).
 
 ## 2. Vor dem Release prüfen
@@ -69,7 +71,8 @@ Das passiert nicht erst beim Release, sondern **mit der ersten Änderung nach de
    * „(Version 1.0.x, aktuell X.Y.Z)“ in der Einleitung,
    * „**Ohne Repository:** `hibiscus.mashup-X.Y.Z.zip`“ im Abschnitt „Installation über das Plugin-Repository“.
 
-   Nach einem Test außerdem „Stand der Institute“ im README und in `ENTWICKLUNG.md` (z. B. PayPal „zuletzt mit X.Y.Z“)
+   Nach einem Test außerdem „Stand der Institute“ im README aktualisieren und die Versions- und Testgeschichte in
+   `ENTWICKLUNG.md` ergänzen (z. B. PayPal „zuletzt mit X.Y.Z“)
    und einen Vermerk „**Getestet (Datum, Jameica … / Hibiscus … / Java …):**“ in `ENTWICKLUNG.md` unter
    „Testvermerke“ (nach Version geordnet) – mit dem, was *nicht* geprüft wurde.
 3. Committen und pushen:
@@ -252,8 +255,9 @@ um, signiert das ZIP (`hibiscus.mashup-X.Y.Z.zip.sha1`, Secret `PLUGIN_SIGNATUR_
      ```
 
    * In der Vorlage die Zeilen der Institute anpassen, die sich mit dem Release geändert haben (Add-on, Stand,
-     „ab X.Y.Z“), mit den Angaben aus „Stand der Institute“ im README. Neue Institute ergänzen, nicht mehr wählbare
-     mit ❌ kennzeichnen. Links in die FAQ brauchen die volle GitHub-Adresse.
+     „ab X.Y.Z“), mit den Angaben aus „Stand der Institute“ im README und der Versions- und Testgeschichte in
+     `ENTWICKLUNG.md`. Bezeichnungen und Reihenfolge richten sich nach der FAQ; neue Institute ergänzen, nicht mehr
+     wählbare separat als „Nicht mehr unterstützt“ mit ❌ kennzeichnen. Links in die FAQ brauchen die volle GitHub-Adresse.
    * Den ganzen Seiteninhalt im Wiki durch die Vorlage ersetzen, Vorschau prüfen, speichern. Der Vergleich oben zeigt
      danach keinen Unterschied mehr. Die Vorlage committen.
 
