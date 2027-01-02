@@ -1145,7 +1145,7 @@ public class AccountCreator extends Dialog {
          case "de.derrichter.finance.websync.institute.paypal.InstitutOptions" -> "paypal";
          case "de.derrichter.finance.websync.institute.postbanktask.InstitutOptions" -> "postbank-kreditkarte";
          case "de.derrichter.finance.websync.institute.revolut.InstitutOptions" -> "revolut-business-einrichten";
-         case "de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions" -> "santander-consumer-bank--openbank";
+         case "de.derrichter.finance.websync.institute.santanderconsumerbank.InstitutOptions" -> "openbank-santander-consumer-bank"; // Fork 1.0.28: kanonischer FAQ-Anker statt Alt-Alias
          case "de.derrichter.finance.websync.institute.schwaebischhall.InstitutOptions" -> "bausparkasse-schwäbisch-hall-umstellung-von-mahoe";
          case "de.derrichter.finance.websync.institute.tfbank.InstitutOptions" -> "tf-bank-kreditkarte-tagesgeld";
          case "de.derrichter.finance.websync.institute.traderepublic.InstitutOptions" -> "trade-republic-konto-und-depot-einrichten";

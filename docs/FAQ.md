@@ -39,7 +39,6 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
     * [Anmeldung per App statt SMS](#advanzia-anmeldung-per-app-statt-sms)
   * [Akbank](#akbank)
   * [Amazon VISA (Zinia)](#amazon-visa-zinia)
-    * [Einrichten](#amazon-visa-zinia-einrichten) – Endziffern, SMS-Code
   * [American Express](#american-express)
     * [Umsätze aus einer CSV-Datei](#american-express-umsätze-aus-einer-csv-datei)
   * [Ayvens Bank](#ayvens-bank) – früher LeasePlan Bank
@@ -54,14 +53,12 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
     * [Über FinTS abrufen](#dkb-visa-über-fints-abrufen) – Abruf mit Hibiscus selbst, ohne dieses Plugin
     * [Anti-Roboter-Prüfung wird nicht fertig](#dkb-visa-anti-roboter-prüfung-wird-nicht-fertig)
   * [DWS Altersvorsorge](#dws-altersvorsorge)
-    * [Einrichten](#dws-altersvorsorge-einrichten) – Vertragsnummer, Depot-Viewer, Unterschied zu MorgenFund
   * [easybank / Barclays](#easybank--barclays) – Kreditkarte und Tagesgeld; Festgeld offen
   * [gebührenfrei.de](#gebührenfreide)
     * [Nur die letzten Monate](#gebührenfreide-nur-die-letzten-monate)
   * [Hanseatic Bank](#hanseatic-bank)
   * [Ikano Bank](#ikano-bank) – Fleks Horten Tagesgeld
   * [Ikea Family Visa](#ikea-family-visa)
-    * [Einrichten](#ikea-family-visa-einrichten) – E-Mail-Adresse, Endziffern, Freigabe in der App
   * [Miles & More](#miles--more)
     * [Über FinTS einrichten](#miles--more-über-fints-einrichten) – Abruf mit Hibiscus selbst, ohne dieses Plugin
   * [N26](#n26) – Abruf und Empfängerprüfung
@@ -70,7 +67,6 @@ Bauen und Technik stehen in [ENTWICKLUNG.md](../ENTWICKLUNG.md).
   * [Raisin](#raisin)
     * [Einzelne Tages- und Festgelder](#raisin-einzelne-tages--und-festgelder)
   * [Revolut Business](#revolut-business)
-    * [Einrichten](#revolut-business-einrichten) – API-Schlüssel anlegen, mehrere Währungen
     * [Umstieg von HibiscusRevolut](#umstieg-von-hibiscusrevolut)
   * [Openbank/Santander Consumer Bank](#openbank-santander-consumer-bank)
   * [TF Bank](#tf-bank) – Kreditkarte und Tagesgeld
@@ -547,8 +543,6 @@ Ab 1.0.24 mit neuem Menüpunkt und Semikolon in der Beschreibung, mit Testversio
 
 <a id="amazon-visa-zinia-einrichten"></a>
 
-#### Einrichten
-
 Neu ab 1.0.24 und noch nicht mit echten Konten bestätigt.
 
 * **Kundenkennung** ist die E-Mail-Adresse bei Zinia, **Passwort** die 4-stellige PIN.
@@ -730,8 +724,6 @@ DKB-App“, das sich nach der Freigabe von selbst schließt. Das Plugin wartet b
 
 <a id="dws-altersvorsorge-einrichten"></a>
 
-#### Einrichten
-
 Neu ab 1.0.27. Gesamtwert, Bestand und Verwaltungskosten (sie erscheinen als Verkauf) sind mit einem echten Depot bestätigt, Käufe noch nicht.
 Die DWS zeigt nur die Umsätze der letzten 3 Jahre.
 
@@ -790,8 +782,6 @@ gilt nur für das Tagesgeld; die Kreditkarte ist als Ikea Family Visa abrufbar:
 **Bankseite:** [Ikea Family Visa (Ikano Bank)](https://ikanobank.de)
 
 <a id="ikea-family-visa-einrichten"></a>
-
-#### Einrichten
 
 Neu ab 1.0.26 und mit einer Testversion von einem Nutzer bestätigt.
 
@@ -906,8 +896,6 @@ Konto in Hibiscus haben. Das ist noch mit keinem echten Konto getestet; Rückmel
 
 <a id="revolut-business-einrichten"></a>
 
-#### Einrichten
-
 Ab 1.0.24 ruft Hibiscus.Mashup Kontostand und Umsätze von **Revolut Business** ab. Privatkonten gehen nicht, dafür bietet Revolut keine
 solche Schnittstelle. Der Abruf ist neu und noch mit keinem echten Zugang getestet. Bitte melden Sie, ob er klappt.
 
@@ -945,8 +933,6 @@ Hat das Konto schon Umsätze, zum Beispiel aus einem CSV-Import, können sie bei
 ein neues Konto an.
 
 <a id="openbank-santander-consumer-bank"></a>
-<a id="santander-consumer-bank-openbank"></a>
-<a id="santander-consumer-bank--openbank"></a>
 
 ### Openbank/Santander Consumer Bank
 
