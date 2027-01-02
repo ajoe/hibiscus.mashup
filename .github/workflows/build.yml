@@ -11,7 +11,7 @@
 #                    Hibiscus 2.12.0 bietet willuhn.de nicht mehr an, ältestes Paket ist 2.12.1.
 #                    Bei einer neuen Mindestversion in plugin.xml hier mit anpassen.
 # Das fertige ZIP (aus dem Lauf „aktuell“) steht danach als Artefakt am Workflow-Lauf (kein Release).
-# Fork 1.0.10: gebaut wird mit build.sh (Maven Wrapper, Maven 3.10.3); die Berichte der
+# Fork 1.0.10: gebaut wird mit dem Maven Wrapper (Maven 3.10.3); die Berichte der
 # Qualitätswerkzeuge (SpotBugs, PMD, CPD, JaCoCo) hängen ebenfalls am Lauf (qualitaet/README.md).
 # Fork 1.0.11: eigener Cache für Maven (statt setup-java "cache: maven"), damit nicht jeder Lauf nach einer
 # Änderung am pom.xml alles neu von Maven Central lädt – dort brachen Läufe mit HTTP 429 bzw. beim Laden
@@ -162,9 +162,7 @@ jobs:
             echo "- $HIBISCUS"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Fork 1.0.25: build.sh registriert die provided-Abhängigkeiten vor dem Build.
-      # Das leere Registrations-POM verhindert, dass Maven die Projekt-POM mit den
-      # noch nicht registrierten Basis-Artefakten auflöst.
+      # Fork 1.0.28: Die pom.xml registriert die provided-Abhängigkeiten in der Phase validate.
 
       # Fork 1.0.17: nur für Testversionen. Steht nach den Cache-Schritten, damit deren Schlüssel (hashFiles) gleich bleiben
       - name: Version der Testversion setzen
@@ -177,8 +175,7 @@ jobs:
           grep -q "^  <version>$VERSION</version>" pom.xml
 
       - name: Bauen, testen, Bibliotheken und Codequalität prüfen
-        # build.sh registriert die Basis-Jars vorher; der Maven-Wrapper wird intern mit sh aufgerufen.
-        run: bash ./build.sh -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
+        run: ./mvnw -B -ntp verify "-Djameica.home=$JAMEICA_HOME" "-Dhibiscus.home=$HIBISCUS_HOME"
 
       - name: Plugin-ZIP als Artefakt
         if: matrix.basis == 'aktuell'
